@@ -19,7 +19,7 @@ const PT = [0, 4, 5, 7, 8, 9, 11, 12, 13, 14, 15, 16, 18, 19, 20], NP = new Floa
 export const kopf = n => AV[n]?.kopf && { ...AV[n].kopf, eye: AV[n].eye, brust: AV[n].p[10] };
 export const look = n => ({ av: n }); export const randomLook = r => ({ seed: r() });
 const v = (r, i, x, y, z) => { r[i * 3] = x; r[i * 3 + 1] = y; r[i * 3 + 2] = z; };
-export const who = (type, c) => { if (c?.av && AV[c.av]) return c.av; if (AV[type]) { if (!/^[mf]\d$/.test(type)) return type; } if (type === 'guard') return 'watch'; const k = c?.seed ?? Math.random(), L = type[0] === 'f' ? ['f1', 'f2', 'f3', 'f4'] : ['m1', 'm2', 'm3', 'm4', 'm1', 'm3', 'dock']; return L[Math.floor(k * L.length * .999)]; };
+export const who = (type, c) => { if (c?.av && AV[c.av]) return c.av; if (AV[type]) { if (!/^[mf]\d$/.test(type)) return type; } if (type === 'guard') return 'watch'; const k = c?.seed ?? Math.random(), L = type[0] === 'f' ? ['f1', 'f2', 'f3', 'f4'] : ['m1', 'm2', 'm3', 'm4', 'm1', 'm3', 'm2']; return L[Math.floor(k * L.length * .999)]; };
 // ---- kleine Quaternionen-Rechnung auf flachen Feldern
 const qm = (o, i, a, j, b, k) => { const ax = a[j], ay = a[j + 1], az = a[j + 2], aw = a[j + 3], bx = b[k], by = b[k + 1], bz = b[k + 2], bw = b[k + 3]; o[i] = aw * bx + ax * bw + ay * bz - az * by; o[i + 1] = aw * by - ax * bz + ay * bw + az * bx; o[i + 2] = aw * bz + ax * by - ay * bx + az * bw; o[i + 3] = aw * bw - ax * bx - ay * by - az * bz; };
 const qe = (o, i, x, y, z) => { const a = Math.cos(x / 2), b = Math.sin(x / 2), c = Math.cos(y / 2), d = Math.sin(y / 2), e = Math.cos(z / 2), f = Math.sin(z / 2); o[i] = b * c * e + a * d * f; o[i + 1] = a * d * e - b * c * f; o[i + 2] = a * c * f + b * d * e; o[i + 3] = a * c * e - b * d * f; };
