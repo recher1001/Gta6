@@ -30,7 +30,7 @@ void main(){
   gl_FragColor = vec4(c * li + e * F * uSp * (1. - r * .55), 1.); }`;
 const LEUTE = { m2: 'Der Verkäufer', f3: 'Die Verkäuferin' }; void LEUTE;
 /** fertig gebaute Raeume */
-const FERTIG = new Set(['wohnung', 'loft', 'huette', 'mode', 'waffen', 'cafe']);
+const FERTIG = new Set(['wohnung', 'loft', 'huette', 'mode', 'waffen', 'cafe', 'markt']);
 /** Raumart je Haus */
 const HAUS = { dach: ['wohnung', 'stadt'], loft: ['loft', 'stadt'], meer: ['loft', 'meer'], hof: ['huette', 'hain'], firn: ['huette', 'schnee'], nova: ['loft', 'nova'] };
 export class Raum {
