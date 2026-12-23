@@ -38,7 +38,7 @@ const ST = { // Erdgeschoss-Varianten, Regelgeschoss, Variante, Anteil, Etagenho
   glass: { g: [L.LOB2], w: L.CUR, v: L.CUR, pv: 0, fh: 3.6, tint: [WHITE], roof: 'flat' }, bronze: { g: [L.LOB2], w: L.CURB, v: L.CURB, pv: 0, fh: 3.6, tint: [WHITE], roof: 'flat' }, office: { g: [L.LOB2, L.SHOP2], w: L.CONC, v: L.CONC, pv: 0, fh: 3.4, tint: [hex(0xe9e4da), hex(0xd8cbb8), hex(0xcfd3d2)], roof: 'flat' }, brick: { g: [L.ROLL, L.BRW, L.ROLL], w: L.BRW, v: L.BRW, pv: 0, fh: 4, tint: [WHITE], roof: 'flat' }, shed: { g: [L.ROLL, L.CORR, L.CORR], w: L.CORR, v: L.CORR, pv: 0, fh: 4, tint: [WHITE], roof: 'flat' }
 };
 export function building(B, x0, z0, x1, z1, y, floors, style, r, o = {}) {
-  const S = ST[style], sd = Math.floor(r() * 90) * 4, tint = o.tint || pick(r, S.tint), fh = S.fh, gh = style === 'classic' ? 4.2 : fh + .3, y1 = y + gh, top = y1 + (floors - 1) * fh, W = (x1 - x0), D = (z1 - z0), nx = Math.max(1, Math.round(W / 4)), nz = Math.max(1, Math.round(D / 4)); const base = y - (o.base ?? .3);
+  const S = ST[style], sd = Math.floor(r() * 90) * 4 + (S.w >= L.HOT ? 400 : 0), tint = o.tint || pick(r, S.tint), fh = S.fh, gh = style === 'classic' ? 4.2 : fh + .3, y1 = y + gh, top = y1 + (floors - 1) * fh, W = (x1 - x0), D = (z1 - z0), nx = Math.max(1, Math.round(W / 4)), nz = Math.max(1, Math.round(D / 4)); const base = y - (o.base ?? .3);
   const sides = [[x0, z1, x1, z1, nx, 0], [x1, z1, x1, z0, nz, 1], [x1, z0, x0, z0, nx, 2], [x0, z0, x0, z1, nz, 3]], blind = o.blind || [];
   for (const [a, b, c, d, n, k] of sides) {
     const bl = blind.includes(k), wl = bl ? [L.PLAIN, L.PLAIN, 0, sd] : [S.w, S.v, S.pv, sd + k];
@@ -195,7 +195,7 @@ function harbor(chunk, gq, slab, r, lamp, glow) {
   const cc = [0xb5452f, 0x2f6f7d, 0xd09a35, 0x5b7a52, 0xd8d3c6, 0x31476e].map(hex); for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) { if (r() < .2) continue; const x = -226 + i * 7.6, z = 430 + j * 7, n = 1 + Math.floor(r() * 3); for (let k = 0; k < n; k++) put('container', x, BY + k * 2.62, z, Math.PI / 2, 1, pick(r, cc)); M.addBox(x - 3, z - 1.25, x + 3, z + 1.25, BY, BY + n * 2.62); }
   gq(-236, 440.6, -40, 447.8, BY + .015, 0, 1, 3.6, (X, Z) => [Z - 444.2, X]);
   put('crane', -205, BY, 456, -Math.PI / 2, 1); put('crane', -150, BY, 456, -Math.PI / 2, 1); for (const cx of [-205, -150]) for (const dx of [-7, 7]) for (const dz of [-6, 6]) M.addBox(cx + dx - 1, 456 + dz - 1.4, cx + dx + 1, 456 + dz + 1.4, BY, 20);
-  for (const [t, n, a, b, c, d] of [['crate', 14, -345, 440, -322, 462], ['barrel', 14, -282, 438, -264, 462], ['crate', 8, -170, 440, -160, 446]]) for (let i = 0; i < n; i++) { const x = lerp(a, c, r()), z = lerp(b, d, r()); if (dist2(x, z, -302, 446) < 10) continue; put(t, x, BY, z, r() * 3); M.addPost(x, z, .4, BY, .8); }
+  for (const [t, n, a, b, c, d] of [['crate', 14, -345, 440, -322, 462], ['barrel', 14, -282, 438, -264, 462], ['crate', 8, -170, 440, -160, 446]]) for (let i = 0; i < n; i++) { const x = lerp(a, c, r()), z = lerp(b, d, r()); if (dist2(x, z, -302, 446) < 10) continue; if (x < -271 && x > -300 && z < 452) { r(); continue; } put(t, x, BY, z, r() * 3); M.addPost(x, z, .4, BY, .8); }
   for (let x = -380; x < 60; x += 11) put('bollard', x, BY, 469.2);
   for (let x = -370; x < 60; x += 26) lamp(x, 466.5, Math.PI);
   // Stege der Marina und Faehrpier
