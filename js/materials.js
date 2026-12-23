@@ -15,6 +15,7 @@ vec3 skyTex(vec3 d, float lod){
   a = a * a * (.25 + .75 * a); a = min(a / (1.012 - a), vec3(9.)) * uSkyE.w;
   // Abendrot: Lila wird Rose und Gold, zum Horizont hin gluehend, oben bleibt es blau
   if (uWarm > .001) { float l = dot(a, vec3(.3, .5, .2)), h = exp(-max(d.y, 0.) * 3.4), z = .5 + .5 * dot(normalize(d.xz + 1e-4), normalize(uSun.xz + 1e-4)); vec3 w = mix(vec3(.60, .90, 1.52), mix(vec3(1.62, .80, .80), vec3(1.75, .86, .36), z), h); a = mix(a, w * (l * mix(1.5, .82, z * z) + .05 + h * mix(.34, .2, z)), uWarm * mix(.88, .3, smoothstep(.8, 2.5, l))); }
+  if (uNight > .01) { float l = dot(a, vec3(.3, .5, .2)), h = exp(-max(d.y, 0.) * 5.), m = pow(max(dot(normalize(d), uSun), 0.), 6.); a = mix(a, vec3(.42, .86, 1.72) * l * (1. + m * .7) + vec3(.004, .011, .030) + h * vec3(.020, .034, .062), uNight * .85); }
   return a;
 }
 vec3 skyBase(vec3 d){ return skyTex(d, 2.); }
@@ -25,7 +26,7 @@ varying vec3 vW; uniform sampler2D uLamp; uniform vec4 uLampR; uniform float uFo
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vno(vec2 p){ return texture2D(uNoise, p).r; }
 vec3 lampLight(vec3 w, vec3 n){ vec2 u = (w.xz - uLampR.xy) / uLampR.zw; if (u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1.) return vec3(0.);
-  float h = w.y - uCityY; return texture2D(uLamp, u).rgb * 1.9 * uNight * exp(-max(h - 4., 0.) * .28) * (.62 + .38 * abs(n.y)); }
+  float h = w.y - uCityY; vec3 c = texture2D(uLamp, u).rgb; c *= 1. - .62 * (1. - abs(n.y)) * smoothstep(.12, .7, c.r); return c * 1.45 * uNight * exp(-max(h - 4., 0.) * .28) * (.62 + .38 * abs(n.y)); }
 float gAO = 1.; vec3 gEmit = vec3(0.);`;
 let id = 0;
 /** Haengt Welt-Nebel, Laternenlicht und eigene Schnipsel in ein Standardmaterial. */
@@ -144,8 +145,8 @@ export function groundMaterial() {
         if (ty == 5.) { gPaint = step(.5, fract((x + s) * .7)) * .9; a = mix(a, vec3(.02), .5); }
         a = mix(a, vec3(.78, .77, .72), gPaint * wear * .92); }
       diffuseColor.rgb = a; gAO = 1.; }`,
-    fr: `{ float ro = step(.5, floor(vG.y + .5)); wetR = smoothstep(.44, .7, vno(vW.xz * .023) * .65 + vno(vW.xz * .11) * .35) * step(.5, abs(vWN.y)); roughnessFactor = mix(.8, .7, ro) - wetR * mix(.2, .34, ro) - gPaint * .12 + (.5 - dot(diffuseColor.rgb, vec3(.33))) * .1; }`,
-    fe: `{ vec3 V = normalize(vW - cameraPosition), N = normalize(mix(vec3(0., 1., 0.), inverseTransformDirection(normal, viewMatrix), .35)), R = reflect(V, N); float F = .03 + .97 * pow(1. - max(-V.y, 0.), 5.); F *= (.3 + .7 * wetR) * step(.5, abs(vWN.y)); if (uNight > .05) { vec2 l1 = (vW.xz + normalize(R.xz + 1e-4) * (1.5 + 3.5 / max(-V.y, .12)) - uLampR.xy) / uLampR.zw; gEmit += texture2D(uLamp, l1).rgb * uNight * (F * 2.6 + .05 * wetR); } }`,
+    fr: `{ float ro = step(.5, floor(vG.y + .5)); wetR = smoothstep(.44 - .22 * uNight, .7 - .16 * uNight, vno(vW.xz * .023) * .65 + vno(vW.xz * .11) * .35) * step(.5, abs(vWN.y)) * mix(1., .55 + .45 * ro, uNight); roughnessFactor = mix(.8, .7, ro) - wetR * mix(.2, .34, ro) - gPaint * .12 + (.5 - dot(diffuseColor.rgb, vec3(.33))) * .1; }`,
+    fe: `{ vec3 V = normalize(vW - cameraPosition), N = normalize(mix(vec3(0., 1., 0.), inverseTransformDirection(normal, viewMatrix), .35)), R = reflect(V, N); float F = .03 + .97 * pow(1. - max(-V.y, 0.), 5.); F *= (.3 + .7 * wetR) * step(.5, abs(vWN.y)); if (uNight > .05) { vec2 l1 = (vW.xz + normalize(R.xz + 1e-4) * (1.5 + 3.5 / max(-V.y, .12)) - uLampR.xy) / uLampR.zw; vec2 l2 = (vW.xz + normalize(R.xz + 1e-4) * (4. + 9. / max(-V.y, .1)) - uLampR.xy) / uLampR.zw; gEmit += (texture2D(uLamp, l1).rgb * 2.6 + texture2D(uLamp, l2).rgb * 1.7) * uNight * F + texture2D(uLamp, l1).rgb * uNight * .05 * wetR; gEmit += min(skyTex(vec3(R.x, abs(R.y) + .02, R.z), 3.), vec3(1.5)) * uNight * F * wetR * .8; float ms = pow(max(dot(normalize(vec3(R.x * .55, R.y, R.z * .55)), normalize(vec3(uSun.x * .55, uSun.y, uSun.z * .55))), 0.), 220.); gEmit += uSunCol * ms * uNight * wetR * .5; } }`,
     fn: `{ vec2 t = (tB.xy * 2. - 1.) * (1. - gPaint * .7); vec3 N = normalize(vWN); vec3 T = abs(N.y) > .5 ? vec3(1., 0., 0.) : normalize(cross(vec3(0., 1., 0.), N)); vec3 B = abs(N.y) > .5 ? vec3(0., 0., 1.) : vec3(0., 1., 0.); normal = normalize((viewMatrix * vec4(normalize(T * t.x + B * t.y + N * .95), 0.)).xyz); }`
   });
 }

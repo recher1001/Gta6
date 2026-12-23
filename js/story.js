@@ -43,7 +43,7 @@ export const PROLOG = {
     if (!m.skip) { quake(W, .9); A.whoosh(); W.key = face(-31, 154, -186, [-8, 150, -196], 260, 0xe8f0ff); W.auto = { x: -6, z: -188, v: 7 }; P.place(-12, -196, .9); m.shot(g(-3.5, -186, .9), () => [P.x, P.y + 1.1, P.z], { to: g(-1.5, -183, 1), d: 2.6, fov: 48 }); await m.wait(2); }
     W.auto = null; W.key = null; P.enter(car); car.lights = 1; W.cam3.snap(); m.cineEnd(); W.hud.fade(0, 0);
     // ---- Flucht
-    W.music = 4; W.act.density = 0; for (const n of [vik, g1, g2]) { W.act.removeNpc(n); } W.hud.toast(W.touch() ? 'Rechts Gas und Bremse. Links wischen zum Lenken.' : 'W: Gas. S: Bremse. A und D: lenken. Leertaste: Handbremse.', 7); let si = 1, prog = 26, off = 0, stage = 0; const rocks = new Rocks(m, W, car);
+    W.music = 4; W.act.density = 0; for (const n of [vik, g1, g2]) { W.act.removeNpc(n); } W.hud.toast(W.touch() ? 'Rechts Gas und Bremse. Links die Pfeile zum Lenken.' : 'W: Gas. S: Bremse. A und D: lenken. Leertaste: Handbremse.', 7); let si = 1, prog = 26, off = 0, stage = 0; const rocks = new Rocks(m, W, car);
     m.chaser(s1, 27); m.chaser(s2, 25); W.later(1.8, () => { if (W.mis.cur === PROLOG) { s1.off = 0; } }); W.later(3.4, () => { if (W.mis.cur === PROLOG) s2.off = 0; });
     const falls = [[150, 3], [265, 3], [372, 4], [505, 3], [640, 4], [735, 3]]; m.chatBg([['Tilo', 'Komm schon, altes Mädchen. Einmal noch den Berg runter.'], ['Viktor', 'Er hat das Heft. Schaltet die Geräte ein. Alle sechs.'], ['Tilo', 'Das ist kein Beben. Das sind die!']]);
     m.bg(dt => { // Fortschritt, Felsschlag, Hilfe beim Abkommen
