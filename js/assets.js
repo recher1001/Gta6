@@ -35,7 +35,7 @@ function boulder(bb) {
 const loadImg = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + url)); i.src = url; });
 
 // Kachelbogen -> Texture-Array (wiederholt sich sauber, ohne Naehte)
-async function arrayTex(url, layers, size, srgb, aniso) {
+export async function arrayTex(url, layers, size, srgb, aniso) {
   const img = await loadImg(url), src = img.width / 4, c = document.createElement('canvas'); c.width = c.height = size;
   const x = c.getContext('2d', { willReadFrequently: true }), data = new Uint8Array(size * size * 4 * layers);
   for (let i = 0; i < layers; i++) {

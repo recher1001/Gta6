@@ -100,6 +100,7 @@ claude-share{display:block;width:100%}claude-share[hidden]{display:none}
 #tags b em{display:inline-block;min-width:20px;padding:0 5px;margin-right:6px;border-radius:10px;background:#0a0f14b8;border:1.5px solid currentColor;color:#fff;font-style:normal;font-size:14px;line-height:18px;text-align:center;vertical-align:2px;text-shadow:none}
 @media(max-width:820px),(max-height:520px){#event{min-width:170px;padding:5px 12px 6px;font-size:14px}#event b,#event i{font-size:17px}#event li{font-size:14px}.mitev #toast{top:calc(104px + var(--st))}}
 body:has(#handy:not(.hide)) #banner,body:has(#handy:not(.hide)) #orte,body:has(#anruf) #event{opacity:0}
+body.titel #anruf,body.seite #anruf{display:none}
 #alarm:not(.off)~#timer{top:calc(92px + var(--st))}#alarm:not(.off)~#hop{top:calc(140px + var(--st))}body:has(#alarm:not(.off)) #toast{top:calc(96px + var(--st))}
 body:has(#alarm:not(.off)):not(.titel) #event{top:calc(92px + var(--st))}body.mitev:has(#alarm:not(.off)) #toast{top:calc(196px + var(--st))}.mitev #alarm.off~#timer{top:calc(100px + var(--st))}
 /* Laeden */
@@ -126,3 +127,4 @@ body.fahrt #cash .wf{display:none}
 #menu.login{width:min(440px,88vw)}#menu .konto{display:grid;gap:12px;width:100%}#menu .konto .text{margin:2px 0;min-height:3.6em}#menu .konto .nein{color:#ff9a86}#menu.login h3{font-size:30px;margin:0 0 8px}#menu.login #kum b{font-size:22px}
 #menu input[readonly]{border-bottom-color:#fff5;opacity:.8}
 @media(max-width:820px),(max-height:520px){#pad #bhb{bottom:calc(98px + var(--sb))!important}}@media(max-height:520px){.fahrt #pad #bnext{right:calc(345px + var(--sr))!important;bottom:calc(112px + var(--sb))!important}}
+body.drin #orte,body.drin #event{display:none}
