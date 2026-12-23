@@ -1,0 +1,123 @@
+import * as THREE from 'three';
+import { clamp, lerp, wrap, dist2 } from './util.js';
+import * as M from './world_map.js';
+import { Car, SPEC } from './vehicles.js';
+import { Human, look, who } from './humans.js';
+// Mehrspieler: alle, die die Seite offen haben, sind auf derselben Insel.
+// Jeder sendet nur seinen eigenen Zustand. Verkehr und Passanten einer Gegend rechnet genau ein Spieler, die anderen zeigen sie an.
+export const AVS = ['juno', 'falk', 'mara', 'bartos', 'tilo', 'viktor', 'm1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4', 'dock', 'thug', 'watch'];
+export const PLAY = [['juno', 'Juno'], ['falk', 'Falk'], ['mara', 'Mara'], ['m1', 'Nico'], ['f2', 'Lena'], ['m3', 'Sami'], ['f4', 'Ria'], ['dock', 'Hafenmann'], ['bartos', 'Bartos']];
+export const PHRASES = ['Komm mit!', 'Hier bin ich!', 'Rennen?', 'Steig ein!', 'Danke!', 'Warte kurz'];
+const KIND = Object.keys(SPEC), ANIM = ['idle', 'move', 'fall', 'swim', 'glide', 'sit', 'cower', 'down', 'drive', 'lean'], JOIN = 90, SPLIT = 145, DELAY = 170;
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? (v < a ? a : v > b ? b : v) : d, arr = (v, n) => Array.isArray(v) ? v.slice(0, n) : [];
+const pack = c => (Math.round(clamp(c[0]) * 255) << 16) | (Math.round(clamp(c[1]) * 255) << 8) | Math.round(clamp(c[2]) * 255), unpack = v => { v = num(v, 0, 0xffffff) | 0; return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
+export const cleanName = s => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+const colOf = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 95% 78%)`; };
+
+export class Net {
+  constructor(W) {
+    this.W = W; this.list = []; this.map = new Map(); this.on = false; this.state = 'aus'; this.me = null; this.room = null; this.cid = 0; this.tk = []; this.seenTk = new Set(); this.hits = []; this.hc = 0; this.sc = 0; this.shot = null; this.pc = 0; this.qc = 0; this.say = null; this.host = null; this.wc = new Map(); this.wp = new Map(); this.gone = new Map(); this.pvp = true; this.tags = [];
+    this.start().catch(e => { console.warn('Mehrspieler', e); this.state = 'aus'; });
+  }
+  get others() { return this.list.filter(p => p.live); }
+  get count() { return 1 + this.others.length; }
+  async start() {
+    this.state = 'sucht'; for (let i = 0; i < 40 && !window.claude?.use; i++) await new Promise(r => setTimeout(r, 250)); if (!window.claude?.use) { this.state = 'aus'; return; }
+    const room = this.room = await window.claude.use('room'); if (!room) { this.state = 'aus'; return; } const dead = () => { this.state = 'aus'; this.on = false; this.drop(); };
+    room.onPeers(c => this.peers(c), dead); room.onConnection(ok => { this.on = ok; if (ok) this.state = 'an'; else { clearTimeout(this.ct); this.ct = setTimeout(() => { if (!this.on && this.state !== 'aus') this.state = 'sucht'; }, 2500); } }, dead);
+    setInterval(() => this.send(), 85); addEventListener('visibilitychange', () => this.send(true)); this.send(true);
+  }
+  drop() { for (const p of [...this.list]) this.bye(p); this.list = []; this.map.clear(); this.release(); }
+  // ---- Senden
+  send(force) {
+    const W = this.W, P = W.player; if (!this.room || !P || this.state === 'aus') return; const now = Math.round(performance.now()); if (document.hidden && !force) return;
+    if (W.title) { if (now - (this.lt || 0) < 1000 && !force) return; this.lt = now; this.push({ t: now, n: W.nick, f: 32 | (document.hidden ? 4 : 0), s: null, c: null, w: null, r: null }); return; }
+    const c = P.car, h = P.h, ride = P.ride, mis = !!W.mis.cur, f = (mis ? 1 : 0) | (W.paused ? 2 : 0) | (document.hidden ? 4 : 0) | (this.pvp ? 0 : 8) | (P.dead ? 16 : 0);
+    const o = { t: now, n: W.nick, f, h: this.host, s: [AVS.indexOf(h.av), r2(P.x), r2(P.y), r2(P.z), r2(P.yaw), r1(h.speed), Math.max(0, ANIM.indexOf(P.car && !P.car.boat ? 'drive' : h.anim)), h.aim ? 1 : 0, r2(h.aimP || 0), P.weapon, Math.round(P.hp), r2(h.tilt), r2(h.roll)],
+      c: c && !ride ? [KIND.indexOf(c.kind), r2(c.x), r2(c.y), r2(c.z), r2(c.yaw), r2(c.pitch + c.lp), r2(c.roll + c.lr), r2(c.steer), r1(c.speed), (c.lights ? 1 : 0) | (c.brk || c.hb ? 2 : 0) | (c.siren ? 4 : 0) | (c.horn ? 8 : 0), pack(c.col), Math.round(c.hp)] : null, r: ride ? ride.id : null, x: this.shot, u: this.pc, d: this.hits, k: this.tk, q: this.say, w: this.world(mis) };
+    this.push(o);
+  }
+  push(o) { this.room.presence(o).catch(() => { }); }
+  world(mis) {
+    const W = this.W, P = W.player; if (mis || !this.others.length) return null; const lead = this.host === this.me, C = [], N = [];
+    for (const c of W.cars.list) { if (c.net || c === P.car || c.boat || c.keep || c.gone || !(c.mode === 'loose' || c.cop || (lead && c.mode === 'rail'))) continue; const d = dist2(c.x, c.z, P.x, P.z); if (d < 210) C.push([d, c]); } C.sort((a, b) => a[0] - b[0]);
+    if (lead) for (const o of W.act.peds) if (!o.net) N.push([dist2(o.h.x, o.h.z, P.x, P.z), o]); for (const u of W.act.cops) for (const n of u.men) N.push([0, n]); N.sort((a, b) => a[0] - b[0]);
+    return { c: C.slice(0, 20).map(([, c]) => [c.nid ||= ++this.cid, KIND.indexOf(c.kind), r1(c.x), r1(c.y), r1(c.z), r2(c.yaw), r1(c.speed), (c.lights ? 1 : 0) | (c.brk ? 2 : 0) | (c.siren ? 4 : 0) | (c.boom ? 8 : 0), pack(c.col), c.driver ? AVS.indexOf(who(c.driver.type, c.driver.col)) : -1, Math.round(c.hp)]), p: N.slice(0, 20).map(([, o]) => [o.nid ||= ++this.cid, AVS.indexOf(o.h.av), r1(o.h.x), r1(o.h.y), r1(o.h.z), r2(o.h.yaw), r1(o.h.speed), Math.max(0, ANIM.indexOf(o.h.anim))]) };
+  }
+  // ---- Empfangen. Alles von anderen ist ungeprueft: nur Zahlen in festen Grenzen uebernehmen
+  peers(ch) {
+    for (const p of ch.left) { const o = this.map.get(p.peer); if (o) this.bye(o); } const now = performance.now();
+    for (const p of ch.peers) {
+      if (p.sameTab) { this.me = p.peer; continue; } if (p.kind !== 'viewer') continue; let o = this.map.get(p.peer); if (!o) { if (this.list.length > 40) continue; o = { id: p.peer, buf: [], off: null, live: false, col: colOf(p.peer), last: 0, wc: null, wp: null }; this.map.set(p.peer, o); this.list.push(o); } if (o.raw === p.presence) continue; o.raw = p.presence; try { this.read(o, p.presence || {}, now); } catch (e) { console.warn('Mehrspieler: unlesbar', e); }
+    }
+  }
+  read(o, q, now) {
+    const t = num(q.t, 0, 1e12, -1); if (t < 0) return; const f = num(q.f, 0, 63) | 0, off = t - now; if (o.off === null || Math.abs(off - o.off) > 1500) { o.off = off; o.buf = []; } else o.off = off > o.off ? off : o.off + (off - o.off) * .01;
+    o.name = cleanName(q.n) || 'Gast'; o.f = f; o.title = !!(f & 32); o.away = !!(f & 4); o.mis = !!(f & 1); o.last = now; o.host = typeof q.h === 'string' ? q.h : null; o.ride = typeof q.r === 'string' ? q.r : null; if (o.title || o.away || !Array.isArray(q.s)) { this.hide(o); return; }
+    const s = q.s, S = { t, x: num(s[1], -1600, 1600), y: num(s[2], -20, 400), z: num(s[3], -1600, 1600), yaw: num(s[4], -7, 7), sp: num(s[5], 0, 12), an: ANIM[num(s[6], 0, ANIM.length - 1) | 0], aim: s[7] ? 1 : 0, ap: num(s[8], -1, 1), wp: s[9] ? 1 : 0, hp: num(s[10], 0, 100), tilt: num(s[11], -2, 2), roll: num(s[12], -2, 2) }; o.av = AVS[num(s[0], 0, AVS.length - 1) | 0]; o.hp = S.hp;
+    if (Array.isArray(q.c)) { const c = q.c; S.c = { k: KIND[num(c[0], 0, KIND.length - 1) | 0], x: num(c[1], -1600, 1600), y: num(c[2], -20, 400), z: num(c[3], -1600, 1600), yaw: num(c[4], -7, 7), p: num(c[5], -1.5, 1.5), r: num(c[6], -1.5, 1.5), st: num(c[7], -1, 1), v: num(c[8], -30, 80), f: num(c[9], 0, 15) | 0, col: num(c[10], 0, 0xffffff), hp: num(c[11], 0, 100) }; }
+    if (q.w && typeof q.w === 'object') { S.C = new Map(); for (const c of arr(q.w.c, 24)) if (Array.isArray(c)) S.C.set(num(c[0], 0, 1e9) | 0, { k: KIND[num(c[1], 0, KIND.length - 1) | 0], x: num(c[2], -1600, 1600), y: num(c[3], -20, 400), z: num(c[4], -1600, 1600), yaw: num(c[5], -7, 7), v: num(c[6], -30, 80), f: num(c[7], 0, 15) | 0, col: num(c[8], 0, 0xffffff), dr: num(c[9], -1, AVS.length - 1, -1) | 0, hp: num(c[10], 0, 100) }); S.P = new Map(); for (const c of arr(q.w.p, 24)) if (Array.isArray(c)) S.P.set(num(c[0], 0, 1e9) | 0, { av: AVS[num(c[1], 0, AVS.length - 1) | 0], x: num(c[2], -1600, 1600), y: num(c[3], -20, 400), z: num(c[4], -1600, 1600), yaw: num(c[5], -7, 7), sp: num(c[6], 0, 12), an: ANIM[num(c[7], 0, ANIM.length - 1) | 0] }); }
+    const L = o.buf[o.buf.length - 1]; if (!L || t > L.t) { o.buf.push(S); if (o.buf.length > 24) o.buf.shift(); }
+    if (!o.live) { o.live = true; if (!o.hi && !this.W.title) this.W.hud.toast(`${o.name} ist auf der Insel`); o.hi = 1; }
+    // einmalige Ereignisse ueber Zaehler
+    const first = o.x === undefined, ev = (k, v, g) => { if (o[k] !== v) { o[k] = v; if (!first) g(); } }; const W = this.W, near = !W.title && !W.mis.cine && dist2(S.x, S.z, W.player.x, W.player.z) < 170;
+    const x = arr(q.x, 7); ev('x', num(x[0], 0, 1e9), () => { if (!near) return; const a = x.map(v => num(v, -1700, 1700)), yaw = Math.atan2(a[4] - a[1], a[6] - a[3]); W.act.shoot({ x: a[1], y: a[2], z: a[3], yaw }, a[4], a[5], a[6], { net: o, car: o.car }); });
+    ev('u', num(q.u, 0, 1e9), () => { if (near && o.h) { o.h.punch(); W.audio.swing(); } }); const sy = arr(q.q, 2); ev('q', num(sy[0], 0, 1e9), () => { o.say = PHRASES[num(sy[1], 0, PHRASES.length - 1) | 0]; o.sayT = now + 5000; if (!W.title) W.hud.toast(`${o.name}: ${o.say}`, 4); });
+    for (const d of arr(q.d, 6)) { if (!Array.isArray(d) || typeof d[0] !== 'number') continue; const old = d[0] <= (o.dc ?? (first ? 1e9 : 0)); if (old) continue; o.dc = d[0]; if (d[1] === this.me) this.struck(o, num(d[2], 0, 30), num(d[3], -12, 12), num(d[4], -12, 12)); } if (first) o.dc = Math.max(0, ...arr(q.d, 6).map(d => num(d?.[0], 0, 1e9)));
+    for (const k of arr(q.k, 10)) if (typeof k === 'string' && k.length < 60) this.taken(k, o);
+  }
+  struck(o, dmg, vx, vz) { const W = this.W, P = W.player, now = performance.now(); if (!this.pvp || o.f & 8 || W.title || W.mis.cur || P.dead || W.paused || now - (o.sk || 0) < 250) return; const b = o.buf[o.buf.length - 1]; if (!b || dist2(b.x, b.z, P.x, P.z) > 75) return; o.sk = now; if (P.car) { if (!P.ride) P.car.damage(dmg, W); W.shake(.2); } else { P.kx = vx; P.kz = vz; P.by = o; W.hurt(dmg); } }
+  taken(k, o) {
+    const id = o.id + k; if (this.seenTk.has(id)) return; this.seenTk.add(id); if (this.seenTk.size > 400) this.seenTk.delete(this.seenTk.values().next().value); const W = this.W, a = k.split(':'); if (a[0] === 'p') { const p = W.act.pk[a[1] | 0]; if (p?.on) { p.on = false; if (p.c && p.c !== W.player.car && p.c.mode === 'parked') W.cars.remove(p.c); p.c = null; } return; }
+    if (a[1] !== this.me) return; const n = a[2] | 0; if (a[0] === 'c') { const c = W.cars.list.find(c => c.nid === n && !c.net); if (c && c !== W.player.car) { if (c.cop) { const u = W.act.cops.find(u => u.c === c); if (u) W.act.dropCop(u); } W.cars.remove(c); } } else if (a[0] === 'k') { const q = W.act.peds.find(q => q.nid === n && !q.net); if (q && q.st !== 'down') W.act.knock(q, 0, 0); } }
+  note(k) { this.tk = [...this.tk.slice(-7), k]; }
+  /** trifft ein eigener Schuss jemanden zu Fuss? */
+  struckBy(s) { for (const o of this.list) if (o.live && o.h && !o.car && !o.ride && dist2(s.x, s.z, o.h.x, o.h.z) < .6 && s.y > o.h.y && s.y < o.h.y + 1.95) return o; return null; }
+  // ---- Aktionen des eigenen Spielers
+  shoot(a) { this.shot = [++this.sc, ...a.map(r1)]; } punch() { this.pc++; }
+  hit(o, dmg, vx, vz) { if (!this.pvp || o.f & 9 || this.W.mis.cur) return; this.hits = [...this.hits.slice(-3), [++this.hc, o.id, dmg, r1(vx), r1(vz)]]; }
+  speak(i) { this.say = [++this.qc, i]; this.W.hud.toast(`Du: ${PHRASES[i]}`, 2.4); }
+  /** fremdgerechnetes Auto uebernehmen, bevor man einsteigt */
+  claim(c) { const W = this.W, n = new Car(c.kind, c.x, c.z, c.yaw, [...c.col], c.y); n.hp = c.hp; n.vx = c.vx; n.vz = c.vz; n.driver = c.driver; n.mode = 'loose'; n.lt = 0; this.note(`c:${c.net.p.id}:${c.net.id}`); this.gone.set('c' + c.net.p.id + c.net.id, performance.now() + 4000); this.wc.delete(c.net.p.id + ':' + c.net.id); W.cars.remove(c); return W.cars.add(n); }
+  // ---- Welt
+  hide(o) { if (o.live) o.live = false; this.strip(o); }
+  strip(o) { const W = this.W; if (W.player?.ride === o) W.player.alight(); if (o.h) { W.humans.remove(o.h); o.h = null; } if (o.car) { W.cars.remove(o.car); o.car = null; } }
+  bye(o) { if (o.live && !this.W.title) this.W.hud.toast(`${o.name} ist gegangen`); this.hide(o); this.map.delete(o.id); const i = this.list.indexOf(o); if (i >= 0) this.list.splice(i, 1); if (this.host === o.id) this.release(); }
+  /** Zustand eines Spielers zur Anzeigezeit */
+  at(o, now) { const B = o.buf; if (!B.length) return null; const t = now + o.off - DELAY; let i = B.length - 1; while (i > 0 && B[i].t > t) i--; const a = B[i], b = B[i + 1]; if (!b) return { a, b: a, k: 0, e: clamp((t - a.t) / 1000, 0, .35) }; return { a, b, k: clamp((t - a.t) / (b.t - a.t)), e: 0 }; }
+  mix(a, b, k, e, v, out) { const far = Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 25; if (far) k = 1; out.x = lerp(a.x, b.x, k); out.y = lerp(a.y, b.y, k); out.z = lerp(a.z, b.z, k); out.yaw = wrap(a.yaw + wrap(b.yaw - a.yaw) * k); if (e && v) { out.x += Math.sin(out.yaw) * v * e; out.z += Math.cos(out.yaw) * v * e; } }
+  setCar(c, a, b, k, e, dt) { const v = lerp(a.v, b.v, k); this.mix(a, b, k, e, v, c); c.vx = Math.sin(c.yaw) * v; c.vz = Math.cos(c.yaw) * v; c.spin += v * dt / c.wr; const f = b.f; c.lights = f & 1; c.brk = f & 2 ? 1 : 0; c.thr = 0; c.hb = 0; c.siren = f & 4 ? 1 : 0; c.hp = b.hp; }
+  update(dt) {
+    const W = this.W, P = W.player, now = performance.now(); if (!this.room) { return; }
+    for (const o of this.list) {
+      if (!o.live) continue; if (now - o.last > 9000) { this.hide(o); continue; } const s = this.at(o, now); if (!s) continue; const { a, b, k, e } = s, d = dist2(b.x, b.z, P.x, P.z); o.x_ = b.x; o.z_ = b.z; o.d = d; if (W.mis.cine) { this.strip(o); continue; }
+      if (b.c) { if (o.car && (o.car.kind !== b.c.k || o.car.gone)) { if (P.ride === o) P.alight(); W.cars.remove(o.car); o.car = null; } if (!o.car) { o.car = W.cars.add(new Car(b.c.k, b.c.x, b.c.z, b.c.yaw, unpack(b.c.col), b.c.y)); o.car.mode = 'net'; o.car.rp = o; o.car.net = { p: o, id: 0 }; o.car.keep = 1; } const c = o.car, A = a.c && a.c.k === b.c.k ? a.c : b.c; this.setCar(c, A, b.c, k, e, dt); c.pitch = lerp(A.p, b.c.p, k); c.roll = lerp(A.r, b.c.r, k); c.lp = c.lr = 0; c.steer = lerp(A.st, b.c.st, k); c.col = unpack(b.c.col); } else if (o.car) { if (P.ride === o) P.alight(); W.cars.remove(o.car); o.car = null; }
+      if (d > 230) { if (o.h) { W.humans.remove(o.h); o.h = null; } continue; } if (!o.h) { o.h = W.humans.add(new Human('juno', b.x, b.y, b.z, b.yaw, look(o.av))); o.h.setAv(o.av); o.h.hand = null; } const h = o.h; if (h.av !== o.av) h.setAv(o.av); h.show = true; o.wp_ = 0;
+      if (o.car) { this.seat(o.car, h, 0); } else if (o.ride) { const drv = o.ride === this.me ? P : this.map.get(o.ride), car = drv?.car; if (car && !drv.ride) this.seat(car, h, 1 + this.riders(o.ride).indexOf(o)); else h.show = false; }
+      else { this.mix(a, b, k, e, b.an === 'move' || b.an === 'glide' ? b.sp : 0, h); h.anim = b.an === 'drive' ? 'idle' : b.an; h.speed = lerp(a.sp, b.sp, k); h.aim = b.aim; h.aimP = b.ap; h.tilt = b.tilt; h.roll = b.roll; if (h.anim === 'move' || h.anim === 'idle') { const g = M.groundH(h.x, h.z, h.y + .6); if (Math.abs(g - h.y) < .5) h.y = g; } o.wp_ = b.wp; if (b.wp) h.hand ||= new THREE.Matrix4(); else h.hand = null; }
+    }
+    if (P.ride) { const c = P.ride.car; if (!c || c.gone) P.alight(); else { this.seat(c, P.h, 1 + this.riders(P.ride.id).filter(o => o.id < this.me).length); P.h.show = true; } }
+    this.share(dt, now); this.clock(dt); this.drawTags(now);
+  }
+  riders(id) { return this.list.filter(o => o.live && o.ride === id); }
+  seat(c, h, i) { const st = c.g.seat; h.aim = 0; h.speed = 0; if (!st) { const s = Math.sin(c.yaw), q = Math.cos(c.yaw), lx = i % 2 ? -.38 : .38, lz = -.52 - (i >> 1) * .8; h.anim = 'sit'; h.x = c.x + s * lz + q * lx; h.z = c.z + q * lz - s * lx; h.y = c.y + .34 - c.pitch * lz; h.yaw = c.yaw; h.tilt = c.pitch; return; } this.W.cars.seatAt(c, h, i === 0 || i === 3 ? st[0] : i === 2 ? -st[0] : -st[0], i > 1 ? -.85 : 0); if (i) { h.steer = 0; h.anim = 'pass'; } }
+  // ---- Gemeinsamer Verkehr: der Spieler mit der kleinsten Kennung in der Naehe rechnet ihn fuer alle
+  share(dt, now) {
+    const W = this.W, P = W.player, free = !W.mis.cur; let best = free ? this.me : null; if (free) for (const o of this.others) { if (o.f & 7 || o.d === undefined || o.host !== o.id) continue; if (o.d < (this.host === o.id ? SPLIT : JOIN) && o.id < best) best = o.id; }
+    if (best !== this.host) { const old = this.host; this.host = best; if (best && best !== this.me) { this.fadeOwn = 7; } if (old && old !== this.me) this.release(best === this.me); } const slave = W.act.slave = !!best && best !== this.me; if (slave && this.fadeOwn > 0) { this.fadeOwn -= dt; const F = this.fadeOwn <= 0; for (const c of [...W.cars.list]) if (c.mode === 'rail' && !c.net && !c.keep && (F || W.act.hidden(c.x, c.z, 25))) W.cars.remove(c); W.act.peds = W.act.peds.filter(o => { if (o.net || !(F || W.act.hidden(o.h.x, o.h.z, 15))) return true; W.humans.remove(o.h); return false; }); }
+    for (const [k, t] of this.gone) if (now > t) this.gone.delete(k); const wc = new Set(), wp = new Set();
+    if (free) for (const o of this.others) { if (o.d > 330 || o.f & 7) continue; const s = this.at(o, now); if (!s?.b.C) continue; const { a, b, k, e } = s, lead = o.id === best;
+      for (const [id, B] of b.C) { const key = o.id + ':' + id; if (this.gone.has('c' + o.id + id)) continue; let c = this.wc.get(key); if (!lead && B.dr >= 0 && !(B.f & 4)) continue; wc.add(key); if (!c || c.gone) { c = W.cars.add(new Car(B.k, B.x, B.z, B.yaw, unpack(B.col), B.y)); c.mode = 'net'; c.net = { p: o, id }; if (B.dr >= 0) c.driver = { type: 'm1', col: { av: AVS[B.dr] } }; this.wc.set(key, c); c.boom = c.bm = B.f & 8 ? 1 : 0; } const A = a.C?.get(id) || B; this.setCar(c, A, B, k, e, dt); const y = c.y; c.settle(); if (Math.abs(c.y - y) > 1.5) c.y = y; c.lp = c.lr = 0; c.boom = B.f & 8 ? 1 : 0; if (c.boom && !c.bm) { c.bm = 1; W.fx.burst(c.x, c.y + .8, c.z, 9, 4, 1.2); for (let i = 0; i < 6; i++) W.fx.smoke(c.x, c.y + 1, c.z, 2.2, .14); W.audio.boom(c.x, c.z); } const dy = wrap(B.yaw - A.yaw); c.steer += (clamp(dy * 3, -1, 1) - c.steer) * Math.min(1, dt * 6); c.col = unpack(B.col); }
+      for (const [id, B] of b.P || []) { const key = o.id + ':' + id; wp.add(key); let q = this.wp.get(key); if (!q || !W.act.peds.includes(q)) { q = { net: { p: o, id }, st: 'net', hp: 40, h: W.humans.add(new Human('m1', B.x, B.y, B.z, B.yaw, { av: B.av })) }; W.act.peds.push(q); this.wp.set(key, q); } const h = q.h, A = a.P?.get(id) || B; if (q.st === 'down') { if (!q.told) { q.told = 1; this.note(`k:${o.id}:${id}`); q.dn = now + 5000; } h.x += (q.vx || 0) * dt; h.z += (q.vz || 0) * dt; q.vx *= 1 - 3 * dt; q.vz *= 1 - 3 * dt; h.anim = 'down'; if (now > q.dn && B.an !== 'down') { q.st = 'net'; q.told = 0; q.hp = 40; } continue; } this.mix(A, B, k, e, B.sp, h); h.anim = B.an; h.speed = B.sp; } }
+    for (const [k, c] of this.wc) if (!wc.has(k)) { if (!c.gone && c !== P.car) W.cars.remove(c); this.wc.delete(k); } for (const [k, q] of this.wp) if (!wp.has(k)) { W.humans.remove(q.h); const i = W.act.peds.indexOf(q); if (i >= 0) W.act.peds.splice(i, 1); this.wp.delete(k); }
+  }
+  /** beim Auseinandergehen fahren die gezeigten Autos als eigener Verkehr weiter */
+  release(keep = true) { const W = this.W; for (const [, c] of this.wc) { if (keep && c.driver && !c.gone && !W.mis?.cur) { c.net = null; c.nid = 0; c.mode = 'loose'; c.lt = 2.5; } else if (!c.gone) W.cars.remove(c); } this.wc.clear(); for (const [, q] of this.wp) { if (keep && !W.mis?.cur) { q.net = null; q.nid = 0; if (q.st === 'net') { q.st = 'stand'; q.h.anim = 'idle'; q.h.speed = 0; } } else { W.humans.remove(q.h); const i = W.act.peds.indexOf(q); if (i >= 0) W.act.peds.splice(i, 1); } } this.wp.clear(); }
+  /** gleiche Tageszeit und Ampelphase fuer alle, aus der Weltzeit berechnet */
+  clock(dt) { const W = this.W, s = W.e.sky; if (!this.others.length || W.mis.cur) { return; } const S = Date.now() / 1000; M.signal.t = S % 86400; const t = (S / 60) % 24; let d = t - s.t; if (d > 12) d -= 24; if (d < -12) d += 24; const step = Math.abs(d) < .02 ? d : clamp(d, -1.6 * dt - Math.abs(d) * dt * .5, 1.6 * dt + Math.abs(d) * dt * .5); s.t = (s.t + step + 24) % 24; }
+  // ---- Namensschilder
+  drawTags(now) {
+    const W = this.W, box = this.box ||= document.getElementById('tags'); if (!box) return; const v = this.v ||= W.cam.position.clone(); let n = 0; if (!W.title && !W.mis.cine) for (const o of this.others) { const h = o.h; if (!h || !h.show || o.d > 160) continue; v.set(h.x, h.y + (o.car || o.ride ? 1.35 : 2.12), h.z).project(W.cam); if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) continue; let t = this.tags[n]; if (!t) { const e = document.createElement('div'); e.innerHTML = '<q></q><b></b><i><s></s></i>'; box.append(e); t = this.tags[n] = { e, q: e.children[0], b: e.children[1], s: e.children[2].firstChild }; } n++; const say = o.sayT > now ? o.say : '', key = o.name + '|' + say + '|' + (o.hp | 0) + (o.mis ? 'm' : ''); if (t.key !== key) { t.key = key; t.b.textContent = o.name + (o.mis ? ' · Mission' : ''); t.q.textContent = say; t.q.hidden = !say; t.s.style.width = o.hp + '%'; t.b.style.color = o.col; } t.e.style.display = ''; t.e.style.opacity = clamp(1.4 - o.d / 130); t.e.style.transform = `translate(${((v.x + 1) * innerWidth / 2).toFixed(1)}px,${((1 - v.y) * innerHeight / 2).toFixed(1)}px) translate(-50%,-100%) scale(${clamp(1.05 - o.d / 220, .62, 1)})`; }
+    for (let i = n; i < this.tags.length; i++) this.tags[i].e.style.display = 'none';
+  }
+}

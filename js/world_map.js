@@ -1,0 +1,174 @@
+// Inselplan: Strassennetz, Hoehen, Abfragen. Reine Daten, keine Grafik.
+import { clamp, lerp, smooth, fbm, noise, rng, dist2 } from './util.js';
+export const CITY_Y = 2.4, SEA = 0, SIZE = 3240, HALF = 1620, CELL = 4, N = SIZE / CELL + 1;
+export const XS = [-360, -270, -180, -90, 0, 90, 180, 270, 360], ZS = [60, 130, 200, 270, 340, 410], RW = 6;  // Strassenhalbbreite
+// Zweite Insel im Westen mit eigener Stadt, erreichbar ueber die Meerbruecke
+export const XS2 = [-1350, -1260, -1170, -1080, -990], ZS2 = [60, 130, 200, 270, 340];
+export const TOWNS = [{ XS, ZS, x0: -374, x1: 374, z0: 46, z1: 424, name: 'Port Safran' }, { XS: XS2, ZS: ZS2, x0: -1364, x1: -976, z0: 46, z1: 354, name: 'Brisa Nova' }];
+export const townAt = (x, z, m = 0) => TOWNS.find(t => x > t.x0 - m && x < t.x1 + m && z > t.z0 - m && z < t.z1 + m);
+export const BR = { x0: -935, x1: -640, z: 200, hw: 5.6, ya: 4, yb: 4 }, MAP = { x: -1520, z: -820, w: 2400, h: 1600 };
+export const bridgeY = x => { const t = clamp((x - BR.x0) / (BR.x1 - BR.x0)); return lerp(BR.ya, BR.yb, t) + 36 * Math.pow(t * (1 - t), 1.15); };
+export const onBridge = (x, z, m = 0) => x > BR.x0 && x < BR.x1 && Math.abs(z - BR.z) < BR.hw + m;
+export const QUAY = { x0: -420, x1: 66, z: 470 };
+export const PEAK = { x: 0, z: -270 };
+export const nodes = [], edges = [];
+const node = (x, z, city) => { nodes.push({ id: nodes.length, x, z, y: CITY_Y, e: [], city }); return nodes.length - 1; };
+function edge(a, b, pts, o = {}) { const e = { id: edges.length, a, b, pts, hw: o.hw || 4.4, city: !!o.city, name: o.name, len: 0 }; edges.push(e); nodes[a].e.push(e); nodes[b].e.push(e); return e; }
+export const cityNode = (i, j) => j * XS.length + i;
+for (let j = 0; j < ZS.length; j++) for (let i = 0; i < XS.length; i++) node(XS[i], ZS[j], true);
+const line = (a, b) => { const p = nodes[a], q = nodes[b], n = Math.round(dist2(p.x, p.z, q.x, q.z) / 10), o = []; for (let i = 0; i <= n; i++) o.push([lerp(p.x, q.x, i / n), CITY_Y, lerp(p.z, q.z, i / n)]); return o; };
+export const STREETS_H = ['Nordwall', 'Ulmengasse', 'Marktstraße', 'Kapitänsallee', 'Zitronenweg', 'Hafenpromenade'], STREETS_V = ['Westtor', 'Töpfergasse', 'Glockenstraße', 'Salzgasse', 'Vulkanstraße', 'Bankplatz', 'Turmstraße', 'Dünenweg', 'Osttor'];
+for (let j = 0; j < ZS.length; j++) for (let i = 0; i < XS.length; i++) {
+  if (i < XS.length - 1) edge(cityNode(i, j), cityNode(i + 1, j), line(cityNode(i, j), cityNode(i + 1, j)), { hw: RW, city: true, name: STREETS_H[j] });
+  if (j < ZS.length - 1) edge(cityNode(i, j), cityNode(i, j + 1), line(cityNode(i, j), cityNode(i, j + 1)), { hw: RW, city: true, name: STREETS_V[i] });
+}
+function spline(P, step = 6) {
+  const o = [], n = P.length;
+  for (let i = 0; i < n - 1; i++) {
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n - 1, i + 2)], k = Math.max(1, Math.round(dist2(b[0], b[1], c[0], c[1]) / step));
+    for (let q = 0; q < k; q++) { const t = q / k, t2 = t * t, t3 = t2 * t, f = m => .5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t3); o.push([f(0), 0, f(1)]); }
+  }
+  o.push([P[n - 1][0], 0, P[n - 1][1]]); return o;
+}
+const nNorth = node(0, -640), nWest = node(-606, -90), nEast = node(612, -60), nLight = node(742, -150), nTop = node(-20, -196), nPass = node(24, -500), nBr = node(-535, 160), nB1 = node(-640, 200), nB2 = node(-935, 200), base2 = nodes.length;
+for (const z of ZS2) for (const x of XS2) node(x, z, true); export const cityNode2 = (i, j) => base2 + j * XS2.length + i;
+for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { if (i < 4) edge(cityNode2(i, j), cityNode2(i + 1, j), line(cityNode2(i, j), cityNode2(i + 1, j)), { hw: RW, city: true, name: ['Klippenweg', 'Spiegelgasse', 'Brisaallee', 'Glasmarkt', 'Strandzeile'][j] }); if (j < 4) edge(cityNode2(i, j), cityNode2(i, j + 1), line(cityNode2(i, j), cityNode2(i, j + 1)), { hw: RW, city: true, name: ['Westkai', 'Reihergasse', 'Turmallee', 'Segelstraße', 'Brückenkopf'][i] }); }
+const RURAL = [
+  edge(cityNode(0, 3), nBr, spline([[-360, 270], [-410, 268], [-470, 240], [-535, 160]]), { name: 'Küstenstraße West' }), edge(nBr, nWest, spline([[-535, 160], [-590, 40], [-606, -90]]), { name: 'Küstenstraße West' }),
+  edge(nBr, nB1, spline([[-535, 160], [-575, 188], [-612, 200], [-640, 200]]), { name: 'Brückenauffahrt' }), edge(nB2, cityNode2(4, 2), spline([[-935, 200], [-960, 200], [-990, 200]]), { name: 'Brückenkopf' }),
+  edge(nWest, nNorth, spline([[-606, -90], [-606, -220], [-560, -350], [-470, -470], [-340, -560], [-180, -618], [0, -640]]), { name: 'Klippenstraße' }),
+  edge(nNorth, nEast, spline([[0, -640], [170, -622], [330, -560], [470, -450], [560, -310], [608, -180], [612, -60]]), { name: 'Nordküste' }),
+  edge(nEast, cityNode(8, 3), spline([[612, -60], [600, 60], [550, 170], [480, 240], [412, 268], [360, 270]]), { name: 'Küstenstraße Ost' }),
+  edge(nEast, nLight, spline([[612, -60], [660, -72], [705, -105], [742, -150]]), { hw: 3.6, name: 'Leuchtturmweg' })];
+{ // Serpentine um den Vulkan: im Sueden an der Stadt los, einmal herum zum Pass, dann weiter bis zum Kraterrand
+  const sp = (a0, a1, r0, r1, n) => { const o = []; for (let i = 0; i <= n; i++) { const t = i / n, a = lerp(a0, a1, t), r = lerp(r0, r1, t); o.push([PEAK.x + Math.sin(a) * r, PEAK.z + Math.cos(a) * r]); } return o; };
+  const s1 = sp(-.35, -Math.PI, 262, 222, 9); RURAL.push(edge(cityNode(4, 0), nPass, spline([[0, 60], [0, 28], [-30, -2], ...s1.slice(0, -1), [nodes[nPass].x, nodes[nPass].z]]), { hw: 4, name: 'Kraterstraße' }));
+  const s2 = sp(-Math.PI - .35, -Math.PI * 2 - .1, 208, 92, 11); RURAL.push(edge(nPass, nTop, spline([[24, -500], ...s2, [nodes[nTop].x, nodes[nTop].z]]), { hw: 4, name: 'Kraterstraße' }));
+  RURAL.push(edge(nPass, nNorth, spline([[24, -500], [48, -545], [20, -590], [0, -640]]), { hw: 4, name: 'Nordpass' }));
+}
+const BRIDGE = edge(nB1, nB2, spline([[-640, 200], [-740, 200], [-840, 200], [-935, 200]]), { name: 'Meerbrücke' }); BRIDGE.bridge = true;
+// ---- Rohgelaende
+export const FARMS = [[-500, 60], [-478, -40], [-520, -170], [-440, -300], [-300, -470], [-160, -540], [140, -545], [300, -470], [430, -350], [500, -210], [520, -20], [470, 90], [-430, 150], [430, 170], [-260, -20], [240, -20]].map(([x, z], i) => ({ x, z, i, y: 0 }));
+function raw2(x, z) { const q = Math.hypot((x + 1170) / 285, (z - 185) / 272); if (q > 1.8) return -60; const a = Math.atan2(z - 185, x + 1170), land = 1 - q - (fbm(Math.cos(a) * 2 + 40, Math.sin(a) * 2 + 7, 3) - .5) * .13; return land > 0 ? 7 * (1 - Math.exp(-land * 7)) + (fbm(x * .013, z * .013, 3) - .35) * 26 * smooth(.02, .2, land) * smooth(60, -30, z) : Math.max(land * 60, -60); }
+function raw(x, z) { return x < -560 ? Math.max(raw1(x, z), raw2(x, z)) : Math.max(raw1(x, z), -60); }
+function raw1(x, z) {
+  if (Math.hypot(x / 735, (z + 95) / 660) > 1.75) return -60;
+  const a = Math.atan2(z + 90, x), wob = (fbm(Math.cos(a) * 2.3 + 9, Math.sin(a) * 2.3 + 4, 3) - .5) * .32; let r = Math.hypot(x / 735, (z + 95) / 660) + wob * .55; r = Math.min(r, Math.hypot(x - 735, z + 150) / 70 * .55 + .42);
+  const land = 1 - r; let h = land > 0 ? 9 * (1 - Math.exp(-land * 9)) + (fbm(x * .008, z * .008, 4) - .32) * 34 * smooth(0, .32, land) : land * 70;
+  h -= 1.2 * smooth(.05, -.02, land);
+  const d = Math.hypot(x - PEAK.x, z - PEAK.z), c = Math.max(0, 1 - d / 335); h += 205 * Math.pow(c, 1.55) * (.93 + .14 * fbm(x * .012, z * .012, 3)); h += 12 * c * Math.abs(noise(Math.atan2(x, z + 270) * 9, d * .01) - .5) * 2;
+  if (d < 74) h = lerp(h, 108 + d * .1, smooth(74, 40, d)) + smooth(82, 66, d) * smooth(50, 66, d) * 6;
+  return h;
+}
+export const H = new Float32Array(N * N), roadMask = new Float32Array(N * N).fill(99);
+const at = (i, j) => H[clamp(j, 0, N - 1) * N + clamp(i, 0, N - 1)];
+export function terrainH(x, z) {
+  const fx = clamp((x + HALF) / CELL, 0, N - 1.001), fz = clamp((z + HALF) / CELL, 0, N - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j;
+  const a = H[j * N + i], b = H[j * N + i + 1], c = H[(j + 1) * N + i], d = H[(j + 1) * N + i + 1];
+  return u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
+}
+export const inCity = (x, z, m = 0) => !!townAt(x, z, m);
+export function build() {
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = i * CELL - HALF, z = j * CELL - HALF; let h = raw(x, z);
+    // Stadtplateau
+    const dx = Math.max(-385 - x, 0, x - 385), dz = Math.max(36 - z, 0, z - 420), d = Math.hypot(dx, dz); h = lerp(CITY_Y, h, smooth(0, 90, d)); if (x < -800) h = lerp(CITY_Y, h, smooth(0, 60, Math.hypot(Math.max(-1375 - x, 0, x + 965), Math.max(36 - z, 0, z - 364))));
+    const hOld = h; if (z > 400 && x > -800) { // Suedkueste: Kai im Westen, Strand im Osten
+      const w = smooth(QUAY.x1 - 2, QUAY.x1 + 4, x), quay = z <= QUAY.z ? CITY_Y : -9, beach = CITY_Y - .1 - Math.max(0, z - 432) * .062 - Math.max(0, z - 480) * .05; let s = lerp(quay, Math.max(beach, -16), w);
+      const e = Math.max(Math.abs(x) - 400, 0); s = lerp(s, x < 0 ? (z > 470 ? -9 : h) : beach, smooth(0, 40, e)); h = Math.abs(x) < 640 ? lerp(s, Math.min(h, s), smooth(420, 640, Math.abs(x))) : Math.min(h, -3);
+      h = lerp(h, hOld, smooth(400, 420, Math.abs(x)) * (1 - smooth(400, 470, z)));
+    }
+    for (const f of FARMS) { const q = Math.hypot(x - f.x, z - f.z); if (q < 46) { if (!f.y) f.y = Math.max(4.5, raw(f.x, f.z)); h = lerp(f.y, h, smooth(20, 46, q)); } }
+    H[j * N + i] = h;
+  }
+  // Strassenprofile glaetten und ins Gelaende schneiden
+  for (const e of RURAL) {
+    const p = e.pts, n = p.length; let y = p.map(q => Math.max(terrainH(q[0], q[2]), 4.2)); y[0] = nodes[e.a].fix ?? (nodes[e.a].city ? CITY_Y : y[0]); y[n - 1] = nodes[e.b].fix ?? (nodes[e.b].city ? CITY_Y : y[n - 1]); const a = y[0], b = y[n - 1];
+    for (let k = 0; k < 500; k++) { const q = y.slice(); for (let i = 1; i < n - 1; i++) q[i] = y[i] * .2 + (y[i - 1] + y[i + 1]) * .4; y = q; y[0] = a; y[n - 1] = b; }
+    if (!nodes[e.a].city) nodes[e.a].fix = nodes[e.a].y = a; if (!nodes[e.b].city) nodes[e.b].fix = nodes[e.b].y = b; p.forEach((q, i) => q[1] = y[i]);
+  }
+  { const e = BRIDGE; BR.yb = nodes[nB1].y; BR.ya = nodes[nB2].y; for (const p of e.pts) p[1] = bridgeY(p[0]); }
+  const best = new Float32Array(N * N).fill(99), by = new Float32Array(N * N);
+  for (const e of RURAL) for (let k = 0; k < e.pts.length - 1; k++) {
+    const p = e.pts[k], q = e.pts[k + 1], R = 26, i0 = Math.floor((Math.min(p[0], q[0]) - R + HALF) / CELL), i1 = Math.ceil((Math.max(p[0], q[0]) + R + HALF) / CELL), j0 = Math.floor((Math.min(p[2], q[2]) - R + HALF) / CELL), j1 = Math.ceil((Math.max(p[2], q[2]) + R + HALF) / CELL), L = (q[0] - p[0]) ** 2 + (q[2] - p[2]) ** 2;
+    for (let j = Math.max(0, j0); j <= Math.min(N - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(N - 1, i1); i++) {
+      const x = i * CELL - HALF, z = j * CELL - HALF, t = clamp(((x - p[0]) * (q[0] - p[0]) + (z - p[2]) * (q[2] - p[2])) / L), d = Math.hypot(x - lerp(p[0], q[0], t), z - lerp(p[2], q[2], t)) - e.hw, id = j * N + i;
+      if (d < best[id]) { best[id] = d; by[id] = lerp(p[1], q[1], t); }
+    }
+  }
+  for (let i = 0; i < N * N; i++) { roadMask[i] = Math.max(0, best[i]); if (best[i] < 21 && !inCity((i % N) * CELL - HALF, Math.floor(i / N) * CELL - HALF, -2)) H[i] = lerp(by[i], H[i], smooth(3.5, 21, best[i])); }
+  for (const e of RURAL) for (const p of e.pts) if (!inCity(p[0], p[2])) p[1] = terrainH(p[0], p[2]);
+  for (let i = Math.floor((BR.x0 + HALF) / CELL); i <= Math.ceil((BR.x1 + HALF) / CELL); i++) for (let j = Math.floor((BR.z - 5 + HALF) / CELL); j <= Math.ceil((BR.z + 5 + HALF) / CELL); j++) roadMask[j * N + i] = 0;
+  for (const f of FARMS) f.y = terrainH(f.x, f.z);
+  for (const e of edges) { e.cum = [0]; for (let i = 1; i < e.pts.length; i++) e.cum.push(e.cum[i - 1] + dist2(e.pts[i][0], e.pts[i][2], e.pts[i - 1][0], e.pts[i - 1][2])); e.len = e.cum[e.cum.length - 1]; }
+  makeLanes();
+}
+export const roadDist = (x, z) => { const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL); return i < 0 || j < 0 || i >= N || j >= N ? 99 : roadMask[j * N + i]; };
+// ---- begehbare Flaechen ueber dem Gelaende (Stege, Bordstein)
+export const decks = []; export const addDeck = (x0, z0, x1, z1, y) => decks.push({ x0, z0, x1, z1, y });
+export function cityBlock(x, z) { // Block-Rechteck inkl. Gehweg oder null
+  const { XS, ZS } = x < -800 ? TOWNS[1] : TOWNS[0];
+  for (let i = 0; i < XS.length - 1; i++) if (x > XS[i] + RW && x < XS[i + 1] - RW) for (let j = 0; j < ZS.length - 1; j++) if (z > ZS[j] + RW && z < ZS[j + 1] - RW) return { i, j }; return null;
+}
+export function groundH(x, z, y = 1e9) {
+  for (const d of decks) if (x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 && y > d.y - 1.2) return d.y;
+  if (onBridge(x, z)) { const b = bridgeY(x); if (y > b - 1.6) return b + .02; }
+  { const t = townAt(x, z); if (t) return CITY_Y + (cityBlock(x, z) || z > t.z1 - 8 || z < t.z0 + 8 || x < t.x0 + 8 || x > t.x1 - 8 ? .14 : 0); }
+  if (z >= 424 && z <= QUAY.z && x > -385 && x < QUAY.x1) return CITY_Y + .14;
+  return terrainH(x, z);
+}
+// ---- Fahrspuren (Rechtsverkehr)
+export const lanes = [];
+function makeLanes() {
+  for (const e of edges) for (const dir of [1, -1]) {
+    let P = dir > 0 ? e.pts : e.pts.slice().reverse(); const from = dir > 0 ? e.a : e.b, to = dir > 0 ? e.b : e.a, off = e.city ? 2 : e.hw * .5, o = [], trimA = nodes[from].city ? 10.5 : 5, trimB = nodes[to].city ? 11.5 : 5; let s = 0;
+    for (let i = 0; i < P.length; i++) {
+      const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = dist2(a[0], a[2], b[0], b[2]) || 1, fx = (b[0] - a[0]) / l, fz = (b[2] - a[2]) / l; if (i) s += dist2(P[i][0], P[i][2], P[i - 1][0], P[i - 1][2]);
+      if (s >= trimA && s <= e.len - trimB) o.push([P[i][0] - fz * off, P[i][1], P[i][2] + fx * off]);
+    }
+    if (e.city) { const f = P[0], g = P[P.length - 1], fx = (g[0] - f[0]) / e.len, fz = (g[2] - f[2]) / e.len; o.unshift([f[0] + fx * trimA - fz * off, CITY_Y, f[2] + fz * trimA + fx * off]); o.push([g[0] - fx * trimB - fz * off, CITY_Y, g[2] - fz * trimB + fx * off]); }
+    const l = { id: lanes.length, e, from, to, pts: o, cum: [0], next: [], ns: Math.abs(o[o.length - 1][2] - o[0][2]) > Math.abs(o[o.length - 1][0] - o[0][0]), speed: e.city ? 11.5 : 16 }; for (let i = 1; i < o.length; i++) l.cum.push(l.cum[i - 1] + dist2(o[i][0], o[i][2], o[i - 1][0], o[i - 1][2])); l.len = l.cum[l.cum.length - 1]; lanes.push(l);
+  }
+  for (const l of lanes) { l.next = lanes.filter(m => m.from === l.to && m.e !== l.e); if (!l.next.length) l.next = lanes.filter(m => m.from === l.to); }
+}
+export function laneAt(l, s, out) { const c = l.cum; let i = Math.min(l.hint | 0, c.length - 2); while (i < c.length - 2 && c[i + 1] < s) i++; while (i > 0 && c[i] > s) i--; const t = clamp((s - c[i]) / (c[i + 1] - c[i] || 1)), a = l.pts[i], b = l.pts[i + 1]; out.x = lerp(a[0], b[0], t); out.y = lerp(a[1], b[1], t); out.z = lerp(a[2], b[2], t); out.yaw = Math.atan2(b[0] - a[0], b[2] - a[2]); return out; }
+// Ampel: 0 rot 1 gelb 2 gruen
+export const signal = { t: 0 }; export function lightState(nd, ns) { const T = 26, t = (signal.t + (nd * 7.3) % 5) % T, k = ns ? t : (t + T / 2) % T; return k < 10 ? 2 : k < 11.6 ? 1 : 0; }
+// ---- Navigation
+export function nearestEdge(x, z, onlyRural) { let bd = 1e9, r = null; for (const e of edges) { if (onlyRural && e.city) continue; for (let i = 0; i < e.pts.length - 1; i++) { const p = e.pts[i], q = e.pts[i + 1], L = (q[0] - p[0]) ** 2 + (q[2] - p[2]) ** 2 || 1, t = clamp(((x - p[0]) * (q[0] - p[0]) + (z - p[2]) * (q[2] - p[2])) / L), d = dist2(x, z, lerp(p[0], q[0], t), lerp(p[2], q[2], t)); if (d < bd) { bd = d; r = { e, i, t, d, x: lerp(p[0], q[0], t), z: lerp(p[2], q[2], t), y: lerp(p[1], q[1], t), s: e.cum[i] + t * (e.cum[i + 1] - e.cum[i]) }; } } } return r; }
+const GAPS = [-333, -274, -125, 45], onQuay = (x, z) => z > 419 && z < 472 && x < 66 && x > -400, gap = (x, o) => GAPS.reduce((b, g) => Math.abs(g - x) + Math.abs(g - o) * .4 < Math.abs(b - x) + Math.abs(b - o) * .4 ? g : b);
+export function route(x0, z0, x1, z1) { // Kai: durch die Luecken zwischen den Hallen
+  const a = onQuay(x0, z0), b = onQuay(x1, z1); if (a && b) return [[x0, z0], [x0 + Math.sign(x1 - x0) * 8, 451], [x1, 451], [x1, z1]]; const ga = a && gap(x0, x1), gb = b && gap(x1, x0); const r = route0(a ? ga : x0, a ? 412 : z0, b ? gb : x1, b ? 412 : z1) || []; return [...(a ? [[x0, z0], [ga, 449], [ga, 430]] : []), ...r, ...(b ? [[gb, 430], [gb, 449], [x1, z1]] : [])];
+}
+function route0(x0, z0, x1, z1) { // Dijkstra auf Knoten; liefert Punktliste
+  const A = nearestEdge(x0, z0), B = nearestEdge(x1, z1), out = [[A.x, A.z]]; const seg = (e, s0, s1) => { const o = []; if (s0 <= s1) { for (let i = 0; i < e.pts.length; i++) if (e.cum[i] > s0 && e.cum[i] < s1) o.push([e.pts[i][0], e.pts[i][2]]); } else for (let i = e.pts.length - 1; i >= 0; i--) if (e.cum[i] < s0 && e.cum[i] > s1) o.push([e.pts[i][0], e.pts[i][2]]); return o; };
+  if (A.e === B.e) { out.push(...seg(A.e, A.s, B.s), [B.x, B.z], [x1, z1]); return out; }
+  const D = new Float64Array(nodes.length).fill(1e9), prev = [], done = []; D[A.e.a] = A.s; D[A.e.b] = A.e.len - A.s;
+  for (;;) { let u = -1; for (let i = 0; i < nodes.length; i++) if (!done[i] && D[i] < 1e9 && (u < 0 || D[i] < D[u])) u = i; if (u < 0) break; done[u] = 1; for (const e of nodes[u].e) { const v = e.a === u ? e.b : e.a; if (D[u] + e.len < D[v]) { D[v] = D[u] + e.len; prev[v] = { u, e }; } } }
+  const viaA = D[B.e.a] + B.s < D[B.e.b] + B.e.len - B.s; let v = viaA ? B.e.a : B.e.b; const tail = [...seg(B.e, viaA ? 0 : B.e.len, B.s), [B.x, B.z], [x1, z1]]; const chain = []; let first = v;
+  while (prev[v]) { chain.unshift(prev[v]); v = prev[v].u; first = v; } out.push(...seg(A.e, A.s, first === A.e.a ? 0 : A.e.len));
+  let cur = first; out.push([nodes[cur].x, nodes[cur].z]); for (const c of chain) { const f = c.e.a === cur; out.push(...seg(c.e, f ? 0 : c.e.len, f ? c.e.len : 0)); cur = f ? c.e.b : c.e.a; out.push([nodes[cur].x, nodes[cur].z]); } out.push(...tail); return out;
+}
+// ---- Hindernisse im Raster
+const GC = 16, grid = new Map(); const gk = (i, j) => i * 4096 + j; export const boxes = [];
+export function addBox(x0, z0, x1, z1, y0, y1, o = {}) { const b = { x0, z0, x1, z1, y0, y1, ...o }; boxes.push(b); for (let i = Math.floor(x0 / GC); i <= Math.floor(x1 / GC); i++) for (let j = Math.floor(z0 / GC); j <= Math.floor(z1 / GC); j++) { const k = gk(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(b); } return b; }
+export const addPost = (x, z, r, y, h, o) => addBox(x - r, z - r, x + r, z + r, y, y + h, { c: 1, x, z, r, ...o });
+export function near(x, z, r, out) { out.length = 0; for (let i = Math.floor((x - r) / GC); i <= Math.floor((x + r) / GC); i++) for (let j = Math.floor((z - r) / GC); j <= Math.floor((z + r) / GC); j++) { const g = grid.get(gk(i, j)); if (g) for (const b of g) if (!b.off && !out.includes(b)) out.push(b); } return out; }
+const tmp = [];
+/** schiebt Kreis aus Hindernissen; liefert Normale des staerksten Kontakts oder null */
+export function pushOut(p, r, y0, y1, res) {
+  near(p.x, p.z, r, tmp); let hit = null;
+  for (const b of tmp) { if (y1 < b.y0 || y0 > b.y1 - .25) continue; let nx, nz, d;
+    if (b.c) { nx = p.x - b.x; nz = p.z - b.z; const l = Math.hypot(nx, nz) || .001; d = r + b.r - l; if (d <= 0) continue; nx /= l; nz /= l; }
+    else { const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1); nx = p.x - cx; nz = p.z - cz; const l = Math.hypot(nx, nz); if (l > 0) { d = r - l; if (d <= 0) continue; nx /= l; nz /= l; } else { const e = [p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z], m = Math.min(...e), k = e.indexOf(m); d = m + r; nx = k === 0 ? -1 : k === 1 ? 1 : 0; nz = k === 2 ? -1 : k === 3 ? 1 : 0; } }
+    p.x += nx * d; p.z += nz * d; if (!hit || d > hit.d) hit = { nx, nz, d, b };
+  } return hit;
+}
+/** Strahl gegen Kaesten; liefert Entfernung (max wenn frei) */
+export function ray(ox, oy, oz, dx, dy, dz, max) {
+  let t = max; const seen = new Set(), n = Math.ceil(max / 8);
+  for (let k = 0; k <= n; k++) { const s = Math.min(max, k * 8), g = grid.get(gk(Math.floor((ox + dx * s) / GC), Math.floor((oz + dz * s) / GC))); if (!g) continue;
+    for (const b of g) { if (b.off || b.thin || seen.has(b)) continue; seen.add(b); let a = 0, c = t; const ax = (o, d, l, h) => { if (Math.abs(d) < 1e-6) { if (o < l || o > h) c = -1; } else { let p = (l - o) / d, q = (h - o) / d; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); c = Math.min(c, q); } }; ax(ox, dx, b.x0, b.x1); ax(oy, dy, b.y0, b.y1); ax(oz, dz, b.z0, b.z1); if (a <= c && a > 0 && a < t) t = a; } }
+  for (let s = 2; s < t; s += 2) if (oy + dy * s < terrainH(ox + dx * s, oz + dz * s)) return Math.max(.1, s - 1.5);
+  return t;
+}
