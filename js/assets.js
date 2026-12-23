@@ -24,6 +24,14 @@ function decode(m, name) {
   const ib = b64(m.ib); g.setIndex(new THREE.BufferAttribute(m.v < 65536 ? new Uint16Array(ib.buffer) : new Uint32Array(ib.buffer), 1));
   g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
+/** Felsblock: Kugelnetz, von Bruchflaechen beschnitten, Kanten verwittert; Struktur kommt aus dem Fels-Foto */
+function boulder(bb) {
+  const s = new THREE.IcosahedronGeometry(1, 7), P = s.attributes.position, key = new Map(), v = [], ix = []; for (let i = 0; i < P.count; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(q => Math.round(q * 1e4)).join(); let j = key.get(k); if (j === undefined) { key.set(k, j = v.length); v.push([P.getX(i), P.getY(i), P.getZ(i)]); } ix.push(j); }
+  const pl = [[.2, 1, .1, .62], [.9, .3, .2, .82], [-.8, .4, .5, .8], [.1, .35, 1, .86], [-.2, .3, -1, .78], [.7, .7, -.6, .84], [-.6, .8, -.3, .74], [.5, -.1, .85, .9], [-1, -.1, -.2, .88], [.6, .75, .5, .8]].map(q => { const l = Math.hypot(q[0], q[1], q[2]); return [q[0] / l, q[1] / l, q[2] / l, q[3]]; }), sn = Math.sin, pos = new Float32Array(v.length * 3), lo = [9, 9, 9], hi = [-9, -9, -9];
+  v.forEach(([x, y, z], i) => { let q = 0; for (const p of pl) { const d = x * p[0] + y * p[1] + z * p[2]; if (d > .05) q += (d / p[3]) ** 14; } let r = Math.min(1.15, q ** (-1 / 14)); r *= 1 + .05 * sn(x * 5 + 1.3) * sn(y * 6 + z * 4) + .032 * sn(x * 13 + y * 9) * sn(z * 14 + 2) + .018 * sn(x * 27 + z * 19) * sn(y * 25 + 1); [x * r, y * r, z * r].forEach((c, k) => { pos[i * 3 + k] = c; lo[k] = Math.min(lo[k], c); hi[k] = Math.max(hi[k], c); }); });
+  const A0 = [bb.min.x, bb.min.y - .15, bb.min.z], B0 = [bb.max.x, bb.max.y, bb.max.z]; for (let i = 0; i < pos.length; i++) { const k = i % 3; pos[i] = A0[k] + (pos[i] - lo[k]) / (hi[k] - lo[k]) * (B0[k] - A0[k]); }
+  const g = new THREE.BufferGeometry(), n = v.length; g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(n * 4).fill(255), 4, true)); const m = new Uint8Array(n * 4); for (let i = 0; i < n; i++) m.set([247, 0, 0, 255], i * 4); g.setAttribute('aMat', new THREE.BufferAttribute(m, 4, false)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+}
 const loadImg = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + url)); i.src = url; });
 
 // Kachelbogen -> Texture-Array (wiederholt sich sauber, ohne Naehte)
@@ -39,15 +47,24 @@ async function arrayTex(url, layers, size, srgb, aniso) {
   t.onUpdate = () => { t.image.data = null; t.onUpdate = null; };   // Kopie im Hauptspeicher freigeben
   t.needsUpdate = true; c.width = 1; return t;
 }
-export async function loadAssets(renderer, small, progress) {
-  let done = 0; const total = 9, tick = l => progress((done += 1) / total, l), an = Math.min(small ? 4 : 8, renderer.capabilities.getMaxAnisotropy()), size = small ? 256 : 512;
+// Himmelsfotos je Tageszeit als Ebenen
+export const SKIES = ['night', 'dawn', 'day', 'late', 'sunset', 'dusk'];
+async function skyTex(w) {
+  const h = w >> 2, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }), data = new Uint8Array(w * h * 4 * SKIES.length), im = await Promise.all(SKIES.map(n => loadImg(`assets/sky/sky_${n}.webp`)));
+  im.forEach((q, i) => { x.drawImage(q, 0, 0, w, h); data.set(x.getImageData(0, 0, w, h).data, i * w * h * 4); });
+  const t = new THREE.DataArrayTexture(data, w, h, SKIES.length); t.format = THREE.RGBAFormat; t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; t.needsUpdate = true; c.width = 1; return t;
+}
+export async function loadAssets(renderer, small, skyW, progress) {
+  let done = 0; const total = 11, tick = l => progress((done += 1) / total, l), an = Math.min(small ? 4 : 8, renderer.capabilities.getMaxAnisotropy()), size = small ? 256 : 512;
   const jobs = [
     loadPeople(small, k => progress((done += k * 3) / total, 'Figuren'), renderer, an),
-    fetch('assets/models.json').then(r => { if (!r.ok) throw new Error('Modelle fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); A.meta[k] = j[k]; j[k].vb = j[k].ib = null; } tick('Autos und Figuren'); }),
+    fetch('assets/models.json').then(r => { if (!r.ok) throw new Error('Modelle fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); A.meta[k] = j[k]; j[k].vb = j[k].ib = null; } A.geo.rock = boulder(A.geo.rock.boundingBox); A.meta.sport.seat = [0, .24, .14]; for (const k of ['sport', 'sport_lo']) { const p = A.geo[k].attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < .18 && Math.abs(p.getZ(i)) > 1.85 && Math.abs(Math.abs(p.getX(i)) - .85) < .012) { p.setZ(i, Math.sign(p.getZ(i)) * 1.68); p.setY(i, p.getY(i) + .07); } } tick('Autos und Figuren'); }),
     arrayTex('assets/facade_a.webp', 24, size, true, an).then(t => { A.tex.facA = t; tick('Fassaden'); }),
     arrayTex('assets/facade_b.webp', 24, size, false, an).then(t => { A.tex.facB = t; tick('Fassaden'); }),
     arrayTex('assets/ground_a.webp', 10, size, true, an).then(t => { A.tex.gndA = t; tick('Straßen'); }),
     arrayTex('assets/ground_b.webp', 10, size, false, an).then(t => { A.tex.gndB = t; tick('Straßen'); }),
+    skyTex(skyW).then(t => { A.tex.sky = t; tick('Himmel'); }),
+    loadImg('assets/sky/waves.webp').then(i => { const t = new THREE.Texture(i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; t.needsUpdate = true; A.tex.wave = t; tick('Meer'); }),
     loadImg('assets/leaves.webp').then(i => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; t.needsUpdate = true; A.tex.leaf = t; tick('Bäume'); })];
   await Promise.all(jobs);
 }

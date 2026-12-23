@@ -3,6 +3,9 @@ import { clamp, lerp, wrap, dist2 } from './util.js';
 import * as M from './world_map.js';
 import { Car, SPEC } from './vehicles.js';
 import { Human, look, who } from './humans.js';
+import { rtcRoom } from './rtc.js';
+import { ARMS } from './arms.js';
+import { warp } from './sky.js';
 // Mehrspieler: alle, die die Seite offen haben, sind auf derselben Insel.
 // Jeder sendet nur seinen eigenen Zustand. Verkehr und Passanten einer Gegend rechnet genau ein Spieler, die anderen zeigen sie an.
 export const AVS = ['juno', 'falk', 'mara', 'bartos', 'tilo', 'viktor', 'm1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4', 'dock', 'thug', 'watch'];
@@ -22,11 +25,13 @@ export class Net {
   get others() { return this.list.filter(p => p.live); }
   get count() { return 1 + this.others.length; }
   async start() {
-    this.state = 'sucht'; for (let i = 0; i < 40 && !window.claude?.use; i++) await new Promise(r => setTimeout(r, 250)); if (!window.claude?.use) { this.state = 'aus'; return; }
-    const room = this.room = await window.claude.use('room'); if (!room) { this.state = 'aus'; return; } const dead = () => { this.state = 'aus'; this.on = false; this.drop(); };
+    this.state = 'sucht'; for (let i = 0; i < (/claude/.test(location.hostname) ? 40 : 3) && !window.claude?.use; i++) await new Promise(r => setTimeout(r, 250)); this.web = !window.claude?.use; if (this.web) { this.state = 'bereit'; await new Promise(r => { this.go = r; }); if (!this.link) { this.state = 'aus'; return; } this.state = 'sucht'; }
+    const room = this.room = this.web ? await rtcRoom() : await window.claude.use('room'); if (!room) { this.state = 'aus'; return; } const dead = () => { this.state = 'aus'; this.on = false; this.drop(); };
     room.onPeers(c => this.peers(c), dead); room.onConnection(ok => { this.on = ok; if (ok) this.state = 'an'; else { clearTimeout(this.ct); this.ct = setTimeout(() => { if (!this.on && this.state !== 'aus') this.state = 'sucht'; }, 2500); } }, dead);
     setInterval(() => this.send(), 85); addEventListener('visibilitychange', () => this.send(true)); this.send(true);
   }
+  /** Auf der Website wird erst beim Spielstart verbunden, und nur wenn es in den Einstellungen an ist */
+  join() { this.link = this.W.online !== false; if (this.go) { this.go(); this.go = null; } }
   drop() { for (const p of [...this.list]) this.bye(p); this.list = []; this.map.clear(); this.release(); }
   // ---- Senden
   send(force) {
@@ -41,7 +46,7 @@ export class Net {
   world(mis) {
     const W = this.W, P = W.player; if (mis || !this.others.length) return null; const lead = this.host === this.me, C = [], N = [];
     for (const c of W.cars.list) { if (c.net || c === P.car || c.boat || c.keep || c.gone || !(c.mode === 'loose' || c.cop || (lead && c.mode === 'rail'))) continue; const d = dist2(c.x, c.z, P.x, P.z); if (d < 210) C.push([d, c]); } C.sort((a, b) => a[0] - b[0]);
-    if (lead) for (const o of W.act.peds) if (!o.net) N.push([dist2(o.h.x, o.h.z, P.x, P.z), o]); for (const u of W.act.cops) for (const n of u.men) N.push([0, n]); N.sort((a, b) => a[0] - b[0]);
+    if (lead) for (const o of W.act.peds) if (!o.net && !o.amb) N.push([dist2(o.h.x, o.h.z, P.x, P.z), o]); for (const u of W.act.cops) for (const n of u.men) N.push([0, n]); N.sort((a, b) => a[0] - b[0]);
     return { c: C.slice(0, 20).map(([, c]) => [c.nid ||= ++this.cid, KIND.indexOf(c.kind), r1(c.x), r1(c.y), r1(c.z), r2(c.yaw), r1(c.speed), (c.lights ? 1 : 0) | (c.brk ? 2 : 0) | (c.siren ? 4 : 0) | (c.boom ? 8 : 0), pack(c.col), c.driver ? AVS.indexOf(who(c.driver.type, c.driver.col)) : -1, Math.round(c.hp)]), p: N.slice(0, 20).map(([, o]) => [o.nid ||= ++this.cid, AVS.indexOf(o.h.av), r1(o.h.x), r1(o.h.y), r1(o.h.z), r2(o.h.yaw), r1(o.h.speed), Math.max(0, ANIM.indexOf(o.h.anim))]) };
   }
   // ---- Empfangen. Alles von anderen ist ungeprueft: nur Zahlen in festen Grenzen uebernehmen
@@ -54,14 +59,14 @@ export class Net {
   read(o, q, now) {
     const t = num(q.t, 0, 1e12, -1); if (t < 0) return; const f = num(q.f, 0, 63) | 0, off = t - now; if (o.off === null || Math.abs(off - o.off) > 1500) { o.off = off; o.buf = []; } else o.off = off > o.off ? off : o.off + (off - o.off) * .01;
     o.name = cleanName(q.n) || 'Gast'; o.f = f; o.title = !!(f & 32); o.away = !!(f & 4); o.mis = !!(f & 1); o.last = now; o.host = typeof q.h === 'string' ? q.h : null; o.ride = typeof q.r === 'string' ? q.r : null; if (o.title || o.away || !Array.isArray(q.s)) { this.hide(o); return; }
-    const s = q.s, S = { t, x: num(s[1], -1600, 1600), y: num(s[2], -20, 400), z: num(s[3], -1600, 1600), yaw: num(s[4], -7, 7), sp: num(s[5], 0, 12), an: ANIM[num(s[6], 0, ANIM.length - 1) | 0], aim: s[7] ? 1 : 0, ap: num(s[8], -1, 1), wp: s[9] ? 1 : 0, hp: num(s[10], 0, 100), tilt: num(s[11], -2, 2), roll: num(s[12], -2, 2) }; o.av = AVS[num(s[0], 0, AVS.length - 1) | 0]; o.hp = S.hp;
+    const s = q.s, S = { t, x: num(s[1], -1600, 1600), y: num(s[2], -20, 400), z: num(s[3], -1600, 1600), yaw: num(s[4], -7, 7), sp: num(s[5], 0, 12), an: ANIM[num(s[6], 0, ANIM.length - 1) | 0], aim: s[7] ? 1 : 0, ap: num(s[8], -1, 1), wp: num(s[9], 0, ARMS.length - 1) | 0, hp: num(s[10], 0, 100), tilt: num(s[11], -2, 2), roll: num(s[12], -2, 2) }; o.av = AVS[num(s[0], 0, AVS.length - 1) | 0]; o.hp = S.hp;
     if (Array.isArray(q.c)) { const c = q.c; S.c = { k: KIND[num(c[0], 0, KIND.length - 1) | 0], x: num(c[1], -1600, 1600), y: num(c[2], -20, 400), z: num(c[3], -1600, 1600), yaw: num(c[4], -7, 7), p: num(c[5], -1.5, 1.5), r: num(c[6], -1.5, 1.5), st: num(c[7], -1, 1), v: num(c[8], -30, 80), f: num(c[9], 0, 15) | 0, col: num(c[10], 0, 0xffffff), hp: num(c[11], 0, 100) }; }
     if (q.w && typeof q.w === 'object') { S.C = new Map(); for (const c of arr(q.w.c, 24)) if (Array.isArray(c)) S.C.set(num(c[0], 0, 1e9) | 0, { k: KIND[num(c[1], 0, KIND.length - 1) | 0], x: num(c[2], -1600, 1600), y: num(c[3], -20, 400), z: num(c[4], -1600, 1600), yaw: num(c[5], -7, 7), v: num(c[6], -30, 80), f: num(c[7], 0, 15) | 0, col: num(c[8], 0, 0xffffff), dr: num(c[9], -1, AVS.length - 1, -1) | 0, hp: num(c[10], 0, 100) }); S.P = new Map(); for (const c of arr(q.w.p, 24)) if (Array.isArray(c)) S.P.set(num(c[0], 0, 1e9) | 0, { av: AVS[num(c[1], 0, AVS.length - 1) | 0], x: num(c[2], -1600, 1600), y: num(c[3], -20, 400), z: num(c[4], -1600, 1600), yaw: num(c[5], -7, 7), sp: num(c[6], 0, 12), an: ANIM[num(c[7], 0, ANIM.length - 1) | 0] }); }
     const L = o.buf[o.buf.length - 1]; if (!L || t > L.t) { o.buf.push(S); if (o.buf.length > 24) o.buf.shift(); }
     if (!o.live) { o.live = true; if (!o.hi && !this.W.title) this.W.hud.toast(`${o.name} ist auf der Insel`); o.hi = 1; }
     // einmalige Ereignisse ueber Zaehler
     const first = o.x === undefined, ev = (k, v, g) => { if (o[k] !== v) { o[k] = v; if (!first) g(); } }; const W = this.W, near = !W.title && !W.mis.cine && dist2(S.x, S.z, W.player.x, W.player.z) < 170;
-    const x = arr(q.x, 7); ev('x', num(x[0], 0, 1e9), () => { if (!near) return; const a = x.map(v => num(v, -1700, 1700)), yaw = Math.atan2(a[4] - a[1], a[6] - a[3]); W.act.shoot({ x: a[1], y: a[2], z: a[3], yaw }, a[4], a[5], a[6], { net: o, car: o.car }); });
+    const x = arr(q.x, 8); ev('x', num(x[0], 0, 1e9), () => { if (!near) return; const a = x.map(v => num(v, -1700, 1700)), yaw = Math.atan2(a[4] - a[1], a[6] - a[3]); W.act.shoot({ x: a[1], y: a[2], z: a[3], yaw }, a[4], a[5], a[6], { net: o, car: o.car }, ARMS[a[7] | 0]?.v ? ARMS[a[7] | 0] : null); });
     ev('u', num(q.u, 0, 1e9), () => { if (near && o.h) { o.h.punch(); W.audio.swing(); } }); const sy = arr(q.q, 2); ev('q', num(sy[0], 0, 1e9), () => { o.say = PHRASES[num(sy[1], 0, PHRASES.length - 1) | 0]; o.sayT = now + 5000; if (!W.title) W.hud.toast(`${o.name}: ${o.say}`, 4); });
     for (const d of arr(q.d, 6)) { if (!Array.isArray(d) || typeof d[0] !== 'number') continue; const old = d[0] <= (o.dc ?? (first ? 1e9 : 0)); if (old) continue; o.dc = d[0]; if (d[1] === this.me) this.struck(o, num(d[2], 0, 30), num(d[3], -12, 12), num(d[4], -12, 12)); } if (first) o.dc = Math.max(0, ...arr(q.d, 6).map(d => num(d?.[0], 0, 1e9)));
     for (const k of arr(q.k, 10)) if (typeof k === 'string' && k.length < 60) this.taken(k, o);
@@ -114,7 +119,7 @@ export class Net {
   /** beim Auseinandergehen fahren die gezeigten Autos als eigener Verkehr weiter */
   release(keep = true) { const W = this.W; for (const [, c] of this.wc) { if (keep && c.driver && !c.gone && !W.mis?.cur) { c.net = null; c.nid = 0; c.mode = 'loose'; c.lt = 2.5; } else if (!c.gone) W.cars.remove(c); } this.wc.clear(); for (const [, q] of this.wp) { if (keep && !W.mis?.cur) { q.net = null; q.nid = 0; if (q.st === 'net') { q.st = 'stand'; q.h.anim = 'idle'; q.h.speed = 0; } } else { W.humans.remove(q.h); const i = W.act.peds.indexOf(q); if (i >= 0) W.act.peds.splice(i, 1); } } this.wp.clear(); }
   /** gleiche Tageszeit und Ampelphase fuer alle, aus der Weltzeit berechnet */
-  clock(dt) { const W = this.W, s = W.e.sky; if (!this.others.length || W.mis.cur) { return; } const S = Date.now() / 1000; M.signal.t = S % 86400; const t = (S / 60) % 24; let d = t - s.t; if (d > 12) d -= 24; if (d < -12) d += 24; const step = Math.abs(d) < .02 ? d : clamp(d, -1.6 * dt - Math.abs(d) * dt * .5, 1.6 * dt + Math.abs(d) * dt * .5); s.t = (s.t + step + 24) % 24; }
+  clock(dt) { const W = this.W, s = W.e.sky; if (!this.others.length || W.mis.cur) { return; } const S = Date.now() / 1000; M.signal.t = S % 86400; const t = warp(S / 60); let d = t - s.t; if (d > 12) d -= 24; if (d < -12) d += 24; const step = Math.abs(d) < .02 ? d : clamp(d, -1.6 * dt - Math.abs(d) * dt * .5, 1.6 * dt + Math.abs(d) * dt * .5); s.t = (s.t + step + 24) % 24; }
   // ---- Namensschilder
   drawTags(now) {
     const W = this.W, box = this.box ||= document.getElementById('tags'); if (!box) return; const v = this.v ||= W.cam.position.clone(); let n = 0; if (!W.title && !W.mis.cine) for (const o of this.others) { const h = o.h; if (!h || !h.show || o.d > 160) continue; v.set(h.x, h.y + (o.car || o.ride ? 1.35 : 2.12), h.z).project(W.cam); if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) continue; let t = this.tags[n]; if (!t) { const e = document.createElement('div'); e.innerHTML = '<q></q><b></b><i><s></s></i>'; box.append(e); t = this.tags[n] = { e, q: e.children[0], b: e.children[1], s: e.children[2].firstChild }; } n++; const say = o.sayT > now ? o.say : '', key = o.name + '|' + say + '|' + (o.hp | 0) + (o.mis ? 'm' : ''); if (t.key !== key) { t.key = key; t.b.textContent = o.name + (o.mis ? ' · Mission' : ''); t.q.textContent = say; t.q.hidden = !say; t.s.style.width = o.hp + '%'; t.b.style.color = o.col; } t.e.style.display = ''; t.e.style.opacity = clamp(1.4 - o.d / 130); t.e.style.transform = `translate(${((v.x + 1) * innerWidth / 2).toFixed(1)}px,${((1 - v.y) * innerHeight / 2).toFixed(1)}px) translate(-50%,-100%) scale(${clamp(1.05 - o.d / 220, .62, 1)})`; }

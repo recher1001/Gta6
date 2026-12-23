@@ -8,14 +8,22 @@ Die Adresse funktioniert, sobald GitHub Pages eingeschaltet ist: *Settings → P
 
 Am besten quer halten. Auf dem iPad in Safari über *Teilen → Zum Home-Bildschirm* läuft das Spiel im Vollbild.
 
+- drei Inseln mit Altstadt, Hochhausviertel, Hafen, Stränden, Vulkan, Festung und Flugplatz
+- Prolog, neun Hauptmissionen mit gesprochenen Dialogen, 19 Nebenquests, Rennen
+- Autos, Boote, Gleitschirm und Flugzeug
+- Mehrspieler: alle auf derselben Seite spielen auf derselben Insel, höchstens 16 je Welt. `?welt=name` an der Adresse öffnet eine eigene Welt für Freunde.
+
+**Hinweis zum Mehrspieler:** Die Spieler sind direkt miteinander verbunden (WebRTC). Dabei können Mitspieler die IP-Adresse der anderen sehen.
+
 Schauplatz, Figuren und Geschichte sind für dieses Spiel erfunden. Das Spiel gehört nicht zu Grand Theft Auto und nutzt nichts daraus.
 
 ## Fremde Bestandteile
 
 - Personen und Bewegungen: Microsoft Rocketbox Avatar Library, MIT
 - Sportwagen: „Car Concept“ von Eric Chadwick, Darmstadt Graphics Group, CC BY 4.0, verändert (glTF Sample Assets)
-- Fotos für Oberflächen und Himmel: Poly Haven, CC0
-- Three.js, MIT; Schriften Archivo und Barlow Condensed, SIL Open Font License 1.1
+- Fotos für Oberflächen, Himmel und Blätter: Poly Haven, CC0
+- Stimmen und zwei Musikstücke: für dieses Spiel mit KI erzeugt (vidIQ)
+- Three.js und PeerJS, MIT; Schriften Archivo und Barlow Condensed, SIL Open Font License 1.1
 
 Die vollständigen Hinweise stehen im Spiel unter „Mitwirkende“ (`js/credits.js`).
 

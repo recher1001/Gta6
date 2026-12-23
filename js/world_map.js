@@ -46,11 +46,19 @@ const RURAL = [
   const s2 = sp(-Math.PI - .35, -Math.PI * 2 - .1, 208, 92, 11); RURAL.push(edge(nPass, nTop, spline([[24, -500], ...s2, [nodes[nTop].x, nodes[nTop].z]]), { hw: 4, name: 'Kraterstraße' }));
   RURAL.push(edge(nPass, nNorth, spline([[24, -500], [48, -545], [20, -590], [0, -640]]), { hw: 4, name: 'Nordpass' }));
 }
+// Isla Sombra: Damm nach Brisa Nova, Ringstrasse, Festungsweg, zweiter Damm zur Hauptinsel
+const sS = node(-1170, -330), sW = node(-1368, -540), sN = node(-1180, -694), sE = node(-905, -540), sF = node(-1166, -588);
+RURAL.push(edge(cityNode2(2, 0), sS, spline([[-1170, 60], [-1170, 20], [-1178, -70], [-1192, -170], [-1172, -260], [-1170, -330]]), { name: 'Sombradamm' }),
+  edge(sS, sW, spline([[-1170, -330], [-1250, -352], [-1325, -420], [-1368, -540]]), { name: 'Mangrovenweg' }), edge(sW, sN, spline([[-1368, -540], [-1350, -620], [-1280, -676], [-1180, -694]]), { name: 'Dschungelring' }),
+  edge(sN, sE, spline([[-1180, -694], [-1070, -690], [-960, -636], [-905, -540]]), { name: 'Dschungelring' }), edge(sE, sS, spline([[-905, -540], [-930, -440], [-1000, -370], [-1090, -340], [-1170, -330]]), { name: 'Calle Sombra' }),
+  edge(sW, sF, spline([[-1368, -540], [-1318, -560], [-1258, -540], [-1218, -556], [-1212, -600], [-1190, -612], [-1166, -588]]), { hw: 3.6, name: 'Festungsweg' }), edge(sE, nWest, spline([[-905, -540], [-830, -486], [-750, -350], [-668, -200], [-606, -90]]), { name: 'Straße übers Meer' }));
+export const STRIP = { x0: -1290, x1: -1010, z: -456, hw: 13, y: 5.4 };
 const BRIDGE = edge(nB1, nB2, spline([[-640, 200], [-740, 200], [-840, 200], [-935, 200]]), { name: 'Meerbrücke' }); BRIDGE.bridge = true;
 // ---- Rohgelaende
 export const FARMS = [[-500, 60], [-478, -40], [-520, -170], [-440, -300], [-300, -470], [-160, -540], [140, -545], [300, -470], [430, -350], [500, -210], [520, -20], [470, 90], [-430, 150], [430, 170], [-260, -20], [240, -20]].map(([x, z], i) => ({ x, z, i, y: 0 }));
 function raw2(x, z) { const q = Math.hypot((x + 1170) / 285, (z - 185) / 272); if (q > 1.8) return -60; const a = Math.atan2(z - 185, x + 1170), land = 1 - q - (fbm(Math.cos(a) * 2 + 40, Math.sin(a) * 2 + 7, 3) - .5) * .13; return land > 0 ? 7 * (1 - Math.exp(-land * 7)) + (fbm(x * .013, z * .013, 3) - .35) * 26 * smooth(.02, .2, land) * smooth(60, -30, z) : Math.max(land * 60, -60); }
-function raw(x, z) { return x < -560 ? Math.max(raw1(x, z), raw2(x, z)) : Math.max(raw1(x, z), -60); }
+function raw3(x, z) { const q = Math.hypot((x + 1130) / 305, (z + 530) / 232); if (q > 1.8) return -60; const a = Math.atan2(z + 530, x + 1130), land = 1 - q - (fbm(Math.cos(a) * 2.2 + 70, Math.sin(a) * 2.2 + 17, 3) - .5) * .16; if (land < 0) return Math.max(land * 60, -60); const d = Math.hypot(x + 1166, z + 590), c = Math.max(0, 1 - d / 120); return 7 * (1 - Math.exp(-land * 7)) + (fbm(x * .014 + 3, z * .014, 3) - .4) * 20 * smooth(.04, .25, land) + 46 * smooth(0, .72, c) * (.92 + .16 * fbm(x * .03, z * .03, 3)); }
+function raw(x, z) { return x < -560 ? Math.max(raw1(x, z), raw2(x, z), raw3(x, z)) : Math.max(raw1(x, z), -60); }
 function raw1(x, z) {
   if (Math.hypot(x / 735, (z + 95) / 660) > 1.75) return -60;
   const a = Math.atan2(z + 90, x), wob = (fbm(Math.cos(a) * 2.3 + 9, Math.sin(a) * 2.3 + 4, 3) - .5) * .32; let r = Math.hypot(x / 735, (z + 95) / 660) + wob * .55; r = Math.min(r, Math.hypot(x - 735, z + 150) / 70 * .55 + .42);
@@ -79,6 +87,7 @@ export function build() {
       h = lerp(h, hOld, smooth(400, 420, Math.abs(x)) * (1 - smooth(400, 470, z)));
     }
     for (const f of FARMS) { const q = Math.hypot(x - f.x, z - f.z); if (q < 46) { if (!f.y) f.y = Math.max(4.5, raw(f.x, f.z)); h = lerp(f.y, h, smooth(20, 46, q)); } }
+    { const q = Math.hypot(Math.max(STRIP.x0 - 12 - x, 0, x - STRIP.x1 - 12), Math.max(STRIP.z - 34 - z, 0, z - STRIP.z - 20)); if (q < 45) h = lerp(STRIP.y, h, smooth(0, 45, q)); }
     H[j * N + i] = h;
   }
   // Strassenprofile glaetten und ins Gelaende schneiden
@@ -99,6 +108,7 @@ export function build() {
   for (let i = 0; i < N * N; i++) { roadMask[i] = Math.max(0, best[i]); if (best[i] < 21 && !inCity((i % N) * CELL - HALF, Math.floor(i / N) * CELL - HALF, -2)) H[i] = lerp(by[i], H[i], smooth(3.5, 21, best[i])); }
   for (const e of RURAL) for (const p of e.pts) if (!inCity(p[0], p[2])) p[1] = terrainH(p[0], p[2]);
   for (let i = Math.floor((BR.x0 + HALF) / CELL); i <= Math.ceil((BR.x1 + HALF) / CELL); i++) for (let j = Math.floor((BR.z - 5 + HALF) / CELL); j <= Math.ceil((BR.z + 5 + HALF) / CELL); j++) roadMask[j * N + i] = 0;
+  for (let i = Math.floor((STRIP.x0 + HALF) / CELL); i <= Math.ceil((STRIP.x1 + HALF) / CELL); i++) for (let j = Math.floor((STRIP.z - STRIP.hw + HALF) / CELL); j <= Math.ceil((STRIP.z + STRIP.hw + HALF) / CELL); j++) roadMask[j * N + i] = 0;
   for (const f of FARMS) f.y = terrainH(f.x, f.z);
   for (const e of edges) { e.cum = [0]; for (let i = 1; i < e.pts.length; i++) e.cum.push(e.cum[i - 1] + dist2(e.pts[i][0], e.pts[i][2], e.pts[i - 1][0], e.pts[i - 1][2])); e.len = e.cum[e.cum.length - 1]; }
   makeLanes();
@@ -107,7 +117,7 @@ export const roadDist = (x, z) => { const i = Math.round((x + HALF) / CELL), j =
 // ---- begehbare Flaechen ueber dem Gelaende (Stege, Bordstein)
 export const decks = []; export const addDeck = (x0, z0, x1, z1, y) => decks.push({ x0, z0, x1, z1, y });
 export function cityBlock(x, z) { // Block-Rechteck inkl. Gehweg oder null
-  const { XS, ZS } = x < -800 ? TOWNS[1] : TOWNS[0];
+  if (z < 0) return null; const { XS, ZS } = x < -800 ? TOWNS[1] : TOWNS[0];
   for (let i = 0; i < XS.length - 1; i++) if (x > XS[i] + RW && x < XS[i + 1] - RW) for (let j = 0; j < ZS.length - 1; j++) if (z > ZS[j] + RW && z < ZS[j + 1] - RW) return { i, j }; return null;
 }
 export function groundH(x, z, y = 1e9) {
