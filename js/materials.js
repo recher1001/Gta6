@@ -3,16 +3,19 @@ import { A } from './assets.js';
 // Gemeinsame Uniforms aller Materialien
 export const G = {
   uTime: { value: 0 }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() },
-  uFogD: { value: .00098 }, uLamp: { value: null }, uLampR: { value: new THREE.Vector4(-1400, 40, 1820, 460) }, uNoise: { value: null }, uCloud: { value: .5 }, uExposure: { value: 1 }, uHeight: { value: null }, uHeightR: { value: new THREE.Vector4(-1620, -1620, 3240, 3240) }, uCityY: { value: 2.4 }, uWind: { value: 1 }, uSky: { value: null }, uWave: { value: null }, uSkyA: { value: new THREE.Vector4() }, uSkyE: { value: new THREE.Vector4(.1, .1, .2, 1) }
+  uFogD: { value: .00098 }, uLamp: { value: null }, uLampR: { value: new THREE.Vector4(-1400, 40, 1820, 460) }, uNoise: { value: null }, uCloud: { value: .5 }, uExposure: { value: 1 }, uHeight: { value: null }, uHeightR: { value: new THREE.Vector4(-1620, -1620, 3240, 3240) }, uCityY: { value: 2.4 }, uWind: { value: 1 }, uSky: { value: null }, uWave: { value: null }, uSkyA: { value: new THREE.Vector4() }, uSkyE: { value: new THREE.Vector4(.1, .1, .2, 1) }, uWarm: { value: 0 }
 };
 export const SKY = /* glsl */`
-uniform vec3 uSun, uZen, uHor, uSunCol; uniform float uTime, uNight, uCloud; uniform sampler2D uNoise; uniform mediump sampler2DArray uSky; uniform vec4 uSkyA, uSkyE;
+uniform vec3 uSun, uZen, uHor, uSunCol; uniform float uTime, uNight, uCloud, uWarm; uniform sampler2D uNoise; uniform mediump sampler2DArray uSky; uniform vec4 uSkyA, uSkyE;
 // Himmelsfoto: uSkyA = Ebene a, Ebene b, Mischung, Sonnenrichtung; uSkyE = Sonnenhoehe im Foto a, b, im Spiel, Helligkeit
 float skyV(float e, float p, float s){ s = clamp(s, p * .6, p * 1.7); return e < s ? e * p / s : p + (e - s) * (1. - p) / (1. - s); }
 vec3 skyTex(vec3 d, float lod){
   float e = asin(clamp(d.y, 0., 1.)) * .63662, u = (atan(d.x, d.z) - uSkyA.w) * .159155 + .5;
   vec3 a = textureLod(uSky, vec3(u, clamp(1. - skyV(e, uSkyE.x, uSkyE.z), .002, .992), uSkyA.x), lod).rgb; if (uSkyA.z > .003) a = mix(a, textureLod(uSky, vec3(u, clamp(1. - skyV(e, uSkyE.y, uSkyE.z), .002, .992), uSkyA.y), lod).rgb, uSkyA.z);
-  a = a * a * (.25 + .75 * a); return min(a / (1.012 - a), vec3(9.)) * uSkyE.w;
+  a = a * a * (.25 + .75 * a); a = min(a / (1.012 - a), vec3(9.)) * uSkyE.w;
+  // Abendrot: Lila wird Rose und Gold, zum Horizont hin gluehend, oben bleibt es blau
+  if (uWarm > .001) { float l = dot(a, vec3(.3, .5, .2)), h = exp(-max(d.y, 0.) * 3.4), z = .5 + .5 * dot(normalize(d.xz + 1e-4), normalize(uSun.xz + 1e-4)); vec3 w = mix(vec3(.60, .90, 1.52), mix(vec3(1.62, .80, .80), vec3(1.75, .86, .36), z), h); a = mix(a, w * (l * mix(1.5, .82, z * z) + .05 + h * mix(.34, .2, z)), uWarm * mix(.88, .3, smoothstep(.8, 2.5, l))); }
+  return a;
 }
 vec3 skyBase(vec3 d){ return skyTex(d, 2.); }
 vec3 fogColor(vec3 d){ d.y = clamp(d.y, .03, .5); return skyTex(normalize(d), 5.); }
