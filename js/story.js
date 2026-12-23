@@ -24,7 +24,7 @@ function rigs(m, W) {
   m.bg(dt => { if (dist2(W.cam.position.x, W.cam.position.z, ...C) > 330) return; t += dt; const on = t % 1.6 < .8; for (const g of G) W.fx.emit(g[0], g[1] + 6.2, g[2], 0, 0, 0, dt * 1.6 + .02, on ? 1.5 : .5, 0, on ? 3.4 : .5, on ? 1.3 : .2, .15, 0); if (t - n > .8) { n = t; if (on) for (const g of G) for (let k = 0; k < 5; k++) { const a = R() * 6.28; W.fx.emit(g[0], g[1] + .4, g[2], Math.sin(a) * 5, 1.4, Math.cos(a) * 5, 1.5, .8, 2.6, .85, .6, .42, .3); } if (on) W.fx.flash(C[0], 118, C[1], 380, 0xff7a2a); } });
 }
 export const PROLOG = {
-  id: 'prolog', name: 'Neun Tage zuvor', k: 'T', pay: 0, hid: true, quiet: true, next: 'faehre', at: () => [L.crater.x, L.crater.z],
+  id: 'prolog', ganz: 1, name: 'Neun Tage zuvor', k: 'T', pay: 0, hid: true, quiet: true, next: 'faehre', at: () => [L.crater.x, L.crater.z],
   async run(m, W) {
     const P = W.player, A = W.audio; m.me = 'Tilo'; P.god = true; P.wear('tilo'); m.time(20.3); W.clock = '21:40'; W.e.sky.speed = 0; W.act.noPolice = true; W.act.density = 0; W.act.clear(); W.music = 0; m.bg(dt => { if (W.quake > 0) { W.shake(W.quake * .55); W.quake = Math.max(0, W.quake - dt * .3); } });
     const pts = []; const add = (a, b) => { for (const p of M.route(...a, ...b)) if (!pts.length || dist2(...pts.at(-1), p[0], p[1]) > 4) pts.push([p[0], p[1]]); }; add([-20, -199], [24, -500]); add([24, -500], [0, -640]); const S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + dist2(...pts[i], ...pts[i - 1]));

@@ -70,7 +70,7 @@ export function modelMaterial({ car = false, foliage = false, human = null, side
     fn: foliage ? 'normal = normalize(vNormal);' : rock ? 'if (gRk > 0.) { vec2 dH = vec2(dFdx(gRk), dFdy(gRk)) * .16; vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); normal = normalize(abs(dt) * normal - sign(dt) * (dH.x * r1 + dH.y * r2)); }' : '',
     fe: human ? '' : foliage ? 'gEmit += diffuseColor.rgb * uSunCol * pow(max(dot(normalize(vW - cameraPosition), uSun), 0.), 3.) * .5 * gAO * (1. - uNight);' : `{ int code = int(vMat.z + .5); if (code > 0) { float st = vInst.w; float lights = mod(st, 2.); float brake = mod(floor(st / 2.), 2.); float siren = mod(floor(st / 4.), 2.); float sig = floor(st / 8.);
       float n = smoothstep(.25, .6, uNight);
-      if (code == 1) gEmit = vec3(1., .93, .8) * (.12 + 5. * lights); else if (code == 2) gEmit = vec3(1., .035, .03) * (.06 + 1.1 * lights + 4.5 * brake);
+      if (code == 1) gEmit = vec3(1., .93, .8) * (.12 + 6.5 * lights); else if (code == 2) gEmit = vec3(1., .035, .03) * (.07 + 1.5 * lights + 4. * brake);
       else if (code == 3) gEmit = diffuseColor.rgb * n * 5.; else if (code == 4) gEmit = vec3(.05, .25, 1.) * siren * step(0., sin(uTime * 17.)) * 11.; else if (code == 5) gEmit = vec3(.05, .25, 1.) * siren * step(sin(uTime * 17.), 0.) * 11.;
       else if (code == 9) gEmit = vec3(1., .4, .08) * step(.3, sin(uTime * 4.)) * 4.;
       else { float on = float(code == 6 && sig == 0. || code == 7 && sig == 1. || code == 8 && sig == 2.); gEmit = diffuseColor.rgb * on * 5.; diffuseColor.rgb *= .18 + on; } } ${car ? `

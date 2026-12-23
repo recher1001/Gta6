@@ -120,6 +120,28 @@ export function cityBlock(x, z) { // Block-Rechteck inkl. Gehweg oder null
   if (z < 0) return null; const { XS, ZS } = x < -800 ? TOWNS[1] : TOWNS[0];
   for (let i = 0; i < XS.length - 1; i++) if (x > XS[i] + RW && x < XS[i + 1] - RW) for (let j = 0; j < ZS.length - 1; j++) if (z > ZS[j] + RW && z < ZS[j + 1] - RW) return { i, j }; return null;
 }
+// ---- Felsen: echte Form als Hindernis und als begehbarer Boden
+const RK = new Map(), NA = 32, NY = 12, NG = 30; let RS = null;
+export function setRocks(L, pos, ix) {
+  let x0 = 9, y0 = 9, z0 = 9, x1 = -9, y1 = -9, z1 = -9; for (let i = 0; i < pos.length; i += 3) { x0 = Math.min(x0, pos[i]); x1 = Math.max(x1, pos[i]); y0 = Math.min(y0, pos[i + 1]); y1 = Math.max(y1, pos[i + 1]); z0 = Math.min(z0, pos[i + 2]); z1 = Math.max(z1, pos[i + 2]); }
+  const R = new Float32Array(NA * NY), top = new Float32Array(NG * NG).fill(-99), hy = (y1 - y0) / NY, gx = (x1 - x0) / NG, gz = (z1 - z0) / NG;
+  for (let i = 0; i < pos.length; i += 3) { const a = Math.floor((Math.atan2(pos[i], pos[i + 2]) / 6.28319 + 1) * NA) % NA, j = Math.min(NY - 1, Math.floor((pos[i + 1] - y0) / hy)), l = Math.hypot(pos[i], pos[i + 2]); if (l > R[a * NY + j]) R[a * NY + j] = l; }
+  for (let t = 0; t < ix.length; t += 3) { const [a, b, c] = [ix[t] * 3, ix[t + 1] * 3, ix[t + 2] * 3], ax = pos[a], az = pos[a + 2], bx = pos[b], bz = pos[b + 2], cx = pos[c], cz = pos[c + 2], D = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(D) < 1e-9) continue; for (let i = Math.max(0, Math.floor((Math.min(ax, bx, cx) - x0) / gx)); i <= Math.min(NG - 1, Math.floor((Math.max(ax, bx, cx) - x0) / gx)); i++) for (let j = Math.max(0, Math.floor((Math.min(az, bz, cz) - z0) / gz)); j <= Math.min(NG - 1, Math.floor((Math.max(az, bz, cz) - z0) / gz)); j++) { const px = x0 + (i + .5) * gx, pz = z0 + (j + .5) * gz, u = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / D, v = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / D; if (u < -.01 || v < -.01 || u + v > 1.01) continue; const y = u * pos[a + 1] + v * pos[b + 1] + (1 - u - v) * pos[c + 1]; if (y > top[i * NG + j]) top[i * NG + j] = y; } }
+  RS = { R, top, x0, y0, y1, z0, hy, gx, gz, rad: Math.hypot(Math.max(x1, -x0), Math.max(z1, -z0)) }; RK.clear();
+  for (const p of L) { const q = { p, c: Math.cos(p.r), s: Math.sin(p.r), rad: RS.rad * p.s }; for (let i = Math.floor((p.x - q.rad - 1) / 12); i <= Math.floor((p.x + q.rad + 1) / 12); i++) for (let j = Math.floor((p.z - q.rad - 1) / 12); j <= Math.floor((p.z + q.rad + 1) / 12); j++) { const k = i * 4096 + j; (RK.get(k) || RK.set(k, []).get(k)).push(q); } }
+}
+const rocksAt = (x, z) => RK.get(Math.floor(x / 12) * 4096 + Math.floor(z / 12));
+function topOf(q, x, z) { const p = q.p, dx = (x - p.x) / p.s, dz = (z - p.z) / p.s, fx = (dx * q.c - dz * q.s - RS.x0) / RS.gx - .5, fz = (dx * q.s + dz * q.c - RS.z0) / RS.gz - .5, i = Math.floor(fx), j = Math.floor(fz); if (i < 0 || j < 0 || i >= NG - 1 || j >= NG - 1) return -99; const T = RS.top, a = T[i * NG + j], b = T[(i + 1) * NG + j], c = T[i * NG + j + 1], d = T[(i + 1) * NG + j + 1], m = Math.max(a, b, c, d); if (m < -90) return -99; const u = fx - i, v = fz - j, n = k => k < -90 ? RS.y0 : k; return p.y + p.s * ((n(a) * (1 - u) + n(b) * u) * (1 - v) + (n(c) * (1 - u) + n(d) * u) * v); }
+/** Oberkante des hoechsten Felsens an dieser Stelle, der von y aus erreichbar ist */
+export function rockH(x, z, y = 1e9) { const L = rocksAt(x, z); let h = -99; if (L) for (const q of L) { if (q.p.off) continue; const t = topOf(q, x, z); if (t > h && t <= y) h = t; } return h; }
+/** Boden fuer Figuren: Gelaende, Stege und begehbare Felsen */
+export function walkH(x, z, y) { return Math.max(groundH(x, z, y), rockH(x, z, y)); }
+function pushRocks(p, r, y0, y1, step) {
+  const L = rocksAt(p.x, p.z); let hit = null; if (L) for (const q of L) { const o = q.p; if (o.off) continue; let dx = p.x - o.x, dz = p.z - o.z, l = Math.hypot(dx, dz); if (l > q.rad + r || y1 < o.y + RS.y0 * o.s || y0 + step > o.y + RS.y1 * o.s) continue; if (l < .01) { dx = .01; l = .01; }
+    const lx = dx * q.c - dz * q.s, lz = dx * q.s + dz * q.c, fa = (Math.atan2(lx, lz) / 6.28319 + 1) * NA - .5, a0 = Math.floor(fa) % NA, a1 = (a0 + 1) % NA, w = fa - Math.floor(fa); let R = 0; for (let j = Math.max(0, Math.floor(((y0 + step - o.y) / o.s - RS.y0) / RS.hy)); j < NY && o.y + o.s * (RS.y0 + j * RS.hy) < y1; j++) R = Math.max(R, RS.R[a0 * NY + j] * (1 - w) + RS.R[a1 * NY + j] * w); if (!R) continue; const d = R * o.s + r * .8 - l; if (d <= 0) continue; dx /= l; dz /= l; p.x += dx * d; p.z += dz * d; if (!hit || d > hit.d) hit = { nx: dx, nz: dz, d, b: { fels: 1, x: o.x, z: o.z } }; }
+  return hit;
+}
+export function pushOutRock(p, r, y0, y1) { for (let i = 0; i < 6; i++) if (!pushRocks(p, r, y0, y1, .6)) return; }
 export function groundH(x, z, y = 1e9) {
   for (const d of decks) if (x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 && y > d.y - 1.2) return d.y;
   if (onBridge(x, z)) { const b = bridgeY(x); if (y > b - 1.6) return b + .02; }
@@ -166,19 +188,20 @@ export const addPost = (x, z, r, y, h, o) => addBox(x - r, z - r, x + r, z + r, 
 export function near(x, z, r, out) { out.length = 0; for (let i = Math.floor((x - r) / GC); i <= Math.floor((x + r) / GC); i++) for (let j = Math.floor((z - r) / GC); j <= Math.floor((z + r) / GC); j++) { const g = grid.get(gk(i, j)); if (g) for (const b of g) if (!b.off && !out.includes(b)) out.push(b); } return out; }
 const tmp = [];
 /** schiebt Kreis aus Hindernissen; liefert Normale des staerksten Kontakts oder null */
-export function pushOut(p, r, y0, y1, res) {
+export function pushOut(p, r, y0, y1, step = .6) {
   near(p.x, p.z, r, tmp); let hit = null;
   for (const b of tmp) { if (y1 < b.y0 || y0 > b.y1 - .25) continue; let nx, nz, d;
     if (b.c) { nx = p.x - b.x; nz = p.z - b.z; const l = Math.hypot(nx, nz) || .001; d = r + b.r - l; if (d <= 0) continue; nx /= l; nz /= l; }
     else { const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1); nx = p.x - cx; nz = p.z - cz; const l = Math.hypot(nx, nz); if (l > 0) { d = r - l; if (d <= 0) continue; nx /= l; nz /= l; } else { const e = [p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z], m = Math.min(...e), k = e.indexOf(m); d = m + r; nx = k === 0 ? -1 : k === 1 ? 1 : 0; nz = k === 2 ? -1 : k === 3 ? 1 : 0; } }
     p.x += nx * d; p.z += nz * d; if (!hit || d > hit.d) hit = { nx, nz, d, b };
-  } return hit;
+  } const f = pushRocks(p, r, y0, y1, step); return f && (!hit || f.d > hit.d) ? f : hit;
 }
 /** Strahl gegen Kaesten; liefert Entfernung (max wenn frei) */
 export function ray(ox, oy, oz, dx, dy, dz, max) {
   let t = max; const seen = new Set(), n = Math.ceil(max / 8);
   for (let k = 0; k <= n; k++) { const s = Math.min(max, k * 8), g = grid.get(gk(Math.floor((ox + dx * s) / GC), Math.floor((oz + dz * s) / GC))); if (!g) continue;
     for (const b of g) { if (b.off || b.thin || seen.has(b)) continue; seen.add(b); let a = 0, c = t; const ax = (o, d, l, h) => { if (Math.abs(d) < 1e-6) { if (o < l || o > h) c = -1; } else { let p = (l - o) / d, q = (h - o) / d; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); c = Math.min(c, q); } }; ax(ox, dx, b.x0, b.x1); ax(oy, dy, b.y0, b.y1); ax(oz, dz, b.z0, b.z1); if (a <= c && a > 0 && a < t) t = a; } }
+  { const done = new Set(); for (let k = 0; k <= t; k += 6) { const L = rocksAt(ox + dx * k, oz + dz * k); if (L) for (const q of L) { if (done.has(q) || q.p.off) continue; done.add(q); const p = q.p, m = (p.x - ox) * dx + (p.y + .5 * p.s - oy) * dy + (p.z - oz) * dz, R = q.rad; for (let s = Math.max(.1, m - R); s < Math.min(t, m + R); s += .3) { const y = oy + dy * s; if (y < topOf(q, ox + dx * s, oz + dz * s) && y > p.y + RS.y0 * p.s) { t = Math.max(.1, s - .2); break; } } } } }
   for (let s = 2; s < t; s += 2) if (oy + dy * s < terrainH(ox + dx * s, oz + dz * s)) return Math.max(.1, s - 1.5);
   return t;
 }

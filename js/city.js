@@ -220,6 +220,8 @@ function decor(treePost) {
   for (const x of [-1270, -1120]) sand('guard', x, 392, Math.PI / 2 * 3, 2.6, 4); for (const x of [-1220, -1060]) sand('bar', x, 368, 0, 4, 3); sand('volley', -1180, 388, Math.PI / 2, 6, 3); sand('bar', -1222, -322, 0, 4, 3); sand('guard', -1135, -286, Math.PI / 2 * 3, 2.6, 4); sand('volley', -1205, -296, Math.PI / 2, 6, 3);
   // Strandpromenade Brisa Nova
   for (let x = -1350; x < -985; x += 13) pot(x, 352.6);
+  // feste Kleinteile: Schirmstange, Liege, Poller, Netzpfosten
+  for (const p of props.parasol || []) M.addPost(p.x, p.z, .1, p.y - .3, 2.2); for (const p of props.lounger || []) M.addPost(p.x + Math.sin(p.r) * .5, p.z + Math.cos(p.r) * .5, .3, p.y - .3, 1); for (const p of props.bollard || []) if (p.s > .8) M.addPost(p.x, p.z, .2, p.y - .3, 1); for (const p of props.volley || []) for (const s of [-4.4, 4.4]) M.addPost(p.x + Math.cos(p.r) * s, p.z - Math.sin(p.r) * s, .12, p.y - .3, 2.8);
 }
 function landmarks(r) {
   const lx = 752, lz = -168, y = M.terrainH(lx, lz); put('lighthouse', lx, y - .2, lz, 1, 1); M.addPost(lx, lz, 3.6, y - 1, 26); P.lighthouse = { x: 742, z: -152 }; P.lightTop = { x: lx, y: y + 23.5, z: lz };
