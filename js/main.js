@@ -3,6 +3,7 @@ import { Crowd } from './crowd.js';
 import { planeModel } from './plane.js';
 import * as THREE from 'three';
 import { Net, PLAY, cleanName } from './net.js';
+import { konto } from './konto.js';
 import { Engine, QUALITY } from './engine.js';
 import { A } from './assets.js';
 import { G, modelMaterial } from './materials.js';
@@ -24,9 +25,9 @@ import { Hud } from './hud.js';
 import { Missions } from './missions.js';
 import { Side } from './side.js';
 import { I, bind, poll, unlock } from './input.js';
-const KEY = 'salzwind1', store = { get(k = KEY) { try { return JSON.parse(localStorage.getItem(k)) || null; } catch { return null; } }, set(o, k = KEY) { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch { return false; } } }, hat = s => !!(s?.done && (s.done.length || s.mis));
+const KEY = 'salzwind1', store = { get(k = KEY) { try { return JSON.parse(localStorage.getItem(konto.platz(k))) || null; } catch { return null; } }, set(o, k = KEY) { try { localStorage.setItem(konto.platz(k), JSON.stringify(o)); return true; } catch { return false; } } }, hat = s => !!(s?.done && (s.done.length || s.mis));
 let S = store.get() || {}; const url = new URLSearchParams(location.search), isTouch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1;
-const W = window.W = { records: S.records || {}, online: S.online !== false, camDir: new THREE.Vector3(0, 0, 1), camYaw: 0, time: 0, cash: S.cash ?? 60, night: 0, control: false, title: true, paused: false, later: null, resp: null, slow: 1, mode: 'story', xp: S.xp || 0, own: S.own || null, items: [], rings: [], markers: [], beam: 0, shops: [], gulls: new Set(S.gulls || []), armed: !!S.armed, glider: !!S.glider, last: 0, timers: [], nick: cleanName(S.nick) || ['Möwe', 'Welle', 'Brise', 'Koralle', 'Kiesel', 'Segel'][Math.random() * 6 | 0] + ' ' + (10 + Math.random() * 90 | 0), av: PLAY.some(p => p[0] === S.av) ? S.av : 'juno', touch: () => I.touch };
+const W = window.W = { records: S.records || {}, online: S.online !== false, camDir: new THREE.Vector3(0, 0, 1), camYaw: 0, time: 0, cash: S.cash ?? 60, night: 0, control: false, title: true, paused: false, later: null, resp: null, slow: 1, mode: 'story', xp: S.xp || 0, own: S.own || null, items: [], rings: [], markers: [], beam: 0, shops: [], gulls: new Set(S.gulls || []), armed: !!S.armed, glider: !!S.glider, last: 0, timers: [], nick: konto.name || cleanName(S.nick) || ['Möwe', 'Welle', 'Brise', 'Koralle', 'Kiesel', 'Segel'][Math.random() * 6 | 0] + ' ' + (10 + Math.random() * 90 | 0), av: PLAY.some(p => p[0] === S.av) ? S.av : 'juno', touch: () => I.touch };
 const e = W.e = new Engine(document.getElementById('view'), url.get('q') || S.q || (isTouch ? 'mid' : 'high')); W.cam = e.cam;
 W.audio = new Audio(W); if (S.vol && S.vv === 3) W.audio.vol = S.vol; W.station = S.st ?? 1; W.audio.station = W.station;
 const hud = W.hud = new Hud(W); I.touch = isTouch; hud.touch(isTouch);
@@ -57,6 +58,8 @@ Object.assign(W, {
   free() { const P = W.player, e0 = M.nearestEdge(P.x, P.z); if (P.dead || W.mis.cine) return; const c = P.car, x = e0 ? e0.x : L.garage.x + 6, z = e0 ? e0.z : L.garage.z; hud.fade(1, .2); W.later(.3, () => { if (c && !c.boat && !c.plane && c.hp > 0 && P.car === c) { c.x = x; c.z = z; c.y = M.groundH(x, z, c.y + 2); c.vx = c.vz = c.vy = c.yr = 0; c.sunk = 0; c.settle(); } else { P.leave(true); P.place(x, z, P.yaw); } W.control = true; W.cam3.snap(); hud.fade(0, .4); }); },
   relocate() { const P = W.player; if (P.car && P.car.hp > 20 && !P.car.sunk && !P.boat) return; const P0 = W.player, c = W.mis.contacts().sort((a, b) => dist2(a.x, a.z, P0.x, P0.z) - dist2(b.x, b.z, P0.x, P0.z))[0] || L.garage; W.act.clear(); P.place(c.x + 4, c.z + 3, 0); P.hp = 100; P.state = 'foot'; P.h.tilt = P.h.roll = 0; W.cam3.snap(); },
   visit(o) { const P = W.player; if (W.mis.cur || P.dead || !o.live || o.x_ === undefined) return; hud.fade(1, .35); W.later(.45, () => { P.leave(true); const p = { x: o.x_ + 2.4, z: o.z_ + 1 }; P.place(p.x, p.z, 0); const q = { x: P.x, z: P.z }; if (M.pushOut(q, .4, P.y + .1, P.y + 1.7)) { P.x = q.x; P.z = q.z; } P.sync(); W.cam3.snap(); hud.fade(0, .5); }); },
+  /** nach An- oder Abmelden: Spielstand dieses Kontos laden */
+  konto() { S = store.get() || {}; W.nick = konto.name || cleanName(S.nick) || W.nick; W.av = PLAY.some(p => p[0] === S.av) ? S.av : 'juno'; W.player.wear(W.av); W.mis.done = new Set(S.done || []); W.gulls = new Set(S.gulls || []); W.records = S.records || {}; W.cash = S.cash ?? 60; W.xp = S.xp || 0; W.own = S.own || null; W.laden.load(S, !S.done); hud.menu.has = hat(S); if (konto.name) W.keep(); },
   keep() { store.set({ ...(store.get() || {}), nick: W.nick, av: W.av, q: e.qn, vol: W.audio.vol, vv: 3, online: W.online !== false }); },
   sleep(h) { if (W.net.others.length) return hud.toast('Zusammen mit anderen läuft die Zeit für alle gleich.'); hud.fade(1, .6); W.later(.9, () => { e.sky.t = h; e.sky.envT = -99; W.player.hp = 100; hud.fade(0, .8); W.save(); }); },
   /** zeigt an, dass gespeichert wurde; bei gesperrtem Speicher sagt sie das auch */
