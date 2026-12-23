@@ -14,7 +14,7 @@ const zug = (S, T, v, g) => S.acc * 1.12 * (GANG[1] / GANG[g]) ** T.pw * tq(v / 
 const kurve = (s, f) => s < 1 ? s * (1.5 - .5 * s * s) : 1 - f * (1 - Math.exp((1 - s) * .8)); // Seitenkraft ueber Schraeglauf, 1 = Scheitel
 const _d = {};
 /** Zwei Tasten lenken: zuegig hinein, noch schneller zurueck in die Mitte, bei hohem Tempo ruhiger */
-export function lenken(c, st, dt) { const v = Math.abs(c.speed), z = c.steer * st < 0 || Math.abs(st) < Math.abs(c.steer), r = z ? 1 / (.085 + v * .0012) : 1 / (.1 + v * .0042); c.steer += clamp(st - c.steer, -r * dt, r * dt); }
+export function lenken(c, st, dt) { const v = Math.abs(c.speed), z = c.steer * st < 0 || Math.abs(st) < Math.abs(c.steer), r = z ? 1 / (.06 + v * .0008) : 1 / (.07 + v * .002); c.steer += clamp(st - c.steer, -r * dt, r * dt); }
 function daten(c) { const S = c.s, T = TYP[c.kind] || TYP.sedan, g = c.g, a = g.wf || 1.4, b = -g.wr || 1.4, t = g.track || .8; let e = 0; { const v = S.top; e = zug(S, T, v, 6) - .25; } return c.fz = { S, T, a, b, t, Lw: a + b, kz: a * b * (c.kind === 'van' || c.kind === 'pickup' ? 1.12 : .98), kx: (c.W * c.W + c.H * c.H * .25) / 3 + .08, ky: (c.L * c.L + c.H * c.H * .25) / 3 * .86, cd: Math.max(.2, e) / (S.top * S.top), om: 2 * Math.PI * T.hz }; }
 const LX = [1, 1, -1, -1], LW = [1, -1, 1, -1];
 export function autoPhysik(c, dt, W) {
@@ -45,7 +45,7 @@ function schritt(c, F, h, W, q) {
   // Getriebe
   c.gear ||= 1; c.sh = Math.max(0, (c.sh || 0) - h); const vg = S.top * GANG[c.gear]; if (vx < -.5) c.gear = 1; else if (!c.sh && boden && !c.hb && !(c.dk > .3)) { const dreh = av / vg; if (dreh > (gas > .6 ? .97 : .7) && c.gear < 6) { c.gear++; if (gas) c.sh = T.sh; } else if (c.gear > 1 && av < S.top * GANG[c.gear - 1] * (gas > .6 ? .8 : .45)) { c.gear--; } }
   let Fe = gas ? gas * zug(S, T, av, c.gear) * (c.sh > 0 ? .12 : 1) : 0; if (rev) Fe = -rev * S.acc * .62 * Math.max(0, 1 - (av / 11.5) ** 3);
-  const mu = S.grip * .147 * (q.off ? .8 : 1) * (1 - .47 * q.eis), hb = c.hb && !c.sunk ? 1 : 0, aL = mu * G0, be = w > 1.5 ? Math.atan2(vy, Math.max(.5, av)) : 0, vor = vx >= -.3;
+  const mu = S.grip * .147 * (q.off ? .8 : 1) * (1 - .47 * q.eis), hb = c.hb && !c.sunk ? 1 : 0, /* Spielgriff: der eigene Wagen haelt in Kurven mehr als ein echter, und mit Bremse dreht er sich scharf ein */ wd = c.wd = damp(c.wd || 0, q.me && (B || hb) && vx > 4 ? Math.abs(cmd) : 0, 10, h), gq = (q.me ? 1.35 - .25 * q.eis : 1) * (1 + .4 * wd), aL = mu * gq * G0, be = w > 1.5 ? Math.atan2(vy, Math.max(.5, av)) : 0, vor = vx >= -.3;
   let sfv = 0, srv = 0, use = 0, dfe = 0;
   if (boden) {
     // geglaettete Achslasten: auf Kuppen leicht, beim Bremsen vorn schwer
@@ -55,16 +55,16 @@ function schritt(c, F, h, W, q) {
     // Lenkwinkel: Tastendruck voll = Reifen kurz vor dem Scheitel, egal bei welchem Tempo; im Drift lenkt die Vorderachse gegen
     const geo = Math.atan(Lw * aL / Math.max(9, vx * vx)), dm = Math.min(T.le, geo + T.ap * (q.off || q.eis ? .75 : .5)), bf = Math.atan2(vy + a * r, Math.max(1, av)); let de = cmd * dm; if (vor && w > 3) { const e = be - clamp(be, -.1, .1); de += e * .8 * (1 - dk); if (dk > .02) de += (clamp(bf + cmd * T.ap * .95, -.7, .7) - de) * dk; } de = clamp(de, -.72, .72); c.de = (c.de || 0) + clamp(de - (c.de || 0), -7.5 * h, 7.5 * h); de = c.de; const cd = Math.cos(de), sd = Math.sin(de);
     // Bremse mit ABS: beim Lenken bleibt Seitenfuehrung uebrig; am Berg haelt der Wagen von selbst
-    if (!gas && !rev && av < .7) B = 1; const bk = B ? 11.6 * T.br * Math.min(1.35, mu) : gas || rev ? 0 : .55 + av * .018, fr = 1 - .3 * Math.abs(cmd) * (av > 4 ? 1 : 0), mf = mu * Nf, mr = mu * 1.05 * Nr;
+    if (!gas && !rev && av < .7) B = 1; const bk = B ? 11.6 * T.br * Math.min(1.35, mu) * (1 - (.5 + .3 * clamp((18 - av) / 9, 0, 1)) * wd) : gas || rev ? 0 : .55 + av * .018, fr = (1 - .3 * Math.abs(cmd) * (av > 4 ? 1 : 0)) , mf = mu * Nf, mr = mu * 1.05 * Nr;
     let bxf = Math.min(bk * .62, mf * .95 * fr), bxr = hb ? 0 : Math.min(bk * .38, mr * .85 * fr); { const mx = Math.abs(vx) / h, su = bxf + bxr; if (su > mx) { bxf *= mx / su; bxr *= mx / su; } } const sg = vx > 0 ? -1 : 1;
     // Antrieb mit Schlupfregelung: in der Kurve nimmt sie Gas weg, im Drift darf das Heck drehen
     const lf = mf * Math.sqrt(Math.max(.12, 1 - (c.uf || 0) ** 2 * .9)), lr = mr * (dk > .2 ? .72 : Math.sqrt(Math.max(.12, 1 - (c.ur || 0) ** 2 * (1.05 - .4 * T.he)))); let df = Fe * T.va, dr = hb ? 0 : Fe * (1 - T.va); const ew = Math.abs(df) - lf + Math.abs(dr) - lr; df = clamp(df, -lf, lf); dr = clamp(dr, -lr, lr); const zw = Math.max(Math.abs(Fe * T.va) - lf, hb ? 0 : Math.abs(Fe * (1 - T.va)) - lr, 0) * 1.5 + (dk > .2 && gas && T.va < .9 ? 5 * T.he * dk : 0); c.ws = damp(c.ws || 0, ew > -2 || dk > .2 ? zw : 0, 9, h);
     const Fxf = df + sg * bxf, Fxr = dr + sg * bxr;
     // Seitenkraefte
-    const uy = vy + a * r, wx = vx * cd + uy * sd, wy = uy * cd - vx * sd, af = Math.atan2(wy, Math.abs(wx) + .6), kf = Math.sqrt(Math.max(.2, 1 - (Fxf / (mf + .01)) ** 2)), mfE = .7 / (h * (1 + a * a / F.kz)), xf = Math.abs(af) / T.ap; let fy = -Math.sign(wy) * Math.min(kurve(xf, .12) * mf * kf, Math.abs(wy) * mfE);
+    const uy = vy + a * r, wx = vx * cd + uy * sd, wy = uy * cd - vx * sd, af = Math.atan2(wy, Math.abs(wx) + .6), kf = Math.sqrt(Math.max(.2, 1 - (Fxf / (mf + .01)) ** 2)), mfE = .7 / (h * (1 + a * a / F.kz)), xf = Math.abs(af) / T.ap; let fy = -Math.sign(wy) * Math.min(kurve(xf, .12) * mf * gq * kf, Math.abs(wy) * mfE);
     const ry = vy - b * r; let Fy, Fx = Fxr; const ap = T.ap * 1.06; const al = Math.atan2(ry, av + .6), xr = Math.abs(al) / ap;
-    if (hb && w > .3) { const l = Math.hypot(vx, ry), m = Math.min(mr * T.dr, l * .8 / h); Fx = -vx / l * m; Fy = -ry / l * m; srv = l; } else { const kr = Math.sqrt(Math.max(.2, 1 - (Fxr / (mr + .01)) ** 2)); Fy = -Math.sign(ry) * Math.min(kurve(xr, .16 + .1 * dk) * mr * kr, Math.abs(ry) * .7 / (h * (1 + b * b / F.kz))); }
-    c.uf = clamp(Math.abs(fy) / (mf + .01), 0, 1); c.ur = clamp(Math.abs(Fy) / (mr + .01), 0, 1); use = Math.max(xf, xr);
+    if (hb && w > .3) { const l = Math.hypot(vx, ry), m = Math.min(mr * T.dr * (1 + .5 * wd), l * .8 / h); Fx = -vx / l * m; Fy = -ry / l * m; srv = l; } else { const kr = Math.sqrt(Math.max(.2, 1 - (Fxr / (mr + .01)) ** 2)); Fy = -Math.sign(ry) * Math.min(kurve(xr, .16 + .1 * dk) * mr * gq * kr, Math.abs(ry) * .7 / (h * (1 + b * b / F.kz))); }
+    c.uf = clamp(Math.abs(fy) / (mf * gq + .01), 0, 1); c.ur = clamp(Math.abs(Fy) / (mr * gq + .01), 0, 1); use = Math.max(xf, xr);
     ax = Fxf * cd - fy * sd + Fx; ay = Fxf * sd + fy * cd + Fy; ar = (a * (Fxf * sd + fy * cd) - b * Fy) / F.kz; vx += ax * h; vy += ay * h; dfe = ax;
     // Stabilitaetshilfe: Sollgierrate aus Lenkung und Haftung, im Drift Sollwinkel
     const rk = vx * Math.tan(de) / Lw, rs = vor ? clamp(cmd * aL * .96 / Math.max(2.5, av), -Math.abs(rk), Math.abs(rk)) : rk, rp = ay / Math.max(4, w); const g1 = (rs - r) * T.an * clamp(av / 3), bz = -cmd * (gas ? .74 : .45) * (hb ? 1.12 : 1), kb = cmd * be < 0 ? 2.4 : Math.abs(cmd) > .1 ? 3.6 : 2.5, g2 = (rp + (be - bz) * kb - r) * 6.5; ar += clamp(g1 * (1 - dk) + g2 * dk, -9, 9) * (cont > 1 ? 1 : .4);
@@ -74,7 +74,7 @@ function schritt(c, F, h, W, q) {
   r = clamp(r + ar * h, -4.5, 4.5); c.yr = r;
   const vsx = s * vx + co * vy, vsz = co * vx - s * vy; c.vx = vsx; c.vz = vsz; c.yaw = wrap(c.yaw + r * h); c.x += c.vx * h; c.z += c.vz * h;
   // ---- Aufbau: Reifenkraefte kippen ihn, Federn und Stabilisator fangen ihn auf
-  const Kr = K * t * t, Kp = K * (a * a * sf + b * b * sr); aR /= F.kx; aP /= F.ky; if (boden) { aR += (ay * T.ro / G0 * Kr * 1.9 - (wrap(R - gr)) * Kr * .9 - (vR - (dw[0] + dw[2] - dw[1] - dw[3]) / 4 / t * (cont > 3 ? 1 : 0)) * 1.6) / F.kx; aP -= dfe * T.ni / G0 * Kp / F.ky; } else { const zp = clamp(Math.atan2(-vY, Math.max(8, w)) * .75, -.5, .6); aP += (zp - P) * 1.5 - vP * .8; aR += -R * 1.6 - vR * .7; }
+  const Kr = K * t * t, Kp = K * (a * a * sf + b * b * sr); aR /= F.kx; aP /= F.ky; if (boden) { aR += (ay / gq * T.ro / G0 * Kr * 1.9 - (wrap(R - gr)) * Kr * .9 - (vR - (dw[0] + dw[2] - dw[1] - dw[3]) / 4 / t * (cont > 3 ? 1 : 0)) * 1.6) / F.kx; aP -= dfe * T.ni / G0 * Kp / F.ky; } else { const zp = clamp(Math.atan2(-vY, Math.max(8, w)) * .75, -.5, .6); aP += (zp - P) * 1.5 - vP * .8; aR += -R * 1.6 - vR * .7; }
   const Nd = boden ? T.dn * av * av : 0; vY = Math.min(vY + (N - G0 - Nd) * h, 8); vP += clamp(aP, -90, 90) * h; vR += clamp(aR, -90, 90) * h; if (c.ld > 0 && cont > 1) { c.ld -= h; const o = (dw[0] + dw[1] + dw[2] + dw[3]) / 4 + .55; if (vY > o) vY += (o - vY) * Math.min(1, 30 * h); } Y += vY * h; P = clamp(P + vP * h, -1.15, 1.15); R = wrap(R + vR * h);
   // ---- Raeder und Aufbau getrennt ablegen: y, pitch, roll ist die Ebene der Raeder
   c.pitch = gp; c.roll = gr; c.y = py; c.hy = Y - py; c.lp = P - gp; c.lr = wrap(R - gr); c.vy = vY; c.vp = vP; c.vq = vR; const wy = c.wy || (c.wy = [0, 0, 0, 0]); { const sp = Math.sin(gp), sr_ = Math.sin(gr); for (let i = 0; i < 4; i++) wy[i] = clamp(hub[i] - (py - (LX[i] > 0 ? a : -b) * sp + LW[i] * t * sr_), -.16, .16); }
