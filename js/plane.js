@@ -5,18 +5,18 @@ import * as M from './world_map.js';
 import { clamp, damp, wrap } from './util.js';
 // Flugzeug „Albatros“: Modell aus Querschnitten, gutmuetige Flugphysik
 const PAINT = [255, 255, 255, 60, 60, 0, 1], WHITE = [236, 232, 222, 70, 40, 0, 0], DARK = [30, 32, 35, 90, 120, 0, 0], GLASS = [16, 24, 28, 12, 90, 0, 0], METAL = [150, 154, 158, 70, 220, 0, 0], RED = [255, 40, 30, 60, 20, 3, 0], GREEN = [40, 255, 90, 60, 20, 3, 0];
-function bake(parts) {
+export function bake(parts) {
   const pos = [], nor = [], col = [], mat = [], ix = [];
   for (const [g, m] of parts) { const b = pos.length / 3, n = g.attributes.position.count; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < n; i++) { col.push(m[0], m[1], m[2], 255); mat.push(m[3], m[4], m[5], m[6]); } ix.push(...[...g.index.array].map(i => i + b)); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(col), 4, true)); g.setAttribute('aMat', new THREE.BufferAttribute(new Uint8Array(mat), 4, false)); g.setIndex(ix); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
 /** Haut ueber Ellipsen: [mitte, halbe Breite, halbe Hoehe, Kantigkeit] entlang einer Achse */
-function loft(S, n = 20, a0 = 0, a1 = Math.PI * 2, axis = 'z') {
+export function loft(S, n = 20, a0 = 0, a1 = Math.PI * 2, axis = 'z') {
   const p = [], ix = [], full = a1 - a0 > 6.2, w = full ? n : n + 1; for (const [x, y, z, rx, ry, k = 1] of S) for (let i = 0; i < w; i++) { const a = a0 + (a1 - a0) * i / n, c = Math.cos(a), s = Math.sin(a), u = Math.sign(c) * Math.abs(c) ** k * rx, v = Math.sign(s) * Math.abs(s) ** k * ry; axis === 'z' ? p.push(x + u, y + v, z) : p.push(x, y + v, z + u); }
   for (let j = 0; j < S.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * w + i, b = j * w + (i + 1) % w, c = a + w, d = b + w; axis === 'z' ? ix.push(a, c, b, b, c, d) : ix.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
-const box = (x, y, z, a, b, c, rx = 0, rz = 0) => new THREE.BoxGeometry(a * 2, b * 2, c * 2).rotateX(rx).rotateZ(rz).translate(x, y, z), tube = (a, b, r) => { const d = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), g = new THREE.CylinderGeometry(r, r, d.length(), 8); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); return g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); };
+export const box = (x, y, z, a, b, c, rx = 0, rz = 0) => new THREE.BoxGeometry(a * 2, b * 2, c * 2).rotateX(rx).rotateZ(rz).translate(x, y, z), tube = (a, b, r) => { const d = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), g = new THREE.CylinderGeometry(r, r, d.length(), 8); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); return g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); };
 export function planeModel() {
   const wing = s => loft([[0, 2.12, .35, .82, .13], [s * 2.2, 2.17, .35, .8, .12], [s * 4.5, 2.27, .28, .66, .09], [s * 5.25, 2.33, .2, .4, .05], [s * 5.4, 2.35, .16, .1, .012]], 14, 0, Math.PI * 2, 'x'), tail = s => loft([[0, 1.34, -3.35, .5, .05], [s * 1.3, 1.36, -3.45, .36, .035], [s * 1.72, 1.37, -3.52, .14, .01]], 10, 0, Math.PI * 2, 'x');
   const fix = g => { const p = g.attributes.position, n = g.attributes.normal; let s = 0; for (let i = 0; i < p.count; i++) s += n.getY(i) * (p.getY(i) - 2.2); if (s < 0) { for (let i = 0; i < n.array.length; i++) n.array[i] *= -1; const x = g.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return g; };

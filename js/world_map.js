@@ -165,10 +165,14 @@ function pushRocks(p, r, y0, y1, step) {
 }
 export function pushOutRock(p, r, y0, y1) { for (let i = 0; i < 6; i++) if (!pushRocks(p, r, y0, y1, .6)) return; }
 export const INNEN = { y: 0 };                                        // Boden des Innenraums, in dem der Spieler gerade ist (raum.js)
+/** Oberkante des hoechsten Kastens unter y, sonst -1e9 */
+const dT = [];
+export function dachH(x, z, y) { let h = -1e9; near(x, z, .1, dT); for (const b of dT) if (!b.c && b.y1 > h && b.y1 < y + 1.2 && b.y1 > 6 && b.x1 - b.x0 > 2.5 && b.z1 - b.z0 > 2.5 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) h = b.y1; return h; }
 export function groundH(x, z, y = 1e9) {
   if (INNEN.y && y > INNEN.y - 3 && y < 1e6) return INNEN.y;
   for (const d of decks) if (x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 && y > d.y - 1.2) return d.y;
   if (onBridge(x, z)) { const b = bridgeY(x); if (y > b - 1.6) return b + .02; }
+  if (y > 9 && y < 1e6) { const b = dachH(x, z, y); if (b > -1e8) return b; }
   { const t = townAt(x, z); if (t) return CITY_Y + (cityBlock(x, z) || z > t.z1 - 8 || z < t.z0 + 8 || x < t.x0 + 8 || x > t.x1 - 8 ? .14 : 0); }
   if (z >= 424 && z <= QUAY.z && x > -385 && x < QUAY.x1) return CITY_Y + .14;
   return terrainH(x, z);
