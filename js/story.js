@@ -65,7 +65,7 @@ export const PROLOG = {
     m.shot([2.3, py + 1.72, -746.9], () => [v2.h.x, v2.h.y + 1.45, v2.h.z], { d: 5, fov: 28 }); W.key = { p: [0, py + 3, -742], a: [4, py + 1.2, -737], i: 40, c: 0xffc090 }; await m.say('Viktor', 'Wen haben Sie angerufen?');
     P.yaw = Math.PI + .7; P.sync(); m.shot([1.7, py + 1.55, -747.9], [2.8, py + 1.56, -746], { to: [2, py + 1.56, -747.5], d: 5, fov: 27 }); W.key = { p: [0, py + 3, -750], a: [3, py + 1.4, -746], i: 32, c: 0xbcd4ff }; await m.say('Tilo', 'Die Einzige, die besser fährt als ich.');
     if (!m.skip) { W.key = { p: [8, py + 5, -724], a: [3, .6, -765], i: 210, c: 0xf0f4ff }; W.auto = { x: 1, z: -800, v: 6.5 }; m.shot([-4, .55, -775], () => [P.x, 1.1, P.z], { to: [-3, .7, -772], d: 5, fov: 44 }); await m.wait(2.7); W.audio.splash(); await m.wait(.3); }
-    W.hud.fade(1, .04); W.music = 0; A.boomer?.(); W.auto = null; W.key = null; await m.wait(1.7); for (const n of [v2, g3, g4]) W.act.removeNpc(n); P.wear('juno'); P.h.show = false;
+    W.hud.fade(1, .04); W.music = 0; A.boomer?.(); W.auto = null; W.key = null; await m.wait(1.7); for (const n of [v2, g3, g4]) W.act.removeNpc(n); P.wear(W.av); P.h.show = false;
     await film(m, W); P.h.show = true; m.cineEnd(); P.god = false; m.me = null;
   }
 };

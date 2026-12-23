@@ -5,17 +5,17 @@ import { Car, SPEC } from './vehicles.js';
 import { ARMS } from './arms.js';
 // Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert.
 const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; }, euro = v => Math.round(v).toLocaleString('de-DE') + ' €', css = c => '#' + c.toString(16).padStart(6, '0');
-const AUTOS = [['compact', 2400, 'Klein, wendig, zuverlässig'], ['van', 4200, 'Viel Platz, wenig Eile'], ['sedan', 5800, 'Bequem durch die Stadt'], ['pickup', 8200, 'Zieht dich aus jedem Acker'], ['suv', 9600, 'Schwer und unaufhaltsam'], ['sport', 28000, 'Der schnellste Wagen der Insel']];
+const AUTOS = [['compact', 900, 'Klein, wendig, zuverlässig'], ['van', 1900, 'Viel Platz, wenig Eile'], ['sedan', 2900, 'Bequem durch die Stadt'], ['pickup', 4200, 'Zieht dich aus jedem Acker'], ['suv', 5200, 'Schwer und unaufhaltsam'], ['sport', 14000, 'Der schnellste Wagen der Insel']];
 const LACK = [[0xb4231c, 'Rot'], [0xd9902a, 'Safran'], [0xe6e2d8, 'Weiß'], [0x23262a, 'Schwarz'], [0x8f979c, 'Silber'], [0x1f5f86, 'Meerblau'], [0x2c5b3c, 'Tannengrün'], [0x5a2f7a, 'Violett'], [0x1aa39a, 'Türkis'], [0xc95f8a, 'Koralle']];
 const STOFF = [[0, 'Original', 0], [0xe9e4d8, 'Leinen', 70], [0x17191c, 'Schwarz', 90], [0xa8231f, 'Rot', 90], [0x1e4a78, 'Marine', 90], [0xd58a2b, 'Safran', 110], [0x2f5d43, 'Oliv', 110], [0x6f7c86, 'Grau', 70], [0x1c948c, 'Türkis', 130], [0x7a3f8c, 'Violett', 130], [0xe07a94, 'Rosa', 130], [0x8b5a3a, 'Leder', 260]];
 const DAZU = [[1, 'Kappe', 120], [2, 'Sonnenbrille', 180], [4, 'Rucksack', 240]];
 /** Haeuser: Preis, Tuer, Blick */
 export const HAEUSER = [
-  { id: 'dach', n: 'Dachzimmer in der Altstadt', t: 'Klein, laut und mittendrin', p: 4500, x: -315, z: 208.6 },
-  { id: 'loft', n: 'Loft in der Neustadt', t: 'Große Fenster, kurze Wege', p: 14000, x: 315, z: 138.6 },
-  { id: 'meer', n: 'Wohnung am Safranstrand', t: 'Frühstück mit Meerblick', p: 32000, x: 225, z: 402, d: -1 },
-  { id: 'hof', n: 'Finca im Zitronenhain', t: 'Ruhe, Schatten und ein eigener Hof', p: 46000, hof: 1 },
-  { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 90000, nova: 1 }
+  { id: 'dach', n: 'Dachzimmer in der Altstadt', t: 'Klein, laut und mittendrin', p: 2500, x: -315, z: 208.6 },
+  { id: 'loft', n: 'Loft in der Neustadt', t: 'Große Fenster, kurze Wege', p: 8000, x: 315, z: 138.6 },
+  { id: 'meer', n: 'Wohnung am Safranstrand', t: 'Frühstück mit Meerblick', p: 18000, x: 225, z: 402, d: -1 },
+  { id: 'hof', n: 'Finca im Zitronenhain', t: 'Ruhe, Schatten und ein eigener Hof', p: 26000, hof: 1 },
+  { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 50000, nova: 1 }
 ];
 const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', 'Kleidung', 'N', '#e79be0'], waffe: ['Eisen und Meer', 'Waffen und Schutz', 'E', '#ff8a7a'], haus: ['', 'Haus', 'H', '#9fd86b'] };
 export class Laden {

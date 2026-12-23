@@ -17,7 +17,7 @@ export class Pages {
   // ---- Pause
   pause(tab = '') {
     const W = this.W; this.show('pause'); const nav = $('#pnav'); nav.textContent = ''; nav.append(el('h2', 'wort', 'Pause')); const it = (t, f, c = '') => { const b = btn('pp ' + c, t, e => { W.audio.click(); f(e.currentTarget); }); nav.append(b); return b; }; const tabs = {}; const tab_ = (k, t) => tabs[k] = it(t, () => this.tab(k, tabs));
-    it('Weiter', () => W.pause(false), 'erst').id = 'res'; it('Karte', () => this.karte()).id = 'pkarte'; tab_('mis', 'Missionen'); tab_('net', W.net.others.length ? `Mitspieler (${W.net.others.length})` : 'Mitspieler'); tab_('opt', 'Einstellungen'); tab_('keys', 'Steuerung');
+    it('Weiter', () => W.pause(false), 'erst').id = 'res'; it('Karte', () => this.karte()).id = 'pkarte'; it('Autos, Häuser, Kleidung kaufen', () => { W.pause(false); this.handy('kauf'); }).id = 'pkauf'; tab_('mis', 'Missionen'); tab_('net', W.net.others.length ? `Mitspieler (${W.net.others.length})` : 'Mitspieler'); tab_('opt', 'Einstellungen'); tab_('keys', 'Steuerung');
     it('Spiel speichern', b => { if (W.save(0)) { b.textContent = 'Gespeichert'; setTimeout(() => { if (b.isConnected) b.textContent = 'Spiel speichern'; }, 1600); } }).id = 'psave'; if (W.mis.cur && !W.mis.cur.side) it('Stelle überspringen', () => { W.pause(false); W.mis.weiter(); }).id = 'phop'; if (W.mis.cur) { const a = it('Mission abbrechen', () => { W.pause(false); W.mis.abort(); }); a.id = 'abb'; } else if (W.side.street.r) it('Rennen abbrechen', () => { W.pause(false); W.side.street.stop('Abgebrochen'); }); it('Bin festgefahren', () => { W.pause(false); W.free(); }); const m = it('Hauptmenü', () => { W.pause(false); W.toTitle(); }); m.id = 'zurm';
     this.tab(tab || 'mis', tabs);
   }
