@@ -69,9 +69,12 @@ export function building(B, x0, z0, x1, z1, y, floors, style, r, o = {}) {
     if (W > 9 && D > 9) B.box(lerp(x0, x1, .35), top, lerp(z0, z1, .35), lerp(x0, x1, .35) + 3.6, top + 2.6, lerp(z0, z1, .35) + 3.2, pt, tr, {});
     if (floors > 12) { const i = 3; B.box(x0 + i, top, z0 + i, x1 - i, top + 4.5, z1 - i, [S.w, S.w, 0, sd], tint); put('antenna', (x0 + x1) / 2, top + 4.5, (z0 + z1) / 2, 0, 3); }
   }
-  M.addBox(x0, z0, x1, z1, y - 2, top + 2.5); return top;
+  M.addBox(x0, z0, x1, z1, y - 2, top + 2.5, { occ: top }); return top;
 }
+/** Strand: die Wasserlinie schwingt in weichen Bogen statt schnurgerade zu laufen */
+function bucht() { const { N, CELL, HALF, H } = M; for (let j = Math.round((444 + HALF) / CELL); j <= Math.round((520 + HALF) / CELL); j++) for (let i = Math.round((74 + HALF) / CELL); i < Math.round((640 + HALF) / CELL); i++) { const x = i * CELL - HALF, z = j * CELL - HALF; H[j * N + i] += ((fbm(x * .021 + 3, 7.5, 2) - .5) * 1.5 + (noise(x * .09, z * .05) - .5) * .22) * smooth(442, 462, z) * smooth(520, 490, z) * smooth(74, 96, x); } }
 export function buildCity(scene, r = rng(4242)) {
+  bucht();
   const bm = buildingMaterial(), group = new THREE.Group(); scene.add(group); const GB = { p: [], n: [], g: [], u: [], i: [], c: 0 };
   const gq = (x0, z0, x1, z1, y, lay, type = 0, hw = 0, uvf = null) => { if (lay === 4) lawns.push([x0, z0, x1, z1, y]); else if (y > BY + .02) paths.push([x0, z0, x1, z1]); const q = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]]; for (const [x, z] of q) { GB.p.push(x, y, z); GB.n.push(0, 1, 0); GB.g.push(lay, type, hw, 1); const w = uvf ? uvf(x, z) : [x, z]; GB.u.push(w[0], w[1]); } const o = GB.c; GB.i.push(o, o + 1, o + 2, o, o + 2, o + 3); GB.c += 4; };
   const curb = (x0, z0, x1, z1, y0, y1, lay = 8) => { const l = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l, nz = (x1 - x0) / l, o = GB.c; for (const [x, y, z] of [[x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0]]) { GB.p.push(x, y, z); GB.n.push(nx, 0, nz); GB.g.push(lay, 0, 0, 0); GB.u.push(0, 0); } GB.i.push(o, o + 1, o + 2, o, o + 2, o + 3); GB.c += 4; };
@@ -205,7 +208,7 @@ function harbor(chunk, gq, slab, r, lamp, glow) {
 function decor(treePost) {
   const r = rng(311), T = (x, z) => M.terrainH(x, z), KEEP = [[-299, 440, 16], [-312, 452, 12], [-275, 440, 14], [-95, 462, 12], [44, 462, 9], [-40, 470, 16], [28, 470, 10], [-20, 440, 9], [88, 430, 8], [40, 408, 14]];
   const free = (x, z, d, y) => !KEEP.some(k => dist2(x, z, k[0], k[1]) < k[2] + d) && !M.pushOut({ x, z }, d, y + .2, y + 1.6), clear = (x, z, d) => { for (const k of ['lounger', 'parasol']) if (props[k]) props[k] = props[k].filter(p => dist2(p.x, p.z, x, z) > d); };
-  const pot = (x, z, y = BY) => { if (!free(x, z, .8, y)) return; put('planter', x, y, z, r() * 6, .9 + r() * .25); M.addPost(x, z, .72, y, .9); };
+  const pot = (x, z, y = BY) => { if (!free(x, z, .8, y)) return; { const p = put('planter', x, y, z, r() * 6, .9 + r() * .25); put('planter_l', x, y, z, p.r, p.s); } M.addPost(x, z, .72, y, .9); };
   // Marktplatz
   const a0 = XS[1] + RW + SW, a1 = XS[2] - RW - SW, b0 = ZS[3] + RW + SW, b1 = ZS[4] - RW - SW; for (let x = a0 + 15; x < a1 - 44; x += 8.5) if (free(x, b1 - 3, 1, BY)) treePost('plane', x, b1 - 3, r, .9); for (let z = b0 + 15; z < b1 - 12; z += 8.5) if (free(a0 + 3, z, 1, BY)) treePost('plane', a0 + 3, z, r, .9);
   for (let x = a0 + 14; x < a1 - 24; x += 6) pot(x, b0 + 2); for (let z = b0 + 16; z < b1 - 8; z += 6.5) pot(a1 - 1.6, z); for (const [x, z] of [[a0 + 16, b0 + 13], [a0 + 21, b0 + 13], [a0 + 26, b0 + 13], [a0 + 18.5, b0 + 18], [a0 + 23.5, b0 + 18]]) if (free(x, z, 1.2, BY)) { put('cafe', x, BY, z, r() * 6, 1); M.addPost(x, z, .5, BY, 1); }

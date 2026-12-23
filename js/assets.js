@@ -61,8 +61,8 @@ export async function loadAssets(renderer, small, skyW, progress) {
     fetch('assets/models.json').then(r => { if (!r.ok) throw new Error('Modelle fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); A.meta[k] = j[k]; j[k].vb = j[k].ib = null; } A.geo.rock = boulder(A.geo.rock.boundingBox); A.meta.sport.seat = [0, .24, .14]; for (const k of ['sport', 'sport_lo']) { const p = A.geo[k].attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < .18 && Math.abs(p.getZ(i)) > 1.85 && Math.abs(Math.abs(p.getX(i)) - .85) < .012) { p.setZ(i, Math.sign(p.getZ(i)) * 1.68); p.setY(i, p.getY(i) + .07); } } tick('Autos und Figuren'); }),
     arrayTex('assets/facade_a.webp', 24, size, true, an).then(t => { A.tex.facA = t; tick('Fassaden'); }),
     arrayTex('assets/facade_b.webp', 24, size, false, an).then(t => { A.tex.facB = t; tick('Fassaden'); }),
-    arrayTex('assets/ground_a.webp', 10, size, true, an).then(t => { A.tex.gndA = t; tick('Straßen'); }),
-    arrayTex('assets/ground_b.webp', 10, size, false, an).then(t => { A.tex.gndB = t; tick('Straßen'); }),
+    arrayTex('assets/ground_a.webp', 12, size, true, an).then(t => { A.tex.gndA = t; tick('Straßen'); }),
+    arrayTex('assets/ground_b.webp', 12, size, false, an).then(t => { A.tex.gndB = t; tick('Straßen'); }),
     skyTex(skyW).then(t => { A.tex.sky = t; tick('Himmel'); }),
     loadImg('assets/sky/waves.webp').then(i => { const t = new THREE.Texture(i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; t.needsUpdate = true; A.tex.wave = t; tick('Meer'); }),
     loadImg('assets/leaves.webp').then(i => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; t.needsUpdate = true; A.tex.leaf = t; tick('Bäume'); })];
