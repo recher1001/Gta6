@@ -9,9 +9,11 @@ import { warp } from './sky.js';
 // Mehrspieler: alle, die die Seite offen haben, sind auf derselben Insel.
 // Jeder sendet nur seinen eigenen Zustand. Verkehr und Passanten einer Gegend rechnet genau ein Spieler, die anderen zeigen sie an.
 export const AVS = ['juno', 'falk', 'mara', 'bartos', 'tilo', 'viktor', 'm1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4', 'dock', 'thug', 'watch'];
+/** diese beiden Spielernamen duerfen sich im Handy Geld geben und wegnehmen */
+export const chef = n => ['recher1001', 'bayernmaxxer'].includes(String(n || '').trim().toLowerCase());
 export const PLAY = [['juno', 'Juno'], ['falk', 'Falk'], ['mara', 'Mara'], ['m1', 'Nico'], ['f2', 'Lena'], ['m3', 'Sami'], ['f4', 'Ria'], ['dock', 'Hafenmann'], ['bartos', 'Bartos']];
 export const PHRASES = ['Komm mit!', 'Hier bin ich!', 'Rennen?', 'Steig ein!', 'Danke!', 'Warte kurz'];
-const KIND = Object.keys(SPEC), ANIM = ['idle', 'move', 'fall', 'swim', 'glide', 'sit', 'cower', 'down', 'drive', 'lean', 'getup', 'jump', 'phone', 'text', 'wait', 'drink', 'dance', 'laugh', 'excited', 'angry', 'cheer', 'wave', 'door', 'pass'], JOIN = 90, SPLIT = 145, DELAY = 170;
+const KIND = Object.keys(SPEC), ANIM = ['idle', 'move', 'fall', 'swim', 'glide', 'sit', 'cower', 'down', 'drive', 'lean', 'getup', 'jump', 'phone', 'text', 'wait', 'drink', 'dance', 'laugh', 'excited', 'angry', 'cheer', 'wave', 'door', 'pass', 'board'], JOIN = 90, SPLIT = 145, DELAY = 170;
 const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, num = (v, a, b, d = 0) => typeof v === 'number' && isFinite(v) ? (v < a ? a : v > b ? b : v) : d, arr = (v, n) => Array.isArray(v) ? v.slice(0, n) : [];
 const pack = c => (Math.round(clamp(c[0]) * 255) << 16) | (Math.round(clamp(c[1]) * 255) << 8) | Math.round(clamp(c[2]) * 255), unpack = v => { v = num(v, 0, 0xffffff) | 0; return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]; };
 export const cleanName = s => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{N} _.\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -73,7 +75,7 @@ export class Net {
   }
   struck(o, dmg, vx, vz) { const W = this.W, P = W.player, now = performance.now(); if (!this.pvp || o.f & 8 || W.title || W.mis.cur || P.dead || W.paused || now - (o.sk || 0) < 250) return; const b = o.buf[o.buf.length - 1]; if (!b || dist2(b.x, b.z, P.x, P.z) > 75) return; o.sk = now; if (P.car) { if (!P.ride) P.car.damage(dmg, W); W.shake(.2); } else { P.kx = vx; P.kz = vz; P.by = o; W.hurt(dmg); } }
   taken(k, o) {
-    const id = o.id + k; if (this.seenTk.has(id)) return; this.seenTk.add(id); if (this.seenTk.size > 400) this.seenTk.delete(this.seenTk.values().next().value); const W = this.W, a = k.split(':'); if (a[0] === 'p') { const p = W.act.pk[a[1] | 0]; if (p?.on) { p.on = false; if (p.c && p.c !== W.player.car && p.c.mode === 'parked') W.cars.remove(p.c); p.c = null; } return; }
+    const id = o.id + k; if (this.seenTk.has(id)) return; this.seenTk.add(id); if (this.seenTk.size > 400) this.seenTk.delete(this.seenTk.values().next().value); const W = this.W, a = k.split(':'); if (a[0] === 'g') { const v = Math.trunc(+a[2]) || 0; if (a[1] === this.me && v && Math.abs(v) <= 1e6 && chef(o.name) && chef(W.nick)) { W.cash = Math.max(0, W.cash + v); W.hud.toast(`${o.name} ${v > 0 ? 'gibt dir' : 'nimmt dir'} ${Math.abs(v).toLocaleString('de-DE')} €`, 4); W.audio.good(); W.save(0); } return; } if (a[0] === 'p') { const p = W.act.pk[a[1] | 0]; if (p?.on) { p.on = false; if (p.c && p.c !== W.player.car && p.c.mode === 'parked') W.cars.remove(p.c); p.c = null; } return; }
     if (a[1] !== this.me) return; const n = a[2] | 0; if (a[0] === 'c') { const c = W.cars.list.find(c => c.nid === n && !c.net); if (c && c !== W.player.car) { if (c.cop) { const u = W.act.cops.find(u => u.c === c); if (u) W.act.dropCop(u); } W.cars.remove(c); } } else if (a[0] === 'k') { const q = W.act.peds.find(q => q.nid === n && !q.net); if (q && q.st !== 'down') W.act.knock(q, 0, 0); } }
   note(k) { this.tk = [...this.tk.slice(-7), k]; }
   /** trifft ein eigener Schuss jemanden zu Fuss? */

@@ -15,6 +15,7 @@ export const HAEUSER = [
   { id: 'loft', n: 'Loft in der Neustadt', t: 'Große Fenster, kurze Wege', p: 8000, x: 315, z: 138.6 },
   { id: 'meer', n: 'Wohnung am Safranstrand', t: 'Frühstück mit Meerblick', p: 18000, x: 225, z: 402, d: -1 },
   { id: 'hof', n: 'Finca im Zitronenhain', t: 'Ruhe, Schatten und ein eigener Hof', p: 26000, hof: 1 },
+  { id: 'firn', n: 'Berghütte in Hochfirn', t: 'Kamin, Schnee vor der Tür, Piste ums Eck', p: 32000, x: -56.8, z: -1124, mitte: [-66, -1124] },
   { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 50000, nova: 1 }
 ];
 const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', 'Kleidung', 'N', '#e79be0'], waffe: ['Eisen und Meer', 'Waffen und Schutz', 'E', '#ff8a7a'], haus: ['', 'Haus', 'H', '#9fd86b'] };
@@ -22,7 +23,7 @@ export class Laden {
   constructor(W) {
     this.W = W; this.on = null; const n = el('div', 'hide'); n.id = 'laden'; document.getElementById('ui').append(n); this.n = n; const B = M.TOWNS[1], bx = (B.XS[1] + B.XS[2]) / 2, bz = B.ZS[2] + 8.6;
     const ort = (typ, x, z, o = {}) => { const p = { x, z }; M.pushOut(p, .5, M.groundH(x, z) + .1, M.groundH(x, z) + 1.7); W.shops.push({ x: p.x, z: p.z, k: T[typ][2], typ, n: T[typ][0], u: T[typ][1], c: T[typ][3], d: 1, ...o }); };
-    ort('auto', 225, 208.6); ort('kleid', -225, 278.6); ort('waffe', -135, 402, { d: -1 }); ort('kleid', bx, bz); ort('auto', bx + 60, bz);
+    ort('auto', 225, 208.6); ort('kleid', -225, 278.6); ort('kleid', -31, -1172); ort('waffe', -135, 402, { d: -1 }); ort('kleid', bx, bz); ort('auto', bx + 60, bz);
     for (const h of HAEUSER) { let x = h.x, z = h.z; if (h.hof) { const f = M.FARMS[0]; x = f.x + 9; z = f.z + 9; } if (h.nova) { x = bx - 60; z = bz; } ort('haus', x, z, { h, n: h.n, d: h.d || 1 }); }
     addEventListener('keydown', e => { if (this.on && e.code === 'Escape') this.close(); });
   }
@@ -45,7 +46,7 @@ export class Laden {
     if (this.on === 'auto') c = { from: () => { const q = k.wagen || P, w = (q.yaw || 0) + .75 + Math.sin(a() * .16) * 1.15; return [q.x + Math.sin(w) * 5.6, q.y + 1.35, q.z + Math.cos(w) * 5.6]; }, look: () => { const q = k.wagen || P; return [q.x, q.y + .5, q.z]; }, fov: 42 };
     if (this.on === 'kleid') { const y = P.yaw; c = { from: () => { const w = y + Math.sin(a() * .22) * .7, d = k.teil === 'u' ? 2.7 : k.teil === 'd' ? 1.9 : 2.3; return [P.x + Math.sin(w) * d, P.y + (k.teil === 'u' ? 1 : 1.45), P.z + Math.cos(w) * d]; }, look: () => [P.x, P.y + (k.teil === 'u' ? .8 : 1.22), P.z], fov: 40 }; }
     if (this.on === 'waffe') { const y = P.yaw; c = { from: () => [P.x + Math.sin(y + .7) * 2.1, P.y + 1.5, P.z + Math.cos(y + .7) * 2.1], look: () => [P.x, P.y + 1.15, P.z], fov: 38 }; }
-    if (this.on === 'haus') c = { from: () => { const s = k.blick(), w = Math.sin(a() * .1) * .35, d = s.d || 1, g = M.groundH(s.x, s.z); return s.h?.hof ? [s.x - 9 + Math.sin(a() * .08) * 27, g + 9, s.z - 9 + Math.cos(a() * .08) * 27] : [s.x + 13 * Math.cos(w), g + 5.2, s.z - d * (15 + 5 * Math.sin(w))]; }, look: () => { const s = k.blick(), g = M.groundH(s.x, s.z); return s.h?.hof ? [s.x - 9, g + 3, s.z - 9] : [s.x - 1, g + 7, s.z + (s.d || 1) * 6]; }, fov: 46 };
+    if (this.on === 'haus') c = { from: () => { const s = k.blick(), w = Math.sin(a() * .1) * .35, d = s.d || 1, g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0] + 21 + Math.sin(a() * .1) * 5, g + 6, m[1] + Math.cos(a() * .1) * 12] : s.h?.hof ? [s.x - 9 + Math.sin(a() * .08) * 27, g + 9, s.z - 9 + Math.cos(a() * .08) * 27] : [s.x + 13 * Math.cos(w), g + 5.2, s.z - d * (15 + 5 * Math.sin(w))]; }, look: () => { const s = k.blick(), g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0], g + 3.6, m[1]] : s.h?.hof ? [s.x - 9, g + 3, s.z - 9] : [s.x - 1, g + 7, s.z + (s.d || 1) * 6]; }, fov: 46 };
     // Tafel links: Motiv in die freie rechte Haelfte ruecken
     if (c) { const f = c.from, l = c.look, br = innerWidth, k = clamp(Math.min(400, br * .44) / br) * .5; W.cam3.cine = { t: 0, d: 1, hand: .004, ...c, look: () => { const a = f(), b = l(), dx = b[0] - a[0], dz = b[2] - a[2], q = Math.tan(c.fov * Math.PI / 360) * W.cam.aspect * 2 * k * .8; return [b[0] + dz * q, b[1], b[2] - dx * q]; } }; }
   }

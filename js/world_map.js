@@ -6,7 +6,7 @@ export const XS = [-360, -270, -180, -90, 0, 90, 180, 270, 360], ZS = [60, 130, 
 export const XS2 = [-1350, -1260, -1170, -1080, -990], ZS2 = [60, 130, 200, 270, 340];
 export const TOWNS = [{ XS, ZS, x0: -374, x1: 374, z0: 46, z1: 424, name: 'Port Safran' }, { XS: XS2, ZS: ZS2, x0: -1364, x1: -976, z0: 46, z1: 354, name: 'Brisa Nova' }];
 export const townAt = (x, z, m = 0) => TOWNS.find(t => x > t.x0 - m && x < t.x1 + m && z > t.z0 - m && z < t.z1 + m);
-export const BR = { x0: -935, x1: -640, z: 200, hw: 5.6, ya: 4, yb: 4 }, MAP = { x: -1520, z: -820, w: 2400, h: 1600 };
+export const BR = { x0: -935, x1: -640, z: 200, hw: 5.6, ya: 4, yb: 4 }, MAP = { x: -1520, z: -1560, w: 2400, h: 2340 };
 export const bridgeY = x => { const t = clamp((x - BR.x0) / (BR.x1 - BR.x0)); return lerp(BR.ya, BR.yb, t) + 36 * Math.pow(t * (1 - t), 1.15); };
 export const onBridge = (x, z, m = 0) => x > BR.x0 && x < BR.x1 && Math.abs(z - BR.z) < BR.hw + m;
 export const QUAY = { x0: -420, x1: 66, z: 470 };
@@ -52,13 +52,35 @@ RURAL.push(edge(cityNode2(2, 0), sS, spline([[-1170, 60], [-1170, 20], [-1178, -
   edge(sS, sW, spline([[-1170, -330], [-1250, -352], [-1325, -420], [-1368, -540]]), { name: 'Mangrovenweg' }), edge(sW, sN, spline([[-1368, -540], [-1350, -620], [-1280, -676], [-1180, -694]]), { name: 'Dschungelring' }),
   edge(sN, sE, spline([[-1180, -694], [-1070, -690], [-960, -636], [-905, -540]]), { name: 'Dschungelring' }), edge(sE, sS, spline([[-905, -540], [-930, -440], [-1000, -370], [-1090, -340], [-1170, -330]]), { name: 'Calle Sombra' }),
   edge(sW, sF, spline([[-1368, -540], [-1318, -560], [-1258, -540], [-1218, -556], [-1212, -600], [-1190, -612], [-1166, -588]]), { hw: 3.6, name: 'Festungsweg' }), edge(sE, nWest, spline([[-905, -540], [-830, -486], [-750, -350], [-668, -200], [-606, -90]]), { name: 'Straße übers Meer' }));
+// Firnland: Schneeinsel im Norden mit Bergdorf, Spiegelsee, Piste und Lift
+export const FIRN = { x: -40, z: -1135, y: 46, lake: { x: -215, z: -1160, r: 40, y: 43.4 }, tal: { x: 40, z: -1160 }, top: { x: 262, z: -1322, y: 172 } };
+export const PISTE = [[262, -1322], [330, -1262], [302, -1180], [215, -1148], [130, -1172], [52, -1150]];
+{ const nK = node(-178, -1000), nV = node(-40, -1090), nV2 = node(-40, -1158);
+  RURAL.push(edge(nNorth, nK, spline([[0, -640], [16, -720], [26, -800], [4, -880], [-90, -930], [-160, -962], [-178, -1000]]), { name: 'Eisdamm' }), edge(nK, nV, spline([[-178, -1000], [-168, -1046], [-120, -1066], [-70, -1062], [-40, -1090]]), { hw: 4, name: 'Schneepass' }),
+    edge(nV, nV2, spline([[-40, -1090], [-40, -1125], [-40, -1158]]), { hw: 4, name: 'Dorfstraße' }), edge(nV2, nK, spline([[-40, -1158], [-72, -1200], [-140, -1232], [-220, -1240], [-292, -1205], [-306, -1135], [-270, -1060], [-215, -1022], [-178, -1000]]), { hw: 3.8, name: 'Seeweg' })); }
+/** wie viel Schnee an einem Ort liegt, 0 bis 1 */
+export const snowAt = (x, z) => z > -800 ? 0 : smooth(-815, -900, z) * smooth(5, 13, terrainH(x, z));
+const pisteN = (() => { const s = spline(PISTE, 8); let c = [0]; for (let i = 1; i < s.length; i++) c.push(c[i - 1] + dist2(s[i][0], s[i][2], s[i - 1][0], s[i - 1][2])); const L = c[c.length - 1]; return s.map((p, i) => { const t = c[i] / L; return [p[0], lerp(FIRN.top.y, FIRN.y + .6, t < .06 ? t * t / .12 : t > .9 ? 1 - (1 - t) ** 2 / .2 * .943 : .03 + (t - .06) / .84 * .8757), p[2], c[i]]; }); })();
+export const piste = pisteN;
+/** naechster Punkt auf der Piste: Abstand zur Mitte, Hoehe, Strecke */
+export function pisteAt(x, z) { let b = 1e9, y = 0, s = 0; for (let i = 0; i < pisteN.length - 1; i++) { const p = pisteN[i], q = pisteN[i + 1], L = (q[0] - p[0]) ** 2 + (q[2] - p[2]) ** 2, t = clamp(((x - p[0]) * (q[0] - p[0]) + (z - p[2]) * (q[2] - p[2])) / L), d = Math.hypot(x - lerp(p[0], q[0], t), z - lerp(p[2], q[2], t)); if (d < b) { b = d; y = lerp(p[1], q[1], t); s = lerp(p[3], q[3], t); } } return { d: b, y, s }; }
 export const STRIP = { x0: -1290, x1: -1010, z: -456, hw: 13, y: 5.4 };
 const BRIDGE = edge(nB1, nB2, spline([[-640, 200], [-740, 200], [-840, 200], [-935, 200]]), { name: 'Meerbrücke' }); BRIDGE.bridge = true;
 // ---- Rohgelaende
 export const FARMS = [[-500, 60], [-478, -40], [-520, -170], [-440, -300], [-300, -470], [-160, -540], [140, -545], [300, -470], [430, -350], [500, -210], [520, -20], [470, 90], [-430, 150], [430, 170], [-260, -20], [240, -20]].map(([x, z], i) => ({ x, z, i, y: 0 }));
 function raw2(x, z) { const q = Math.hypot((x + 1170) / 285, (z - 185) / 272); if (q > 1.8) return -60; const a = Math.atan2(z - 185, x + 1170), land = 1 - q - (fbm(Math.cos(a) * 2 + 40, Math.sin(a) * 2 + 7, 3) - .5) * .13; return land > 0 ? 7 * (1 - Math.exp(-land * 7)) + (fbm(x * .013, z * .013, 3) - .35) * 26 * smooth(.02, .2, land) * smooth(60, -30, z) : Math.max(land * 60, -60); }
 function raw3(x, z) { const q = Math.hypot((x + 1130) / 305, (z + 530) / 232); if (q > 1.8) return -60; const a = Math.atan2(z + 530, x + 1130), land = 1 - q - (fbm(Math.cos(a) * 2.2 + 70, Math.sin(a) * 2.2 + 17, 3) - .5) * .16; if (land < 0) return Math.max(land * 60, -60); const d = Math.hypot(x + 1166, z + 590), c = Math.max(0, 1 - d / 120); return 7 * (1 - Math.exp(-land * 7)) + (fbm(x * .014 + 3, z * .014, 3) - .4) * 20 * smooth(.04, .25, land) + 46 * smooth(0, .72, c) * (.92 + .16 * fbm(x * .03, z * .03, 3)); }
-function raw(x, z) { return x < -560 ? Math.max(raw1(x, z), raw2(x, z), raw3(x, z)) : Math.max(raw1(x, z), -60); }
+function raw4(x, z) {
+  const q = Math.hypot((x - 40) / 480, (z + 1190) / 325); if (q > 1.7) return -60; const a = Math.atan2(z + 1190, x - 40), land = 1 - q - (fbm(Math.cos(a) * 2.4 + 90, Math.sin(a) * 2.4 + 27, 3) - .5) * .17; if (land < 0) return Math.max(land * 60, -60);
+  let h = 8 * (1 - Math.exp(-land * 9)) + 30 * smooth(.03, .34, land) + (fbm(x * .011 + 5, z * .011, 4) - .4) * 26 * smooth(.03, .3, land);
+  for (const [px, pz, R, H, e] of [[205, -1352, 270, 208, 1.35], [345, -1318, 170, 96, 1.4], [-120, -1385, 190, 104, 1.45], [-300, -1310, 150, 60, 1.5]]) { const d = Math.hypot(x - px, z - pz), c = Math.max(0, 1 - d / R); if (c) { const w = Math.atan2(x - px, z - pz), rg = 1 - Math.abs(noise(w * 3.2 + 20, d * .012) - .5) * 2, r2 = 1 - Math.abs(noise(x * .03, z * .03) - .5) * 2; h += H * Math.pow(c, e) * (.8 + .3 * rg) + 15 * c * smooth(.95, .6, c) * r2; } }
+  return h;
+}
+function firn(x, z, h) { // Dorfplatz, See und Piste einebnen
+  h = lerp(FIRN.y, h, smooth(82, 128, Math.hypot(x - FIRN.x, z - FIRN.z))); const L = FIRN.lake, d = Math.hypot(x - L.x, (z - L.z) * 1.12); h = d < L.r ? L.y : lerp(L.y + (d - L.r) * .16, h, smooth(L.r, L.r + 34, d)); const T = FIRN.top; h = lerp(T.y, h, smooth(15, 34, Math.hypot(x - T.x - 4, z - T.z + 5)));
+  if (x > 10 && x < 400 && z < -1090) { const p = pisteAt(x, z); if (p.d < 46) h = lerp(p.y + Math.min(p.d, 14) ** 2 * .006, h, smooth(14, 46, p.d)); } return h;
+}
+function raw(x, z) { return z < -790 && x > -560 ? raw4(x, z) : x < -560 ? Math.max(raw1(x, z), raw2(x, z), raw3(x, z)) : Math.max(raw1(x, z), -60); }
 function raw1(x, z) {
   if (Math.hypot(x / 735, (z + 95) / 660) > 1.75) return -60;
   const a = Math.atan2(z + 90, x), wob = (fbm(Math.cos(a) * 2.3 + 9, Math.sin(a) * 2.3 + 4, 3) - .5) * .32; let r = Math.hypot(x / 735, (z + 95) / 660) + wob * .55; r = Math.min(r, Math.hypot(x - 735, z + 150) / 70 * .55 + .42);
@@ -78,7 +100,7 @@ export function terrainH(x, z) {
 export const inCity = (x, z, m = 0) => !!townAt(x, z, m);
 export function build() {
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = i * CELL - HALF, z = j * CELL - HALF; let h = raw(x, z);
+    const x = i * CELL - HALF, z = j * CELL - HALF; let h = raw(x, z); if (z < -800 && h > 0 && x > -560) h = firn(x, z, h);
     // Stadtplateau
     const dx = Math.max(-385 - x, 0, x - 385), dz = Math.max(36 - z, 0, z - 420), d = Math.hypot(dx, dz); h = lerp(CITY_Y, h, smooth(0, 90, d)); if (x < -800) h = lerp(CITY_Y, h, smooth(0, 60, Math.hypot(Math.max(-1375 - x, 0, x + 965), Math.max(36 - z, 0, z - 364))));
     const hOld = h; if (z > 400 && x > -800) { // Suedkueste: Kai im Westen, Strand im Osten

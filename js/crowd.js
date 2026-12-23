@@ -5,7 +5,7 @@ import { rng, dist2 } from './util.js';
 // Leben am Wegesrand: Badegaeste, Cafes, Marktstaende, Gespraeche, Promenaden. Jeder Platz ist fest, darum sehen alle Spieler dieselben Leute.
 const G = 40, F = ['f1', 'f2', 'f3', 'f4'], N = ['m1', 'm2', 'm3', 'm4'];
 /** Rundwege ausserhalb der Haeuserbloecke */
-export const strolls = [[84, 427, 368, 429.5], [-372, 440, 40, 462], [-1330, 366, -1000, 370], [-1286, -342, -966, -338], [96, 452, 366, 455]];
+export const strolls = [[84, 427, 368, 429.5], [-372, 440, 40, 462], [-1330, 366, -1000, 370], [-1286, -342, -966, -338], [96, 452, 366, 455], [-49, -1160, -46.500, -1094], [-34, -1160, -31.500, -1094]];
 export class Crowd {
   constructor(W) {
     this.W = W; this.t = 0; this.grid = new Map(); const r = rng(977), pick = a => a[Math.floor(r() * a.length * .999)], any = () => pick(r() < .5 ? F : N); this.n = 0;
@@ -21,6 +21,7 @@ export class Crowd {
     for (const p of props.volley || []) for (const [f, s] of [[2.6, 1.8], [4.4, -1.5], [-2.4, -1.6], [-4.6, 1.2]]) add(...at(p, s, f), p.r + (f > 0 ? -1.57 : 1.57), pick(['cheer', 'wait', 'cheer', 'idle']), { p: .5 });
     // Gespraeche und Telefonierende auf den Gehwegen
     for (const [X, Z] of [[M.XS, M.ZS], [M.XS2, M.ZS2]]) for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++) for (let q = 0; q < 5; q++) { const e = r() * 4 | 0, u = .12 + r() * .76, a = M.RW + 1.05, x0 = X[i] + a, x1 = X[i + 1] - a, z0 = Z[j] + a, z1 = Z[j + 1] - a, x = e < 2 ? x0 + (x1 - x0) * u : e < 3 ? x0 : x1, z = e > 1 ? z0 + (z1 - z0) * u : e ? z0 : z1; if (q < 3) pair(x, z); else add(x, z, r() * 6.28, pick(['phone', 'text', 'phone', 'text', 'wait', 'drink'])); }
+    for (const [x, z] of [[-44, -1174], [-36, -1190], [-45, -1192], [-40, -1172], [-48, -1178], [-32, -1181], [32, -1163], [-50, -1108], [-30, -1130]]) pair(x, z); for (const [x, z, a] of [[-198, -1150, 1], [-225, -1168, 2.5], [-210, -1175, 4], [-232, -1148, 5]]) add(x, z, a, pick(['cheer', 'dance', 'laugh', 'wave'])); for (const [x, z] of [[256, -1318], [268, -1312]]) add(x, z, 1.4, pick(['wait', 'phone', 'wave']));
     if (L.plaza) for (let i = 0; i < 9; i++) pair(L.plaza.x + (r() - .5) * 34, L.plaza.z + (r() - .5) * 22);
     // Strand: Leute am Wasser, Schwimmer
     for (const [x0, x1, z0, z1, n] of [[90, 366, 440, 540, 70], [-1330, -990, 366, 440, 46], [-1290, -960, -370, -230, 34]]) for (let i = 0, c = 0; i < 900 && c < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), h = M.terrainH(x, z); if (h > .35 && h < 1.15 && r() < .4) { c++; r() < .6 ? pair(x, z, .7) : add(x, z, r() * 6.28, pick(['idle', 'wait', 'dance', 'wave', 'drink', 'cheer']), { y: h }); } else if (h < -1.25 && h > -2.1) { c++; add(x, z, r() * 6.28, 'swim', { y: -.05 }); } }
