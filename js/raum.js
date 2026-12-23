@@ -30,7 +30,7 @@ void main(){
   gl_FragColor = vec4(c * li + e * F * uSp * (1. - r * .55), 1.); }`;
 const LEUTE = { m2: 'Der Verkäufer', f3: 'Die Verkäuferin' }; void LEUTE;
 /** fertig gebaute Raeume */
-const FERTIG = new Set([]);
+const FERTIG = new Set(['wohnung', 'loft', 'huette', 'mode', 'waffen', 'cafe']);
 /** Raumart je Haus */
 const HAUS = { dach: ['wohnung', 'stadt'], loft: ['loft', 'stadt'], meer: ['loft', 'meer'], hof: ['huette', 'hain'], firn: ['huette', 'schnee'], nova: ['loft', 'nova'] };
 export class Raum {
@@ -62,7 +62,7 @@ export class Raum {
     u.tL.value = q.l; u.tA.value = q.t.a; u.tN.value = q.t.nn; u.sA.value = q.t.sA; u.sB.value = q.t.sB; u.tB.value = q.bl; u.uMin.value.set(x - j.w / 2, Y, z - j.d / 2); u.uMax.value.set(x + j.w / 2, Y + j.h, z + j.d / 2);
     const mesh = new THREE.Mesh(q.g, m); mesh.position.set(x, Y, z); mesh.frustumCulled = false; mesh.layers.enable(1); W.e.scene.add(mesh); const K = [], box = (a, b, c, d, y0, y1) => K.push(M.addBox(x + a, z + b, x + c, z + d, Y + y0, Y + y1)), w2 = j.w / 2, d2 = j.d / 2; box(-w2 - 2, -d2 - 2, -w2, d2 + 2, -1, 9); box(w2, -d2 - 2, w2 + 2, d2 + 2, -1, 9); box(-w2, -d2 - 2, w2, -d2, -1, 9); box(-w2, d2, w2, d2 + 2, -1, 9); box(-w2, -d2, w2, d2, j.h, j.h + 2); for (const b of j.boxes) box(b[0], b[1], b[2], b[3], 0, b[4]);
     this.an = { s: tag, j, mesh, K, art: art[0], x, z, leute: [], beute: 0 }; M.INNEN.y = Y; for (const [t, a, b, yw] of j.leute) if (s.typ !== 'haus' && s.typ !== 'wohn') { const h = W.humans.add(new Human(t, x + a, Y, z + b, yw)); h.still = 1; this.an.leute.push(h); }
-    this.W.act.clear?.(); P.place(x, z + d2 - 1.5, Math.PI, Y + .5); W.cam3.snap(); this.zeig(1); W.control = true; W.hud.fade(0, .45); W.hud.gebiet?.(s.n); if (!this.hin) { this.hin = 1; W.hud.toast('Geh zur Tür, um wieder hinauszugehen.', 4); }
+    this.W.act.clear?.(); { let E = [0, 1.5]; for (const q of [[0, 3], [0, 2.7], [-1.3, 2.7], [1.3, 2.7], [-2, 2.6], [2, 2.6], [0, 2.3], [-1.2, 2.2], [1.2, 2.2]]) if (Math.abs(q[0]) < w2 - 1 && !M.pushOut({ x: x + q[0], z: z + d2 - q[1] }, .4, Y + .2, Y + 1.5) && !M.pushOut({ x: x + q[0], z: z + d2 - q[1] + 1 }, .25, Y + .2, Y + 1.5)) { E = q; break; } P.place(x + E[0], z + d2 - E[1], Math.PI, Y + .5); } W.cam3.snap(); this.zeig(1); W.control = true; W.hud.fade(0, .45); W.hud.gebiet?.(s.n); if (!this.hin) { this.hin = 1; W.hud.toast('Geh zur Tür, um wieder hinauszugehen.', 4); }
   }
   /** Aussenwelt aus- und wieder einblenden */
   zeig(an) {
@@ -75,7 +75,7 @@ export class Raum {
   update(dt) { const a = this.an, W = this.W, P = W.player; if (!a) return; if (P.car || P.y < Y - 30 || P.y > Y + 30) return this.weg_(); if (W.mis.cur || W.title || W.resp) return this.raus(1); I.fire = false; if (P.weapon) I.fireH = false; for (const h of a.leute) { h.t = h.t || 0; const d = dist2(h.x, h.z, P.x, P.z); if (h.anim !== 'cower') h.lookY = d < 5 ? clamp(Math.atan2(P.x - h.x, P.z - h.z) - h.yaw, -.9, .9) : 0; } }
   /** Licht im Raum: je Bild vor dem Zeichnen */
   licht(dt) {
-    const e = this.W.e, a = this.an, u = this.m.uniforms, n = G.uNight.value, S = e.sky, L_ = S.light, w = G.uWarm.value, zu = a.art === 'waffen' || a.art === 'markt' || a.art === 'mode'; u.uN.value = zu ? 0 : clamp(n * 1.25); u.uTag.value.setRGB(1, 1 - w * .22, 1 - w * .48).multiplyScalar(zu ? 1 : 1 - w * .25); u.uAn.value = zu || a.art === 'cafe' ? 1 : .12 + .88 * clamp(n * 1.25); if (zu) u.uTag.value.setRGB(1, 1, 1);
+    const e = this.W.e, a = this.an, u = this.m.uniforms, n = G.uNight.value, S = e.sky, L_ = S.light, w = G.uWarm.value, zu = a.art === 'waffen' || a.art === 'markt' || a.art === 'mode'; u.uN.value = zu ? 0 : clamp(n * 1.25); u.uTag.value.setRGB(1, 1 - w * .22, 1 - w * .48).multiplyScalar(zu ? 1 : (1 - w * .25) * (a.art === 'loft' ? .74 : 1)); u.uAn.value = zu || a.art === 'cafe' ? 1 : .12 + .88 * clamp(n * 1.25); if (zu) u.uTag.value.setRGB(1, 1, 1);
     const N = u.uN.value; L_.color.setRGB(1, .93 - N * .14, .82 - N * .3); L_.intensity = 1.5 - N * .55; const f = e.focus, d = zu || N > .5 ? [.25, 1, .35] : [-.75, .8, .2], l = Math.hypot(...d); L_.target.position.copy(f); L_.position.set(f.x + d[0] / l * 200, f.y + d[1] / l * 200, f.z + d[2] / l * 200); S.hemi.color.setRGB(1, .95, .88); S.hemi.intensity = .85 - N * .4; e.scene.environmentIntensity = .35; void dt;
   }
   /** was man hier tun kann */

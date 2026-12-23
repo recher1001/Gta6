@@ -12,11 +12,11 @@ export class Crowd {
     const add = (x, z, yaw, anim, o = {}) => { const y = o.y ?? M.groundH(x, z, 60), k = `${Math.floor(x / G)}_${Math.floor(z / G)}`; if (o.y === undefined && y < .6) return; const s = { x, y, z, yaw, anim, type: o.type || any(), seed: r(), p: o.p ?? r(), talk: o.talk, cool: 0 }; this.n++; this.grid.has(k) ? this.grid.get(k).push(s) : this.grid.set(k, [s]); };
     const at = (p, f, s) => [p.x + Math.sin(p.r) * f + Math.cos(p.r) * s, p.z + Math.cos(p.r) * f - Math.sin(p.r) * s], pair = (x, z, d = .55) => { const a = r() * 6.28; for (const q of [1, -1]) add(x + Math.sin(a) * d * q, z + Math.cos(a) * d * q, a + (q > 0 ? Math.PI : 0), r() < .12 ? pick(['laugh', 'excited', 'drink']) : 'idle', { talk: 1, p: .3 }); };
     for (const p of props.lounger || []) if (r() < .62) add(...at(p, .12, 0), p.r, 'sun', { y: p.y });
-    for (const p of props.bench || []) if (r() < .7) { const [x, z] = at(p, 0, (r() - .5) * .8); add(x, z, p.r, r() < .4 ? 'text' : 'seat', { y: p.y }); }
+    for (const p of props.bench_t || []) if (r() < .7) { const [x, z] = at(p, 0, (r() - .5) * .8); add(x, z, p.r, r() < .4 ? 'text' : 'seat', { y: p.y }); }
     for (const p of props.stall || []) { const a = at(p, -.95, .1), b = at(p, 1.5, (r() - .5)); add(...a, p.r, 'idle', { talk: 1, p: 0 }); if (r() < .7) add(...b, p.r + Math.PI, 'idle', { talk: 1 }); }
     for (const p of props.kiosk || []) add(...at(p, 1.7, .4), p.r + Math.PI, 'phone');
     for (const p of props.busstop || []) { add(...at(p, .5, -.9), p.r, 'text'); if (r() < .6) add(...at(p, .8, .7), p.r + .4, 'idle'); }
-    for (const p of props.cafe || []) for (const q of [1, -1]) if (r() < .78) { const f = q * .72; add(p.x + Math.sin(p.r) * f, p.z + Math.cos(p.r) * f, p.r + (q > 0 ? Math.PI : 0), 'seat', { y: p.y, talk: r() < .6 }); }
+    for (const p of props.tisch_t || []) for (const q of [1, -1]) if (r() < .78) { const f = q * .72; add(p.x + Math.sin(p.r) * f, p.z + Math.cos(p.r) * f, p.r + (q > 0 ? Math.PI : 0), 'seat', { y: p.y, talk: r() < .6 }); }
     for (const p of props.bar || []) { add(...at(p, .1, .2), p.r + Math.PI, 'idle', { y: p.y, talk: 1, p: 0 }); for (const q of [-2.4, 2.5]) if (r() < .8) add(...at(p, -3.4, q), p.r + r(), pick(['dance', 'drink', 'dance', 'laugh']), { y: p.y }); for (const q of [-1.2, 0, 1.2]) if (r() < .7) add(...at(p, -2.35, q), p.r, 'seat', { y: p.y + .3, talk: r() < .5 }); }
     for (const p of props.volley || []) for (const [f, s] of [[2.6, 1.8], [4.4, -1.5], [-2.4, -1.6], [-4.6, 1.2]]) add(...at(p, s, f), p.r + (f > 0 ? -1.57 : 1.57), pick(['cheer', 'wait', 'cheer', 'idle']), { p: .5 });
     // Gespraeche und Telefonierende auf den Gehwegen
@@ -25,7 +25,7 @@ export class Crowd {
     if (L.plaza) for (let i = 0; i < 9; i++) pair(L.plaza.x + (r() - .5) * 34, L.plaza.z + (r() - .5) * 22);
     // Strand: Leute am Wasser, Schwimmer
     for (const [x0, x1, z0, z1, n] of [[90, 366, 440, 540, 70], [-1330, -990, 366, 440, 46], [-1290, -960, -370, -230, 34]]) for (let i = 0, c = 0; i < 900 && c < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), h = M.terrainH(x, z); if (h > .35 && h < 1.15 && r() < .4) { c++; r() < .6 ? pair(x, z, .7) : add(x, z, r() * 6.28, pick(['idle', 'wait', 'dance', 'wave', 'drink', 'cheer']), { y: h }); } else if (h < -1.25 && h > -2.1) { c++; add(x, z, r() * 6.28, 'swim', { y: -.05 }); } }
-    for (let i = 0; i < 16; i++) pair(-350 + r() * 380, 428 + r() * 34); for (const p of [...(props.crate || [])].slice(0, 30)) if (r() < .25) add(p.x + 1.3, p.z, r() * 6, 'idle', { type: 'dock' });
+    for (let i = 0; i < 16; i++) pair(-350 + r() * 380, 428 + r() * 34); for (const p of [...(props.kiste_t || [])].slice(0, 30)) if (r() < .25) add(p.x + 1.3, p.z, r() * 6, 'idle', { type: 'dock' });
   }
   /** sichtbare Plaetze besetzen, ferne raeumen */
   update(dt) {

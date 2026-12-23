@@ -1,3 +1,4 @@
+import { dinge } from './dinge.js';
 import * as THREE from 'three';
 import { clamp, lerp, rng, pick, hex, fbm, noise, smooth, dist2 } from './util.js';
 import * as M from './world_map.js';
@@ -130,6 +131,7 @@ export function buildCity(scene, r = rng(4242)) {
       if (!inC && i % 7 === 3 && !(p[2] < -1050)) { const s = i % 14 === 3 ? 1 : -1, x = p[0] - fz * (e.hw + 1.4) * s, z = p[2] + fx * (e.hw + 1.4) * s; const ly = e.bridge ? M.bridgeY(x) : M.terrainH(x, z); put('hwlamp', x, ly - .1, z, Math.atan2(fz * s, -fx * s) - 0 , 1); M.addPost(x, z, .16, ly, 8, { thin: 1 }); lampsAt.push([x + fz * s * 2.3, ly + 8.2, z - fx * s * 2.3]); } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(GB.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(GB.n, 3)); g.setAttribute('aG', new THREE.Float32BufferAttribute(GB.g, 4)); g.setAttribute('aUV', new THREE.Float32BufferAttribute(GB.u, 2)); g.setIndex(GB.i); const gm = new THREE.Mesh(g, groundMaterial()); gm.name = 'boden'; gm.receiveShadow = true; gm.frustumCulled = false; gm.renderOrder = 1; scene.add(gm);
   for (const [x, z] of shopsAt) if (M.inCity(x, z)) glow(x, z, 6.5, 'rgba(120,84,48,');
+  dinge({ keep: KEEP, props, put, parking, shops: shopsAt, cafes, P });
   const lt = new THREE.CanvasTexture(lampTex); lt.flipY = false; lt.colorSpace = THREE.SRGBColorSpace; lt.generateMipmaps = false; lt.minFilter = THREE.LinearFilter; G.uLamp.value = lt; G.uCityY.value = CITY_Y; return { group };
 }
 function tree(t, x, y, z, r, s = 1) { const sc = s * (.85 + r() * .35), rot = r() * 6.28; if (t === 'oleander' || t === 'shrub') { put(t, x, y, z, rot, sc * 1.15); return; } put(t, x, y, z, rot, sc); put(t + '_l', x, y, z, rot, sc); M.addPost(x, z, t === 'cypress' ? .35 : .3, y, 6, { thin: 1 }); }
@@ -204,9 +206,10 @@ function harbor(chunk, gq, slab, r, lamp, glow) {
   for (let i = 0; i < 44; i++) { const x = 80 + (i % 22) * 13 + r() * 3, z = 440 + Math.floor(i / 22) * 10 + r() * 2; const y = M.terrainH(x, z); put('parasol', x, y, z, r() * 3, 1, pick(r, AWN)); put('lounger', x + 1.1, y, z + .3, -Math.PI / 2 + r() * .3); if (r() < .6) put('lounger', x - 1.2, y, z + .2, -Math.PI / 2 - r() * .3); } P.beach = { x: 220, z: 436 };
   for (const [x, z] of [[-40, 640], [120, 610], [-240, 600], [300, 560], [-420, 560], [520, 480]]) put('buoy', x, 0, z, 0, 1, null, { bob: 1 }); for (const [x, z, t, a] of [[-180, 640, 'sailboat', 1], [160, 660, 'sailboat', 2.3], [380, 620, 'fishboat', .4], [-330, 540, 'fishboat', 2]]) put(t, x, 0, z, a, 1.1, null, { bob: 1 });
 }
+const KEEP = [[-299, 440, 16], [-312, 452, 12], [-275, 440, 14], [-95, 462, 12], [44, 462, 9], [-40, 470, 16], [28, 470, 10], [-20, 440, 9], [88, 430, 8], [40, 408, 14]]; // Missionsorte, die frei bleiben muessen
 /** Schmuck: Blumen, Baeume auf dem Platz, Strandbars, Rettungstuerme, Hafenkram. Eigener Zufall, damit die Stadt sonst gleich bleibt */
 function decor(treePost) {
-  const r = rng(311), T = (x, z) => M.terrainH(x, z), KEEP = [[-299, 440, 16], [-312, 452, 12], [-275, 440, 14], [-95, 462, 12], [44, 462, 9], [-40, 470, 16], [28, 470, 10], [-20, 440, 9], [88, 430, 8], [40, 408, 14]];
+  const r = rng(311), T = (x, z) => M.terrainH(x, z);
   const free = (x, z, d, y) => !KEEP.some(k => dist2(x, z, k[0], k[1]) < k[2] + d) && !M.pushOut({ x, z }, d, y + .2, y + 1.6), clear = (x, z, d) => { for (const k of ['lounger', 'parasol']) if (props[k]) props[k] = props[k].filter(p => dist2(p.x, p.z, x, z) > d); };
   const pot = (x, z, y = BY) => { if (!free(x, z, .8, y)) return; { const p = put('planter', x, y, z, r() * 6, .9 + r() * .25); put('planter_l', x, y, z, p.r, p.s); } M.addPost(x, z, .72, y, .9); };
   // Marktplatz
