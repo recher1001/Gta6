@@ -2,6 +2,7 @@ import { Events } from './event.js';
 import { Crowd } from './crowd.js';
 import { planeModel } from './plane.js';
 import { heliModel, heliPads } from './heli.js';
+import { jetModel } from './jet.js';
 import * as THREE from 'three';
 import { Net, PLAY, cleanName } from './net.js';
 import { konto } from './konto.js';
@@ -81,7 +82,7 @@ Object.assign(W, {
 bind({ playing: () => !W.title && !W.paused, stick: (...a) => { if (!I.touch) { I.touch = true; hud.touch(true); } hud.stick(...a); }, unlock: () => { if (!W.title && !W.mis.cine && !hud.pages.now) W.pause(true); }, key: k => { if (W.title) return; const n = hud.pages.now; if (k === 'KeyT') W.phone(); else if (n === 'handy' && k === 'Escape') hud.pages.close(); else if (k === 'KeyM') W.pause(n !== 'karte', 'karte'); else if (k === 'KeyP' || (k === 'Escape' && !document.pointerLockElement)) { if (n === 'pause' || n === 'karte') W.pause(false); else W.pause(true); } else if ((k === 'Space' || k === 'Enter') && W.mis.cine) W.skip(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { W.save(); if (!W.title && !W.halt) W.pause(true); W.audio.c?.suspend?.(); } else if (!W.audio.held) W.audio.c?.resume?.(); }); addEventListener('pagehide', () => W.save());
 try { await e.load(p => hud.loading(p)); } catch (x) { console.error(x); document.getElementById('lt').textContent = 'Das Spiel konnte nicht geladen werden. Lade die Seite neu.'; throw x; }
-planeModel(); heliModel(); heliPads(e.scene); W.cars = new CarField(e.scene); W.humans = new HumanField(e.scene); W.cars.hum = W.humans; W.fx = new FX(e.scene); W.bruch = new Bruch(W); armModels(); accModels(); W.act = new Actors(W); W.evt = new Events(W); W.trace = new Tracers(e.scene); W.player = new Player(W); W.player.wear(W.av); W.net = new Net(W); if (S.friedlich) W.net.pvp = false; W.cam3 = new CamRig(W); W.crowd = new Crowd(W); W.mis = new Missions(W); W.side = new Side(W); W.schnee = new Schnee(W, e.scene); W.laden = new Laden(W); new Raum(W); W.laden.load(S, !S.done); (S.done || []).forEach(d => W.mis.done.add(d)); W.beam = W.mis.done.has('licht') ? 1 : 0;
+planeModel(); heliModel(); jetModel(); heliPads(e.scene); W.cars = new CarField(e.scene); W.humans = new HumanField(e.scene); W.cars.hum = W.humans; W.fx = new FX(e.scene); W.bruch = new Bruch(W); armModels(); accModels(); W.act = new Actors(W); W.evt = new Events(W); W.trace = new Tracers(e.scene); W.player = new Player(W); W.player.wear(W.av); W.net = new Net(W); if (S.friedlich) W.net.pvp = false; W.cam3 = new CamRig(W); W.crowd = new Crowd(W); W.mis = new Missions(W); W.side = new Side(W); W.schnee = new Schnee(W, e.scene); W.laden = new Laden(W); new Raum(W); W.laden.load(S, !S.done); (S.done || []).forEach(d => W.mis.done.add(d)); W.beam = W.mis.done.has('licht') ? 1 : 0;
 // ---- Dinge, Marker, Leuchtturmstrahl
 const itemMat = modelMaterial({ blank: true }); const IT = {}; const itemPool = k => IT[k] ||= new Pool(e.scene, A.geo[k], itemMat, 40); const mx = new THREE.Matrix4(), q0 = new THREE.Quaternion(), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), eu = new THREE.Euler();
 /** Waffe in der Hand: beim Zielen genau in Blickrichtung, sonst locker nach unten */

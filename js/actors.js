@@ -6,7 +6,7 @@ import { Car, carCar, PAINT } from './vehicles.js';
 import { Human, randomLook, look } from './humans.js';
 import { parking, cafes } from './city.js';
 import { ARMS } from './arms.js';
-const R = Math.random, KINDS = ['compact', 'compact', 'sedan', 'sedan', 'suv', 'pickup', 'van', 'taxi', 'sport', 'compact', 'sedan'], PED = ['m1', 'm2', 'm3', 'f1', 'f2', 'f1', 'm1'], tmp = {};
+const R = Math.random, KINDS = ['compact', 'compact', 'sedan', 'sedan', 'suv', 'pickup', 'van', 'taxi', 'sport', 'compact', 'sedan', 'muskel', 'gelaende', 'limo'], PED = ['m1', 'm2', 'm3', 'f1', 'f2', 'f1', 'm1'], tmp = {};
 export const angTo = (a, x, z) => wrap(Math.atan2(x - a.x, z - a.z) - a.yaw);
 /** faehrt ein Auto physikalisch zu einem Punkt */
 export function driveTo(c, x, z, maxV, dt, o = {}) {
