@@ -12,10 +12,11 @@ async function ruf(url, o = {}, ms = 8000) {
 }
 const post = b => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
 const stand = i => { const v = SLOT.map(k => localStorage.getItem(`${k}:${i}`)), w = Math.max(0, ...v.map(x => { try { return +JSON.parse(x)?.wann || 0; } catch { return 0; } })); return { s: v[0] || '', o: v[1] || '', w }; };
-const kurz = d => { let s = {}, o = null; try { s = JSON.parse(d.s) || {}; } catch { /* leer */ } try { o = JSON.parse(d.o); } catch { /* leer */ } return { miss: Array.isArray(s.done) ? s.done.length : 0, geld: Math.max(0, Math.round(+s.cash || 0)), online: o ? Math.max(0, Math.round(+o.cash || 0)) : null, wann: d.w }; };
+/** die letzten drei verdraengten Staende eines Kontos */
+const sichern = (i, L) => { if (!L.w) return; const A = lies(SICHER + i); schreib(SICHER + i, [L, ...(Array.isArray(A) ? A : []).filter(x => x.w !== L.w)].slice(0, 3)); };
 let T = null, ut = null, weg = 0, uhr = 0, laeuft = null, nochmal = false, letzte = 0;
 export const wolke = {
-  get an() { return !!(CFG.key && CFG.projekt); }, get da() { return !!T; }, konflikt: null, bereit: Promise.resolve(), /** wird gerufen, wenn das Konto auf einem anderen Geraet weiterspielt */ woanders: null,
+  get an() { return !!(CFG.key && CFG.projekt); }, get da() { return !!T; }, bereit: Promise.resolve(), /** wird gerufen, wenn das Konto auf einem anderen Geraet weiterspielt */ woanders: null,
   kennt: i => !!lies(META + i)?.ref, kannte: n => !!lies(META + n.toLowerCase()),
   nimm(i, j) { T = { i, uid: j.localId || j.user_id, tok: j.idToken || j.id_token, ref: j.refreshToken || j.refresh_token, bis: Date.now() + (+(j.expiresIn || j.expires_in) || 3600) * 1000 }; schreib(META + i, { ...(lies(META + i) || {}), uid: T.uid, ref: T.ref }); },
   async rein(i, pw, neu) { const j = await ruf(`https://identitytoolkit.googleapis.com/v1/accounts:${neu ? 'signUp' : 'signInWithPassword'}?key=${CFG.key}`, post({ email: mail(i), password: pw.normalize('NFC'), returnSecureToken: true })); ut = null; weg = 0; this.nimm(i, j); },
@@ -28,25 +29,25 @@ export const wolke = {
     const j = await ruf(`${this.url()}?${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: b, keepalive: !!eilig && b.length < 60000 }); ut = j.updateTime; weg = L.w; schreib(META + i, { ...lies(META + i), w: L.w });
   },
   setz(i, d) { SLOT.forEach((k, n) => { const v = n ? d.o : d.s; try { v ? localStorage.setItem(`${k}:${i}`, v) : localStorage.removeItem(`${k}:${i}`); } catch { /* voll */ } }); weg = d.w; schreib(META + i, { ...lies(META + i), w: d.w }); },
-  /** gleicht Geraet und Netz ab. Liefert true, wenn der Stand auf diesem Geraet ersetzt wurde. Haben beide Seiten Neues, entscheidet der Spieler */
+  /** gleicht Geraet und Netz ab. Liefert true, wenn der Stand auf diesem Geraet ersetzt wurde. Haben beide Seiten Neues, gilt der aus dem Netz; der andere bleibt als Sicherung auf dem Geraet */
   async abgleich(name) {
-    const i = T.i, R = await this.hole(), L = stand(i), alt = lies(META + i)?.w; this.konflikt = null; if (!R) { await this.lege(name); return false; }
+    const i = T.i, R = await this.hole(), L = stand(i), alt = lies(META + i)?.w; if (!R) { await this.lege(name); return false; }
     if (R.s === L.s && R.o === L.o) { weg = R.w; schreib(META + i, { ...lies(META + i), w: R.w }); return false; }
     if (!L.w || L.w === alt) { this.setz(i, R); return true; } if (R.w === alt || !R.w) { await this.lege(name); return false; }
-    this.konflikt = { hier: kurz(L), netz: kurz(R), nimm: async netz => { this.konflikt = null; schreib(SICHER + i, netz ? L : R); if (netz) this.setz(i, R); else await this.lege(name); } }; return false;
+    sichern(i, L); this.setz(i, R); return true;
   },
   /** beim Oeffnen der Seite mit gemerktem Konto; faellt das Netz aus, geht es mit dem Stand auf dem Geraet weiter */
-  start(i, name, neu) { const m = lies(META + i); if (!this.an || !m?.ref) return; T = { i, uid: m.uid, tok: '', ref: m.ref, bis: 0 }; ut = null; this.bereit = this.abgleich(name).then(w => { if (w || this.konflikt) neu?.(); }, () => { }); },
+  start(i, name, neu) { const m = lies(META + i); if (!this.an || !m?.ref) return; T = { i, uid: m.uid, tok: '', ref: m.ref, bis: 0 }; ut = null; this.bereit = this.abgleich(name).then(w => { if (w) neu?.(); }, () => { }); },
   /** direkt vor dem Losspielen: neuesten Stand holen und das Konto fuer dieses Geraet beanspruchen. true: Stand wurde ersetzt */
-  async los(name) { await this.bereit; if (!T || this.konflikt) return false; try { const w = await this.abgleich(name); if (!this.konflikt) await this.lege(name); return w; } catch { return false; } },
+  async los(name) { await this.bereit; if (!T) return false; try { const w = await this.abgleich(name); await this.lege(name); return w; } catch { return false; } },
   /** nach jedem Speichern: hoechstens alle 30 Sekunden hochladen, beim Verlassen sofort */
   merke(name, sofort) {
-    if (!T || this.konflikt) return; const los = () => { clearTimeout(uhr); uhr = 0; if (laeuft) { nochmal = true; return laeuft; } if (!T || ut === null && sofort !== 2 && !navigator.onLine) return; letzte = Date.now(); return laeuft = this.schick(name, sofort).finally(() => { laeuft = null; if (nochmal) { nochmal = false; this.merke(name); } }); };
+    if (!T) return; const los = () => { clearTimeout(uhr); uhr = 0; if (laeuft) { nochmal = true; return laeuft; } if (!T || ut === null && sofort !== 2 && !navigator.onLine) return; letzte = Date.now(); return laeuft = this.schick(name, sofort).finally(() => { laeuft = null; if (nochmal) { nochmal = false; this.merke(name); } }); };
     if (sofort) return los(); if (!uhr) uhr = setTimeout(los, Math.max(1500, TAKT - (Date.now() - letzte)));
   },
   async schick(name, sofort) {
     const i = T?.i; try { if (ut === null) { const R = await this.hole(), alt = lies(META + i)?.w; if (R && R.w !== alt) throw fehler('VERALTET'); } if (stand(i).w === weg && sofort !== 2) return; await this.lege(name, sofort); }
-    catch (e) { if (e.code !== 'VERALTET' || T?.i !== i) return; try { const R = await this.hole(); if (R && R.g !== ICH) { T = null; schreib(SICHER + i, stand(i)); this.woanders?.(); schreib(META + i, { ...lies(META + i), w: stand(i).w }); } else await this.lege(name); } catch { /* naechstes Mal */ } }
+    catch (e) { if (e.code !== 'VERALTET' || T?.i !== i) return; try { const R = await this.hole(); if (R && R.g !== ICH) { T = null; sichern(i, stand(i)); this.woanders?.(); schreib(META + i, { ...lies(META + i), w: stand(i).w }); } else await this.lege(name); } catch { /* naechstes Mal */ } }
   },
-  ab() { clearTimeout(uhr); uhr = 0; const i = T?.i; T = null; ut = null; this.konflikt = null; if (i) { const m = lies(META + i); if (m) schreib(META + i, { ...m, ref: null }); } }
+  ab() { clearTimeout(uhr); uhr = 0; const i = T?.i; T = null; ut = null; if (i) { const m = lies(META + i); if (m) schreib(META + i, { ...m, ref: null }); } }
 };
