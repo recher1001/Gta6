@@ -289,7 +289,7 @@ function harbor(chunk, gq, slab, r, lamp, glow) {
   deck(24, 470, 32, 560, 1.6); put('ferry', 42, 0, 520, 0, 1, null, { bob: .3 }); M.addBox(34.6, 486, 49.4, 554, -2, 12); P.pier = { x: 28, z: 500 };
   // Strand
   for (let i = 0; i < 44; i++) { const x = 80 + (i % 22) * 13 + r() * 3, z = 440 + Math.floor(i / 22) * 10 + r() * 2; const y = M.terrainH(x, z); put('parasol', x, y, z, r() * 3, 1, pick(r, AWN)); put('lounger', x + 1.1, y, z + .3, -Math.PI / 2 + r() * .3); if (r() < .6) put('lounger', x - 1.2, y, z + .2, -Math.PI / 2 - r() * .3); } P.beach = { x: 220, z: 436 };
-  for (const [x, z] of [[-40, 640], [120, 610], [-240, 600], [300, 560], [-420, 560], [520, 480]]) put('buoy', x, 0, z, 0, 1, null, { bob: 1 }); for (const [x, z, t, a] of [[-180, 640, 'sailboat', 1], [160, 660, 'sailboat', 2.3], [380, 620, 'fishboat', .4], [-330, 540, 'fishboat', 2]]) put(t, x, 0, z, a, 1.1, null, { bob: 1 });
+  for (const [x, z] of [[-40, 640], [120, 610], [-240, 600], [300, 560], [-420, 560], [520, 480]]) put('buoy', x, -.88, z, 0, 1, null, { bob: 1 }); for (const [x, z, t, a] of [[-180, 640, 'sailboat', 1], [160, 660, 'sailboat', 2.3], [380, 620, 'fishboat', .4], [-330, 540, 'fishboat', 2]]) put(t, x, 0, z, a, 1.1, null, { bob: 1 });
 }
 const KEEP = [[-299, 440, 16], [-312, 452, 12], [-275, 440, 14], [-95, 462, 12], [44, 462, 9], [-40, 470, 16], [28, 470, 10], [-20, 440, 9], [88, 430, 8], [40, 408, 14]]; // Missionsorte, die frei bleiben muessen
 /** Schmuck: Blumen, Baeume auf dem Platz, Strandbars, Rettungstuerme, Hafenkram. Eigener Zufall, damit die Stadt sonst gleich bleibt */
