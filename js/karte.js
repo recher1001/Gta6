@@ -40,7 +40,7 @@ export const ARTEN = {
   haus: A('haus', '#1f9d6b', 'h', 'Haus zu kaufen', 'e'), hochhaus: A('hochhaus', '#1f9d6b', 'h', 'Wohnung zu kaufen', 'e'), villa: A('villa', '#1f9d6b', 'h', 'Villa zu kaufen', 'e'), huette: A('huette', '#1f9d6b', 'h', 'Hütte zu kaufen', 'e'),
   kleid: A('kleid', '#c850b4', 's', 'Kleidung', 'e'), auto: A('auto', '#2f73dd', 's', 'Autohaus', 'e'), waffe: A('waffe', '#c9402f', 's', 'Waffen', 'e'), cafe: A('cafe', '#a8652a', 's', 'Café', 'e'), markt: A('markt', '#4f9a2f', 's', 'Supermarkt', 'e'), kiosk: A('kiosk', '#16899a', 's', 'Kiosk', 'e'), werkstatt: A('werkstatt', '#5d6b79', 's', 'Werkstatt', 'e'),
   bank: A('bank', '#6f4bc4', 'b', 'Bank', 'e'), juwel: A('juwel', '#6f4bc4', 'b', 'Juwelier', 'e'), wohn: A('einbruch', '#4b3f63', 'b', 'Fremde Wohnung', 'e'),
-  heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Flugzeuge kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift')
+  wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Flugzeuge kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift')
 };
 export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa' };
 const P2 = {}, pfad = k => P2[k] ||= new Path2D(SYM[k]), CACHE = new Map();
