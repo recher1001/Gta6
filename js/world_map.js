@@ -68,6 +68,7 @@ export const STRIP = { x0: -1290, x1: -1010, z: -456, hw: 13, y: 5.4 };
 const BRIDGE = edge(nB1, nB2, spline([[-640, 200], [-740, 200], [-840, 200], [-935, 200]]), { name: 'Meerbrücke' }); BRIDGE.bridge = true;
 // ---- Rohgelaende
 export const FARMS = [[-500, 60], [-478, -40], [-520, -170], [-440, -300], [-300, -470], [-160, -540], [140, -545], [300, -470], [430, -350], [500, -210], [520, -20], [470, 90], [-430, 150], [430, 170], [-260, -20], [240, -20]].map(([x, z], i) => ({ x, z, i, y: 0 }));
+export const STERN = { x: -51, z: -196, y: 149 }; // Plateau der Sternwarte am Kraterrand
 function raw2(x, z) { const q = Math.hypot((x + 1170) / 285, (z - 185) / 272); if (q > 1.8) return -60; const a = Math.atan2(z - 185, x + 1170), land = 1 - q - (fbm(Math.cos(a) * 2 + 40, Math.sin(a) * 2 + 7, 3) - .5) * .13; return land > 0 ? 7 * (1 - Math.exp(-land * 7)) + (fbm(x * .013, z * .013, 3) - .35) * 26 * smooth(.02, .2, land) * smooth(60, -30, z) : Math.max(land * 60, -60); }
 function raw3(x, z) { const q = Math.hypot((x + 1130) / 305, (z + 530) / 232); if (q > 1.8) return -60; const a = Math.atan2(z + 530, x + 1130), land = 1 - q - (fbm(Math.cos(a) * 2.2 + 70, Math.sin(a) * 2.2 + 17, 3) - .5) * .16; if (land < 0) return Math.max(land * 60, -60); const d = Math.hypot(x + 1166, z + 590), c = Math.max(0, 1 - d / 120); return 7 * (1 - Math.exp(-land * 7)) + (fbm(x * .014 + 3, z * .014, 3) - .4) * 20 * smooth(.04, .25, land) + 46 * smooth(0, .72, c) * (.92 + .16 * fbm(x * .03, z * .03, 3)); }
 function raw4(x, z) {
@@ -110,6 +111,7 @@ export function build() {
     }
     for (const f of FARMS) { const q = Math.hypot(x - f.x, z - f.z); if (q < 46) { if (!f.y) f.y = Math.max(4.5, raw(f.x, f.z)); h = lerp(f.y, h, smooth(20, 46, q)); } }
     { const q = Math.hypot(Math.max(STRIP.x0 - 12 - x, 0, x - STRIP.x1 - 12), Math.max(STRIP.z - 34 - z, 0, z - STRIP.z - 20)); if (q < 45) h = lerp(STRIP.y, h, smooth(0, 45, q)); }
+    { const q = Math.hypot(x - STERN.x, z - STERN.z); if (q < 28) h = lerp(STERN.y, h, smooth(12.5, 28, q)); }
     H[j * N + i] = h;
   }
   // Strassenprofile glaetten und ins Gelaende schneiden
@@ -127,7 +129,7 @@ export function build() {
       const x = i * CELL - HALF, z = j * CELL - HALF, t = clamp(((x - p[0]) * (q[0] - p[0]) + (z - p[2]) * (q[2] - p[2])) / L), d = Math.hypot(x - lerp(p[0], q[0], t), z - lerp(p[2], q[2], t)) - e.hw, id = j * N + i;
       if (d < best[id]) best[id] = d; if (d < eb[id]) { eb[id] = d; ey[id] = lerp(p[1], q[1], t); }
     }
-  } mische(); }
+  } /* Wendeplatz am Strassenende gehoert zur Fahrbahn */ for (const [v, p] of [[e.a, e.pts[0]], [e.b, e.pts[e.pts.length - 1]]]) if (!nodes[v].city && nodes[v].e.length === 1) { const R = e.hw * 1.95, w = R + 26, i0 = Math.floor((p[0] - w + HALF) / CELL), j0 = Math.floor((p[2] - w + HALF) / CELL), n = Math.ceil(2 * w / CELL); for (let j = Math.max(0, j0); j <= Math.min(N - 1, j0 + n); j++) for (let i = Math.max(0, i0); i <= Math.min(N - 1, i0 + n); i++) { const d = Math.hypot(i * CELL - HALF - p[0], j * CELL - HALF - p[2]) - R, id = j * N + i; if (d < best[id]) best[id] = d; if (d < eb[id]) { eb[id] = d; ey[id] = p[1]; } } } mische(); }
   for (let i = 0; i < N * N; i++) if (sw[i]) by[i] = sy[i] / sw[i];
   for (let i = 0; i < N * N; i++) { roadMask[i] = Math.max(0, best[i]); if (best[i] < 21 && !inCity((i % N) * CELL - HALF, Math.floor(i / N) * CELL - HALF, -2)) H[i] = lerp(by[i], H[i], smooth(3.5, 21, best[i])); }
   for (const e of RURAL) for (const p of e.pts) if (!inCity(p[0], p[2])) p[1] = terrainH(p[0], p[2]);
@@ -177,6 +179,7 @@ export function groundH(x, z, y = 1e9) {
   if (y > 9 && y < 1e6) { const b = dachH(x, z, y); if (b > -1e8) return b; }
   { const t = townAt(x, z); if (t) return CITY_Y + (cityBlock(x, z) || z > t.z1 - 8 || z < t.z0 + 8 || x < t.x0 + 8 || x > t.x1 - 8 ? .14 : 0); }
   if (z >= 424 && z <= QUAY.z && x > -385 && x < QUAY.x1) return CITY_Y + .14;
+  if (x < -41 && x > -61 && z < -186 && z > -206 && Math.hypot(x - STERN.x, z - STERN.z) < 9.05) return STERN.y + .24; // Terrasse der Sternwarte
   return terrainH(x, z);
 }
 // ---- Fahrspuren (Rechtsverkehr)
