@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { G, SKY } from './materials.js';
 import { A } from './assets.js';
 import { clamp, lerp, smooth, noise } from './util.js';
+import { KRAFT, WELLE, NEIGUNG, netz } from './wellen.js';
 // Himmel, Sonne/Mond, Umgebungslicht, Wasser
 const K = [ // Stunde, Zenit, Horizont, Sonnenfarbe, Lichtstaerke, Umgebung. Die Sonne steht nie steil: das Licht kommt immer von der Seite, wie im Film
   [0, 0x0a1a3c, 0x1b3358, 0x8fb4ff, 1.3, .6], [4.6, 0x0a1a3c, 0x1f3560, 0x8fb4ff, 1.2, .58], [5.6, 0x25406f, 0xe08a62, 0xff8f4a, 1.3, .55], [6.6, 0x3f78bb, 0xf4c79a, 0xffa860, 4.1, .64], [8.5, 0x3f78bb, 0xf4c79a, 0xffd3a2, 5.7, .66],
@@ -48,23 +49,24 @@ export class Sky {
   }
 }
 export class Water {
-  constructor(scene) {
-    const g = new THREE.PlaneGeometry(1, 1, 1, 1).rotateX(-Math.PI / 2); G.uWave.value = A.tex.wave; this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: G, vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: `${SKY} varying vec3 vW; uniform sampler2D uHeight, uLamp, uWave; uniform vec4 uHeightR, uLampR; uniform float uFogD;
-      void main(){ vec3 V = vW - cameraPosition; float D = length(V); V /= D; vec2 p = vW.xz, uvh = (p - uHeightR.xy) / uHeightR.zw; float bed = (uvh.x > 0. && uvh.y > 0. && uvh.x < 1. && uvh.y < 1.) ? texture2D(uHeight, uvh).r : -60.; float dep = max(-bed, 0.), t = uTime;
+  constructor(scene, fein = 1) {
+    G.uWave.value = A.tex.wave; this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: G, vertexShader: `precision highp float; uniform float uTime, uStorm; uniform sampler2D uHeight; uniform vec4 uHeightR; varying vec3 vW; varying vec4 vQ; ${KRAFT} ${WELLE}
+      void main(){ vec2 p = position.xz + cameraPosition.xz, uvh = (p - uHeightR.xy) / uHeightR.zw; float D = length(position.xz), dep = max(-texture2D(uHeight, clamp(uvh, 0., 1.)).r, 0.), k = kraft(dep, p); vec3 o = D < 520. ? welle(p, D, k) : vec3(0.); o.y += sin(uTime * .62 + p.x * .05 + p.y * .04) * .07 * smoothstep(3., .2, dep) * step(D, 520.); /* am Strand steigt und faellt das Wasser */ vW = vec3(p.x + o.x, o.y, p.y + o.z); vQ = vec4(p, k, o.y); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.); }`,
+      fragmentShader: `${SKY} varying vec3 vW; varying vec4 vQ; ${NEIGUNG} uniform vec4 uBoot; uniform vec3 uBootR; uniform sampler2D uHeight, uLamp, uWave; uniform vec4 uHeightR, uLampR; uniform float uFogD;
+      void main(){ vec3 V = vW - cameraPosition; float D = length(V); V /= D; if (uBootR.x > .1) { vec2 e = vW.xz - uBoot.xy, l = vec2(dot(e, uBoot.zw), dot(e, vec2(uBoot.w, -uBoot.z))) / uBootR.xy; if (dot(l * l, l * l) < 1.) discard; } /* im Boot steht kein Wasser */ vec2 p = vW.xz, uvh = (p - uHeightR.xy) / uHeightR.zw; float bed = (uvh.x > 0. && uvh.y > 0. && uvh.x < 1. && uvh.y < 1.) ? texture2D(uHeight, uvh).r : -60.; float dep = max(vW.y - bed, 0.), t = uTime; vec3 wl = neigung(vQ.xy, D, vQ.z);
         // drei Lagen echter Meereswellen, gedreht und verschieden schnell, damit sich nichts wiederholt
         float gust = smoothstep(.3, .72, texture2D(uNoise, p * .0016 + t * .0009).r), calm = mix(.45, 1., smoothstep(.5, 9., dep));
         vec3 a = texture2D(uWave, p * .0137 + t * vec2(.0052, .0021)).rgb, b = texture2D(uWave, mat2(.8, -.6, .6, .8) * p * .0391 - t * vec2(.0071, -.0112)).rgb, c3 = texture2D(uWave, mat2(.28, .96, -.96, .28) * p * .121 + t * vec2(.021, .017)).rgb;
-        vec2 s = ((a.xy - .5) * .75 + (b.xy - .5) * .9 + (c3.xy - .5) * .85) * calm * mix(.55, 1.05, gust); float far = 1. / (1. + D * .0045); vec2 sf = s * mix(.32, 1., far); vec3 N = normalize(vec3(-sf.x, 1., -sf.y));
-        float nv = max(dot(-V, N), .0), F = .02 + .98 * pow(max(1. - nv, 0.), 5.) * mix(.62, 1., far); vec3 R = reflect(V, N); R.y = sqrt(R.y * R.y + mix(.0004, .022, far)); /* weich gespiegelt, sonst zeichnet der Horizont harte Raender in jede Welle */ R = normalize(R); vec3 sky = min(skyTex(R, log2(max(length(fwidth(R)) * .8, mix(.09, .16, far)) * float(textureSize(uSky, 0).x) * .16)), vec3(3.));
-        float lum = dot(uHor, vec3(.3, .5, .2)) * 1.05 + dot(uSunCol, vec3(.33)) * clamp(uSun.y * 1.7, .05, 1.) * .62 * (1. - uNight * .8); vec3 shal = vec3(.05, .40, .40), mid = vec3(.010, .145, .205), deep = vec3(.004, .040, .078);
-        vec3 body = mix(shal, mid, smoothstep(.5, 7., dep)); body = mix(body, deep, smoothstep(5., 34., dep)); body *= lum; float back = pow(max(dot(V, uSun), 0.), 3.) * max(0., s.x * V.x + s.y * V.z) * 1.6; body += vec3(.02, .22, .2) * back * uSunCol * (1. - uNight);
-        vec3 c = mix(body, sky, F); vec3 H = normalize(uSun - V); float nh = max(dot(N, H), 0.), rg = mix(.075, .028, far), aa = rg * rg, q = nh * nh * (aa - 1.) + 1., sp = aa / (3.14159 * q * q); c += uSunCol * min(sp * (.02 + .98 * pow(max(1. - max(dot(-V, H), 0.), 0.), 5.)) * max(uSun.y + .12, 0.) * 1.1, 26.) * mix(1., .55, uNight);
+        vec2 s = ((a.xy - .5) * .3 + (b.xy - .5) * .62 + (c3.xy - .5) * .8) * calm * mix(.55, 1.05, gust) + wl.xy * 1.15; float far = 1. / (1. + D * .0045); vec2 sf = s * mix(.32, 1., far); vec3 N = normalize(vec3(-sf.x, 1., -sf.y));
+        float nv = max(dot(-V, N), .0), F = .02 + .98 * pow(max(1. - nv, 0.), 5.) * mix(.55, 1., far) * mix(.55, 1., smoothstep(.4, 6., dep)); vec3 R = reflect(V, N); R.y = sqrt(R.y * R.y + mix(.0004, .022, far)); /* weich gespiegelt, sonst zeichnet der Horizont harte Raender in jede Welle */ R = normalize(R); vec3 sky = min(skyTex(R, log2(max(length(fwidth(R)) * .8, mix(.09, .16, far)) * float(textureSize(uSky, 0).x) * .16)), vec3(3.));
+        float lum = dot(uHor, vec3(.3, .5, .2)) * 1.05 + dot(uSunCol, vec3(.33)) * clamp(uSun.y * 1.7, .05, 1.) * .62 * (1. - uNight * .8); vec3 shal = vec3(.012, .30, .33), mid = vec3(.006, .135, .205), deep = vec3(.004, .040, .078);
+        vec3 body = mix(shal, mid, smoothstep(.5, 7., dep)); body = mix(body, deep, smoothstep(5., 34., dep)); body *= lum * clamp(1. - dot(wl.xy * 1.6 + s * .7, normalize(uSun.xz + 1e-3)) * 1.5, .5, 1.8); float back = pow(max(dot(V, uSun), 0.), 3.) * max(0., s.x * V.x + s.y * V.z) * 1.6; body += vec3(.02, .22, .2) * back * uSunCol * (1. - uNight);
+        body += vec3(.015, .16, .15) * lum * smoothstep(.02, .6, vQ.w) * (.35 + .65 * F) * (1. - uNight * .6); /* Licht scheint durch die Kaemme */ vec3 c = mix(body, sky, F); vec3 H = normalize(uSun - V); float nh = max(dot(N, H), 0.), rg = mix(.075, .028, far), aa = rg * rg, q = nh * nh * (aa - 1.) + 1., sp = aa / (3.14159 * q * q); c += uSunCol * min(sp * (.02 + .98 * pow(max(1. - max(dot(-V, H), 0.), 0.), 5.)) * max(uSun.y + .12, 0.) * 1.1, 26.) * mix(1., .55, uNight);
         vec2 lu = (p + N.xz * 14. - uLampR.xy) / uLampR.zw; if (lu.x > 0. && lu.y > 0. && lu.x < 1. && lu.y < 1.) c += texture2D(uLamp, lu).rgb * uNight * (.12 + F * 1.4);
-        float cap = max(a.z * .9 + b.z * .5 - .35, 0.) * gust * smoothstep(5., 18., dep) * smoothstep(900., 120., D) * 1.1; vec2 fp = p * .061 + s * .03; float lace = texture2D(uWave, fp + t * .004).r * .5 + texture2D(uWave, fp.yx * 2.7 - t * .007).g * .5; lace = 1. - smoothstep(.0, .16, abs(lace - .5));
-        float ph = dep * 4.6 - t * .85 + texture2D(uNoise, p * .021).r * 7., run = smoothstep(.45, 1., sin(ph)) * smoothstep(1.5, .15, dep); float foam = clamp(cap * (.35 + lace) + run * (.25 + lace * .9) + smoothstep(.26, .1, dep) * lace * .5, 0., 1.);
+        float cap = max(a.z * .9 + b.z * .5 - .35, 0.) * gust * smoothstep(5., 18., dep) * smoothstep(900., 120., D) * 1.1 + smoothstep(.16, .36, wl.z) * smoothstep(260., 40., D) * (.35 + gust); vec2 fp = p * .061 + s * .03; float lace = texture2D(uWave, fp + t * .004).r * .5 + texture2D(uWave, fp.yx * 2.7 - t * .007).g * .5; lace = 1. - smoothstep(.0, .16, abs(lace - .5));
+        float ph = dep * 4.6 - t * .85 + texture2D(uNoise, p * .021).r * 7., run = smoothstep(.45, 1., sin(ph)) * smoothstep(1.5, .15, dep); float foam = clamp(cap * (.12 + lace * 1.15) + run * (.04 + lace * 1.15) + smoothstep(.26, .1, dep) * lace * .5, 0., 1.);
         c = mix(c, (uHor * .75 + uSunCol * clamp(uSun.y * 1.6, .08, 1.) * .3) * (1. - uNight * .75) + .01, foam * .92); float al = max(smoothstep(.0, 2.2, dep) * .84 + F * .6, foam); al = max(al, smoothstep(1.6, 4.5, dep) * .985); al *= smoothstep(.0, .2, dep); /* laeuft weich in den nassen Sand aus */
         float fa = 1. - exp(-pow(max(D * uFogD, 0.), 1.25)); c = mix(c, fogColor(V), fa * .94); gl_FragColor = vec4(c, clamp(al, 0., 1.)); }` });
-    this.m = new THREE.Mesh(g, this.mat); this.m.scale.setScalar(9000); this.m.frustumCulled = false; this.m.renderOrder = 10; scene.add(this.m);
+    this.m = new THREE.Mesh(netz(...(fein ? [84, 96] : [52, 64])), this.mat); this.m.frustumCulled = false; this.m.renderOrder = 10; scene.add(this.m);
   }
 }

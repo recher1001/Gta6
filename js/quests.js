@@ -1,5 +1,6 @@
 import { clamp, dist2, wrap } from './util.js';
 import * as M from './world_map.js';
+import { hoehe } from './wellen.js';
 import { P as L } from './city.js';
 import { RouteAI, driveTo } from './actors.js';
 import { pAt, seite, abfahrt } from './story.js';
@@ -46,7 +47,7 @@ export const SIDE = [
   { id: 'q_see', name: 'Mann über Bord', at: () => [44, 462], pay: 1000, async run(m, W) {
     const P = W.player; W.act.noPolice = true; await open(m, W, this, 'Seenotretter Sami', 'm3', [['Sami', 'Ein Ausflugsboot ist gekentert! Drei Leute treiben draußen, und mein Boot steht in der Werft.'], ['Juno', 'Ich sehe da ein Boot.'], ['Sami', 'Das gehört dem Bürgermeister.'], ['Juno', 'Dann wird er heute ein Held.']]);
     const b = m.car('boat', 20, 540, 0, 0xc8452f, { mode: 'parked' }); await m.enter(b, 'Nimm das <b>Boot</b> neben dem Fährpier'); m.check(() => b.hp <= 0 ? 'Das Boot ist gesunken.' : P.car !== b && dist2(P.x, P.z, b.x, b.z) > 45 ? 'Du hast das Boot verlassen.' : null); const T = m.timer(95, 'Zu spät. Ein Fischkutter war schneller.');
-    const A = [[180, 690, 'f1', 'Ich bin geschwommen! Also, gesunken. Aber langsam.'], [-60, 830, 'm2', 'Haben Sie auch meinen Hut gesehen?'], [-290, 720, 'f3', 'Nie wieder Ausflugsboot. Nie wieder Wasser. Ich dusche nicht mal mehr.']], N = A.map(a => { const n = m.npc(a[2], a[0], a[1], 1, { col: a[2] }); n.h.anim = 'swim'; const r = m.item('buoy', a[0] + 1.4, 0, a[1], { bob: 1, s: .7 }); m.bg(() => { n.h.y = -.06 + Math.sin(W.time * 1.6 + a[0]) * .08; n.h.anim = 'swim'; }); return { n, r }; }); let k = 0;
+    const A = [[180, 690, 'f1', 'Ich bin geschwommen! Also, gesunken. Aber langsam.'], [-60, 830, 'm2', 'Haben Sie auch meinen Hut gesehen?'], [-290, 720, 'f3', 'Nie wieder Ausflugsboot. Nie wieder Wasser. Ich dusche nicht mal mehr.']], N = A.map(a => { const n = m.npc(a[2], a[0], a[1], 1, { col: a[2] }); n.h.anim = 'swim'; const r = m.item('buoy', a[0] + 1.4, 0, a[1], { s: .7 }); m.bg(() => { n.h.anim = 'swim'; r.y = hoehe(r.x, r.z); }); return { n, r }; }); let k = 0;
     for (const a of A) { await m.goal(`Rette die <b>Schwimmer</b>`, a[0], a[1], 7, { car: b, y: 0, sub: `${k} von 3 an Bord`, back: 'Zurück ins <b>Boot</b>' }); N[k].n.h.show = false; m.drop(N[k].r); k++; T.t += 22; m.chatBg([['Passagier', a[3]]]); W.audio.coin(); } await m.goal('Bring alle zum <b>Fährpier</b>', 19, 546, 9, { car: b, y: 0 }); T.stop(); await m.say('Sami', 'Alle drei! Der Bürgermeister gibt schon Interviews.'); } },
   { id: 'q_schatz', name: 'Der Schatz des Zollmeisters', at: () => C(0, 1), pay: 2500, async run(m, W) {
     const P = W.player; await open(m, W, this, 'Archivar Otto', 'bartos', [['Otto', 'Ein Zollmeister hat 1911 die Kasse versteckt. Er hinterließ drei Rätsel. Ich habe sie gelöst!'], ['Juno', 'Und warum hast du das Geld dann nicht?'], ['Otto', 'Ich habe es im Knie. Und im Rücken. Kurz: Du gehst.']]);

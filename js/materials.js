@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { A } from './assets.js';
 // Gemeinsame Uniforms aller Materialien
 export const G = {
-  uTime: { value: 0 }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() },
+  uTime: { value: 0 }, uBoot: { value: new THREE.Vector4() }, uBootR: { value: new THREE.Vector3() }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() },
   uFogD: { value: .00125 }, uLamp: { value: null }, uLampR: { value: new THREE.Vector4(-1400, 40, 1820, 460) }, uNoise: { value: null }, uCloud: { value: .5 }, uStorm: { value: 0 }, uExposure: { value: 1 }, uHeight: { value: null }, uHeightR: { value: new THREE.Vector4(-1620, -1620, 3240, 3240) }, uCityY: { value: 2.4 }, uL3: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uL2: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uWind: { value: 1 }, uSky: { value: null }, uWave: { value: null }, uSkyA: { value: new THREE.Vector4() }, uSkyE: { value: new THREE.Vector4(.1, .1, .2, 1) }, uWarm: { value: 0 }, uEnv: { value: null }, uEnvP: { value: new THREE.Vector3() }
 };
 export const SKY = /* glsl */`
