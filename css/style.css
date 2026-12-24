@@ -129,3 +129,4 @@ body.fahrt #cash .wf{display:none}
 @media(max-width:820px),(max-height:520px){#pad #bhb{bottom:calc(98px + var(--sb))!important}}@media(max-height:520px){.fahrt #pad #bnext{right:calc(345px + var(--sr))!important;bottom:calc(112px + var(--sb))!important}}
 body.drin #orte,body.drin #event{display:none}
 body.heli #bgas>*,body.heli #bbrake>*{display:none}body.heli #bgas:after{content:"▲";font-size:38px}body.heli #bbrake:after{content:"▼";font-size:32px}
+body:has(#ende:not(.hide)) #toast,body:has(#ende:not(.hide)) #sub,body:has(#ende:not(.hide)) #event{display:none}
