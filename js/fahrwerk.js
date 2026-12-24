@@ -15,7 +15,7 @@ const zug = (S, T, v, g) => S.acc * 1.12 * (GANG[1] / GANG[g]) ** T.pw * tq(v / 
 const kurve = (s, f) => s < 1 ? s * (1.5 - .5 * s * s) : 1 - f * (1 - Math.exp((1 - s) * .8)); // Seitenkraft ueber Schraeglauf, 1 = Scheitel
 const _d = {};
 /** Zwei Tasten lenken: zuegig hinein, noch schneller zurueck in die Mitte, bei hohem Tempo ruhiger */
-export function lenken(c, st, dt) { const v = Math.abs(c.speed), z = c.steer * st < 0 || Math.abs(st) < Math.abs(c.steer), r = z ? 1 / (.06 + v * .0008) : 1 / (.07 + v * .002); c.steer += clamp(st - c.steer, -r * dt, r * dt); }
+export function lenken(c, st, dt) { const v = Math.abs(c.speed), z = c.steer * st < 0 || Math.abs(st) < Math.abs(c.steer), r = z ? 1 / (.035 + v * .0007) : 1 / (.04 + v * .0016); c.steer += clamp(st - c.steer, -r * dt, r * dt); }
 function daten(c) { const S = c.s, T = TYP[c.kind] || TYP.sedan, g = c.g, a = g.wf || 1.4, b = -g.wr || 1.4, t = g.track || .8; let e = 0; { const v = S.top; e = zug(S, T, v, 6) - .25; } return c.fz = { S, T, a, b, t, Lw: a + b, kz: a * b * (c.kind === 'van' || c.kind === 'pickup' ? 1.12 : .98), kx: (c.W * c.W + c.H * c.H * .25) / 3 + .08, ky: (c.L * c.L + c.H * c.H * .25) / 3 * .86, cd: Math.max(.2, e) / (S.top * S.top), om: 2 * Math.PI * T.hz }; }
 const LX = [1, 1, -1, -1], LW = [1, -1, 1, -1];
 export function autoPhysik(c, dt, W) {
@@ -54,7 +54,7 @@ function schritt(c, F, h, W, q) {
     // Drift: von Hand eingeleitet oder mit Gas ausgebrochen; Winkel folgt der Lenkung und laesst sich abfangen
     const dz = vor && w > 5 && (hb && Math.abs(cmd) > .15 || c.dk > .04 && Math.abs(be) > .14 || gas > .5 && T.he > .6 && Math.abs(be) > .3); c.dk = damp(c.dk || 0, dz ? 1 : 0, dz ? 9 : 6, h); const dk = c.dk;
     // Lenkwinkel: Tastendruck voll = Reifen kurz vor dem Scheitel, egal bei welchem Tempo; im Drift lenkt die Vorderachse gegen
-    const geo = Math.atan(Lw * aL / Math.max(9, vx * vx)), dm = Math.min(T.le, geo + T.ap * (q.off || q.eis ? .75 : .5)), bf = Math.atan2(vy + a * r, Math.max(1, av)); let de = cmd * dm; if (vor && w > 3) { const e = be - clamp(be, -.1, .1); de += e * .8 * (1 - dk); if (dk > .02) de += (clamp(bf + cmd * T.ap * .95, -.7, .7) - de) * dk; } de = clamp(de, -.72, .72); c.de = (c.de || 0) + clamp(de - (c.de || 0), -7.5 * h, 7.5 * h); de = c.de; const cd = Math.cos(de), sd = Math.sin(de);
+    const geo = Math.atan(Lw * aL / Math.max(9, vx * vx)), dm = Math.min(T.le, geo + T.ap * (q.off || q.eis ? .75 : .5)), bf = Math.atan2(vy + a * r, Math.max(1, av)); let de = cmd * dm; if (vor && w > 3) { const e = be - clamp(be, -.1, .1); de += e * .8 * (1 - dk); if (dk > .02) de += (clamp(bf + cmd * T.ap * .95, -.7, .7) - de) * dk; } de = clamp(de, -.72, .72); c.de = (c.de || 0) + clamp(de - (c.de || 0), -10 * h, 10 * h); de = c.de; const cd = Math.cos(de), sd = Math.sin(de);
     // Bremse mit ABS: beim Lenken bleibt Seitenfuehrung uebrig; am Berg haelt der Wagen von selbst
     if (!gas && !rev && av < .7) B = 1; const bk = B ? 11.6 * T.br * Math.min(1.35, mu) * (1 - (.5 + .3 * clamp((18 - av) / 9, 0, 1)) * wd) : gas || rev ? 0 : .55 + av * .018, fr = (1 - .3 * Math.abs(cmd) * (av > 4 ? 1 : 0)) , mf = mu * Nf, mr = mu * 1.05 * Nr;
     let bxf = Math.min(bk * .62, mf * .95 * fr), bxr = hb ? 0 : Math.min(bk * .38, mr * .85 * fr); { const mx = Math.abs(vx) / h, su = bxf + bxr; if (su > mx) { bxf *= mx / su; bxr *= mx / su; } } const sg = vx > 0 ? -1 : 1;
