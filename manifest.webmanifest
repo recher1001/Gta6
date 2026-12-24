@@ -1,0 +1,20 @@
+{
+  "name": "Salzwind",
+  "short_name": "Salzwind",
+  "description": "Open-World-Spiel auf der Vulkaninsel Kaldera",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0a0f14",
+  "theme_color": "#0a0f14",
+  "categories": ["games"],
+  "icons": [
+    { "src": "assets/ui/icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/ui/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/ui/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

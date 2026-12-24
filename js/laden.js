@@ -4,6 +4,7 @@ import * as M from './world_map.js';
 import { P as L } from './city.js';
 import { Car, SPEC } from './vehicles.js';
 import { ARMS } from './arms.js';
+import { VILLA } from './villa.js';
 // Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert.
 const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; }, euro = v => Math.round(v).toLocaleString('de-DE') + ' €', css = c => '#' + c.toString(16).padStart(6, '0');
 const AUTOS = [['compact', 900, 'Klein, wendig, zuverlässig'], ['van', 1900, 'Viel Platz, wenig Eile'], ['sedan', 2900, 'Bequem durch die Stadt'], ['pickup', 4200, 'Zieht dich aus jedem Acker'], ['suv', 5200, 'Schwer und unaufhaltsam'], ['gelaende', 7800, 'Fährt dorthin, wo keine Straße ist'], ['muskel', 9600, 'Langer Bug, lautes Herz, breite Reifen'], ['limo', 11500, 'Fährt vor wie ein Minister'], ['sport', 14000, 'Der schnellste Wagen der Insel']];
@@ -17,7 +18,8 @@ export const HAEUSER = [
   { id: 'meer', n: 'Wohnung am Safranstrand', t: 'Frühstück mit Meerblick', p: 18000, x: 225, z: 402, d: -1 },
   { id: 'hof', n: 'Finca im Zitronenhain', t: 'Ruhe, Schatten und ein eigener Hof', p: 26000, hof: 1 },
   { id: 'firn', n: 'Berghütte in Hochfirn', t: 'Kamin, Schnee vor der Tür, Piste ums Eck', p: 32000, x: -56.8, z: -1124, mitte: [-66, -1124] },
-  { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 50000, nova: 1 }
+  { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 50000, nova: 1 },
+  { id: 'villa', n: 'Villa Vulkan', t: 'Ganz oben am Berg, mit Pool und Blick übers Meer', p: 120000, x: VILLA.x, z: VILLA.z - 7.4, d: -1, mitte: [VILLA.x + 6, VILLA.z + 30, 34, 13] }
 ];
 const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', 'Kleidung', 'N', '#e79be0'], waffe: ['Eisen und Meer', 'Waffen und Schutz', 'E', '#ff8a7a'], haus: ['', 'Haus', 'H', '#9fd86b'], flug: ['Kaldera Air', 'Jets', 'J', '#7fd0ff'] };
 const JETP = 60000;
@@ -50,7 +52,7 @@ export class Laden {
     if (this.on === 'flug') c = { from: () => { const w = JETPLATZ.yaw + .7 + Math.sin(a() * .13) * 1.2; return [JETPLATZ.x + Math.sin(w) * 13.5, M.STRIP.y + 3.1, JETPLATZ.z + Math.cos(w) * 13.5]; }, look: () => [JETPLATZ.x, M.STRIP.y + 1.5, JETPLATZ.z], fov: 44 };
     if (this.on === 'kleid') { const y = P.yaw; c = { from: () => { const w = y + Math.sin(a() * .22) * .7, d = k.teil === 'u' ? 2.7 : k.teil === 'd' ? 1.9 : 2.3; return [P.x + Math.sin(w) * d, P.y + (k.teil === 'u' ? 1 : 1.45), P.z + Math.cos(w) * d]; }, look: () => [P.x, P.y + (k.teil === 'u' ? .8 : 1.22), P.z], fov: 40 }; }
     if (this.on === 'waffe') { const y = P.yaw; c = { from: () => [P.x + Math.sin(y + .7) * 2.1, P.y + 1.5, P.z + Math.cos(y + .7) * 2.1], look: () => [P.x, P.y + 1.15, P.z], fov: 38 }; }
-    if (this.on === 'haus') c = { from: () => { const s = k.blick(), w = Math.sin(a() * .1) * .35, d = s.d || 1, g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0] + 21 + Math.sin(a() * .1) * 5, g + 6, m[1] + Math.cos(a() * .1) * 12] : s.h?.hof ? [s.x - 9 + Math.sin(a() * .08) * 27, g + 9, s.z - 9 + Math.cos(a() * .08) * 27] : [s.x + 13 * Math.cos(w), g + 5.2, s.z - d * (15 + 5 * Math.sin(w))]; }, look: () => { const s = k.blick(), g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0], g + 3.6, m[1]] : s.h?.hof ? [s.x - 9, g + 3, s.z - 9] : [s.x - 1, g + 7, s.z + (s.d || 1) * 6]; }, fov: 46 };
+    if (this.on === 'haus') c = { from: () => { const s = k.blick(), w = Math.sin(a() * .1) * .35, d = s.d || 1, g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0] + (m[2] || 21) + Math.sin(a() * .1) * 5, g + (m[3] || 6), m[1] + Math.cos(a() * .1) * 12] : s.h?.hof ? [s.x - 9 + Math.sin(a() * .08) * 27, g + 9, s.z - 9 + Math.cos(a() * .08) * 27] : [s.x + 13 * Math.cos(w), g + 5.2, s.z - d * (15 + 5 * Math.sin(w))]; }, look: () => { const s = k.blick(), g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0], g + 3.6, m[1]] : s.h?.hof ? [s.x - 9, g + 3, s.z - 9] : [s.x - 1, g + 7, s.z + (s.d || 1) * 6]; }, fov: 46 };
     // Tafel links: Motiv in die freie rechte Haelfte ruecken
     if (c) { const f = c.from, l = c.look, br = innerWidth, k = clamp(Math.min(400, br * .44) / br) * .5; W.cam3.cine = { t: 0, d: 1, hand: .004, ...c, look: () => { const a = f(), b = l(), dx = b[0] - a[0], dz = b[2] - a[2], q = Math.tan(c.fov * Math.PI / 360) * W.cam.aspect * 2 * k * .8; return [b[0] + dz * q, b[1], b[2] - dx * q]; } }; }
   }
