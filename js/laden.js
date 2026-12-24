@@ -31,7 +31,7 @@ export class Laden {
     const ort = (typ, x, z, o = {}) => { const p = { x, z }; M.pushOut(p, .5, M.groundH(x, z) + .1, M.groundH(x, z) + 1.7); W.shops.push({ x: p.x, z: p.z, k: T[typ][2], typ, n: T[typ][0], u: T[typ][1], c: T[typ][3], d: 1, ...o }); };
     ort('auto', 225, 208.6); ort('kleid', -225, 278.6); ort('kleid', -31, -1172); ort('waffe', -135, 402, { d: -1 }); ort('kleid', bx, bz); ort('auto', bx + 60, bz);
     ort('flug', -1151, M.STRIP.z - 31.6, { d: -1 });
-    for (const h of HAEUSER) { let x = h.x, z = h.z; if (h.hof) { const f = M.FARMS[0]; x = f.x + 9; z = f.z + 9; } if (h.nova) { x = bx - 60; z = bz; } ort('haus', x, z, { h, n: h.n, d: h.d || 1 }); }
+    for (const h of HAEUSER) { let x = h.x, z = h.z; if (h.hof) { const f = M.FARMS[0]; x = f.x + 9; z = f.z + 3.4; } if (h.nova) { x = bx - 60; z = bz; } ort('haus', x, z, { h, n: h.n, d: h.d || 1 }); }
     addEventListener('keydown', e => { if (this.on && e.code === 'Escape') this.close(); });
   }
   load(S, neu) { const W = this.W; W.autos = neu ? [] : Array.isArray(S.autos) ? S.autos.filter(a => SPEC[a?.kind] && Array.isArray(a.col)) : S.own ? [S.own] : []; W.own = W.autos[clamp(S.ownI | 0, 0, 99)] || W.autos[0] || null; const k = !neu && S.kleid || {}; W.kleid = { o: k.o | 0, u: k.u | 0, acc: k.acc | 0, hat: Array.isArray(k.hat) ? k.hat : [] }; W.haus = new Set(neu ? [] : S.haus || []); W.home = !neu && W.haus.has(S.home) ? S.home : null; W.flug = !neu && Array.isArray(S.flug?.jet?.col) ? { jet: { col: S.flug.jet.col.slice(0, 3).map(v => clamp(+v || 0)) } } : {}; W.player.west = neu ? 0 : clamp(+S.west || 0, 0, 100); W.player.wear(W.av); }
