@@ -12,7 +12,7 @@ export const props = {};                                             // typ -> [
 import { bauen } from './schnee.js';
 import { villa } from './villa.js';
 import { neon } from './neon.js';
-export const put = (t, x, y, z, r = 0, s = 1, c = null, o) => { const p = { x, y, z, r, s, c, ...o }; (props[t] ||= []).push(p); return p; };
+let merk = null; export const put = (t, x, y, z, r = 0, s = 1, c = null, o) => { const p = { x, y, z, r, s, c, ...o }; (props[t] ||= []).push(p); if (merk) merk.push(p); return p; };
 const shopsAt = [];                                                    // Licht der Schaufenster auf dem Gehweg
 /** plastisches Fassadenfeld: Ebene, Mitte des Feldes am Boden, Aussenrichtung, Breite, Hoehe */
 function feld(lay, x, y, z, nx, nz, w, h, sd, q, fl) {
@@ -21,6 +21,7 @@ function feld(lay, x, y, z, nx, nz, w, h, sd, q, fl) {
   if (lay === 0 && z1 < .3) put('r_blum', x, y, z, rot, 1, BLUM[Math.floor(z1 * 1e3) % 4], o); else if (lay === 0 && z1 > .84 || lay === 12 && z1 > .7) put('r_klima', x + nz * (z1 > .93 ? 1 : -1.2), y, z - nx * (z1 > .93 ? 1 : -1.2), rot, 1, null, { rx: nx, rz: nz });
 }
 const BLUM = [[.75, .05, .09], [.85, .16, .42], [.9, .42, .08], [.8, .78, .7]];
+const erker = [];                                                      // Erker, erst am Ende gebaut: nur wo kein Nachbarhaus steht
 export const parking = [], cafes = [], lampsAt = [], P = {};           // P: benannte Orte
 
 class Builder {   // Fassadengeometrie eines Stadtteils
@@ -52,19 +53,27 @@ function satteldach(B, x0, z0, x1, z1, top, sd, tint, yb) {
   for (let i = 0, k = Math.max(2, Math.round((E - A) / 9)); i < k; i++) { const p = P3(lerp(A, E, (i + .5) / k), y0 + rh + .1, m); put('dluft', ...p, 0, 1.25); }
 }
 export function building(B, x0, z0, x1, z1, y, floors, style, r, o = {}) {
+  const eg = rng(Math.abs(Math.round(x0 * 7 + z0 * 131 + floors)) + 11), steinig = style === 'classic' || style === 'old' && eg() < .3, pfeiler = style === 'classic' && eg() < .5, erk = (style === 'classic' || style === 'old') && floors > 2 && !o.land && eg() < .62; // Schmuck mit eigenem Zufall
   const S = ST[style], sd = Math.floor(r() * 90) * 4 + (S.w >= L.HOT ? 400 : 0), tint = o.tint || pick(r, S.tint), fh = S.fh, gh = style === 'classic' ? 4.2 : fh + .3, y1 = y + gh, top = y1 + (floors - 1) * fh, W = (x1 - x0), D = (z1 - z0), nx = Math.max(1, Math.round(W / 4)), nz = Math.max(1, Math.round(D / 4)); const base = y - Math.min(o.base ?? .3, .3); if (o.base > 1) B.box(x0 - .08, y - o.base, z0 - .08, x1 + .08, y + .06, z1 + .08, [L.STONE, L.STONE, 0, 5], hex(0xcdbfa6), { s0: .8 }); // Hanghaus: gemauerter Sockel
   const sides = [[x0, z1, x1, z1, nx, 0], [x1, z1, x1, z0, nz, 1], [x1, z0, x0, z0, nx, 2], [x0, z0, x0, z1, nz, 3]], blind = o.blind || [], r0 = r, r9 = rng(977); /* blind: frueher fensterlose Seiten; eigener Zufall, damit sich der Rest der Stadt nicht verschiebt */
   for (const [a, b, c, d, n, k] of sides) {
     const bl = false, r = blind.includes(k) ? r9 : r0, wl = [S.w, S.v, S.pv, sd + k];
+    { const l = Math.hypot(c - a, d - b), ax = -(d - b) / l, az = (c - a) / l, rot = Math.atan2(ax, az), am = (t, w = l / n / 4, hy = 1) => [lerp(a, c, t), lerp(b, d, t), rot, { rx: ax, rz: az, wx: w, hy }], setz = (typ, t, yy, w, hy) => { const [X, Z, ro, q] = am(t, w, hy); put(typ, X, yy, Z, ro, 1, null, q); };
+      if (steinig) for (let f = 0; f < floors; f++) setz('r_ecke', 1, f ? y1 + (f - 1) * fh : y, 1, (f ? fh : gh) / 3.7);
+      if (pfeiler && floors > 2) for (let q = 1; q < n; q++) for (let f = 1; f < floors; f++) setz('r_pfei', q / n, y1 + (f - 1) * fh, 1, fh / 3.7);
+      if (floors > 1 && (style === 'old' || style === 'classic')) for (let q = 0; q < n; q++) setz(style === 'old' ? 'r_spar' : 'r_zahn', (q + .5) / n, top - fh, l / n / 4, fh / (style === 'old' ? 3.2 : 3.7));
+      if (style === 'glass' || style === 'bronze') { /* Rippen und Geschossbaender geben dem Turm Tiefe */ const dk = style === 'glass' ? hex(0x9aa4a8) : hex(0x6d4a2c), pl = [L.PLAIN, L.PLAIN, 0, 1], tf = floors > 12 ? .5 : .34, m = n > 5 ? 2 : 1, bx = (t0, t1, u0, u1, h0, h1) => { const p = [lerp(a, c, t0) + ax * u0, lerp(b, d, t0) + az * u0], q = [lerp(a, c, t1) + ax * u1, lerp(b, d, t1) + az * u1]; B.box(Math.min(p[0], q[0]), h0, Math.min(p[1], q[1]), Math.max(p[0], q[0]), h1, Math.max(p[1], q[1]), pl, dk, { under: 1, s0: 1 }); }; for (let q = m; q < n; q += m) bx(q / n - .11 / l, q / n + .11 / l, 0, tf, y1, top); for (let f = 6; f < floors - 2; f += 7) bx(0, 1, 0, tf + .12, y1 + (f - 1) * fh - .16, y1 + (f - 1) * fh + .16); } }
+    const mitE = []; if (erk && n > 2) for (let q = 1; q < n - 1; q++) if (!mitE.includes(q - 1) && eg() < (n > 4 ? .34 : .6)) mitE.push(q);
+    const eTeile = {}; for (const q of mitE) erker.push({ B, q, f1: floors - 2 + (style === 'old' && eg() < .5 ? 0 : -1), a, b, c, d, n, y1, fh, wl, tint, alt: style === 'old', T: eTeile[q] = [] });
     for (let q = 0; q < n; q++) { const t = q / n, t1 = (q + 1) / n, g0 = bl ? L.PLAIN : pick(r, S.g), laden = g0 === L.SHOP1 || g0 === L.SHOP2, shop = laden && !o.land, gl = laden && o.land ? k === 0 && q === 1 ? L.OLDD : L.OLDW : shop ? SHOPS[(Math.floor(Math.abs(x0 * .37 + z0 * .71)) + q * 2 + k) % 5] : g0; B.wall(lerp(a, c, t), lerp(b, d, t), lerp(a, c, t1), lerp(b, d, t1), base, y1, 1, -.3 / gh, 1, [gl, gl, 0, sd + q * 3 + k], tint, .55, 1);
       { const l = Math.hypot(c - a, d - b), t2 = (q + .5) / n; feld(gl, lerp(a, c, t2), y, lerp(b, d, t2), -(d - b) / l, (c - a) / l, l / n, gh, sd, q, 0); }
       if (shop) { const l = Math.hypot(c - a, d - b), t2 = (q + .5) / n; shopsAt.push([lerp(a, c, t2) - (d - b) / l * 2.2, lerp(b, d, t2) + (c - a) / l * 2.2]); }
-      if (laden && o.land && r() < .75) pick(r, AWN); /* Landhaus ohne Laden; gleiche Zufallszuege wie bisher */
+      if (gl === L.OLDW) put('r_sock', lerp(a, c, t + .5 / n), y, lerp(b, d, t + .5 / n), Math.atan2(-(d - b), c - a), 1, null, { wx: Math.hypot(c - a, d - b) / n / 4, hy: 1, rx: -(d - b) / Math.hypot(c - a, d - b), rz: (c - a) / Math.hypot(c - a, d - b) }); if (laden && o.land && r() < .75) pick(r, AWN); /* Landhaus ohne Laden; gleiche Zufallszuege wie bisher */
       if (shop && r() < .75) { const ux = (c - a) / Math.hypot(c - a, d - b), uz = (d - b) / Math.hypot(c - a, d - b), ox = -uz, oz = ux, cx = lerp(a, c, t) + ux * .15, cz = lerp(b, d, t) + uz * .15, w = Math.hypot(c - a, d - b) / n - .3, ay = y + 2.4 * gh / 3.3, A = pick(r, AWN), e = 1.35, pl = [L.PLAIN, L.PLAIN, 0, 1];
         const p1 = [cx + ox * .03, ay, cz + oz * .03], p2 = [cx + ux * w + ox * .03, ay, cz + uz * w + oz * .03], p3 = [cx + ux * w + ox * e, ay - .36, cz + uz * w + oz * e], p4 = [cx + ox * e, ay - .36, cz + oz * e], nn = [ox * .4, .92, oz * .4]; B.quad(p4, p3, p2, p1, nn, [0, 0, 1, 0, 1, .3, 0, .3], pl, A); B.quad(p1, p2, p3, p4, [-nn[0], -.92, -nn[2]], [0, 0, 1, 0, 1, .3, 0, .3], pl, A.map(v => v * .55), [.7, .7, .9, .9]); const dn = q => [q[0], q[1] - .17, q[2]]; B.quad(dn(p4), dn(p3), p3, p4, [ox, 0, oz], [0, 0, 1, 0, 1, .1, 0, .1], pl, A); B.quad(dn(p3), dn(p4), p4, p3, [-ox, 0, -oz], [0, 0, 1, 0, 1, .1, 0, .1], pl, A); }
     }
     if (floors > 1) B.wall(a, b, c, d, y1, top, n, 0, floors - 1, wl, tint, .97, 1);
-    if (!bl) { const l = Math.hypot(c - a, d - b), nx = -(d - b) / l, nz = (c - a) / l, w = sd + k; for (let f = 0; f < floors - 1; f++) for (let q = 0; q < n; q++) { const t = (q + .5) / n; feld(hash12(q + w * 13, f + w * 13) < S.pv ? S.v : S.w, lerp(a, c, t), y1 + f * fh, lerp(b, d, t), nx, nz, l / n, fh, sd, q + k * 40, f + 1); }
+    if (!bl) { const l = Math.hypot(c - a, d - b), nx = -(d - b) / l, nz = (c - a) / l, w = sd + k; for (let f = 0; f < floors - 1; f++) for (let q = 0; q < n; q++) { const t = (q + .5) / n, E = eTeile[q]; merk = E ? E[f] = [] : null; feld(hash12(q + w * 13, f + w * 13) < S.pv ? S.v : S.w, lerp(a, c, t), y1 + f * fh, lerp(b, d, t), nx, nz, l / n, fh, sd, q + k * 40, f + 1); merk = null; }
       if ((style === 'old' || style === 'classic') && k !== 1) { const t = .35 / l; for (let f = 0; f < floors; f++) put('r_rohr', lerp(a, c, t), f ? y1 + (f - 1) * fh : y, lerp(b, d, t), Math.atan2(nx, nz), 1, null, { wx: 1, hy: (f ? fh : gh) / 3.2, rx: nx, rz: nz }); } }
   }
   const pt = [L.PLAIN, L.PLAIN, 0, sd], fl = [L.FLAT, L.FLAT, 0, 0], tr = style === 'old' || style === 'classic' ? hex(0xf5ecd8) : tint;
@@ -89,6 +98,15 @@ export function building(B, x0, z0, x1, z1, y, floors, style, r, o = {}) {
   })(style === 'shed' ? { quad() { }, box() { } } : B, style === 'shed' ? () => ({}) : put); // Halle: Satteldach statt Flachdach, der Zufall laeuft trotzdem gleich weiter
   if (style === 'shed') satteldach(B, x0, z0, x1, z1, top, sd, tint, y);
   haeuser.push([x0, z0, x1, z1, top - y, style, top]); M.addBox(x0, z0, x1, z1, y - 2, top + 2.5, { occ: top }); return top;
+}
+/** Erker: ganze Fensterachsen treten vor die Wand, mit Konsole, Deckgesims und Seitenwangen */
+function erkerBauen() {
+  const nb = [], tief = .8; for (const e of erker) { const { B, q, f1, a, b, c, d, n, y1, fh, wl, tint, T } = e; if (f1 < 1) continue; const l = Math.hypot(c - a, d - b), ax = -(d - b) / l, az = (c - a) / l, at = (t, o) => [lerp(a, c, t) + ax * o, lerp(b, d, t) + az * o], frei = [.1, .5, .9].every(s => { const p = at((q + s) / n, 1.1); return !M.near(p[0], p[1], .4, nb).some(k => p[0] > k.x0 - .3 && p[0] < k.x1 + .3 && p[1] > k.z0 - .3 && p[1] < k.z1 + .3 && k.y1 > y1); }); if (!frei) continue;
+    const s0 = .07, s1 = .93, p = at((q + s0) / n, tief), r = at((q + s1) / n, tief), p0 = at((q + s0) / n, 0), r0 = at((q + s1) / n, 0), yo = y1 + f1 * fh, N = [ax, 0, az], tr = hex(0xf5ecd8), pt = [L.PLAIN, L.PLAIN, 0, wl[3]], sw = [L.PLAIN, L.PLAIN, 0, wl[3]];
+    B.quad([p[0], y1, p[1]], [r[0], y1, r[1]], [r[0], yo, r[1]], [p[0], yo, p[1]], N, [q + s0, 0, q + s1, 0, q + s1, f1, q + s0, f1], wl, tint); B.wall(r[0], r[1], r0[0], r0[1], y1, yo, tief / 4, 0, f1, sw, tint); B.wall(p0[0], p0[1], p[0], p[1], y1, yo, tief / 4, 0, f1, sw, tint);
+    const bx = (u0, u1, o1, h0, h1, t = tr) => { const v = at((q + u0) / n, -.05), w = at((q + u1) / n, o1); B.box(Math.min(v[0], w[0]), h0, Math.min(v[1], w[1]), Math.max(v[0], w[0]), h1, Math.max(v[1], w[1]), pt, t, { under: 1, s0: 1 }); };
+    bx(s0 - .03, s1 + .03, tief + .12, y1 - .16, y1 + .06); bx(s0 + .03, s1 - .03, tief - .22, y1 - .36, y1 - .16); bx(s0 + .1, s1 - .1, tief - .46, y1 - .54, y1 - .36); bx(s0 - .03, s1 + .03, tief + .14, yo - .1, yo + .1); bx(s0, s1, tief + .04, yo + .1, yo + .26, e.alt ? hex(0xb0603c) : tr); for (let f = 1; f < f1; f++) bx(s0 - .012, s1 + .012, tief + .06, y1 + f * fh - .07, y1 + f * fh + .07);
+    for (let f = 0; f < f1; f++) for (const t of T[f] || []) { t.x += ax * tief; t.z += az * tief; } }
 }
 /** Strand: die Wasserlinie schwingt in weichen Bogen statt schnurgerade zu laufen */
 function bucht() { const { N, CELL, HALF, H } = M; for (let j = Math.round((444 + HALF) / CELL); j <= Math.round((520 + HALF) / CELL); j++) for (let i = Math.round((74 + HALF) / CELL); i < Math.round((640 + HALF) / CELL); i++) { const x = i * CELL - HALF, z = j * CELL - HALF; H[j * N + i] += ((fbm(x * .021 + 3, 7.5, 2) - .5) * 1.5 + (noise(x * .09, z * .05) - .5) * .22) * smooth(442, 462, z) * smooth(520, 490, z) * smooth(74, 96, x); } }
@@ -149,7 +167,7 @@ export function buildCity(scene, r = rng(4242)) {
   { const frei = (x, z, m) => !M.pushOut({ x, z }, m, BY + .2, BY + 1.6); for (const T of M.TOWNS) for (let i = 0; i < T.XS.length - 1; i++) for (let j = 0; j < T.ZS.length - 1; j++) { let n = 0; for (const [u, v] of [[.5, .5], [.3, .32], [.7, .68], [.3, .68], [.7, .32], [.5, .3], [.5, .7]]) { const x = lerp(T.XS[i], T.XS[i + 1], u) + 2.6, z = lerp(T.ZS[j], T.ZS[j + 1], v) + 2.6; if (n > 3 || !frei(x, z, 1.1) || Math.abs(M.groundH(x, z) - BY) > .1 || KEEP.some(k => dist2(x, z, k[0], k[1]) < k[2]) || lampsAt.some(l => dist2(l[0], l[2], x, z) < 15.5)) continue; let rot = 0, best = -1; for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2; let f = 0; for (const d of [2, 4, 6, 8]) if (frei(x + Math.sin(a) * d, z + Math.cos(a) * d, .6)) f++; else break; if (f > best) { best = f; rot = a; } } lamp(x, z, rot); n++; } } }
   // bunte Leuchtreklame: Farbtupfer auf Gehweg und Strasse vor den Laeden der Innenstadt
   { const q = rng(4242), C = ['rgba(255,70,140,', 'rgba(40,200,230,', 'rgba(255,140,40,', 'rgba(150,90,255,']; for (let i = 0; i < XS.length; i++) for (let j = 0; j < ZS.length - 1; j++) for (const s of [1, -1]) if (q() < .6) glow(XS[i] + s * (RW + 2.6), lerp(ZS[j], ZS[j + 1], .2 + q() * .6), 8 + q() * 5, C[Math.floor(q() * 4)]); }
-  for (const k in chunks) group.add(chunks[k].mesh(bm));
+  erkerBauen(); for (const k in chunks) group.add(chunks[k].mesh(bm));
   { const nb = []; for (const k in props) if (k.startsWith('r_')) props[k] = props[k].filter(p => { const X = p.x + p.rx * .6, Z = p.z + p.rz * .6; return !M.near(X, Z, .1, nb).some(b => X > b.x0 && X < b.x1 && Z > b.z0 && Z < b.z1 && b.y1 > p.y + 4.5); }); }
   { // Wiese im Prolog: freie Bahn von der gesperrten Strasse zum Strand
     const ax = 37, az = -569, bx = 4, bz = -732, L2 = (bx - ax) ** 2 + (bz - az) ** 2, in_ = (x, z, w) => { const t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2); return dist2(x, z, ax + (bx - ax) * t, az + (bz - az) * t) < w; };

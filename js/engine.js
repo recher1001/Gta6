@@ -13,7 +13,7 @@ import { hafenModelle } from './hafen.js';
 import { NAH } from './materials.js';
 import { Fernlicht } from './fernlicht.js';
 export const QUALITY = {
-  low: { name: 'Sparsam', dpr: 1, out: 1.5, msaa: 0, bloom: true, shadow: 1024, shadowR: 45, dist: .65, grass: 0, grassR: 0, peds: 16, amb: 16, ambR: 48, cars: 12, small: true, shEvery: 2, cube: 64, cubeE: 2, ao: false, rays: false, sharp: .7 },
+  low: { name: 'Sparsam', dpr: 1, out: 1.5, msaa: 0, bloom: true, shadow: 1024, shadowR: 45, dist: .65, grass: 1, grassR: 9, peds: 16, amb: 16, ambR: 48, cars: 12, small: true, shEvery: 2, cube: 64, cubeE: 2, ao: false, rays: false, sharp: .7 },
   mid: { name: 'Ausgewogen', dpr: 1.5, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 58, dist: .9, grass: 1, grassR: 17, peds: 30, amb: 44, ambR: 76, cars: 24, small: false, shEvery: 2, cube: 256, cubeE: 2, ao: true, rays: true },
   high: { name: 'Schön', dpr: 1.75, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 70, dist: 1.15, grass: 1, grassR: 26, peds: 38, amb: 56, ambR: 90, cars: 26, small: false, shEvery: 1, cube: 256, cubeE: 1, ao: true, rays: true }
 };
