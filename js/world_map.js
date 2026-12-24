@@ -51,7 +51,7 @@ const sS = node(-1170, -330), sW = node(-1368, -540), sN = node(-1180, -694), sE
 RURAL.push(edge(cityNode2(2, 0), sS, spline([[-1170, 60], [-1170, 20], [-1178, -70], [-1192, -170], [-1172, -260], [-1170, -330]]), { name: 'Sombradamm' }),
   edge(sS, sW, spline([[-1170, -330], [-1250, -352], [-1325, -420], [-1368, -540]]), { name: 'Mangrovenweg' }), edge(sW, sN, spline([[-1368, -540], [-1350, -620], [-1280, -676], [-1180, -694]]), { name: 'Dschungelring' }),
   edge(sN, sE, spline([[-1180, -694], [-1070, -690], [-960, -636], [-905, -540]]), { name: 'Dschungelring' }), edge(sE, sS, spline([[-905, -540], [-930, -440], [-1000, -370], [-1090, -340], [-1170, -330]]), { name: 'Calle Sombra' }),
-  edge(sW, sF, spline([[-1368, -540], [-1318, -560], [-1258, -540], [-1218, -556], [-1212, -600], [-1190, -612], [-1166, -588]]), { hw: 3.6, name: 'Festungsweg' }), edge(sE, nWest, spline([[-905, -540], [-830, -486], [-750, -350], [-668, -200], [-606, -90]]), { name: 'Straße übers Meer' }));
+  edge(sW, sF, spline([[-1368, -540], [-1318, -560], [-1258, -540], [-1224, -550], [-1213, -573], [-1194, -588], [-1166, -588]]), { hw: 3.6, name: 'Festungsweg' }), edge(sE, nWest, spline([[-905, -540], [-830, -486], [-750, -350], [-668, -200], [-606, -90]]), { name: 'Straße übers Meer' }));
 // Firnland: Schneeinsel im Norden mit Bergdorf, Spiegelsee, Piste und Lift
 export const FIRN = { x: -40, z: -1135, y: 46, lake: { x: -215, z: -1160, r: 40, y: 43.4 }, tal: { x: 40, z: -1160 }, top: { x: 262, z: -1322, y: 172 } };
 export const PISTE = [[262, -1322], [330, -1262], [302, -1180], [215, -1148], [130, -1172], [52, -1150]];
