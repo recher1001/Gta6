@@ -49,9 +49,15 @@ export async function arrayTex(url, layers, size, srgb, aniso, url2, n2 = 0) { /
 }
 // Himmelsfotos je Tageszeit als Ebenen
 export const SKIES = ['night', 'dawn', 'day', 'late', 'sunset', 'dusk'];
+/** Morgenfoto: die Sonne im Bild steht fest am Horizont, die gezeichnete steigt. Also hier wegnehmen, sonst sind es zwei */
+function sonneWeg(x, w, h) {
+  const R = w * .034 | 0, X = (w >> 1) - 3 * R, Y = h * .86 | 0, W = 6 * R, H = h - Y, D = x.getImageData(X, Y, W, H), d = D.data, s = d.slice(), cy = h * (1 - .0244) - Y;
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = (i - 3 * R) / R, v = (j - cy) / (R * 1.1), q = Math.hypot(u, v); if (q > 1.6) continue; const k = Math.min(1, (1.6 - q) / .9), g = k * k * (3 - 2 * k), l = (j * W + Math.round(3 * R - (1.7 + .5 * Math.abs(u)) * R)) * 4, r = (j * W + Math.round(3 * R + (1.7 + .5 * Math.abs(u)) * R)) * 4, m = u / 3.2 + .5, o = (j * W + i) * 4; for (let c = 0; c < 3; c++) d[o + c] = s[o + c] * (1 - g) + (s[l + c] * (1 - m) + s[r + c] * m) * g; }
+  x.putImageData(D, X, Y);
+}
 async function skyTex(w) {
   const h = w >> 2, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }), data = new Uint8Array(w * h * 4 * SKIES.length), im = await Promise.all(SKIES.map(n => loadImg(`assets/sky/sky_${n}.webp`)));
-  im.forEach((q, i) => { x.drawImage(q, 0, 0, w, h); data.set(x.getImageData(0, 0, w, h).data, i * w * h * 4); });
+  im.forEach((q, i) => { x.drawImage(q, 0, 0, w, h); if (i === 1) sonneWeg(x, w, h); data.set(x.getImageData(0, 0, w, h).data, i * w * h * 4); });
   const t = new THREE.DataArrayTexture(data, w, h, SKIES.length); t.format = THREE.RGBAFormat; t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; t.needsUpdate = true; c.width = 1; return t;
 }
 export async function loadAssets(renderer, small, skyW, progress) {
@@ -61,7 +67,7 @@ export async function loadAssets(renderer, small, skyW, progress) {
     fetch('assets/draussen/dinge.json').then(r => { if (!r.ok) throw new Error('Dinge fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); j[k].vb = j[k].ib = null; } tick('Kleinkram'); }),
     Promise.all([bildTex('assets/draussen/atlas_c.webp', 1), bildTex('assets/draussen/atlas_n.webp')]).then(([a, b]) => { A.tex.dingC = a; A.tex.dingN = b; tick('Kleinkram'); }),
     loadPeople(small, k => progress((done += k * 3) / total, 'Figuren'), renderer, an),
-    fetch('assets/models.json').then(r => { if (!r.ok) throw new Error('Modelle fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); A.meta[k] = j[k]; j[k].vb = j[k].ib = null; } { const m = A.geo.campanile.attributes.aMat.array; for (let i = 0; i < m.length; i += 4) if (m[i] > 240 && m[i] < 244) m[i] = 237; } { const c = A.geo.tlight.attributes.aCol.array, m = A.geo.tlight.attributes.aMat.array; for (let i = 0; i < c.length; i += 4) if (m[i + 1] === 153 && m[i + 2] === 0) { c[i] = 128; c[i + 1] = 133; c[i + 2] = 134; m[i] = 150; m[i + 1] = 90; } } A.geo.rock = boulder(A.geo.rock.boundingBox); A.meta.sport.seat = [0, .24, .14]; for (const k of ['sport', 'sport_lo']) { const p = A.geo[k].attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < .18 && Math.abs(p.getZ(i)) > 1.85 && Math.abs(Math.abs(p.getX(i)) - .85) < .012) { p.setZ(i, Math.sign(p.getZ(i)) * 1.68); p.setY(i, p.getY(i) + .07); } } tick('Autos und Figuren'); }),
+    fetch('assets/models.json').then(r => { if (!r.ok) throw new Error('Modelle fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); A.meta[k] = j[k]; j[k].vb = j[k].ib = null; } for (const [k, c] of [['campanile', 238], ['liftst', 238], ['liftmast', 238], ['parasol_n', 238], ['vine', 244], ['planter', 238]]) { const m = A.geo[k].attributes.aMat.array; for (let i = 0; i < m.length; i += 4) if (m[i] > 240 && m[i] < 244 || m[i] === 234) m[i] = c; } { const c = A.geo.tlight.attributes.aCol.array, m = A.geo.tlight.attributes.aMat.array; for (let i = 0; i < c.length; i += 4) if (m[i + 1] === 153 && m[i + 2] === 0) { c[i] = 128; c[i + 1] = 133; c[i + 2] = 134; m[i] = 150; m[i + 1] = 90; } } A.geo.rock = boulder(A.geo.rock.boundingBox); A.meta.sport.seat = [0, .24, .14]; for (const k of ['sport', 'sport_lo']) { const p = A.geo[k].attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < .18 && Math.abs(p.getZ(i)) > 1.85 && Math.abs(Math.abs(p.getX(i)) - .85) < .012) { p.setZ(i, Math.sign(p.getZ(i)) * 1.68); p.setY(i, p.getY(i) + .07); } } tick('Autos und Figuren'); }),
     arrayTex('assets/facade_a.webp', 24, size, true, an).then(t => { A.tex.facA = t; tick('Fassaden'); }),
     arrayTex('assets/facade_b.webp', 24, size, false, an).then(t => { A.tex.facB = t; tick('Fassaden'); }),
     arrayTex('assets/schau.webp', 7, size, true, an).then(t => { A.tex.schau = t; tick('Läden'); }),

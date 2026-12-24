@@ -151,7 +151,7 @@ export function buildCity(scene, r = rng(4242)) {
 function beet(B, gq, X, Z, h, q) { const y = BY + .4, k = h / 1.3, pl = [L.PLAIN, L.PLAIN, 0, 2], st = hex(0xb9b0a2); for (const [dx, dz, s] of [[-.72, .66, .36], [.74, -.6, .42], [.66, .72, .3], [-.7, -.74, .33]]) put(q % 2 ? 'shrub' : 'oleander', X + dx * k, y - .05, Z + dz * k, dx * 7 + q * 1.9, s);
   for (const e of [[-h, -h, h, -h + .24], [-h, h - .24, h, h], [-h, -h + .24, -h + .24, h - .24], [h - .24, -h + .24, h, h - .24]]) B.box(X + e[0], BY - .1, Z + e[1], X + e[2], BY + .48, Z + e[3], pl, st); gq(X - h + .2, Z - h + .2, X + h - .2, Z + h - .2, y, 7); M.addBox(X - h, Z - h, X + h, Z + h, BY, BY + .48); }
 function tree(t, x, y, z, r, s = 1) { const sc = s * (.85 + r() * .35), rot = r() * 6.28; if (t === 'oleander' || t === 'shrub') { put(t, x, y, z, rot, sc * 1.15); return; } put(t, x, y, z, rot, sc); put(t + '_l', x, y, z, rot, sc); M.addPost(x, z, t === 'cypress' ? .35 : .3, y, 6, { thin: 1 }); }
-function treePost(t, x, z, r, s) { tree(t, x, BY, z, r, s); }
+function treePost(t, x, z, r, s) { tree(t, x, BY, z, r, s); put('rost', x, BY + .008, z, 0, 1); }
 // ---- Brisa Nova: Glastuerme, Hotels und Palmen auf der Westinsel, dazu die Meerbruecke
 function brisa(chunk, gq, slab, lamp, r) {
   const { XS2: XS, ZS2: ZS } = M, X1 = XS.length - 1, Z1 = ZS.length - 1, gy = BY + .015;

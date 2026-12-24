@@ -13,7 +13,7 @@ const rate = t => { const h = t < 16.2 ? t + 24 : t; let i = 0; while (WP[i + 1]
 // Fotoebenen: Hoehe der Sonne im Bild, Farbe im Zenit, am Horizont, am Horizont unter der Sonne
 const PH = [[0.1533, [0.018, 0.0362, 0.0693], [0.1323, 0.1798, 0.2284], [0.6975, 0.778, 0.7647]], [0.0244, [0.0798, 0.2318, 0.479], [0.3075, 0.4323, 0.5059], [1.7897, 1.1826, 0.6782]], [0.5322, [0.6069, 0.6784, 0.9226], [0.4703, 0.5162, 0.6522], [0.9853, 1.1639, 1.5828]], [0.1111, [0.1183, 0.2535, 0.4337], [0.4294, 0.5181, 0.548], [0.3557, 0.4152, 0.4561]], [0.0233, [0.2559, 0.2889, 0.5077], [0.2373, 0.2025, 0.2464], [3.7545, 2.0374, 0.9739]], [0.0444, [0.0977, 0.1151, 0.2169], [0.1374, 0.1133, 0.1614], [1.4243, 0.4888, 0.3134]]];
 // Stunde, Ebene, Helligkeit
-const PL = [[0, 0, .8], [4.7, 0, .85], [5.7, 5, .95], [6.5, 1, 1], [8.2, 1, 1], [10, 2, .95], [14, 2, .95], [16.2, 3, 1.15], [17.6, 4, 1.5], [18.9, 4, 1.4], [20, 5, 1.15], [21, 0, .85], [24, 0, .8]];
+const PL = [[0, 0, .8], [4.7, 0, .85], [5.7, 5, .95], [6.5, 1, 1], [7.4, 1, 1], [9.2, 2, .95], [14, 2, .95], [16.2, 3, 1.15], [17.6, 4, 1.5], [18.9, 4, 1.4], [20, 5, 1.15], [21, 0, .85], [24, 0, .8]];
 const cA = new THREE.Color(), cB = new THREE.Color();
 export class Sky {
   constructor(scene, renderer, q) {
@@ -56,7 +56,7 @@ export class Water {
         float gust = smoothstep(.3, .72, texture2D(uNoise, p * .0016 + t * .0009).r), calm = mix(.45, 1., smoothstep(.5, 9., dep));
         vec3 a = texture2D(uWave, p * .0137 + t * vec2(.0052, .0021)).rgb, b = texture2D(uWave, mat2(.8, -.6, .6, .8) * p * .0391 - t * vec2(.0071, -.0112)).rgb, c3 = texture2D(uWave, mat2(.28, .96, -.96, .28) * p * .121 + t * vec2(.021, .017)).rgb;
         vec2 s = ((a.xy - .5) * .75 + (b.xy - .5) * .9 + (c3.xy - .5) * .85) * calm * mix(.55, 1.05, gust); float far = 1. / (1. + D * .0045); vec2 sf = s * mix(.32, 1., far); vec3 N = normalize(vec3(-sf.x, 1., -sf.y));
-        float nv = max(dot(-V, N), .0), F = .02 + .98 * pow(1. - nv, 5.) * mix(.62, 1., far); vec3 R = reflect(V, N); R.y = abs(R.y) + .012; R = normalize(R); vec3 sky = min(skyTex(R, mix(4.2, 1.6, far)), vec3(3.));
+        float nv = max(dot(-V, N), .0), F = .02 + .98 * pow(1. - nv, 5.) * mix(.62, 1., far); vec3 R = reflect(V, N); R.y = sqrt(R.y * R.y + mix(.0004, .022, far)); /* weich gespiegelt, sonst zeichnet der Horizont harte Raender in jede Welle */ R = normalize(R); vec3 sky = min(skyTex(R, log2(max(length(fwidth(R)) * .8, mix(.09, .16, far)) * float(textureSize(uSky, 0).x) * .16)), vec3(3.));
         float lum = dot(uHor, vec3(.3, .5, .2)) * 1.05 + dot(uSunCol, vec3(.33)) * clamp(uSun.y * 1.7, .05, 1.) * .62 * (1. - uNight * .8); vec3 shal = vec3(.05, .40, .40), mid = vec3(.010, .145, .205), deep = vec3(.004, .040, .078);
         vec3 body = mix(shal, mid, smoothstep(.5, 7., dep)); body = mix(body, deep, smoothstep(5., 34., dep)); body *= lum; float back = pow(max(dot(V, uSun), 0.), 3.) * max(0., s.x * V.x + s.y * V.z) * 1.6; body += vec3(.02, .22, .2) * back * uSunCol * (1. - uNight);
         vec3 c = mix(body, sky, F); vec3 H = normalize(uSun - V); float nh = max(dot(N, H), 0.), rg = mix(.075, .028, far), aa = rg * rg, q = nh * nh * (aa - 1.) + 1., sp = aa / (3.14159 * q * q); c += uSunCol * min(sp * (.02 + .98 * pow(1. - max(dot(-V, H), 0.), 5.)) * max(uSun.y + .12, 0.) * 1.1, 26.) * mix(1., .55, uNight);
