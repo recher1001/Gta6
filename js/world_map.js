@@ -114,19 +114,21 @@ export function build() {
   }
   // Strassenprofile glaetten und ins Gelaende schneiden
   for (const e of RURAL) {
-    const p = e.pts, n = p.length; let y = p.map(q => Math.max(terrainH(q[0], q[2]), 4.2)); y[0] = nodes[e.a].fix ?? (nodes[e.a].city ? CITY_Y : y[0]); y[n - 1] = nodes[e.b].fix ?? (nodes[e.b].city ? CITY_Y : y[n - 1]); const a = y[0], b = y[n - 1];
-    for (let k = 0; k < 500; k++) { const q = y.slice(); for (let i = 1; i < n - 1; i++) q[i] = y[i] * .2 + (y[i - 1] + y[i + 1]) * .4; y = q; y[0] = a; y[n - 1] = b; }
+    const p = e.pts, n = p.length; let y = p.map(q => Math.max(terrainH(q[0], q[2]), 4.2)); y[0] = nodes[e.a].fix ?? (nodes[e.a].city ? CITY_Y : y[0]); y[n - 1] = nodes[e.b].fix ?? (nodes[e.b].city ? CITY_Y : y[n - 1]); const a = y[0], b = y[n - 1], fest = p.map(q => inCity(q[0], q[2], 6)); fest.forEach((f, i) => { if (f) y[i] = CITY_Y; }); /* in der Stadt eben, erst dahinter steigt die Strasse */
+    for (let k = 0; k < 500; k++) { const q = y.slice(); for (let i = 1; i < n - 1; i++) if (!fest[i]) q[i] = y[i] * .2 + (y[i - 1] + y[i + 1]) * .4; y = q; y[0] = a; y[n - 1] = b; }
     if (!nodes[e.a].city) nodes[e.a].fix = nodes[e.a].y = a; if (!nodes[e.b].city) nodes[e.b].fix = nodes[e.b].y = b; p.forEach((q, i) => q[1] = y[i]);
   }
   { const e = BRIDGE; BR.yb = nodes[nB1].y; BR.ya = nodes[nB2].y; for (const p of e.pts) p[1] = bridgeY(p[0]); }
-  const best = new Float32Array(N * N).fill(99), by = new Float32Array(N * N);
-  for (const e of RURAL) for (let k = 0; k < e.pts.length - 1; k++) {
+  const best = new Float32Array(N * N).fill(99), by = new Float32Array(N * N), sw = new Float32Array(N * N), sy = new Float32Array(N * N), eb = new Float32Array(N * N).fill(99), ey = new Float32Array(N * N);
+  const mische = () => { /* wo sich Strassen treffen, gehen ihre Hoehen weich ineinander ueber */ for (let i = 0; i < N * N; i++) if (eb[i] < 90) { const w = Math.exp(-Math.max(eb[i], -4) * .6); sw[i] += w; sy[i] += w * ey[i]; eb[i] = 99; } };
+  for (const e of RURAL) { for (let k = 0; k < e.pts.length - 1; k++) {
     const p = e.pts[k], q = e.pts[k + 1], R = 26, i0 = Math.floor((Math.min(p[0], q[0]) - R + HALF) / CELL), i1 = Math.ceil((Math.max(p[0], q[0]) + R + HALF) / CELL), j0 = Math.floor((Math.min(p[2], q[2]) - R + HALF) / CELL), j1 = Math.ceil((Math.max(p[2], q[2]) + R + HALF) / CELL), L = (q[0] - p[0]) ** 2 + (q[2] - p[2]) ** 2;
     for (let j = Math.max(0, j0); j <= Math.min(N - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(N - 1, i1); i++) {
       const x = i * CELL - HALF, z = j * CELL - HALF, t = clamp(((x - p[0]) * (q[0] - p[0]) + (z - p[2]) * (q[2] - p[2])) / L), d = Math.hypot(x - lerp(p[0], q[0], t), z - lerp(p[2], q[2], t)) - e.hw, id = j * N + i;
-      if (d < best[id]) { best[id] = d; by[id] = lerp(p[1], q[1], t); }
+      if (d < best[id]) best[id] = d; if (d < eb[id]) { eb[id] = d; ey[id] = lerp(p[1], q[1], t); }
     }
-  }
+  } mische(); }
+  for (let i = 0; i < N * N; i++) if (sw[i]) by[i] = sy[i] / sw[i];
   for (let i = 0; i < N * N; i++) { roadMask[i] = Math.max(0, best[i]); if (best[i] < 21 && !inCity((i % N) * CELL - HALF, Math.floor(i / N) * CELL - HALF, -2)) H[i] = lerp(by[i], H[i], smooth(3.5, 21, best[i])); }
   for (const e of RURAL) for (const p of e.pts) if (!inCity(p[0], p[2])) p[1] = terrainH(p[0], p[2]);
   for (let i = Math.floor((BR.x0 + HALF) / CELL); i <= Math.ceil((BR.x1 + HALF) / CELL); i++) for (let j = Math.floor((BR.z - 5 + HALF) / CELL); j <= Math.ceil((BR.z + 5 + HALF) / CELL); j++) roadMask[j * N + i] = 0;
