@@ -116,7 +116,7 @@ export function build() {
   }
   // Strassenprofile glaetten und ins Gelaende schneiden
   for (const e of RURAL) {
-    const p = e.pts, n = p.length; let y = p.map(q => Math.max(terrainH(q[0], q[2]), 4.2)); y[0] = nodes[e.a].fix ?? (nodes[e.a].city ? CITY_Y : y[0]); y[n - 1] = nodes[e.b].fix ?? (nodes[e.b].city ? CITY_Y : y[n - 1]); const a = y[0], b = y[n - 1], fest = p.map(q => inCity(q[0], q[2], 6)); fest.forEach((f, i) => { if (f) y[i] = CITY_Y; }); /* in der Stadt eben, erst dahinter steigt die Strasse */
+    const p = e.pts, n = p.length; let y = p.map(q => Math.max(terrainH(q[0], q[2]), 4.2)); y[0] = nodes[e.a].fix ?? (nodes[e.a].city ? CITY_Y : y[0]); y[n - 1] = nodes[e.b].fix ?? (nodes[e.b].city ? CITY_Y : y[n - 1]); const a = y[0], b = y[n - 1], fest = p.map(q => inCity(q[0], q[2], 6)); fest.forEach((f, i) => { if (f) y[i] = CITY_Y; }); for (const [v, h] of [[e.a, a], [e.b, b]]) if (!nodes[v].city && nodes[v].e.length === 1) p.forEach((q, i) => { if (Math.hypot(q[0] - nodes[v].x, q[2] - nodes[v].z) < e.hw * 1.95 + 1) { fest[i] = true; y[i] = h; } }); /* Wendeplatz eben */ /* in der Stadt eben, erst dahinter steigt die Strasse */
     for (let k = 0; k < 500; k++) { const q = y.slice(); for (let i = 1; i < n - 1; i++) if (!fest[i]) q[i] = y[i] * .2 + (y[i - 1] + y[i + 1]) * .4; y = q; y[0] = a; y[n - 1] = b; }
     if (!nodes[e.a].city) nodes[e.a].fix = nodes[e.a].y = a; if (!nodes[e.b].city) nodes[e.b].fix = nodes[e.b].y = b; p.forEach((q, i) => q[1] = y[i]);
   }
