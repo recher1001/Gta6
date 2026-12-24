@@ -7,16 +7,16 @@ import { clamp } from './util.js';
 const W5 = [[.35, -.94, 46, .32], [-.55, -.84, 27, .22], [.86, -.51, 15.5, .145], [-.93, -.37, 9.1, .085], [.12, .99, 5.7, .046]].map(([x, z, l, a]) => { const q = Math.hypot(x, z), k = 6.28319 / l; return { x: x / q, z: z / q, l, a, k, w: Math.sqrt(9.81 * k) }; }), SCH = 1.7;
 const f = v => v.toFixed(5), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 /** Staerke des Seegangs: am Strand fast glatt, im Hafen ruhig, draussen hoch */
-export const kraft = (x, z) => { const d = -M.terrainH(x, z); return (.05 + .45 * ss(.8, 8, d) + .95 * Math.max(ss(9.5, 22, d), ss(570, 720, z) * .8)) * (1 + G.uStorm.value * .7); };
+export const kraft = (x, z) => { const d = -M.terrainH(x, z); return (.05 + .72 * ss(.8, 7, d) + .72 * Math.max(ss(9.5, 22, d), ss(570, 720, z) * .8)) * (1 + G.uStorm.value * .7); };
 /** Wasserhoehe an einer Stelle; die Wellen schieben das Wasser auch seitlich, darum zwei Naeherungen */
 export function hoehe(x, z, k = kraft(x, z)) {
   const t = G.uTime.value; let px = x, pz = z; for (let j = 0; j < 2; j++) { let dx = 0, dz = 0; for (const w of W5) { const c = Math.cos((px * w.x + pz * w.z) * w.k - w.w * t) * w.a * k * SCH; dx += w.x * c; dz += w.z * c; } px = x - dx; pz = z - dz; }
   let h = 0; for (const w of W5) h += Math.sin((px * w.x + pz * w.z) * w.k - w.w * t) * w.a * k; return k < .5 ? h + brandung(-M.terrainH(x, z), x, z) : h;
 }
 /** Brandung: Wellen laufen auf den Strand zu, werden steil und brechen. Phase haengt an der Wassertiefe, damit die Kaemme der Uferlinie folgen */
-function brandung(d, x, z) { if (d > 4.2 || d < .1) return 0; const q = (d * 5.7 + G.uTime.value * 1.05 + Math.sin(x * .041 + z * .013) * 1.7 + Math.sin(x * .113 - z * .05) * .6) * .159155, i = Math.floor(q), u = q - i; return .85 * (1 - ss(1.9, 4.2, d)) * ss(.1, .8, d) * (.6 + .4 * Math.sin(i * 2.4 + x * .035)) * (1 + G.uStorm.value * .6) * ss(.34, .5, u) * (1 - ss(.5, 1, u)) ** 1.6; }
-export const BRAND = /* glsl */`vec4 brand(float d, vec2 p){ float q = (d * 5.7 + uTime * 1.05 + sin(p.x * .041 + p.y * .013) * 1.7 + sin(p.x * .113 - p.y * .05) * .6) * .159155, i = floor(q), u = q - i, a = .85 * (1. - smoothstep(1.9, 4.2, d)) * smoothstep(.1, .8, d) * (.6 + .4 * sin(i * 2.4 + p.x * .035)) * (1. + uStorm * .6), f = smoothstep(.34, .5, u) * pow(1. - smoothstep(.5, 1., u), 1.6); return vec4(a * f, a, u, f); }`;
-export const KRAFT = /* glsl */`float kraft(float d, vec2 p){ return (.05 + .45 * smoothstep(.8, 8., d) + .95 * max(smoothstep(9.5, 22., d), smoothstep(570., 720., p.y) * .8)) * (1. + uStorm * .7); }`;
+function brandung(d, x, z) { if (d > 4.2 || d < .1) return 0; const q = (d * 5.7 + G.uTime.value * 1.05 + Math.sin(x * .041 + z * .013) * 1.7 + Math.sin(x * .113 - z * .05) * .6) * .159155, i = Math.floor(q), u = q - i; return .85 * (1 - ss(1.9, 4.2, d)) * ss(.1, .8, d) * (.6 + .4 * Math.sin(i * 2.4 + x * .035)) * (1 + G.uStorm.value * .6) * ss(.24, .5, u) * (1 - ss(.5, 1, u)) ** 1.6; }
+export const BRAND = /* glsl */`vec4 brand(float d, vec2 p){ float q = (d * 5.7 + uTime * 1.05 + sin(p.x * .041 + p.y * .013) * 1.7 + sin(p.x * .113 - p.y * .05) * .6) * .159155, i = floor(q), u = q - i, a = .85 * (1. - smoothstep(1.9, 4.2, d)) * smoothstep(.1, .8, d) * (.6 + .4 * sin(i * 2.4 + p.x * .035)) * (1. + uStorm * .6), f = smoothstep(.24, .5, u) * pow(1. - smoothstep(.5, 1., u), 1.6); return vec4(a * f, a, u, f); }`;
+export const KRAFT = /* glsl */`float kraft(float d, vec2 p){ return (.05 + .72 * smoothstep(.8, 7., d) + .72 * max(smoothstep(9.5, 22., d), smoothstep(570., 720., p.y) * .8)) * (1. + uStorm * .7); }`;
 /** Verschiebung eines Punktes; weit weg verschwinden erst die kurzen, dann die langen Wellen */
 export const WELLE = /* glsl */`vec3 welle(vec2 p, float D, float k){ vec3 o = vec3(0.); float s, c, a, f;
 ${W5.map(w => `  f = (p.x * ${f(w.x)} + p.y * ${f(w.z)}) * ${f(w.k)} - ${f(w.w)} * uTime; a = ${f(w.a)} * k * (1. - smoothstep(${f(w.l * 4)}, ${f(w.l * 11)}, D)); s = sin(f); c = cos(f) * ${f(SCH)}; o += vec3(${f(w.x)} * c, s, ${f(w.z)} * c) * a;`).join('\n')}
