@@ -8,7 +8,7 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
 const AUTOS = [['compact', 900, 'Klein, wendig, zuverlässig'], ['van', 1900, 'Viel Platz, wenig Eile'], ['sedan', 2900, 'Bequem durch die Stadt'], ['pickup', 4200, 'Zieht dich aus jedem Acker'], ['suv', 5200, 'Schwer und unaufhaltsam'], ['sport', 14000, 'Der schnellste Wagen der Insel']];
 const LACK = [[0xb4231c, 'Rot'], [0xd9902a, 'Safran'], [0xe6e2d8, 'Weiß'], [0x23262a, 'Schwarz'], [0x8f979c, 'Silber'], [0x1f5f86, 'Meerblau'], [0x2c5b3c, 'Tannengrün'], [0x5a2f7a, 'Violett'], [0x1aa39a, 'Türkis'], [0xc95f8a, 'Koralle']];
 const STOFF = [[0, 'Original', 0], [0xe9e4d8, 'Leinen', 70], [0x17191c, 'Schwarz', 90], [0xa8231f, 'Rot', 90], [0x1e4a78, 'Marine', 90], [0xd58a2b, 'Safran', 110], [0x2f5d43, 'Oliv', 110], [0x6f7c86, 'Grau', 70], [0x1c948c, 'Türkis', 130], [0x7a3f8c, 'Violett', 130], [0xe07a94, 'Rosa', 130], [0x8b5a3a, 'Leder', 260]];
-const DAZU = [[1, 'Kappe', 120], [2, 'Sonnenbrille', 180], [4, 'Rucksack', 240]];
+const DAZU = [[1, 'Kappe', 120], [2, 'Sonnenbrille', 180], [4, 'Rucksack', 240], [8, 'Strickmütze', 90], [16, 'Schal', 60]];
 /** Haeuser: Preis, Tuer, Blick */
 export const HAEUSER = [
   { id: 'dach', n: 'Dachzimmer in der Altstadt', t: 'Klein, laut und mittendrin', p: 2500, x: -315, z: 208.6 },
