@@ -92,13 +92,21 @@ export class Raum {
     if (k === 'cafe') return { t: 'Bestellen', f: () => W.hud.dialog(s.n, 'Was darf es sein?', [['Espresso', '4 € · etwas Gesundheit', kauf(4, () => { P.hp = Math.min(100, P.hp + 25); })], ['Kaffee und Croissant', '9 € · halbe Gesundheit', kauf(9, () => { P.hp = Math.min(100, P.hp + 50); })], ['Frühstück mit Karottenkuchen', '16 € · volle Gesundheit', kauf(16, () => { P.hp = 100; })], ['Schließen', '']]) };
     if (k === 'markt') return { t: 'Einkaufen', f: () => W.hud.dialog(s.n, 'Was legst du aufs Band?', [['Obst und Wasser', '8 € · halbe Gesundheit', kauf(8, () => { P.hp = Math.min(100, P.hp + 50); })], ['Großer Einkauf', '14 € · volle Gesundheit', kauf(14, () => { P.hp = 100; })], ['12 Leuchtpatronen', '55 €', kauf(55, () => { P.ammo += 12; W.armed = true; })], ['Schließen', '']]) };
     if (k === 'kasse' && !(s.shut > W.time)) return { t: 'Kasse ausrauben', f: () => P.weapon ? s.typ === 'juwel' ? this.alarm(s, () => this.raub(s, 1)) : this.raub(s) : W.hud.toast('Dafür brauchst du eine Waffe in der Hand.') };
-    if (k === 'tresor' || k === 'kommode') return s.typ === 'wohn' ? this.such(s, k, k === 'tresor' ? 'Tresor knacken' : 'Schubladen durchsuchen') : mein && k === 'tresor' ? { t: 'Tresor öffnen', f: () => W.hud.toast(`Alles noch da. Du hast ${euro(W.cash)}.`) } : null;
+    if (k === 'tresor' || k === 'kommode') return s.typ === 'wohn' ? this.such(s, k, k === 'tresor' ? 'Tresor knacken' : 'Schubladen durchsuchen') : mein && k === 'tresor' ? { t: 'Tresor öffnen', f: () => this.tresor() } : null;
     if (k === 'bank') return a.uhr !== undefined ? null : { t: P.weapon ? 'Bank überfallen' : 'Zum Schalter', f: () => P.weapon ? this.alarm(s) : W.hud.dialog(s.n, `Dein Kontostand: ${euro(W.cash)}. Der Tresorraum liegt hinter dem Schalter, rechts herum.`, [['Danke', '']]) };
     if (k === 'juwel') return a.uhr !== undefined ? null : { t: 'Schmuck ansehen', f: () => W.hud.dialog(s.n, 'Alles echt. Und alles gesichert, falls jemand auf Ideen kommt.', [['Nur schauen', '']]) };
     if (a.gut && k[0] === 'b' && a.gut[+k.slice(1)]) { const b = a.gut[+k.slice(1)]; if (b.weg) return null; const v = b.art !== 'geld' && b.art !== 'gold'; return { t: v ? 'Vitrine einschlagen' : b.art === 'gold' ? 'Goldbarren einpacken' : 'Geld einpacken', f: () => { if (!P.weapon && !(v && a.uhr !== undefined)) return W.hud.toast(v ? 'Mit bloßen Händen? Nimm etwas in die Hand.' : 'Ohne Waffe in der Hand lässt dich hier niemand an den Tresor.'); if (a.uhr === undefined) this.alarm(s, () => this.nimm(b)); else this.nimm(b); } }; }
     return null;
   }
   umzug() { const W = this.W, P = W.player, a = this.an; P.yaw = Math.atan2(a.x - P.x, a.z - P.z); P.h.yaw = P.yaw; W.laden.open('kleid', a.s); }
+  /* eigener Tresor: Geld darin bleibt sicher, wenn die Figur umfaellt oder verhaftet wird; gilt in allen eigenen Haeusern */
+  tresor() {
+    const W = this.W, ok = t => { W.audio.coin(); W.save(0); W.hud.toast(t); }, o = [], halb = v => Math.floor(v / 2);
+    const rein = f => () => { const v = f(W.cash); W.cash -= v; W.safe += v; ok(`${euro(v)} liegen im Tresor.`); }, raus = f => () => { const v = f(W.safe); W.safe -= v; W.cash += v; ok(`${euro(v)} herausgenommen.`); }, alles = v => v;
+    if (W.cash > 0) o.push(['Alles hineinlegen', euro(W.cash), rein(alles)]); if (W.cash > 1) o.push(['Die Hälfte hineinlegen', euro(halb(W.cash)), rein(halb)]);
+    if (W.safe > 0) o.push(['Alles herausnehmen', euro(W.safe), raus(alles)]); if (W.safe > 1) o.push(['Die Hälfte herausnehmen', euro(halb(W.safe)), raus(halb)]);
+    W.hud.dialog('Tresor', `Im Tresor: ${euro(W.safe)}. Bei dir: ${euro(W.cash)}. Was hier liegt, kann dir niemand abnehmen.`, [...o, ['Schließen', '']]);
+  }
   such(s, k, t) { const W = this.W, a = this.an, id = s.n + k; if (s.typ !== 'wohn' || (this.leer.get(id) || -1) > W.time) return null; return { t, f: () => { this.leer.set(id, W.time + 900); const n = k === 'tresor' ? 300 + Math.round(Math.random() * 60) * 10 : 15 + Math.round(Math.random() * 14) * 5; W.cash += n; W.audio.coin(); if (Math.random() < (k === 'tresor' ? .7 : .3)) { a.alarm = 1; W.hud.toast(`${euro(n)} gefunden. Aber da war ein Geräusch im Treppenhaus …`, 4); } else W.hud.toast(`${euro(n)} gefunden.`); W.save(0); } }; }
   /** Ueberfall beginnt: je laenger man drin bleibt, desto mehr Sterne warten draussen */
   alarm(s, f) {
