@@ -4,9 +4,12 @@ export const A = { geo: {}, meta: {}, tex: {} };
 const b64 = s => { const b = atob(s), n = b.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = b.charCodeAt(i); return u; };
 
 const BARK = { pine0: 251, pine1: 251, olive: 251, plane: 251, cypress: 251, palm: 254 }; // Rauheit als Kennung fuer Rindenmuster
-function decode(m, name) {
+/** Gepackte Modelldaten (tools/packen.py) zurueckrechnen: Spalten mit Unterschieden -> Zeilen */
+const auf = (q, n, s) => { const o = new Uint8Array(q.length); for (let c = 0, i = 0; c < s; c++) for (let k = 0, v = 0, p = c; k < n; k++, p += s) { v = v + q[i++] & 255; o[p] = v; } return o; };
+const aufI = (q, gross) => { const n = q.length / 3, o = gross ? new Uint32Array(n) : new Uint16Array(n); for (let k = 0, v = 0; k < n; k++) { const z = q[k] | q[n + k] << 8 | q[2 * n + k] << 16; v += z & 1 ? -(z + 1 >> 1) : z >> 1; o[k] = v; } return o; };
+export function decode(m, name) {
   const bark = BARK[name];
-  const vb = b64(m.vb), n = m.v, s = m.s, dv = new DataView(vb.buffer), g = new THREE.BufferGeometry();
+  const n = m.v, s = m.s, vb = m.p ? auf(b64(m.vb), n, s) : b64(m.vb), dv = new DataView(vb.buffer), g = new THREE.BufferGeometry();
   const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4), mat = new Uint8Array(n * 4);
   const uv = m.uv ? new Uint16Array(n * 2) : null, bone = m.sk ? new Uint8Array(n * 4) : null;
   for (let i = 0; i < n; i++) {
@@ -21,7 +24,7 @@ function decode(m, name) {
   g.setAttribute('aCol', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('aMat', new THREE.BufferAttribute(mat, 4, false));
   if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true));
   if (bone) g.setAttribute('aBone', new THREE.BufferAttribute(bone, 4, false));
-  const ib = b64(m.ib); g.setIndex(new THREE.BufferAttribute(m.v < 65536 ? new Uint16Array(ib.buffer) : new Uint32Array(ib.buffer), 1));
+  const ib = b64(m.ib); g.setIndex(new THREE.BufferAttribute(m.p ? aufI(ib, m.v >= 65536) : m.v < 65536 ? new Uint16Array(ib.buffer) : new Uint32Array(ib.buffer), 1));
   g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
 /** Felsblock: Kugelnetz, von Bruchflaechen beschnitten, Kanten verwittert; Struktur kommt aus dem Fels-Foto */
