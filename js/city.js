@@ -11,6 +11,7 @@ const SHOPS = [L.SHOP1, L.SHOP2, L.SHOP3, L.SHOP4, L.SHOP5]; export const lawns 
 export const props = {};                                             // typ -> [{x,y,z,r,s,c}]
 import { bauen } from './schnee.js';
 import { villa } from './villa.js';
+import { neon } from './neon.js';
 export const put = (t, x, y, z, r = 0, s = 1, c = null, o) => { const p = { x, y, z, r, s, c, ...o }; (props[t] ||= []).push(p); return p; };
 const shopsAt = [];                                                    // Licht der Schaufenster auf dem Gehweg
 /** plastisches Fassadenfeld: Ebene, Mitte des Feldes am Boden, Aussenrichtung, Breite, Hoehe */
@@ -86,7 +87,7 @@ export function building(B, x0, z0, x1, z1, y, floors, style, r, o = {}) {
     if (floors > 12) { const i = 3; B.box(x0 + i, top, z0 + i, x1 - i, top + 4.5, z1 - i, [S.w, S.w, 0, sd], tint); put('antenna', (x0 + x1) / 2, top + 4.5, (z0 + z1) / 2, 0, 3); }
   })(style === 'shed' ? { quad() { }, box() { } } : B, style === 'shed' ? () => ({}) : put); // Halle: Satteldach statt Flachdach, der Zufall laeuft trotzdem gleich weiter
   if (style === 'shed') satteldach(B, x0, z0, x1, z1, top, sd, tint, y);
-  haeuser.push([x0, z0, x1, z1, top - y, style]); M.addBox(x0, z0, x1, z1, y - 2, top + 2.5, { occ: top }); return top;
+  haeuser.push([x0, z0, x1, z1, top - y, style, top]); M.addBox(x0, z0, x1, z1, y - 2, top + 2.5, { occ: top }); return top;
 }
 /** Strand: die Wasserlinie schwingt in weichen Bogen statt schnurgerade zu laufen */
 function bucht() { const { N, CELL, HALF, H } = M; for (let j = Math.round((444 + HALF) / CELL); j <= Math.round((520 + HALF) / CELL); j++) for (let i = Math.round((74 + HALF) / CELL); i < Math.round((640 + HALF) / CELL); i++) { const x = i * CELL - HALF, z = j * CELL - HALF; H[j * N + i] += ((fbm(x * .021 + 3, 7.5, 2) - .5) * 1.5 + (noise(x * .09, z * .05) - .5) * .22) * smooth(442, 462, z) * smooth(520, 490, z) * smooth(74, 96, x); } }
@@ -116,7 +117,7 @@ export function buildCity(scene, r = rng(4242)) {
     if (sp === 'clinic') { gq(a0, b0, a1, b1, gy, 1); building(B, a0, b0, a1, b0 + 24, BY, 6, 'hotel', r, { blind: [2] }); P.clinic = { x: cx, z: b0 + 30 }; for (let q = 0; q < 7; q++) tree('plane', a0 + 4 + q * 10, BY, b1 - 5, r); continue; }
     // Bebauung ringsum
     let kind = i < 3 ? 'old' : i < 5 ? 'classic' : j >= 3 ? 'hotel' : 'tower'; if (i === 7 && j < 3) kind = 'mod'; if (j === 0 && i >= 3) kind = 'mod';
-    if (kind === 'tower') { const n = 2; for (let q = 0; q < n; q++) { const w = 24 + Math.floor(r() * 2) * 4, X = lerp(a0, a1 - w, n === 1 ? .5 : q), D = 28 + Math.floor(r() * 3) * 4, Z = r() < .5 ? b0 : b1 - D, st = pick(r, ['glass', 'bronze', 'glass', 'office']), f = 11 + Math.floor(r() * 13) + (i === 5 && j === 1 ? 5 : 0); building(B, X, Z, X + w, Z + D, BY, f, st, r); } const Z = b1 - 8; for (let q = 0; q < 6; q++) { const t = r() < .5 ? 'plane' : 'oleander', X = a0 + 30 + q * 2.4, Z = cz - 10 + q * 5; tree(t, X, BY + .34, Z, r, t === 'plane' ? 1 : .74); beet(B, gq, X, Z, 1.3, q); } gq(cx - 7, b0, cx + 7, b1, gy, 2); continue; }
+    if (kind === 'tower') { const n = 2; for (let q = 0; q < n; q++) { const w = 24 + Math.floor(r() * 2) * 4, X = lerp(a0, a1 - w, n === 1 ? .5 : q), D = 28 + Math.floor(r() * 3) * 4, Z = r() < .5 ? b0 : b1 - D, st = pick(r, ['glass', 'bronze', 'glass', 'office']), f = Math.round((11 + Math.floor(r() * 13) + (i === 5 && j === 1 ? 5 : 0)) * 1.6); building(B, X, Z, X + w, Z + D, BY, f, st, r); } const Z = b1 - 8; for (let q = 0; q < 6; q++) { const t = r() < .5 ? 'plane' : 'oleander', X = a0 + 30 + q * 2.4, Z = cz - 10 + q * 5; tree(t, X, BY + .34, Z, r, t === 'plane' ? 1 : .74); beet(B, gq, X, Z, 1.3, q); } gq(cx - 7, b0, cx + 7, b1, gy, 2); continue; }
     if (kind === 'hotel') { const f = 6 + Math.floor(r() * 6); if (j === 4) { building(B, a0, b0 + 2, a0 + 32, b0 + 18, BY, f + 2, 'hotel', r); building(B, a1 - 28, b0 + 2, a1, b0 + 22, BY, f, 'hotel', r); gq(a0, b0 + 26, a1, b1, gy, 4); for (let q = 0; q < 8; q++) tree('palm', a0 + 4 + q * 9, BY, b1 - 4, r); } else { building(B, a0, b0, a1, b0 + 16, BY, f, 'hotel', r); building(B, a0, b1 - 16, a0 + 28, b1, BY, 5, 'classic', r); building(B, a1 - 32, b1 - 16, a1, b1, BY, 4, 'hotel', r); for (let q = 0; q < 6; q++) tree('palm', a0 + 32 + q * 2, BY, cz - 5 + q * 2, r); } continue; }
     const D = kind === 'old' ? 12 : 16, sty = () => kind === 'old' ? 'old' : kind === 'classic' ? 'classic' : pick(r, ['office', 'classic', 'hotel', 'office']), fl = () => kind === 'old' ? 2 + Math.floor(r() * 3) : kind === 'classic' ? 4 + Math.floor(r() * 3) : 3 + Math.floor(r() * 5);
     for (const side of [0, 1]) { let x = a0; while (x < a1 - 7.9) { let w = (kind === 'old' ? 2 + Math.floor(r() * 3) : 4 + Math.floor(r() * 2)) * 4; if (a1 - x - w < 8) w = Math.floor((a1 - x) / 4) * 4; const gap = kind === 'old' && r() < .12; if (!gap) building(B, x, side ? b1 - D : b0, x + w, side ? b1 : b0 + D, BY, fl(), sty(), r); else tree('olive', x + w / 2, BY, side ? b1 - 5 : b0 + 5, r); x += w; } }
@@ -168,6 +169,7 @@ export function buildCity(scene, r = rng(4242)) {
   eingaenge({ Builder, group, bm, L, props, lampsAt, keep: KEEP });
   dinge({ keep: KEEP, props, put, parking, shops: shopsAt, cafes, P });
   gaerten(lamp); flur();
+  neon(group, haeuser, glow);
   const lt = new THREE.CanvasTexture(lampTex); lt.flipY = false; lt.colorSpace = THREE.SRGBColorSpace; lt.generateMipmaps = false; lt.minFilter = THREE.LinearFilter; G.uLamp.value = lt; G.uCityY.value = CITY_Y; return { group };
 }
 /** Parks und Hotelgaerten ausstatten: geschnittene Hecken, Blumenbeete, Baenke, Laternen, Schwimmbecken. Laeuft zuletzt und wuerfelt fuer sich, damit sonst nichts verrutscht. */
