@@ -110,7 +110,7 @@ export function build() {
       h = lerp(h, hOld, smooth(400, 420, Math.abs(x)) * (1 - smooth(400, 470, z)));
     }
     for (const f of FARMS) { const q = Math.hypot(x - f.x, z - f.z); if (q < 46) { if (!f.y) f.y = Math.max(4.5, raw(f.x, f.z)); h = lerp(f.y, h, smooth(20, 46, q)); } }
-    { const q = Math.hypot(Math.max(STRIP.x0 - 12 - x, 0, x - STRIP.x1 - 12), Math.max(STRIP.z - 34 - z, 0, z - STRIP.z - 20)); if (q < 45) h = lerp(STRIP.y, h, smooth(0, 45, q)); }
+    { const q = Math.hypot(Math.max(STRIP.x0 - 12 - x, 0, x - STRIP.x1 - 12), Math.max(STRIP.z - 51 - z, 0, z - STRIP.z - 20)); if (q < 45) h = lerp(STRIP.y, h, smooth(0, 45, q)); }
     { const q = Math.hypot(x - STERN.x, z - STERN.z); if (q < 28) h = lerp(STERN.y, h, smooth(12.5, 28, q)); }
     H[j * N + i] = h;
   }
@@ -135,6 +135,7 @@ export function build() {
   for (const e of RURAL) for (const p of e.pts) if (!inCity(p[0], p[2])) p[1] = terrainH(p[0], p[2]);
   for (let i = Math.floor((BR.x0 + HALF) / CELL); i <= Math.ceil((BR.x1 + HALF) / CELL); i++) for (let j = Math.floor((BR.z - 5 + HALF) / CELL); j <= Math.ceil((BR.z + 5 + HALF) / CELL); j++) roadMask[j * N + i] = 0;
   for (let i = Math.floor((STRIP.x0 + HALF) / CELL); i <= Math.ceil((STRIP.x1 + HALF) / CELL); i++) for (let j = Math.floor((STRIP.z - STRIP.hw + HALF) / CELL); j <= Math.ceil((STRIP.z + STRIP.hw + HALF) / CELL); j++) roadMask[j * N + i] = 0;
+  for (let x = -1194; x <= -1170; x += 2) for (let z = STRIP.z - 48; z <= STRIP.z - 32; z += 2) roadMask[Math.round((z + HALF) / CELL) * N + Math.round((x + HALF) / CELL)] = 0; // Hangarboden: kein Gras
   for (const f of FARMS) f.y = terrainH(f.x, f.z);
   for (const e of edges) { e.cum = [0]; for (let i = 1; i < e.pts.length; i++) e.cum.push(e.cum[i - 1] + dist2(e.pts[i][0], e.pts[i][2], e.pts[i - 1][0], e.pts[i - 1][2])); e.len = e.cum[e.cum.length - 1]; }
   makeLanes();
