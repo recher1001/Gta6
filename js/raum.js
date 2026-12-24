@@ -25,7 +25,7 @@ void main(){
   vec3 li = mix(d * d * uTag, m * m, uN) * 4. + .012; float g = vG; r = clamp(mix(r, .06 + r * .14, g), .04, 1.);
   // das Grobe steckt im vorberechneten Licht, die feine Struktur hellt und dunkelt nach
   li *= 1. + clamp(dot(n - N, normalize(vec3(.35, .8, .45))), -.5, .5) * .8;
-  vec3 R = reflect(V, n); float F = .04 + (1. - r) * .96 * pow(1. - max(dot(-V, n), 0.), 5.); if (dot(R, N) < 0.) R = reflect(R, N);
+  vec3 R = reflect(V, n); float F = .04 + (1. - r) * .96 * pow(max(1. - max(dot(-V, n), 0.), 0.), 5.); if (dot(R, N) < 0.) R = reflect(R, N);
   vec3 a = (uMax - vW) / R, b = (uMin - vW) / R, k = max(a, b); float t = min(min(k.x, k.y), k.z); vec3 e = min(textureLod(uEnv, vW + R * t - uEnvP, r * 6.5).rgb, vec3(6.));
   gl_FragColor = vec4(c * li + e * F * uSp * (1. - r * .55), 1.); }`;
 const LEUTE = { m2: 'Der Verkäufer', f3: 'Die Verkäuferin' }; void LEUTE;

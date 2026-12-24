@@ -9,7 +9,7 @@ export const voll = {
   async rein() { if (!this.kann || an_()) return false; try { await rein.call(R, { navigationUI: 'hide' }); screen.orientation?.lock?.('landscape').catch?.(() => { }); return true; } catch { return false; } },
   async raus() { if (an_()) try { await raus.call(D); } catch { /* schon draussen */ } },
   um() { return !an_() ? this.rein() : this.raus(); },
-  start(f) { const g = () => { D.body.classList.toggle('vollan', !!an_()); D.body.classList.toggle('vollkann', this.kann); dispatchEvent(new Event('resize')); f?.(!!an_()); }; for (const e of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(e, g); g(); }
+  start(f) { const g = () => { D.body.classList.toggle('vollan', !!an_()); D.body.classList.toggle('vollkann', !this.app); dispatchEvent(new Event('resize')); f?.(!!an_()); }; for (const e of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(e, g); g(); }
 };
 const MEINE = k => /^salzwind(1o?|_konten)(:|$)/.test(k);
 /** Konto und Spielstand als Text: Safari und die App auf dem Home-Bildschirm haben getrennte Speicher */
