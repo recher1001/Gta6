@@ -194,6 +194,11 @@ function gaerten(lamp) {
       const bz = cz + t * (hw + .6), bx = lx - s * 2.2; if (frei(bx, bz, .8)) { put('bench', bx, BY, bz, t > 0 ? Math.PI : 0); M.addBox(bx - .9, bz - .4, bx + .9, bz + .4, BY, BY + .9); }
     }
   }
+  for (const [a0, b0, a1, b1] of lawns) { // Innenhoefe von Brisa Nova: Pflanzkuebel, Beete, Baenke und Licht in der Mittelachse
+    if (a0 > -900 || a1 - a0 < 60 || b1 - b0 > 30) continue; const cx = (a0 + a1) / 2, cz = (b0 + b1) / 2;
+    for (const d of [-22, 0, 22]) if (frei(cx + d, cz, 2.1)) { put('planter', cx + d, BY, cz, 0, 1.9); put('planter_l', cx + d, BY, cz, d * .3, 1.9); M.addPost(cx + d, cz, 1.4, BY, 1.2); }
+    for (const s of [-1, 1]) { reihe('blumbeet', cx + s * 4.5, cz, cx + s * 18, cz, .3, .7); for (const t of [-1, 1]) { const x = cx + s * 11, z = cz + t * 2.7; if (frei(x, z, .9)) { put('bench', x, BY, z, t > 0 ? 0 : Math.PI); M.addBox(x - .9, z - .4, x + .9, z + .4, BY, BY + .9); } reihe('hecke', cx + s * 26, cz + t * 1.2, cx + s * 26, cz + t * 6, .85); } if (frei(cx + s * 7.5, cz + s * 2.6, .4)) lamp(cx + s * 7.5, cz + s * 2.6, s > 0 ? Math.PI : 0); }
+  }
   for (const [X, Z, i, j, dz] of [[XS, ZS, 5, 4, 36.5], [XS, ZS, 6, 4, 36.5], [XS, ZS, 7, 4, 36.5], [M.XS2, M.ZS2, 0, 3, 29.5], [M.XS2, M.ZS2, 1, 3, 29.5], [M.XS2, M.ZS2, 2, 3, 29.5], [M.XS2, M.ZS2, 3, 3, 29.5]]) {
     const [a0, b0, a1, b1] = feld(X, Z, i, j), cm = (a0 + a1) / 2, cz = b0 + dz, ost = j === 4, dx = [0, 3, -3, 6, -6, 9, -9, 12, -12, 15, -15, 18, -18, 21, -21, 24, -24].find(d => platz(cm + d, cz)); if (dx === undefined) continue; const cx = cm + dx;
     raeumen(cx, cz); put('pool', cx, BY, cz, 0); M.addBox(cx - 6.85, cz - 3.65, cx + 6.85, cz + 3.65, BY, BY + .47); paths.push([cx - 8.2, cz - 5, cx + 8.2, cz + 5]);
