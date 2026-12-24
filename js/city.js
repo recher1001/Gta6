@@ -39,9 +39,9 @@ const ST = { // Erdgeschoss-Varianten, Regelgeschoss, Variante, Anteil, Etagenho
 };
 export function building(B, x0, z0, x1, z1, y, floors, style, r, o = {}) {
   const S = ST[style], sd = Math.floor(r() * 90) * 4 + (S.w >= L.HOT ? 400 : 0), tint = o.tint || pick(r, S.tint), fh = S.fh, gh = style === 'classic' ? 4.2 : fh + .3, y1 = y + gh, top = y1 + (floors - 1) * fh, W = (x1 - x0), D = (z1 - z0), nx = Math.max(1, Math.round(W / 4)), nz = Math.max(1, Math.round(D / 4)); const base = y - (o.base ?? .3);
-  const sides = [[x0, z1, x1, z1, nx, 0], [x1, z1, x1, z0, nz, 1], [x1, z0, x0, z0, nx, 2], [x0, z0, x0, z1, nz, 3]], blind = o.blind || [];
+  const sides = [[x0, z1, x1, z1, nx, 0], [x1, z1, x1, z0, nz, 1], [x1, z0, x0, z0, nx, 2], [x0, z0, x0, z1, nz, 3]], blind = o.blind || [], r0 = r, r9 = rng(977); /* blind: frueher fensterlose Seiten; eigener Zufall, damit sich der Rest der Stadt nicht verschiebt */
   for (const [a, b, c, d, n, k] of sides) {
-    const bl = blind.includes(k), wl = bl ? [L.PLAIN, L.PLAIN, 0, sd] : [S.w, S.v, S.pv, sd + k];
+    const bl = false, r = blind.includes(k) ? r9 : r0, wl = [S.w, S.v, S.pv, sd + k];
     for (let q = 0; q < n; q++) { const t = q / n, t1 = (q + 1) / n, g0 = bl ? L.PLAIN : pick(r, S.g), shop = g0 === L.SHOP1 || g0 === L.SHOP2, gl = shop ? SHOPS[(Math.floor(Math.abs(x0 * .37 + z0 * .71)) + q * 2 + k) % 5] : g0; B.wall(lerp(a, c, t), lerp(b, d, t), lerp(a, c, t1), lerp(b, d, t1), base, y1, 1, -.3 / gh, 1, [gl, gl, 0, sd + q * 3 + k], tint, .55, 1);
       { const l = Math.hypot(c - a, d - b), t2 = (q + .5) / n; feld(gl, lerp(a, c, t2), y, lerp(b, d, t2), -(d - b) / l, (c - a) / l, l / n, gh, sd, q, 0); }
       if (shop) { const l = Math.hypot(c - a, d - b), t2 = (q + .5) / n; shopsAt.push([lerp(a, c, t2) - (d - b) / l * 2.2, lerp(b, d, t2) + (c - a) / l * 2.2]); }
@@ -54,7 +54,7 @@ export function building(B, x0, z0, x1, z1, y, floors, style, r, o = {}) {
   }
   const pt = [L.PLAIN, L.PLAIN, 0, sd], fl = [L.FLAT, L.FLAT, 0, 0], tr = style === 'old' || style === 'classic' ? hex(0xf5ecd8) : tint;
   if (style === 'classic') { B.box(x0 - .22, y1 - .2, z0 - .22, x1 + .22, y1 + .1, z1 + .22, pt, tr, { under: 1 }); B.box(x0 - .5, top - .1, z0 - .5, x1 + .5, top + .4, z1 + .5, pt, tr, { under: 1 }); }
-  if (style === 'hotel') for (let f = 1; f < floors; f++) { const yy = y1 + (f - 1) * fh; for (const k of [0, 2]) if (!blind.includes(k)) { const zz = k === 0 ? z1 : z0, s = k === 0 ? 1 : -1; B.box(x0 + .1, yy - .1, Math.min(zz, zz + s * 1.25), x1 - .1, yy + .1, Math.max(zz, zz + s * 1.25), pt, WHITE, { under: 1 }); } for (const k of [1, 3]) if (!blind.includes(k)) { const xx = k === 1 ? x1 : x0, s = k === 1 ? 1 : -1; B.box(Math.min(xx, xx + s * 1.25), yy - .1, z0 + .1, Math.max(xx, xx + s * 1.25), yy + .1, z1 - .1, pt, WHITE, { under: 1 }); } }
+  if (style === 'hotel') for (let f = 1; f < floors; f++) { const yy = y1 + (f - 1) * fh; for (const k of [0, 2]) { const zz = k === 0 ? z1 : z0, s = k === 0 ? 1 : -1; B.box(x0 + .1, yy - .1, Math.min(zz, zz + s * 1.25), x1 - .1, yy + .1, Math.max(zz, zz + s * 1.25), pt, WHITE, { under: 1 }); } for (const k of [1, 3]) { const xx = k === 1 ? x1 : x0, s = k === 1 ? 1 : -1; B.box(Math.min(xx, xx + s * 1.25), yy - .1, z0 + .1, Math.max(xx, xx + s * 1.25), yy + .1, z1 - .1, pt, WHITE, { under: 1 }); } }
   const roof = S.roof === 'mix' ? (r() < .5 ? 'hip' : 'flat') : (o.roof || S.roof);
   if (roof === 'hip') {
     const e = .55, a0 = x0 - e, a1 = x1 + e, b0 = z0 - e, b1 = z1 + e, w = a1 - a0, d = b1 - b0, m = Math.min(w, d) / 2, rh = m * .46, ry = top + rh, long = w >= d, tl = [L.TILE, L.TILE, 0, 0], rt = [1, 1, 1]; if (!style.startsWith('cl')) B.box(x0 - .3, top - .32, z0 - .3, x1 + .3, top, z1 + .3, pt, tr, { under: 1 });
