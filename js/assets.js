@@ -35,11 +35,11 @@ function boulder(bb) {
 const loadImg = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + url)); i.src = url; });
 
 // Kachelbogen -> Texture-Array (wiederholt sich sauber, ohne Naehte)
-export async function arrayTex(url, layers, size, srgb, aniso) {
-  const img = await loadImg(url), src = img.width / 4, c = document.createElement('canvas'); c.width = c.height = size;
+export async function arrayTex(url, layers, size, srgb, aniso, url2, n2 = 0) { // url2: zweiter Bogen, dessen Ebenen hinten angehaengt werden
+  const n1 = layers, [img, im2] = await Promise.all([loadImg(url), url2 ? loadImg(url2) : null]); layers += n2; const src = img.width / 4, c = document.createElement('canvas'); c.width = c.height = size;
   const x = c.getContext('2d', { willReadFrequently: true }), data = new Uint8Array(size * size * 4 * layers);
   for (let i = 0; i < layers; i++) {
-    x.save(); x.translate(0, size); x.scale(1, -1); x.drawImage(img, (i % 4) * src, Math.floor(i / 4) * src, src, src, 0, 0, size, size); x.restore();
+    x.save(); x.translate(0, size); x.scale(1, -1); { const j = i < n1 ? i : i - n1, s = i < n1 ? src : im2.width / 4; x.drawImage(i < n1 ? img : im2, (j % 4) * s, Math.floor(j / 4) * s, s, s, 0, 0, size, size); } x.restore();
     data.set(x.getImageData(0, 0, size, size).data, i * size * size * 4);
   }
   const t = new THREE.DataArrayTexture(data, size, size, layers); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -65,8 +65,8 @@ export async function loadAssets(renderer, small, skyW, progress) {
     arrayTex('assets/facade_a.webp', 24, size, true, an).then(t => { A.tex.facA = t; tick('Fassaden'); }),
     arrayTex('assets/facade_b.webp', 24, size, false, an).then(t => { A.tex.facB = t; tick('Fassaden'); }),
     arrayTex('assets/schau.webp', 7, size, true, an).then(t => { A.tex.schau = t; tick('Läden'); }),
-    arrayTex('assets/ground_a.webp', 12, size, true, an).then(t => { A.tex.gndA = t; tick('Straßen'); }),
-    arrayTex('assets/ground_b.webp', 12, size, false, an).then(t => { A.tex.gndB = t; tick('Straßen'); }),
+    arrayTex('assets/ground_a.webp', 12, size, true, an, 'assets/rinde_a.webp', 3).then(t => { A.tex.gndA = t; tick('Straßen'); }),
+    arrayTex('assets/ground_b.webp', 12, size, false, an, 'assets/rinde_b.webp', 3).then(t => { A.tex.gndB = t; tick('Straßen'); }),
     skyTex(skyW).then(t => { A.tex.sky = t; tick('Himmel'); }),
     loadImg('assets/sky/waves.webp').then(i => { const t = new THREE.Texture(i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; t.needsUpdate = true; A.tex.wave = t; tick('Meer'); }),
     loadImg('assets/leaves.webp').then(i => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; t.needsUpdate = true; A.tex.leaf = t; tick('Bäume'); })];
