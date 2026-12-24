@@ -14,7 +14,7 @@ export class Crowd {
     for (const p of props.lounger || []) if (r() < .62) add(...at(p, .12, 0), p.r, 'sun', { y: p.y });
     for (const p of props.bench_t || []) if (r() < .7) { const steht = r() < .25, [x, z] = steht ? at(p, .95, (r() - .5) * .8) : at(p, 0, (r() - .5) * .8); add(x, z, p.r + (steht ? (r() - .5) * 1.6 : 0), steht ? 'text' : 'seat', { y: p.y }); }
     for (const p of props.stall || []) { const a = at(p, -.95, .1), b = at(p, 1.5, (r() - .5)); add(...a, p.r, 'idle', { talk: 1, p: 0 }); if (r() < .7) add(...b, p.r + Math.PI, 'idle', { talk: 1 }); }
-    for (const p of props.kiosk || []) add(...at(p, 1.7, .4), p.r + Math.PI, 'phone');
+    for (const p of props.kiosk || []) { add(...at(p, 1.7, .4), p.r + Math.PI, r() < .5 ? 'phone' : 'idle', { talk: 1 }); add(...at(p, .32, .12), p.r, 'idle', { y: p.y + .06, talk: 1, p: 0 }); }
     for (const p of props.busstop || []) { add(...at(p, .5, -.9), p.r, 'text'); if (r() < .6) add(...at(p, .8, .7), p.r + .4, 'idle'); }
     for (const p of props.tisch_t || []) for (const q of [1, -1]) if (r() < .78) { const f = q * .72; add(p.x + Math.sin(p.r) * f, p.z + Math.cos(p.r) * f, p.r + (q > 0 ? Math.PI : 0), 'seat', { y: p.y, talk: r() < .6 }); }
     for (const p of props.bar || []) { add(...at(p, .1, .2), p.r + Math.PI, 'idle', { y: p.y, talk: 1, p: 0 }); for (const q of [-2.4, 2.5]) if (r() < .8) add(...at(p, -3.4, q), p.r + r(), pick(['dance', 'drink', 'dance', 'laugh']), { y: p.y }); for (const q of [-1.2, 0, 1.2]) if (r() < .7) add(...at(p, -2.35, q), p.r, 'seat', { y: p.y + .3, talk: r() < .5 }); }
