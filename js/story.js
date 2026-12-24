@@ -19,7 +19,7 @@ class Rocks {
 }
 const quake = (W, s) => { W.quake = Math.max(W.quake || 0, s); W.audio.rumble?.(s); };
 /** sechs Geraete im Kraterboden: Blinklichter und Staubringe */
-function rigs(m, W) {
+export function rigs(m, W) {
   const C = [8, -258], G = []; for (let i = 0; i < 6; i++) { const a = i * 1.0472 + .3, x = C[0] + Math.sin(a) * 17, z = C[1] + Math.cos(a) * 17, y = M.terrainH(x, z); m.item('ruettler', x, y - .1, z, { s: 1.55, r: a }); G.push([x + (.62 * Math.cos(a) - .2 * Math.sin(a)) * 1.55, y, z - (.62 * Math.sin(a) + .2 * Math.cos(a)) * 1.55]); } let t = 0, n = 0;
   m.bg(dt => { if (dist2(W.cam.position.x, W.cam.position.z, ...C) > 330) return; t += dt; const on = t % 1.6 < .8; for (const g of G) W.fx.emit(g[0], g[1] + 5.6, g[2], 0, 0, 0, dt * 1.6 + .02, on ? 1.5 : .5, 0, on ? 3.4 : .5, on ? 1.3 : .2, .15, 0); if (t - n > .8) { n = t; if (on) for (const g of G) for (let k = 0; k < 5; k++) { const a = R() * 6.28; W.fx.emit(g[0], g[1] + .4, g[2], Math.sin(a) * 5, 1.4, Math.cos(a) * 5, 1.5, .8, 2.6, .85, .6, .42, .3); } if (on) W.fx.flash(C[0], 118, C[1], 380, 0xff7a2a); } });
 }
