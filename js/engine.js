@@ -15,6 +15,8 @@ export const QUALITY = {
   mid: { name: 'Ausgewogen', dpr: 1.5, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 58, dist: .9, grass: 1, grassR: 17, peds: 30, amb: 40, ambR: 72, cars: 20, small: false, shEvery: 2, cube: 128, cubeE: 1, ao: true, rays: true },
   high: { name: 'Schön', dpr: 1.75, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 70, dist: 1.15, grass: 1, grassR: 26, peds: 38, amb: 56, ambR: 90, cars: 26, small: false, shEvery: 1, cube: 256, cubeE: 1, ao: true, rays: true }
 };
+/** wo im Raum das Spiegelbild aufgenommen wird: in der Halle, nicht unter der Galerie */
+const MITTE = { loft: [6, 2.2, .6], huette: [3.4, 2.2, 2], wohnung: [1.6, 1.6, .4], villa: [0, 2.4, 5.6] };
 export class Engine {
   constructor(canvas, qn) {
     this.canvas = canvas; this.qn = qn; this.deckel = 2; this.deckelT = 0; this.q = QUALITY[qn]; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
@@ -35,7 +37,7 @@ export class Engine {
   /** Innenraum: nur Raum und Figuren, Licht kommt aus der vorberechneten Karte */
   drinnen(dt) {
     ++this.frame; this.resize(); G.uTime.value += dt; this.sky.update(dt, this.focus); this.innen.licht(dt); this.cam.updateMatrixWorld(); SICHT.bild(this.cam); NAH.uNah.value.w = 0; const U = this.post.u; this.r.shadowMap.needsUpdate = true; U.night.value = 0; U.time.value = G.uTime.value % 10; U.sun.value.set(0, 0, 0); this.ex = this.ex ? this.ex + (1.05 - this.ex) * Math.min(1, dt * 3) : 1.05; U.expo.value = this.ex; this.r.info.reset();
-    if (this.innen.sp > 0) { this.innen.sp--; const m = this.innen.an.mesh.position, v = this._e ||= new THREE.Vector3(); v.set(m.x, m.y + 1.5, m.z); this.spiegel.full = 1; this.spiegel.f = 0; this.spiegel.update(v, this.frame); } this.post.render(this.scene, this.cam);
+    if (this.innen.sp > 0) { this.innen.sp--; const m = this.innen.an.mesh.position, v = this._e ||= new THREE.Vector3(); { const q = MITTE[this.innen.an.art] || [0, 1.5, 0]; v.set(m.x + q[0], m.y + q[1], m.z + q[2]); } this.spiegel.full = 1; this.spiegel.f = 0; this.spiegel.update(v, this.frame); } this.post.render(this.scene, this.cam);
   }
   /** freie Bahn zwischen Kamera und Figur: was dort im Weg haengt, loest sich auf (Props, uNah) */
   nah() { const W = window.W, P = W?.player, U = NAH.uNah.value; if (!P || W.title || W.cam3?.cine || P.dead) { U.w = 0; return; } const c = this.cam.position; U.set(P.x, P.y + 1.2, P.z, 0); U.w = Math.max(0, Math.min(14, Math.hypot(U.x - c.x, U.y - c.y, U.z - c.z) - (P.car ? P.car.L + .6 : .9))); }

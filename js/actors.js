@@ -57,6 +57,14 @@ export class Actors {
     else if (o.st === 'cower') { h.anim = 'cower'; h.speed = 0; if ((o.ct = (o.ct ?? 8) - dt) < 0 && !this.level && pd > 5) { h.weak = 0; o.st = o.box ? 'back' : 'halt'; o.pt = 1e9; if (!o.box) h.anim = 'wait'; } } h.k = 13;
     if (o.st !== 'flee') for (const c of W.cars.list) if (c.mode !== 'rail' && c.v > 5) { const dx = h.x - c.x, dz = h.z - c.z; if (dx * dx + dz * dz < 120) { const f = (dx * c.vx + dz * c.vz) / c.v; if (f > 0 && Math.abs(dx * c.vz - dz * c.vx) / c.v < 2.4) this.scare(o, c.x, c.z); } }
   }
+  /** Passant vor einem, solange man eine Waffe in der Hand hat */
+  opfer(P) {
+    let b = null, bd = 2.5; for (const o of this.peds) { if (o.net || o.arm || o.st === 'down' || o.box || o.h.anim === 'swim') continue; const d = dist2(o.h.x, o.h.z, P.x, P.z); if (d < bd && Math.abs(o.h.y - P.y) < 1.5 && (d < .9 || Math.abs(wrap(Math.atan2(o.h.x - P.x, o.h.z - P.z) - P.yaw)) < 1)) { b = o; bd = d; } } return b && { t: 'Geldbörse verlangen', f: () => this.beraube(b) };
+  }
+  beraube(o) {
+    const W = this.W, P = W.player, h = o.h, n = 20 + Math.round(R() * 20) * 5; o.arm = 1; P.yaw = Math.atan2(h.x - P.x, h.z - P.z); P.h.yaw = P.yaw; o.st = 'cower'; o.ct = 9 + R() * 4; h.talk = 0; h.still = 0; h.sv = 0; W.audio.alert(); W.hud.sub?.('Passant', 'Hier, nehmen Sie alles! Bitte tun Sie mir nichts!');
+    W.later(.8, () => { if (o.st === 'down') return; W.cash += n; W.audio.coin(); W.hud.toast(`${n} € in der Geldbörse`, 2.5); this.crime(1, 3); this.panic(h.x, h.z, 14); o.st = 'cower'; W.save(0); }); W.later(3.2, () => W.hud.sub?.());
+  }
   scare(o, x, z, t = 5) { if (o.st === 'down') return; if (o.amb && o.h.anim === 'swim') return; o.h.talk = 0; o.h.still = 0; o.st = 'flee'; o.t = t + R() * 3; o.from = { x, z }; o.bias = (R() - .5) * 1.2; }
   panic(x, z, r = 32) { for (const o of this.peds) if (dist2(o.h.x, o.h.z, x, z) < r) this.scare(o, x, z); for (const c of this.W.cars.list) if (c.mode === 'rail' && dist2(c.x, c.z, x, z) < r) c.rail.panic = 5; }
   // ---- Gegner, Kontaktpersonen
