@@ -86,8 +86,8 @@ export async function loadAssets(renderer, small, skyW, progress) {
     arrayTex('assets/facade_a.webp', 24, size, true, an).then(t => { A.tex.facA = t; tick('Fassaden'); }),
     arrayTex('assets/facade_b.webp', 24, size, false, an).then(t => { A.tex.facB = t; tick('Fassaden'); }),
     arrayTex('assets/schau.webp', 7, size, true, an).then(t => { A.tex.schau = t; tick('Läden'); }),
-    arrayTex('assets/ground_a.webp', 12, size, true, an, 'assets/rinde_a.webp', 3).then(t => { A.tex.gndA = t; tick('Straßen'); }),
-    arrayTex('assets/ground_b.webp', 12, size, false, an, 'assets/rinde_b.webp', 3).then(t => { A.tex.gndB = t; tick('Straßen'); }),
+    arrayTex('assets/ground_a.webp', 12, size, true, an, 'assets/rinde_a.webp', 4).then(t => { A.tex.gndA = t; tick('Straßen'); }),
+    arrayTex('assets/ground_b.webp', 12, size, false, an, 'assets/rinde_b.webp', 4).then(t => { A.tex.gndB = t; tick('Straßen'); }),
     skyTex(skyW).then(t => { A.tex.sky = t; tick('Himmel'); }),
     loadImg('assets/sky/waves.webp').then(i => { const t = new THREE.Texture(i); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; t.needsUpdate = true; A.tex.wave = t; tick('Meer'); }),
     loadImg('assets/leaves.webp').then(i => { const t = new THREE.Texture(i); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; t.needsUpdate = true; A.tex.leaf = t; tick('Bäume'); })];
