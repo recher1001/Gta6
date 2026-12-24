@@ -4,7 +4,7 @@ import { G } from './materials.js';
 import { Sky, Water } from './sky.js';
 import { Post } from './post.js';
 import * as M from './world_map.js';
-import { buildCity, buildTerrain } from './city.js';
+import { buildCity, buildTerrain, wandNaehe } from './city.js';
 import { relief } from './relief.js';
 import { Props } from './props.js';
 import { Spiegel } from './spiegel.js';
@@ -46,7 +46,7 @@ export class Engine {
   render(dt) {
     if (this.innen) return this.drinnen(dt); this.post.innen = 0;
     if (++this.frame === 1) this.scene.traverse(o => { if (o.isLight) o.layers.enable(1); }); this.resize(); G.uTime.value += dt; this.sky.update(dt, this.focus); this.cam.updateMatrixWorld(); const sh = this.frame % this.q.shEvery === 0 || this.frame < 4; SICHT.licht ||= { m: this.sky._m, p: this.sky.light.target.position, r: 0 }; SICHT.licht.r = this.sky.sr; SICHT.bild(this.cam); this.nah(); this.terrain.update(this.cam.position.x, this.cam.position.z, 330 * this.q.dist);
-    for (const L of [this.city.group.children, this.terrain.obj()]) for (const m of L) { const s = m.geometry.boundingSphere, k = s.center; if (SICHT.imBild(k.x, k.y, k.z, s.radius) && SICHT.kastenZu(m.userData.kasten)) m.layers.disable(0); else m.layers.enable(0); } this.props.update(this.cam, dt, sh); this.water.m.position.set(this.cam.position.x, 0, this.cam.position.z);
+    for (const L of [this.city.group.children, this.terrain.obj()]) for (const m of L) { wandNaehe(m, this.cam.position.x, this.cam.position.z, this.q.small ? 26 : 42); const s = m.geometry.boundingSphere, k = s.center; if (SICHT.imBild(k.x, k.y, k.z, s.radius) && SICHT.kastenZu(m.userData.kasten)) m.layers.disable(0); else m.layers.enable(0); } this.props.update(this.cam, dt, sh); this.water.m.position.set(this.cam.position.x, 0, this.cam.position.z);
     this.fern.update(this.frame === 1); G.uFernF.value.set(this.sky.light.target.position.x, this.sky.light.target.position.z, this.sky.sr, 1); this.r.shadowMap.needsUpdate = sh; this.post.u.night.value = G.uNight.value; this.post.u.time.value = G.uTime.value % 10; { const s = this._s ||= new THREE.Vector3(), U = G.uSun.value, f = this._f ||= new THREE.Vector3(); this.cam.getWorldDirection(f); const k = f.dot(U); s.copy(this.cam.position).addScaledVector(U, 1000).project(this.cam); this.post.u.sun.value.set(s.x * .5 + .5, s.y * .5 + .5, this.q.rays && k > .15 ? Math.min(1, (k - .15) * 2) * (1 - G.uNight.value) * (1.25 - Math.min(1, U.y * 1.1)) : 0); this.post.u.sunC.value.copy(G.uSunCol.value).multiplyScalar(this.strahl ?? 1); } { const U = G.uSun.value, n = G.uNight.value, f = this._f, low = 1 - Math.min(1, U.y * 1.6), away = .5 - .5 * (f.x * U.x + f.z * U.z) / (Math.hypot(U.x, U.z) * Math.hypot(f.x, f.z) + 1e-4), w = 1.06 + (1 - n) * low * (.42 * away - .04 - ((this.strahl ?? 1) < 1 ? .5 * (1 - away) ** 4 : 0)) + n * .22; this.ex = this.ex ? this.ex + (w - this.ex) * Math.min(1, dt * 1.6) : w; this.post.u.expo.value = this.ex; } this.r.info.reset(); { const v = this._e ||= new THREE.Vector3(); v.copy(this.focus); v.y += 1.7; this.spiegel.update(v, this.frame); } this.post.render(this.scene, this.cam);
   }
 }
