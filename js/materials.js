@@ -133,9 +133,9 @@ export function glassMaterial() {
 export function buildingMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0 }); m.defines = { USE_UV: '' };
   return patch(m, {
-    uniforms: { fA: { value: A.tex.facA }, fB: { value: A.tex.facB }, fS: { value: A.tex.schau } },
+    uniforms: { fA: { value: A.tex.facA }, gA: { value: A.tex.gndA }, gB: { value: A.tex.gndB }, fB: { value: A.tex.facB }, fS: { value: A.tex.schau } },
     vd: 'attribute vec4 aLay; attribute vec3 aTint; attribute float aSh; varying vec2 vU; flat varying vec4 vLay; varying vec3 vTint; varying vec3 vWN; varying float vSh;', vp: 'vU = uv; vLay = aLay; vTint = aTint; vWN = normal; vSh = aSh;',
-    fd: `uniform mediump sampler2DArray fA, fB, fS; varying vec2 vU; flat varying vec4 vLay; varying vec3 vTint, vWN; varying float vSh; vec4 tB; float gGlass, gRoom, gSeed; float L10(float l){ return l < 10.5 ? 3. : 4.; }
+    fd: `uniform mediump sampler2DArray fA, fB, fS; uniform mediump sampler2DArray gA, gB; varying vec2 vU; flat varying vec4 vLay; varying vec3 vTint, vWN; varying float vSh; vec4 tB; float gGlass, gRoom, gSeed; float L10(float l){ return l < 10.5 ? 3. : 4.; }
       // Zimmer hinter der Scheibe: Sehstrahl gegen Wuerfel, davor eine Ebene mit Moebeln und Leuten
       vec3 room(vec2 f, vec3 d, float h, float shop, float night){
         float W = 4., H = 3.2, D = shop > .5 ? 5.5 : 3.8; vec3 p = vec3(f.x * W, clamp(f.y, 0., 1.) * H, 0.); float tx = ((d.x > 0. ? W : 0.) - p.x) / d.x, ty = ((d.y > 0. ? H : 0.) - p.y) / d.y, tz = D / max(d.z, .02), t = min(min(tx, ty), tz); vec3 q = p + d * t;
@@ -154,7 +154,8 @@ export function buildingMaterial() {
     fc: `{ vec2 cell = floor(vU + .0001); float h = hash12(cell + floor(vLay.w + .5) * 13.); float L = floor((h < vLay.z ? vLay.y : vLay.x) + .5); vec3 a = texture(fA, vec3(vU, L)).rgb; tB = texture(fB, vec3(vU, L));
       float wall = 1. - smoothstep(.1, .4, tB.b); gGlass = smoothstep(.68, .9, tB.b); { float tl = dot(vTint, vec3(.3, .55, .15)); a *= mix(vec3(1.), mix(vec3(tl), vTint, .84), wall); } /* von der Sonne ausgeblichen */ if (L < 1.5 && gGlass < .1 && wall < .5 && a.g > a.r * 1.45) { float hs = hash12(vec2(floor(vLay.w * .25 + .01), 3.)); float lu = a.g * 6.8; a = lu * (hs < .3 ? vec3(.05, .147, .112) : hs < .5 ? vec3(.07, .13, .2) : hs < .68 ? vec3(.19, .09, .045) : hs < .85 ? vec3(.42, .4, .34) : vec3(.22, .045, .035)); } float g = vno(vW.xz * .021 + vW.y * .017); a *= .86 + .26 * g;
       /* Verwitterung: Regenfahnen, Flecken, Schmutz am Sockel, abgeplatzter Putz */
-      if (wall > .1 && L != 16. && L < 18. && abs(vLay.w - 1.) > .1) { float by = hash12(vec2(floor(vLay.w * .25 + .01), 19.)), age = .4 + .6 * by; vec2 w = vec2(vWN.z * vW.x - vWN.x * vW.z, vW.y), fu = fract(vU); float s1 = vno(vec2(w.x * .21 + by * 7., w.y * .012)), s2 = vno(vec2(w.x * .83 + by * 3., w.y * .03 + .4)), fl = vno(w * .045 + by * 5.), fe = vno(w * .37 + by);
+      if (wall > .1 && L != 16. && L < 18. && abs(vLay.w - 1.) > .1) { float by = hash12(vec2(floor(vLay.w * .25 + .01), 19.)), age = .4 + .6 * by; vec2 w = vec2(vWN.z * vW.x - vWN.x * vW.z, vW.y), fu = fract(vU); { /* Putz und Stein aus der Naehe: Koernung, Kellenspuren und Flecken aus Fotos, dazu die Unebenheit */ float Dn = distance(vW, cameraPosition), nh = smoothstep(46., 12., Dn) * wall; vec2 wo = w + by * 17.; float fl0 = texture(gA, vec3(wo * .083, 15.)).b; a *= mix(1., .80 + .36 * fl0, wall); if (nh > .02) { vec3 kp = textureLod(gA, vec3(wo * .42, 8.), max(log2(Dn) - 2.6, 0.)).rgb; a *= mix(1., clamp(dot(kp, vec3(.33)) * 2.35, .55, 1.35), nh * .55); tB.xy += (textureLod(gB, vec3(wo * .42, 8.), max(log2(Dn) - 2.6, 0.)).xy - .5) * .75 * nh; } }
+        float s1 = vno(vec2(w.x * .21 + by * 7., w.y * .012)), s2 = vno(vec2(w.x * .83 + by * 3., w.y * .03 + .4)), fl = vno(w * .045 + by * 5.), fe = vno(w * .37 + by);
         float d = smoothstep(.5, .85, s1 * .6 + s2 * .4) * .46 + smoothstep(.46, .75, fl) * .26;
         if (L < .5 || L == 5.) d += smoothstep(0., .22, fu.y) * step(fu.y, .24) * smoothstep(.26, .32, fu.x) * smoothstep(.74, .68, fu.x) * (.3 + .7 * smoothstep(.32, .66, s2)) * .72;
         float hh = vSh < .965 ? (vSh - .55) * 8.2 : 9.; d += (1. - smoothstep(.0, .5 + 1.1 * s2, hh - .2)) * .62; d *= age * wall; a *= mix(vec3(1.), vec3(.5, .46, .41), clamp(d, 0., .9));
