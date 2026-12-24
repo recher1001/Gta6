@@ -1,6 +1,6 @@
 // Online-Konten: Anmeldung und Spielstand liegen bei Firebase, damit ein Konto auf jedem Geraet gilt und jeder Name nur einmal vergeben wird.
 // Der Schluessel ist kein Geheimnis, er nennt nur das Projekt. Wer was lesen darf, regeln die Firestore-Regeln (tools/firestore.rules). Ohne Eintrag bleibt alles wie bisher im Browser.
-const CFG = window.WOLKE || { key: '', projekt: '' };
+const CFG = window.WOLKE || { key: 'AIzaSyASaQbPHL2nUq0BY0zdj-c7FKtcd7_AFLY', projekt: 'salzwind' };
 const META = 'salzwind_wolke:', SICHER = 'salzwind_sicher:', SLOT = ['salzwind1', 'salzwind1o'], ICH = Math.random().toString(36).slice(2, 12), TAKT = 30000;
 const lies = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* voll oder gesperrt */ } };
 const fehler = (code, m) => Object.assign(new Error(m || code), { code });
