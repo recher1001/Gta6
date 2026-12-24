@@ -124,7 +124,7 @@ body:has(#laden:not(.hide)) #toast{left:72%;max-width:46vw}
 
 body.fahrt #cash .wf{display:none}
 /* Anmeldung */
-#menu.login{width:min(440px,88vw)}#menu .konto{display:grid;gap:12px;width:100%}#menu .konto .text{margin:2px 0;min-height:3.6em}#menu .konto .nein{color:#ff9a86}#menu.login h3{font-size:30px;margin:0 0 8px}#menu.login #kum b{font-size:22px}
+#menu.login{width:min(440px,88vw)}#menu .konten{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}#menu .konten button{background:#ffffff1f;border-radius:9px;padding:8px 12px;text-align:left;min-height:48px}#menu .konten b{display:block;font-size:19px;line-height:1.2}#menu .konten small{display:block;font-size:14px;line-height:1.25;opacity:.85}#menu .hier{font-size:16px;opacity:.8}#menu .konto{display:grid;gap:12px;width:100%}#menu .konto .text{margin:2px 0;min-height:3.6em}#menu .konto .nein{color:#ff9a86}#menu.login h3{font-size:30px;margin:0 0 8px}#menu.login #kum b{font-size:22px}
 #menu input[readonly]{border-bottom-color:#fff5;opacity:.8}
 @media(max-width:820px),(max-height:520px){#pad #bhb{bottom:calc(98px + var(--sb))!important}}@media(max-height:520px){.fahrt #pad #bnext{right:calc(345px + var(--sr))!important;bottom:calc(112px + var(--sb))!important}}
 body.drin #orte,body.drin #event{display:none}

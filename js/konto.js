@@ -10,6 +10,8 @@ export const konto = {
   get name() { return ich?.name || null; }, get gibt() { return Object.keys(alle()).length > 0; }, get zuletzt() { return Object.values(alle()).sort((a, b) => (b.z || 0) - (a.z || 0))[0]?.n || ''; },
   /** Speicherplatz: ohne Konto wie frueher, mit Konto getrennt */
   platz: k => ich ? `${k}:${ich.id}` : k,
+  /** alle Konten dieses Browsers mit ihrem Stand, das zuletzt benutzte zuerst */
+  get liste() { return Object.entries(alle()).sort((a, b) => (b[1].z || 0) - (a[1].z || 0)).map(([i, k]) => { const s = lies(`${ALT[0]}:${i}`), o = lies(`${ALT[1]}:${i}`), l = Math.max(s?.wann || 0, o?.wann || 0); return { name: k.n, miss: Array.isArray(s?.done) ? s.done.length : 0, geld: Math.max(0, Math.round(+s?.cash || 0)), online: o ? Math.max(0, Math.round(+o.cash || 0)) : null, wann: l || k.z || 0 }; }); },
   /** das zuletzt abgemeldete Konto: sein Fortschritt darf in ein neues mitgenommen werden */
   get vorher() { const i = lies(VOR), A = alle(); return typeof i === 'string' && Object.hasOwn(A, i) && ALT.some(k => lies(`${k}:${i}`)) ? { id: i, name: A[i].n } : null; },
   /** liefert null, wenn alles geklappt hat, sonst den Grund. mit: Fortschritt des vorigen Kontos uebernehmen */
@@ -20,7 +22,7 @@ export const konto = {
     else if (mit && this.vorher) { const q = this.vorher.id; for (const k of ALT) { const v = lies(`${k}:${q}`); if (v) schreib(`${k}:${i}`, v); } }
     this.rein(i, n); return null;
   },
-  async an(name, pw) { const i = id(cleanName(name)), A = alle(), k = Object.hasOwn(A, i) ? A[i] : null; if (!k || await pruef(pw, k.s, k.it) !== k.h) return 'Name oder Passwort stimmt nicht.'; k.z = Date.now(); schreib(LISTE, A); this.rein(i, k.n); return null; },
+  async an(name, pw) { const i = id(cleanName(name)), A = alle(), k = Object.hasOwn(A, i) ? A[i] : null; if (!k) return 'In diesem Browser gibt es noch kein Konto mit diesem Namen. Hast du es auf einem anderen Gerät, in einem anderen Browser oder in der App vom Home-Bildschirm angelegt? Dann melde dich dort an, oder hol den Stand mit dem Spielstand-Code hierher.'; if (await pruef(pw, k.s, k.it) !== k.h) return 'Das Konto ist da, aber das Passwort stimmt nicht.'; k.z = Date.now(); schreib(LISTE, A); this.rein(i, k.n); return null; },
   rein(i, n) { ich = { id: i, name: n }; schreib(ICH, i); navigator.storage?.persist?.().catch(() => { }); },
   ab() { if (ich) schreib(VOR, ich.id); ich = null; try { localStorage.removeItem(ICH); } catch { /* egal */ } }
 };

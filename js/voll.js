@@ -14,8 +14,18 @@ export const voll = {
 const MEINE = k => /^salzwind(1o?|_konten)(:|$)/.test(k);
 /** Konto und Spielstand als Text: Safari und die App auf dem Home-Bildschirm haben getrennte Speicher */
 export function packen() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (MEINE(k)) o[k] = localStorage.getItem(k); } return 'SALZWIND1.' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+/** gleicher Name, anderer Stand: der bisherige wird nicht ueberschrieben, sondern bleibt als Konto "Name alt" mit seinem alten Passwort */
+function behalte(a, b, o) {
+  const P = ['salzwind1:', 'salzwind1o:'], hol = k => localStorage.getItem(k), zeit = v => { try { return +JSON.parse(v)?.wann || 0; } catch { return 0; } };
+  for (const i of Object.keys(b)) {
+    if (!Object.hasOwn(a, i)) continue; const da = P.filter(k => hol(k + i)); if (!da.length || da.every(k => o[k + i] === hol(k + i))) continue;
+    if (a[i].h === b[i].h && da.every(k => zeit(o[k + i]) >= zeit(hol(k + i)))) continue; // dasselbe Konto, nur ein neuerer Stand
+    let n, j, z = 0; do { n = `${a[i].n.slice(0, z ? 8 : 10).trim()} alt${++z > 1 ? z : ''}`; j = n.toLowerCase(); } while (Object.hasOwn(a, j) || Object.hasOwn(b, j));
+    for (const k of da) localStorage.setItem(k + j, hol(k + i)); a[j] = { ...a[i], n };
+  }
+}
 /** liefert null, wenn alles geklappt hat, sonst den Grund */
 export function auspacken(t) {
   const falsch = 'Das ist kein Spielstand-Code von Salzwind.'; t = String(t).replace(/\s+/g, ''); if (!t.startsWith('SALZWIND1.') || t.length > 4e6) return falsch; let o; try { o = JSON.parse(decodeURIComponent(escape(atob(t.slice(10))))); const L = Object.entries(o); if (!L.length || L.some(([k, v]) => !MEINE(k) || typeof v !== 'string' || typeof JSON.parse(v) !== 'object')) return falsch; } catch { return falsch; }
-  try { const a = JSON.parse(localStorage.getItem('salzwind_konten') || '{}') || {}, b = JSON.parse(o.salzwind_konten || '{}') || {}; for (const [k, v] of Object.entries(o)) if (k !== 'salzwind_konten') localStorage.setItem(k, v); localStorage.setItem('salzwind_konten', JSON.stringify({ ...a, ...b })); return null; } catch { return 'Dein Browser speichert gerade nichts.'; }
+  try { const a = JSON.parse(localStorage.getItem('salzwind_konten') || '{}') || {}, b = JSON.parse(o.salzwind_konten || '{}') || {}; behalte(a, b, o); for (const [k, v] of Object.entries(o)) if (k !== 'salzwind_konten') localStorage.setItem(k, v); localStorage.setItem('salzwind_konten', JSON.stringify({ ...a, ...b })); return null; } catch { return 'Dein Browser speichert gerade nichts.'; }
 }
