@@ -4,6 +4,7 @@ import { planeModel } from './plane.js';
 import { heliModel, heliPads } from './heli.js';
 import { jetModel } from './jet.js';
 import { bootModel } from './boot.js';
+import { Verkehr } from './hafen.js';
 import * as THREE from 'three';
 import { Net, PLAY, cleanName } from './net.js';
 import { wolke } from './wolke.js';
@@ -89,7 +90,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { W.s
 wolke.woanders = () => { W.toTitle(); konto.ab(); W.konto(); hud.menu.login(false, 'Dein Konto spielt gerade auf einem anderen Gerät. Dort liegt der neueste Stand. Willst du hier weitermachen, melde dich wieder an.'); };
 if (konto.id) wolke.start(konto.id, konto.name, () => { W.netzneu = true; W.netzda?.(); });
 try { await e.load(p => hud.loading(p)); } catch (x) { console.error(x); document.getElementById('lt').textContent = 'Das Spiel konnte nicht geladen werden. Lade die Seite neu.'; throw x; }
-planeModel(); heliModel(); jetModel(); bootModel(); heliPads(e.scene); W.cars = new CarField(e.scene); W.humans = new HumanField(e.scene); W.cars.hum = W.humans; W.fx = new FX(e.scene); W.fx.spur = new Spur(e.scene); W.bruch = new Bruch(W); armModels(); accModels(); W.act = new Actors(W); W.evt = new Events(W); W.trace = new Tracers(e.scene); W.player = new Player(W); W.player.wear(W.av); W.net = new Net(W); if (S.friedlich) W.net.pvp = false; W.cam3 = new CamRig(W); W.crowd = new Crowd(W); W.mis = new Missions(W); W.side = new Side(W); W.schnee = new Schnee(W, e.scene); W.laden = new Laden(W); new Raum(W); W.laden.load(S, !S.done); (S.done || []).forEach(d => W.mis.done.add(d)); W.beam = W.mis.done.has('licht') ? 1 : 0;
+planeModel(); heliModel(); jetModel(); bootModel(); heliPads(e.scene); W.cars = new CarField(e.scene); W.humans = new HumanField(e.scene); W.cars.hum = W.humans; W.fx = new FX(e.scene); W.fx.spur = new Spur(e.scene); W.verkehr = new Verkehr(W, e.scene); W.bruch = new Bruch(W); armModels(); accModels(); W.act = new Actors(W); W.evt = new Events(W); W.trace = new Tracers(e.scene); W.player = new Player(W); W.player.wear(W.av); W.net = new Net(W); if (S.friedlich) W.net.pvp = false; W.cam3 = new CamRig(W); W.crowd = new Crowd(W); W.mis = new Missions(W); W.side = new Side(W); W.schnee = new Schnee(W, e.scene); W.laden = new Laden(W); new Raum(W); W.laden.load(S, !S.done); (S.done || []).forEach(d => W.mis.done.add(d)); W.beam = W.mis.done.has('licht') ? 1 : 0;
 // ---- Dinge, Marker, Leuchtturmstrahl
 const itemMat = modelMaterial({ blank: true }); const IT = {}; const itemPool = k => IT[k] ||= new Pool(e.scene, A.geo[k], itemMat, 40); const mx = new THREE.Matrix4(), q0 = new THREE.Quaternion(), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), eu = new THREE.Euler();
 /** Waffe in der Hand: beim Zielen genau in Blickrichtung, sonst locker nach unten */
@@ -157,7 +158,7 @@ const P0_ = () => W.player, RUF = {
 let stT = 0, ruT = 0; function watch(dt) { const P = W.player; if (W.title) return; { const k = hud.cl; if (!k || W.mis.cur) ruT = 0; else if (k !== W._ruf) { W._ruf = k; ruT = 0; } else if ((ruT += dt) > (k.auf || k.ok ? 32 : 8)) { ruT = 0; hud.call(); hud.sub(); P.mime = null; } } if (P.dead && !W.resp) W.wasted(); if (W.resp) { W.respStep(dt / (W.slow || 1)); return; } const lost = !W.laden.on && !W.raum.lad && !W.mis.cur && !W.mis.cine && !W.side.street.r && !W.timers.length && (!W.control || +document.getElementById('fade').style.opacity > .5); stT = lost ? stT + dt : 0; if (stT > 2.5) { stT = 0; W.control = true; W.cam3.cine = null; W.auto = null; hud.fade(0, .4); hud.cine(false); } if (hud.blips?.[0]?.own && (P.car || !W.cars.list.some(c => c.own))) hud.blips = []; }
 /** Kielwasser, Schwimmer und treibende Dinge auf den Wellen */
 function wasser(dt) {
-  const c = W.cam.position; W.fx.spur.update(dt, W.cars.list, c); for (const h of W.humans.list) { if (h.anim !== 'swim' || h === W.player.h || Math.hypot(h.x - c.x, h.z - c.z) > 160) continue; h.y = hoehe(h.x, h.z) - .12; if ((h.wt = (h.wt ?? Math.random()) - dt) < 0) { h.wt = h.speed > 1 ? .45 : 1.6 + Math.random(); W.fx.spur.ring(h.x, h.z, 1.7, 1.7, .4); } }
+  const c = W.cam.position; W.verkehr.update(dt, c); W.fx.spur.update(dt, W.verkehr.b.length ? [...W.cars.list, ...W.verkehr.b] : W.cars.list, c); for (const h of W.humans.list) { if (h.anim !== 'swim' || h === W.player.h || Math.hypot(h.x - c.x, h.z - c.z) > 160) continue; h.y = hoehe(h.x, h.z) - .12; if ((h.wt = (h.wt ?? Math.random()) - dt) < 0) { h.wt = h.speed > 1 ? .45 : 1.6 + Math.random(); W.fx.spur.ring(h.x, h.z, 1.7, 1.7, .4); } }
   for (const i of W.items) if (i.bob && !i.on && i.y < 3) { if (i.kw === undefined || i.kx !== i.x || i.kz !== i.z) { i.kx = i.x; i.kz = i.z; i.y0 ??= i.y; i.kw = M.terrainH(i.x, i.z) < -1 ? 1 : 0; } if (i.kw) i.y = i.y0 + hoehe(i.x, i.z); }
   const u = G.uBoot.value, b = W.player.car?.boat ? W.player.car : null; if (b) { u.set(b.x, b.z, Math.sin(b.yaw), Math.cos(b.yaw)); G.uBootR.value.set(b.L * .8, b.W * .72, b.y); } else G.uBootR.value.set(0, 0, 0);
 }
