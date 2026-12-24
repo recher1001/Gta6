@@ -101,7 +101,7 @@ const contact = (m, W, col, name, type, x, z, yaw) => m.npc(type, x, z, yaw, { c
 const G = () => [L.garage.x + 3, L.garage.z];
 const LIST = [
   PROLOG,
-  { id: 'faehre', name: 'Die letzte Fähre', ziel: 'Hol Bartos am Pier ab und such in Tilos Wohnung nach Spuren.', k: 'B', pay: 250, at: G, after: 'Port Safran steht dir offen. Orange Buchstaben auf der Karte sind neue Missionen.',
+  { id: 'faehre', name: 'Die letzte Fähre', ziel: 'Hol Bartos am Pier ab und such in Tilos Wohnung nach Spuren.', k: 'B', pay: 250, at: G, after: 'Port Safran steht dir offen. Orange Sterne auf der Karte sind neue Missionen.',
     async run(m, W) {
       const P = W.player; m.time(6.35); W.act.noPolice = true; W.act.density = .6; W.music = 5; W.act.clear(); P.place(28, 517, Math.PI, 3); P.h.show = true; const bart = contact(m, W, 'bartos', 'Bartos', 'm3', 27.500, 478, 0); const van = m.car('van', 14, 447, -Math.PI / 2, 0x2f6f7d);
       W.hud.fade(1, 0); m.cineStart(); W.auto = { x: 28, z: 503, v: 1.6 }; m.shot([23.6, 3.4, 509], () => [P.x, P.y + 1.35, P.z], { to: [30.2, 3.2, 499], d: 8, fov: 36, fov2: 32 }); await m.wait(.4); W.hud.fade(0, 1.2); W.hud.place('Port Safran, Fährpier', 'Neun Tage später, 6:21 Uhr'); await m.wait(5); W.auto = null; if (P.z > 508) P.place(28, 504, Math.PI, 3); m.cineEnd();

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { A } from './assets.js';
 import { patch } from './materials.js';
-import { clamp, wrap } from './util.js';
+import { clamp, frisch, wrap } from './util.js';
 import { Ragdoll } from './ragdoll.js';
 import { groundH, walkH } from './world_map.js';
 import { SICHT, EB } from './sicht.js';
@@ -33,9 +33,9 @@ const bytes = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i
 const _a = new Float32Array(NC * 4), _d = new Float32Array(64), _l = new Float32Array(4), _r = new Float32Array(4), HIP = new Float32Array(3);
 
 export async function loadPeople(small, tick, renderer, aniso) {
-  const img = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + u)); i.src = u; });
+  const img = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + u)); i.src = frisch(u); });
   const tex = async (u, srgb, k) => { let i = await img(u); if (k !== 1) { const c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; const x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height); i = c; } const t = new THREE.Texture(i); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.needsUpdate = true; return t; };
-  const get = u => fetch(u).then(r => { if (!r.ok) throw new Error('Datei fehlt: ' + u); return r.json(); });
+  const get = u => fetch(frisch(u)).then(r => { if (!r.ok) throw new Error('Datei fehlt: ' + u); return r.json(); });
   const cl = await get('assets/people/clips.json');
   for (const n in cl) { const c = cl[n], q = new Int16Array(bytes(c.q).buffer), F = new Float32Array(c.n * NC * 4), P = Float32Array.from(new Int16Array(bytes(c.p).buffer), v => v / 8000); for (let i = 0; i < c.n * NC; i++) { const x = q[i * 3] / 32767, y = q[i * 3 + 1] / 32767, z = q[i * 3 + 2] / 32767; F.set([x, y, z, Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z))], i * 4); } CLIP[n] = { q: F, p: P, c: c.c, n: c.n, fps: c.fps, dur: c.n / c.fps, str: c.s || 0, cy: c.cy || 1, v: c.v || 0 }; }
   await Promise.all(CAST.map(async n => { const hero = CAST.indexOf(n) < 6; const [j, map, nm] = await Promise.all([get(`assets/people/${n}.json`), tex(`assets/people/${n}_c.webp`, true, small ? .5 : 1), tex(`assets/people/${n}_n.webp`, false, small ? .5 : 1)]);

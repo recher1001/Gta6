@@ -1,4 +1,4 @@
-import { clamp, dist2, rng } from './util.js';
+import { clamp, frisch, dist2, rng } from './util.js';
 // Alles synthetisch: Motoren, Meer, Schritte, Sirenen und drei selbst komponierte Radiosender
 const mtof = m => 440 * 2 ** ((m - 69) / 12);
 export const STATIONS = ['Radio aus', 'Welle Kaldera', 'Nachtfähre FM', 'Vulkan Radio'];
@@ -22,9 +22,9 @@ export class Audio {
     const cv = this.rev = c.createConvolver(), ib = c.createBuffer(2, c.sampleRate * 1.8, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ib.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 2.6; } cv.buffer = ib; const rg = c.createGain(); rg.gain.value = .3; cv.connect(rg); rg.connect(this.mus); this.step16 = 0; this.next = 0; this.bar = 0; this.ten = 0;
   }
   // ---- Aufnahmen: Musik je Stimmung und gesprochene Saetze
-  async clip(url) { const C = this.clips ||= new Map(); if (C.has(url)) return C.get(url); const p = fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.c.decodeAudioData(b, ok, no))).catch(() => { C.delete(url); return null; }); C.set(url, p); return p; }
+  async clip(url) { const C = this.clips ||= new Map(); if (C.has(url)) return C.get(url); const p = fetch(frisch(url)).then(r => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => this.c.decodeAudioData(b, ok, no))).catch(() => { C.delete(url); return null; }); C.set(url, p); return p; }
   prepare() { return this.on ? this.prep ||= this.load() : Promise.resolve(); }
-  async load() { this.man = { m: {}, v: {} }; try { const r = await fetch('assets/audio/index.json'); if (r.ok) this.man = await r.json(); } catch { } this.trk = {}; for (const k in this.man.m) this.clip('assets/audio/' + this.man.m[k][0]).then(b => { if (b) this.trk[k] = b; }); }
+  async load() { this.man = { m: {}, v: {} }; try { const r = await fetch(frisch('assets/audio/index.json')); if (r.ok) this.man = await r.json(); } catch { } this.trk = {}; for (const k in this.man.m) this.clip('assets/audio/' + this.man.m[k][0]).then(b => { if (b) this.trk[k] = b; }); }
   /** Stimmen einer Mission vorladen */
   async voices(id) { await this.prepare(); const f = this.man?.f?.[id]; if (!this.on || !f || this.vf === id && this.vb) return; const u = 'assets/audio/' + f, b = await this.clip(u); if (this.vu && this.vu !== u) this.clips.delete(this.vu); this.vb = b; this.vf = id; this.vu = u; }
   /** spricht einen Satz, liefert die Dauer (0: keine Aufnahme) */

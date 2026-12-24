@@ -4,11 +4,11 @@ import { G } from './materials.js';
 import { arrayTex } from './assets.js';
 import { P as L } from './city.js';
 import { Human } from './humans.js';
-import { clamp, dist2, damp } from './util.js';
+import { clamp, frisch, dist2, damp } from './util.js';
 import { I } from './input.js';
 // Innenraeume: Licht fuer Tag und Nacht ist vorberechnet (tools/make_raum.py). Ein Raum liegt hoch ueber der Welt, die Aussenwelt wird solange nicht gezeichnet.
 const Y = 600, D = 'assets/innen/', euro = v => Math.round(v).toLocaleString('de-DE') + ' €';
-const IM = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + u)); i.src = u; });
+const IM = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + u)); i.src = frisch(u); });
 const tex = async (u, srgb) => { const t = new THREE.Texture(await IM(D + u)); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; };
 const VS = `attribute vec4 aN, aC, aD, aM; varying vec3 vW, vP, vN, vC; varying vec4 vD, vM; varying vec2 vU; varying float vL, vG;
 void main(){ vP = position; vN = aN.xyz; vC = aC.rgb * aC.rgb * 1.25; vL = aC.a * 255. / 8.; vG = aN.w; vD = aD; vM = aM; vU = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
@@ -48,7 +48,7 @@ export class Raum {
   art_(s) { return s.typ === 'haus' ? HAUS[s.h.id] : s.typ === 'cafe' ? ['cafe', 'strasse'] : s.typ === 'markt' || s.typ === 'bank' || s.typ === 'juwel' ? [s.typ, 'strasse'] : s.typ === 'kleid' ? ['mode', 'strasse'] : s.typ === 'waffe' ? ['waffen', 'strasse'] : s.typ === 'wohn' ? [s.nr % 3 === 2 ? 'loft' : 'wohnung', 'stadt'] : null; }
   async laden(n, b) {
     const T = this.T ||= (async () => { const [a, nn, sA, sB] = await Promise.all([tex('moebel_c.webp', 1), tex('moebel_n.webp'), arrayTex(D + 'flaechen_a.webp', 16, this.W.e.q.small ? 256 : 512, true, 8), arrayTex(D + 'flaechen_b.webp', 16, this.W.e.q.small ? 256 : 512, false, 4)]); return { a, nn, sA, sB }; })(); T.catch(() => { this.T = null; });
-    const holen = async () => { const [j, buf, l] = await Promise.all([fetch(D + n + '.json').then(r => r.json()), fetch(D + n + '.bin').then(r => { if (!r.ok) throw new Error('Raum fehlt'); return r.arrayBuffer(); }), tex(n + '_l.webp')]), g = new THREE.BufferGeometry(), N = j.n, ib = new THREE.InterleavedBuffer(new Uint16Array(buf, 0, N * 14), 14), i8 = new THREE.InterleavedBuffer(new Int8Array(buf, 0, N * 28), 28), u8 = new THREE.InterleavedBuffer(new Uint8Array(buf, 0, N * 28), 28); void i8; l.anisotropy = 2;
+    const holen = async () => { const [j, buf, l] = await Promise.all([fetch(frisch(D + n + '.json')).then(r => r.json()), fetch(frisch(D + n + '.bin')).then(r => { if (!r.ok) throw new Error('Raum fehlt'); return r.arrayBuffer(); }), tex(n + '_l.webp')]), g = new THREE.BufferGeometry(), N = j.n, ib = new THREE.InterleavedBuffer(new Uint16Array(buf, 0, N * 14), 14), i8 = new THREE.InterleavedBuffer(new Int8Array(buf, 0, N * 28), 28), u8 = new THREE.InterleavedBuffer(new Uint8Array(buf, 0, N * 28), 28); void i8; l.anisotropy = 2;
       const pos = new Float32Array(N * 3), q = ib.array; for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = j.lo[k] + q[i * 14 + k] / 65535 * j.ext[k]; const sl = (o, T_, w) => { const s = new T_(N * w), a = T_ === Int8Array ? i8.array : u8.array; for (let i = 0; i < N; i++) for (let k = 0; k < w; k++) s[i * w + k] = a[i * 28 + o + k]; return s; }; const uv = new Uint16Array(N * 2); for (let i = 0; i < N; i++) { uv[i * 2] = q[i * 14 + 12]; uv[i * 2 + 1] = q[i * 14 + 13]; }
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aN', new THREE.BufferAttribute(sl(8, Int8Array, 4), 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(sl(12, Uint8Array, 4), 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(sl(16, Uint8Array, 4), 4, true)); g.setAttribute('aM', new THREE.BufferAttribute(sl(20, Uint8Array, 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); g.setIndex(new THREE.BufferAttribute(N > 65535 ? new Uint32Array(buf, N * 28, j.i) : new Uint16Array(buf, N * 28, j.i), 1)); return { j, g, l }; };
     const p = this.bau.get(n) || holen(); this.bau.set(n, p); p.catch(() => this.bau.delete(n)); const [r, t, bl] = await Promise.all([p, T, r_blick(b)]); return { ...r, t, bl };

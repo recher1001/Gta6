@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadPeople } from './humans.js';
+import { frisch } from './util.js';
 export const A = { geo: {}, meta: {}, tex: {} };
 const b64 = s => { const b = atob(s), n = b.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = b.charCodeAt(i); return u; };
 
@@ -46,7 +47,7 @@ function boulder(bb) {
   const A0 = [bb.min.x, bb.min.y - .15, bb.min.z], B0 = [bb.max.x, bb.max.y, bb.max.z]; for (let i = 0; i < pos.length; i++) { const k = i % 3; pos[i] = A0[k] + (pos[i] - lo[k]) / (hi[k] - lo[k]) * (B0[k] - A0[k]); }
   const g = new THREE.BufferGeometry(), n = v.length; g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(n * 4).fill(255), 4, true)); const m = new Uint8Array(n * 4); for (let i = 0; i < n; i++) m.set([247, 0, 0, 255], i * 4); g.setAttribute('aMat', new THREE.BufferAttribute(m, 4, false)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
-const loadImg = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + url)); i.src = url; });
+const loadImg = url => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + url)); i.src = frisch(url); });
 
 // Kachelbogen -> Texture-Array (wiederholt sich sauber, ohne Naehte)
 export async function arrayTex(url, layers, size, srgb, aniso, url2, n2 = 0) { // url2: zweiter Bogen, dessen Ebenen hinten angehaengt werden
@@ -78,10 +79,10 @@ export async function loadAssets(renderer, small, skyW, progress) {
   let done = 0; const total = 14, tick = l => progress((done += 1) / total, l), an = Math.min(small ? 4 : 8, renderer.capabilities.getMaxAnisotropy()), size = small ? 256 : 512;
   const bildTex = (u, farbe) => loadImg(u).then(i => { const t = new THREE.Texture(i); if (farbe) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; t.needsUpdate = true; return t; });
   const jobs = [
-    fetch('assets/draussen/dinge.json').then(r => { if (!r.ok) throw new Error('Dinge fehlen'); return r.json(); }).then(j => { for (const k in j) { if (!NEU[k]) A.geo[k] = decode(j[k], k); j[k].vb = j[k].ib = null; } for (const k of ['pkiste_t', 'pkisteb_t']) A.geo[k] = kasten(A.geo[k]); tick('Kleinkram'); }),
+    fetch(frisch('assets/draussen/dinge.json')).then(r => { if (!r.ok) throw new Error('Dinge fehlen'); return r.json(); }).then(j => { for (const k in j) { if (!NEU[k]) A.geo[k] = decode(j[k], k); j[k].vb = j[k].ib = null; } for (const k of ['pkiste_t', 'pkisteb_t']) A.geo[k] = kasten(A.geo[k]); tick('Kleinkram'); }),
     Promise.all([bildTex('assets/draussen/atlas_c.webp', 1), bildTex('assets/draussen/atlas_n.webp')]).then(([a, b]) => { A.tex.dingC = a; A.tex.dingN = b; tick('Kleinkram'); }),
     loadPeople(small, k => progress((done += k * 3) / total, 'Figuren'), renderer, an),
-    fetch('assets/models.json').then(r => { if (!r.ok) throw new Error('Modelle fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); A.meta[k] = j[k]; j[k].vb = j[k].ib = null; } for (const [k, c] of [['campanile', 238], ['liftst', 238], ['liftmast', 238], ['parasol_n', 238], ['vine', 244], ['vine_n', 244], ['planter', 238]]) { const m = A.geo[k].attributes.aMat.array; for (let i = 0; i < m.length; i += 4) if (m[i] > 240 && m[i] < 244 || m[i] === 234) m[i] = c; } { const c = A.geo.tlight.attributes.aCol.array, m = A.geo.tlight.attributes.aMat.array; for (let i = 0; i < c.length; i += 4) if (m[i + 1] === 153 && m[i + 2] === 0) { c[i] = 128; c[i + 1] = 133; c[i + 2] = 134; m[i] = 150; m[i + 1] = 90; } } A.geo.rock = boulder(A.geo.rock.boundingBox); for (const k in NEU) { A.geo[k] = A.geo[NEU[k]]; A.meta[k] = A.meta[NEU[k]]; } A.meta.sport.seat = [0, .24, .14]; for (const k of ['sport', 'sport_lo']) { const p = A.geo[k].attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < .18 && Math.abs(p.getZ(i)) > 1.85 && Math.abs(Math.abs(p.getX(i)) - .85) < .012) { p.setZ(i, Math.sign(p.getZ(i)) * 1.68); p.setY(i, p.getY(i) + .07); } } tick('Autos und Figuren'); }),
+    fetch(frisch('assets/models.json')).then(r => { if (!r.ok) throw new Error('Modelle fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); A.meta[k] = j[k]; j[k].vb = j[k].ib = null; } for (const [k, c] of [['campanile', 238], ['liftst', 238], ['liftmast', 238], ['parasol_n', 238], ['vine', 244], ['vine_n', 244], ['planter', 238]]) { const m = A.geo[k].attributes.aMat.array; for (let i = 0; i < m.length; i += 4) if (m[i] > 240 && m[i] < 244 || m[i] === 234) m[i] = c; } { const c = A.geo.tlight.attributes.aCol.array, m = A.geo.tlight.attributes.aMat.array; for (let i = 0; i < c.length; i += 4) if (m[i + 1] === 153 && m[i + 2] === 0) { c[i] = 128; c[i + 1] = 133; c[i + 2] = 134; m[i] = 150; m[i + 1] = 90; } } A.geo.rock = boulder(A.geo.rock.boundingBox); for (const k in NEU) { A.geo[k] = A.geo[NEU[k]]; A.meta[k] = A.meta[NEU[k]]; } A.meta.sport.seat = [0, .24, .14]; for (const k of ['sport', 'sport_lo']) { const p = A.geo[k].attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < .18 && Math.abs(p.getZ(i)) > 1.85 && Math.abs(Math.abs(p.getX(i)) - .85) < .012) { p.setZ(i, Math.sign(p.getZ(i)) * 1.68); p.setY(i, p.getY(i) + .07); } } tick('Autos und Figuren'); }),
     arrayTex('assets/facade_a.webp', 24, size, true, an).then(t => { A.tex.facA = t; tick('Fassaden'); }),
     arrayTex('assets/facade_b.webp', 24, size, false, an).then(t => { A.tex.facB = t; tick('Fassaden'); }),
     arrayTex('assets/schau.webp', 7, size, true, an).then(t => { A.tex.schau = t; tick('Läden'); }),

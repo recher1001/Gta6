@@ -17,3 +17,5 @@ export function fbm(x, y, o = 4) { let s = 0, a = .5, t = 0; for (let i = 0; i <
 export const pick = (r, a) => a[Math.floor(r() * a.length) % a.length];
 export const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export function hex(h) { return [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255].map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); }
+/** haengt an eine Datei ihre Fassung an, damit der Browser nach einem Update nicht die alte nimmt (tools/stand.py) */
+export const frisch = u => { const h = typeof SALZ === 'object' && SALZ.a?.[u]; return h ? u + '?v=' + h : u; };

@@ -6,7 +6,7 @@ import { G, buildingMaterial, groundMaterial, terrainMaterial } from './material
 import { hash12, laden, LAYER, HOEHE } from './relief.js';
 const { XS, ZS, RW, CITY_Y } = M, SW = 3.5, BY = CITY_Y + .14;
 const L = { OLDW: 0, OLDB: 1, OLDD: 2, SHOP1: 3, SHOP2: 4, CLW: 5, CLB: 6, CLG: 7, HOT: 8, LOB: 9, CUR: 10, CURB: 11, CONC: 12, LOB2: 13, BRW: 14, ROLL: 15, CORR: 16, PLAIN: 17, TILE: 18, FLAT: 19, STONE: 20, SHOP3: 21, SHOP4: 22, SHOP5: 23 };
-const SHOPS = [L.SHOP1, L.SHOP2, L.SHOP3, L.SHOP4, L.SHOP5]; export const lawns = [], paths = [];
+const SHOPS = [L.SHOP1, L.SHOP2, L.SHOP3, L.SHOP4, L.SHOP5]; export const lawns = [], paths = [], haeuser = [];
 export const props = {};                                             // typ -> [{x,y,z,r,s,c}]
 import { bauen } from './schnee.js';
 import { villa } from './villa.js';
@@ -85,7 +85,7 @@ export function building(B, x0, z0, x1, z1, y, floors, style, r, o = {}) {
     if (floors > 12) { const i = 3; B.box(x0 + i, top, z0 + i, x1 - i, top + 4.5, z1 - i, [S.w, S.w, 0, sd], tint); put('antenna', (x0 + x1) / 2, top + 4.5, (z0 + z1) / 2, 0, 3); }
   })(style === 'shed' ? { quad() { }, box() { } } : B, style === 'shed' ? () => ({}) : put); // Halle: Satteldach statt Flachdach, der Zufall laeuft trotzdem gleich weiter
   if (style === 'shed') satteldach(B, x0, z0, x1, z1, top, sd, tint, y);
-  M.addBox(x0, z0, x1, z1, y - 2, top + 2.5, { occ: top }); return top;
+  haeuser.push([x0, z0, x1, z1, top - y, style]); M.addBox(x0, z0, x1, z1, y - 2, top + 2.5, { occ: top }); return top;
 }
 /** Strand: die Wasserlinie schwingt in weichen Bogen statt schnurgerade zu laufen */
 function bucht() { const { N, CELL, HALF, H } = M; for (let j = Math.round((444 + HALF) / CELL); j <= Math.round((520 + HALF) / CELL); j++) for (let i = Math.round((74 + HALF) / CELL); i < Math.round((640 + HALF) / CELL); i++) { const x = i * CELL - HALF, z = j * CELL - HALF; H[j * N + i] += ((fbm(x * .021 + 3, 7.5, 2) - .5) * 1.5 + (noise(x * .09, z * .05) - .5) * .22) * smooth(442, 462, z) * smooth(520, 490, z) * smooth(74, 96, x); } }
