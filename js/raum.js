@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ORTE } from './eingang.js';
 import * as M from './world_map.js';
 import { G } from './materials.js';
 import { arrayTex } from './assets.js';
@@ -13,10 +14,10 @@ const tex = async (u, srgb) => { const t = new THREE.Texture(await IM(D + u)); i
 const VS = `attribute vec4 aN, aC, aD, aM; centroid varying vec3 vW, vP, vN, vC; centroid varying vec4 vD, vM; centroid varying vec2 vU; centroid varying float vL, vG;
 void main(){ vP = position; vN = aN.xyz; vC = aC.rgb * aC.rgb * 1.25; vL = aC.a * 255. / 8.; vG = aN.w; vD = aD; vM = aM; vU = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FS = `precision highp float; precision highp sampler2DArray; centroid varying vec3 vW, vP, vN, vC; centroid varying vec4 vD, vM; centroid varying vec2 vU; centroid varying float vL, vG;
-uniform sampler2D tL, tA, tN, tB; uniform mediump sampler2DArray sA, sB; uniform samplerCube uEnv; uniform vec3 uEnvP, uMin, uMax, uTag; uniform float uN, uAn, uTime, uSp;
+uniform sampler2D tL, tA, tN, tB; uniform mediump sampler2DArray sA, sB; uniform samplerCube uEnv; uniform float uNk; uniform vec3 uEnvP, uMin, uMax, uTag; uniform float uN, uAn, uTime, uSp;
 float mass(int i){ return i == 0 ? .62 : i == 1 ? .5 : i == 2 ? .55 : i == 3 ? .4 : i == 4 ? .55 : i == 5 ? .5 : i == 6 ? .45 : i == 7 ? .8 : i == 8 ? .55 : i == 9 ? 1.6 : i == 10 ? .9 : i == 11 ? 1.2 : i == 12 ? .4 : i == 13 ? 1.6 : i == 14 ? 1. : .32; }
 // wie viel Eigenmuster eine Flaeche behaelt: Waende, Bretter und Beton bleiben ruhig
-float ruhe(int i){ return i == 3 ? .62 : i == 8 ? .6 : i == 15 ? .55 : i == 7 ? .4 : i == 5 ? .25 : i == 1 || i == 2 || i == 0 ? .22 : .12; }
+float ruhe(int i){ return i == 3 ? .62 : i == 8 ? .8 : i == 15 ? .55 : i == 7 ? .4 : i == 5 ? .25 : i == 2 ? .5 : i == 1 || i == 0 ? .3 : .12; }
 void main(){
   int l = int(vL + .5); vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; vec3 V = normalize(vW - cameraPosition), c, n = N; float r = .8;
   if (l == 17) { vec2 u = vec2(vU.x, vU.y * .5); vec3 a = texture2D(tB, u + vec2(0., .5)).rgb, b = texture2D(tB, u).rgb; gl_FragColor = vec4(mix(a * uTag * 1.7, b * .75, uN), 1.); return; }
@@ -24,7 +25,7 @@ void main(){
   if (l == 18) { vec4 t = texture2D(tA, vU); if (t.a < .45) discard; c = t.rgb * vC; vec3 q = texture2D(tN, vU).rgb; r = q.b; vec3 dx = dFdx(vP), dy = dFdy(vP); vec2 ux = dFdx(vU), uy = dFdy(vU); vec3 a = cross(dy, N), b = cross(N, dx), T = a * ux.x + b * uy.x, B = a * ux.y + b * uy.y; float k = max(dot(T, T), dot(B, B)); if (k > 0.) { k = inversesqrt(k); n = normalize(N + (T * (q.x * 2. - 1.) + B * (q.y * 2. - 1.)) * k * .9); } }
   else { vec3 w = abs(N); vec2 u = w.y > w.x && w.y > w.z ? vP.xz : w.x > w.z ? vP.zy : vP.xy; if (l == 7 && w.y <= max(w.x, w.z)) u = u.yx; u *= mass(l); float ru = ruhe(l); c = mix(texture(sA, vec3(u, float(l))).rgb, textureLod(sA, vec3(u, float(l)), 12.).rgb, ru) * vC; vec3 q = texture(sB, vec3(u, float(l))).rgb; r = mix(q.b, max(q.b, .55), ru); vec2 t = (q.xy * 2. - 1.) * (1. - ru * .75); if (l != 14) n = normalize(N + (w.y > w.x && w.y > w.z ? vec3(t.x, 0., t.y) : w.x > w.z ? vec3(0., t.y, t.x) : vec3(t, 0.)) * .8); }
   vec3 d, m; if (vD.a > .5) { d = texture2D(tL, vec2(vU.x * .5, vU.y)).rgb; m = texture2D(tL, vec2(vU.x * .5 + .5, vU.y)).rgb; } else { d = vD.rgb; m = vM.rgb; }
-  vec3 li = mix(d * d * uTag, m * m, uN) * 4. + .012; { vec3 ho = max(li - .95, 0.); li = min(li, vec3(.95)) + ho / (1. + ho * 1.1); } float g = vG; r = clamp(mix(r, .06 + r * .14, g), .04, 1.);
+  vec3 li = mix(d * d * uTag, m * m * uNk, uN) * 4. + .012; { vec3 ho = max(li - .95, 0.); li = min(li, vec3(.95)) + ho / (1. + ho * 1.1); } float g = vG; r = clamp(mix(r, .06 + r * .14, g), .04, 1.);
   // das Grobe steckt im vorberechneten Licht, die feine Struktur hellt und dunkelt nach
   li *= 1. + clamp(dot(n - N, normalize(vec3(.35, .8, .45))), -.5, .5) * .8;
   vec3 R = reflect(V, n); float F = .04 + (1. - r) * .96 * pow(max(1. - max(dot(-V, n), 0.), 0.), 5.); if (dot(R, N) < 0.) R = reflect(R, N);
@@ -38,12 +39,7 @@ const HAUS = { dach: ['wohnung', 'stadt'], loft: ['loft', 'stadt'], meer: ['loft
 export class Raum {
   constructor(W) {
     this.W = W; this.an = null; this.bau = new Map(); this.leer = new Map(); W.raum = this;
-    const ort = (typ, n, u, k, c, x, z, d = 1, o = {}) => { if (!FERTIG.has(typ === 'wohn' ? 'wohnung' : typ)) return; const p = { x, z }, g = M.groundH(x, z); M.pushOut(p, .5, g + .1, g + 1.7); W.shops.push({ x: p.x, z: p.z, k, typ, n, u, c, d, ...o }); };
-    const B = M.TOWNS[1], bx = (B.XS[1] + B.XS[2]) / 2, bz = B.ZS[2] + 8.6;
-    ort('cafe', 'Café Salz', 'Café', 'C', '#f0c27a', 45, 208.6); ort('cafe', 'Zum Anker', 'Café', 'C', '#f0c27a', 135, 402, -1); ort('cafe', 'Café Brisa', 'Café', 'C', '#f0c27a', bx, B.ZS[1] + 8.6);
-    ort('markt', 'Frisch', 'Supermarkt', 'F', '#8fe08a', -45, 278.6); ort('markt', 'Frisch', 'Supermarkt', 'F', '#8fe08a', 315, 278.6); ort('markt', 'Frisch', 'Supermarkt', 'F', '#8fe08a', bx + 60, B.ZS[1] + 8.6);
-    ort('bank', 'Kaldera Bank', 'Bank', 'B', '#9fe0a8', 225, 138.6); ort('juwel', 'Perlmutt', 'Juwelier', 'P', '#e8c7ff', -135, 208.6); ort('bank', 'Kaldera Bank Brisa', 'Bank', 'B', '#9fe0a8', bx, B.ZS[3] + 8.6); ort('juwel', 'Perlmutt Brisa', 'Juwelier', 'P', '#e8c7ff', bx + 150, B.ZS[2] + 8.6);
-    [[-225, 138.6], [-45, 138.6], [135, 138.6], [225, 278.6], [-315, 332, -1], [45, 332, -1], [-135, 278.6], [315, 402, -1]].forEach(([x, z, d], i) => ort('wohn', ['Wohnung Nummer 7', 'Wohnung Nummer 12', 'Wohnung Nummer 3', 'Wohnung Nummer 21', 'Wohnung Nummer 5', 'Wohnung Nummer 9', 'Wohnung Nummer 16', 'Wohnung Nummer 18'][i], 'Tür steht offen', 'T', '#b8c4cc', x, z, d, { nr: i, still: 1 }));
+    for (const o of ORTE) { const [typ, n, u, k, c, x, z, d, w] = o; if (o.weg || !FERTIG.has(typ === 'wohn' ? 'wohnung' : typ)) continue; W.shops.push({ x, z, k, typ, n, u, c, d, ...w }); }
   }
   /** was hinter dieser Tuer liegt: [Raum, Ausblick] */
   art(s) { const a = this.art_(s); return a && FERTIG.has(a[0]) ? a : null; }
@@ -56,7 +52,7 @@ export class Raum {
     const p = this.bau.get(n) || holen(); this.bau.set(n, p); p.catch(() => this.bau.delete(n)); const [r, t, bl] = await Promise.all([p, T, r_blick(b)]); return { ...r, t, bl };
   }
   mat() {
-    return this.m ||= new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { tL: { value: null }, tA: { value: null }, tN: { value: null }, tB: { value: null }, sA: { value: null }, sB: { value: null }, uEnv: G.uEnv, uEnvP: G.uEnvP, uMin: { value: new THREE.Vector3() }, uMax: { value: new THREE.Vector3() }, uTag: { value: new THREE.Color(1, 1, 1) }, uN: { value: 0 }, uAn: { value: 1 }, uSp: { value: 1 }, uTime: G.uTime } });
+    return this.m ||= new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide, uniforms: { tL: { value: null }, tA: { value: null }, tN: { value: null }, tB: { value: null }, sA: { value: null }, sB: { value: null }, uEnv: G.uEnv, uEnvP: G.uEnvP, uMin: { value: new THREE.Vector3() }, uMax: { value: new THREE.Vector3() }, uNk: { value: 1 }, uTag: { value: new THREE.Color(1, 1, 1) }, uN: { value: 0 }, uAn: { value: 1 }, uSp: { value: 1 }, uTime: G.uTime } });
   }
   async rein(s) {
     const W = this.W, P = W.player, art = this.art(s); if (this.an || this.lad || !art) return; if (W.mis.cur || W.side.street.r || W.job || W.resp || W.title || P.dead || P.car) return W.hud.toast('Gerade nicht, du hast zu tun.'); if (W.act.level) return W.hud.toast('Erst die Inselwacht abhängen.'); if ((s.typ === 'bank' || s.typ === 'juwel') && s.shut > W.time) return W.hud.toast('Nach dem Überfall bleibt hier erst einmal zu.');
@@ -78,7 +74,7 @@ export class Raum {
   update(dt) { const a = this.an, W = this.W, P = W.player; if (!a) return; if (a.uhr !== undefined) { const v = Math.floor(a.uhr / 16); a.uhr += dt; if (Math.floor(a.uhr / 16) > v && a.st + v < 5) { W.audio.radio(); W.hud.toast(`Sirenen! Draußen warten schon ${Math.min(5, a.st + v + 1)} Sterne auf dich.`, 3); } } if (P.car || P.y < Y - 30 || P.y > Y + 30) return this.weg_(); if (W.mis.cur && !W.resp || W.title) return this.raus(1); I.fire = false; if (P.weapon) I.fireH = false; for (const h of a.leute) { h.t = h.t || 0; const d = dist2(h.x, h.z, P.x, P.z); if (h.anim !== 'cower') h.lookY = d < 5 ? clamp(Math.atan2(P.x - h.x, P.z - h.z) - h.yaw, -.9, .9) : 0; } }
   /** Licht im Raum: je Bild vor dem Zeichnen */
   licht(dt) {
-    const e = this.W.e, a = this.an, u = this.m.uniforms, n = G.uNight.value, S = e.sky, L_ = S.light, w = G.uWarm.value, zu = a.art === 'waffen' || a.art === 'markt' || a.art === 'mode'; u.uN.value = zu ? 0 : clamp(n * 1.25); u.uTag.value.setRGB(1, 1 - w * .22, 1 - w * .48).multiplyScalar(zu ? 1 : (1 - w * .25) * (a.art === 'loft' ? .74 : 1)); u.uAn.value = zu || a.art === 'cafe' ? 1 : .12 + .88 * clamp(n * 1.25); if (zu) u.uTag.value.setRGB(1, 1, 1);
+    const e = this.W.e, a = this.an, u = this.m.uniforms, n = G.uNight.value, S = e.sky, L_ = S.light, w = G.uWarm.value, zu = a.art === 'waffen' || a.art === 'markt' || a.art === 'mode'; u.uN.value = zu ? 0 : clamp(n * 1.25); u.uNk.value = a.art === 'huette' ? 1.7 : 1; u.uTag.value.setRGB(1, 1 - w * .22, 1 - w * .48).multiplyScalar(zu ? 1 : (1 - w * .25) * (a.art === 'loft' ? .74 : 1)); u.uAn.value = zu || a.art === 'cafe' ? 1 : .12 + .88 * clamp(n * 1.25); if (zu) u.uTag.value.setRGB(1, 1, 1);
     const N = u.uN.value; L_.color.setRGB(1, .93 - N * .14, .82 - N * .3); L_.intensity = 1.5 - N * .55; const f = e.focus, d = zu || N > .5 ? [.25, 1, .35] : [-.75, .8, .2], l = Math.hypot(...d); L_.target.position.copy(f); L_.position.set(f.x + d[0] / l * 200, f.y + d[1] / l * 200, f.z + d[2] / l * 200); S.hemi.color.setRGB(1, .95, .88); S.hemi.intensity = .85 - N * .4; e.scene.environmentIntensity = .35; void dt;
   }
   /** was man hier tun kann */
