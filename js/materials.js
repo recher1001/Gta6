@@ -82,7 +82,7 @@ export function patch(mat, o = {}) {
 // Material fuer alle Blender-Modelle: Farbe, AO, Rauheit, Metall und Leuchtcode stecken in den Vertices
 /** Zwischen Kamera und Figur loesen sich Laub, Pfosten und Kleinkram in ein feines Punktraster auf: xyz = Figur, w = Laenge der freien Bahn, 0 = aus */
 export const NAH = { uNah: { value: new THREE.Vector4() } };
-const NAH_F = '{ vec3 a = vW - cameraPosition, b = uNah.xyz - cameraPosition; float t = dot(a, normalize(b)), k = smoothstep(.62, .22, length(a)); if (uNah.w > 0.) k = max(k, smoothstep(.85, .4, length(a - normalize(b) * clamp(t, 0., uNah.w))) * smoothstep(0., .5, uNah.w - t)); if (k > .02 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < k * .94) discard; }';
+const NAH_F = '{ vec3 a = vW - cameraPosition, b = uNah.xyz - cameraPosition; float t = dot(a, normalize(b)), k = smoothstep(.62, .22, length(a)); if (uNah.w > 0.) k = max(k, smoothstep(.85, .4, length(a - normalize(b) * clamp(t, 0., uNah.w))) * smoothstep(0., .5, uNah.w - t)); if (k > .02 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < k * 1.12 - .02) discard; }';
 export const LOD = { uLod: { value: 50 } };
 export function modelMaterial({ blank = false, car = false, foliage = false, human = null, side = THREE.FrontSide, nah = false, lod = 0, atlas = false, blatt = false, lodU = LOD } = {}) { // lod 1: Laub fuer die Naehe, 2: fuer die Ferne; zwischen 40 und 50 m loesen sie sich gegenseitig auf
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, side });
