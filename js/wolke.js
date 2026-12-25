@@ -14,6 +14,8 @@ const post = b => ({ method: 'POST', headers: { 'Content-Type': 'application/jso
 const stand = i => { const v = SLOT.map(k => localStorage.getItem(`${k}:${i}`)), w = Math.max(0, ...v.map(x => { try { return +JSON.parse(x)?.wann || 0; } catch { return 0; } })); return { s: v[0] || '', o: v[1] || '', w }; };
 /** die letzten drei verdraengten Staende eines Kontos */
 const sichern = (i, L) => { if (!L.w) return; const A = lies(SICHER + i); schreib(SICHER + i, [L, ...(Array.isArray(A) ? A : []).filter(x => x.w !== L.w)].slice(0, 3)); };
+/** Hochgeladene Staende, deren Antwort nie ankam (Netz weg, Seite zu): liegt so einer im Netz, ist es unser eigener und nicht der eines anderen Geraets */
+const offen = i => { const p = lies(META + i)?.offen; return Array.isArray(p) ? p : []; }, eigen = (i, R) => !!R && offen(i).some(p => p[0] === R.g && p[1] === R.w);
 let T = null, ut = null, weg = 0, uhr = 0, laeuft = null, nochmal = false, letzte = 0;
 export const wolke = {
   get an() { return !!(CFG.key && CFG.projekt); }, get da() { return !!T; }, /** Ausweis fuer die Realtime Database (js/funk.js) */ async pass() { const tok = await this.tok(); return { uid: T.uid, tok }; }, bereit: Promise.resolve(), /** wird gerufen, wenn das Konto auf einem anderen Geraet weiterspielt */ woanders: null,
@@ -26,12 +28,12 @@ export const wolke = {
   /** Stand hochladen; nur wenn seit dem letzten Abgleich niemand anders geschrieben hat */
   async lege(name, eilig) {
     const i = T.i, L = stand(i), t = await this.tok(), q = ut ? `currentDocument.updateTime=${encodeURIComponent(ut)}` : 'currentDocument.exists=false', b = JSON.stringify({ fields: { n: { stringValue: name || i }, s: { stringValue: L.s }, o: { stringValue: L.o }, w: { integerValue: String(L.w) }, g: { stringValue: ICH } } });
-    const j = await ruf(`${this.url()}?${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: b, keepalive: !!eilig && b.length < 60000 }); ut = j.updateTime; weg = L.w; schreib(META + i, { ...lies(META + i), w: L.w });
+    schreib(META + i, { ...lies(META + i), offen: [...offen(i), [ICH, L.w]].slice(-6) }); const j = await ruf(`${this.url()}?${q}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: b, keepalive: !!eilig && b.length < 60000 }); ut = j.updateTime; weg = L.w; schreib(META + i, { ...lies(META + i), w: L.w, offen: [] });
   },
-  setz(i, d) { SLOT.forEach((k, n) => { const v = n ? d.o : d.s; try { v ? localStorage.setItem(`${k}:${i}`, v) : localStorage.removeItem(`${k}:${i}`); } catch { /* voll */ } }); weg = d.w; schreib(META + i, { ...lies(META + i), w: d.w }); },
+  setz(i, d) { SLOT.forEach((k, n) => { const v = n ? d.o : d.s; try { v ? localStorage.setItem(`${k}:${i}`, v) : localStorage.removeItem(`${k}:${i}`); } catch { /* voll */ } }); weg = d.w; schreib(META + i, { ...lies(META + i), w: d.w, offen: [] }); },
   /** gleicht Geraet und Netz ab. Liefert true, wenn der Stand auf diesem Geraet ersetzt wurde. Haben beide Seiten Neues, gilt der aus dem Netz; der andere bleibt als Sicherung auf dem Geraet */
   async abgleich(name) {
-    const i = T.i, R = await this.hole(), L = stand(i), alt = lies(META + i)?.w; if (!R) { await this.lege(name); return false; }
+    const i = T.i, R = await this.hole(), L = stand(i), alt = eigen(i, R) ? R.w : lies(META + i)?.w; if (!R) { await this.lege(name); return false; }
     if (R.s === L.s && R.o === L.o) { weg = R.w; schreib(META + i, { ...lies(META + i), w: R.w }); return false; }
     if (!L.w || L.w === alt) { this.setz(i, R); return true; } if (R.w === alt || !R.w) { await this.lege(name); return false; }
     sichern(i, L); this.setz(i, R); return true;
@@ -46,7 +48,7 @@ export const wolke = {
     if (sofort) return los(); if (!uhr) uhr = setTimeout(los, Math.max(1500, TAKT - (Date.now() - letzte)));
   },
   async schick(name, sofort) {
-    const i = T?.i; try { if (ut === null) { const R = await this.hole(), alt = lies(META + i)?.w; if (R && R.w !== alt) throw fehler('VERALTET'); } if (stand(i).w === weg && sofort !== 2) return; await this.lege(name, sofort); }
+    const i = T?.i; try { if (ut === null) { const R = await this.hole(), alt = lies(META + i)?.w; if (R && R.w !== alt && !eigen(i, R)) throw fehler('VERALTET'); } if (stand(i).w === weg && sofort !== 2) return; await this.lege(name, sofort); }
     catch (e) { if (e.code !== 'VERALTET' || T?.i !== i) return; try { const R = await this.hole(); if (R && R.g !== ICH) { T = null; sichern(i, stand(i)); this.woanders?.(); schreib(META + i, { ...lies(META + i), w: stand(i).w }); } else await this.lege(name); } catch { /* naechstes Mal */ } }
   },
   ab() { clearTimeout(uhr); uhr = 0; const i = T?.i; T = null; ut = null; if (i) { const m = lies(META + i); if (m) schreib(META + i, { ...m, ref: null }); } }

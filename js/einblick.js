@@ -83,9 +83,11 @@ export class Einblick {
   mat(r, o, H, an) {
     const K = KASTEN[r], v = a => ({ value: new THREE.Vector3(...a) }); return new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS, defines: { SCHR: { low: 20, mid: 36 }[this.W.e.qn] || 44 }, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, uniforms: { tT: o.t, tN: o.n, tD: { value: o.d }, uDt: o.dt, uDa: o.dn, uEnv: G.uEnv, uNight: G.uNight, uWarm: G.uWarm, uSunCol: G.uSunCol, kLo: v(K[0]), kHi: v(K[1]), uVor: { value: H.vor }, uAn: { value: an }, uWeit: { value: this.weit(H) } } });
   }
+  /** ein winziges, leeres Netz haelt das Grafikprogramm am Leben. Sonst wuerde es mit dem letzten Haus geloescht und beim naechsten neu uebersetzt, das ruckelt */
+  halter() { const q = this.W.e.qn; if (this.hq === q) return; this.hq = q; const alt = this.hm, o = { d: null, t: { value: null }, n: { value: null }, dt: { value: 0 }, dn: { value: 0 } }, k = Object.keys(HAUS)[0], m = this.hm = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(9, 3)), this.mat(Object.keys(KASTEN)[0], o, HAUS[k], 0)); m.scale.setScalar(1e-6); m.position.y = -500; m.name = 'halter'; m.frustumCulled = false; this.W.e.scene.add(m); if (alt) { this.W.e.scene.remove(alt); this.W.later(3, () => { alt.material.dispose(); alt.geometry.dispose(); }); } }
   weit(H) { return (this.W.e.qn === 'low' ? 34 : 48) + H.r; }
   update(dt) {
-    if ((this.t -= dt) > 0) return; this.t = .25; const W = this.W, c = W.e.cam.position, drin = W.raum?.an, P = drin ? drin.s : c; this.uhr = (this.uhr || 0) + 1;
+    if ((this.t -= dt) > 0) return; this.t = .25; this.halter(); const W = this.W, c = W.e.cam.position, drin = W.raum?.an, P = drin ? drin.s : c; this.uhr = (this.uhr || 0) + 1;
     for (const h of this.haus) {
       const p = h.p, H = HAUS[h.k], d = Math.hypot(p.x - P.x, p.z - P.z), nah = d < this.weit(H) + H.r && !p.off && !(drin && d < H.r + 12); // das eigene Haus steht beim Blick nach draussen nicht im Weg
       if (!nah) { if (h.m) { for (const m of h.m) { W.e.scene.remove(m); m.material.dispose(); } h.m = null; } continue; }

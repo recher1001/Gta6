@@ -5,6 +5,13 @@ export const NEUSCH = { x: -280, z: -1310, y: 91, tuer: [-287, -1310] };
 const V = NEUSCH, HW = 2.5, HOF = [-319.5, -1325, -233, -1295.5];
 const ECK = [[-152, 47, -1236], [-143, 51.5, -1253], [-138, 57.5, -1272], [-142, 64, -1291], [-156, 71, -1306], [-176, 78, -1315], [-198, 85, -1317], [-218, 90, -1313], [-232, 91, -1310], [-240, 91, -1310]], weg = [];
 { const n = ECK.length; for (let i = 0; i < n - 1; i++) for (let k = 0; k < 7; k++) { const t = k / 7, a = ECK[Math.max(0, i - 1)], b = ECK[i], c = ECK[i + 1], d = ECK[Math.min(n - 1, i + 2)]; weg.push([0, 1, 2].map(q => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t))); } weg.push(ECK[n - 1]); }
+export const bergstrasse = weg;
+/** Wegbeschreibung: liegt Start oder Ziel oben am Schloss, fuehrt sie ueber die Bergstrasse statt quer durch den Fels. route: Suche im Strassennetz */
+export function bergweg(a, b, route) {
+  const n = weg.length, W = weg.map(p => [p[0], p[2]]), oben = p => { if (zumHof(p.x, p.z) < 25) return n - 1; const [d, , l] = zumWeg(p.x, p.z); return d < 10 && l > 2 ? Math.round(l) : -1; }, i = oben(a), j = oben(b), F = W[0]; if (i < 0 && j < 0) return route(a.x, a.z, b.x, b.z);
+  if (i >= 0 && j >= 0) return i <= j ? W.slice(i, j + 1) : W.slice(j, i + 1).reverse();
+  return j >= 0 ? [...(route(a.x, a.z, ...F) || []), ...W.slice(0, j + 1)] : [...W.slice(0, i + 1).reverse(), ...(route(...F, b.x, b.z) || [])];
+}
 const zumWeg = (x, z) => { let b = 1e9, y = 0, l = 0; for (let i = 0; i < weg.length - 1; i++) { const p = weg[i], q = weg[i + 1], ux = q[0] - p[0], uz = q[2] - p[2], t = clamp(((x - p[0]) * ux + (z - p[2]) * uz) / (ux * ux + uz * uz)), d = Math.hypot(x - p[0] - ux * t, z - p[2] - uz * t); if (d < b) { b = d; y = lerp(p[1], q[1], t); l = i + t; } } return [b - HW, y, l]; };
 const zumHof = (x, z) => Math.hypot(Math.max(HOF[0] - x, 0, x - HOF[2]), Math.max(HOF[1] - z, 0, z - HOF[3]));
 /** Grat ebnen und Strasse in den Hang schneiden, bevor Wald und Haeuser stehen. Der Ring unten bleibt, wie er ist. */
