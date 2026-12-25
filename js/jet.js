@@ -5,9 +5,9 @@ import { bake, loft, box, tube } from './plane.js';
 // Duesenjet „Speerfisch“: Modell aus Querschnitten, Bordkanone. Die Flugphysik teilt er sich mit dem Albatros (plane.js).
 const PAINT = [255, 255, 255, 70, 60, 0, 1], GREY = [120, 128, 134, 90, 40, 0, 0], DARK = [24, 26, 29, 130, 60, 0, 0], GLASS = [12, 18, 24, 8, 120, 0, 0], METAL = [104, 98, 92, 88, 215, 0, 0], WHITE = [226, 226, 220, 80, 30, 0, 0], RED = [255, 40, 30, 60, 20, 3, 0], GREEN = [40, 255, 90, 60, 20, 3, 0], GLUT = [255, 132, 48, 202, 0, 3, 0], KERN = [170, 205, 255, 202, 0, 3, 0];
 /** Dreiecke nach aussen drehen: das Volumen muss positiv sein */
-function aussen(g) { const p = g.attributes.position.array, x = g.index.array; let v = 0; for (let i = 0; i < x.length; i += 3) { const a = x[i] * 3, b = x[i + 1] * 3, c = x[i + 2] * 3; v += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]); } if (v < 0) for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } g.computeVertexNormals(); return g; }
+export function aussen(g) { const p = g.attributes.position.array, x = g.index.array; let v = 0; for (let i = 0; i < x.length; i += 3) { const a = x[i] * 3, b = x[i + 1] * 3, c = x[i + 2] * 3; v += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) - p[a + 1] * (p[b] * p[c + 2] - p[b + 2] * p[c]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]); } if (v < 0) for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } g.computeVertexNormals(); return g; }
 /** Platte mit Kanten aus einem Umriss [z, y], Dicke 2d */
-function flosse(P, d, f) { const s = new THREE.Shape(); P.forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b)); s.closePath(); let g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .05, bevelThickness: d * .8, bevelSegments: 2 }).translate(0, 0, -d / 2).rotateY(-Math.PI / 2); if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); f(g); return aussen(g); }
+export function flosse(P, d, f) { const s = new THREE.Shape(); P.forEach(([a, b], i) => i ? s.lineTo(a, b) : s.moveTo(a, b)); s.closePath(); let g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: .05, bevelThickness: d * .8, bevelSegments: 2 }).translate(0, 0, -d / 2).rotateY(-Math.PI / 2); if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]); f(g); return aussen(g); }
 export function jetModel() {
   const zwei = f => [f(1), f(-1)], T = [];
   T.push([aussen(loft([[0, 1.62, 7.1, .02, .02], [0, 1.64, 6.6, .13, .12], [0, 1.68, 5.8, .3, .28], [0, 1.74, 4.8, .47, .44], [0, 1.8, 3.6, .6, .58], [0, 1.82, 2.4, .72, .68, .9], [0, 1.8, 1.0, .95, .7, .75], [0, 1.78, -1.0, 1.18, .68, .62], [0, 1.76, -3.0, 1.16, .6, .6], [0, 1.74, -4.5, 1.04, .5, .62], [0, 1.74, -5.2, .9, .3, .7]], 28)), PAINT]);
@@ -28,20 +28,20 @@ export function jetModel() {
   A.geo.jet_r = bake([...rad(1.15, -1.6, .34, .2), ...rad(-1.15, -1.6, .34, .2), ...rad(.001, 4.3, .25, .15), [box(1.3, 1.02, -1.5, .02, .22, .4), PAINT.map((v, i) => i < 3 ? 190 : i === 6 ? 0 : v)], [box(-1.3, 1.02, -1.5, .02, .22, .4), PAINT.map((v, i) => i < 3 ? 190 : i === 6 ? 0 : v)]]);
   // Nachbrenner: Laenge 1, wird beim Zeichnen gestreckt
   A.geo.jet_f = bake([[aussen(loft([[0, 0, 0, .29, .29], [0, 0, -.2, .3, .3], [0, 0, -.6, .19, .19], [0, 0, -1, .01, .01]], 14)), GLUT], [aussen(loft([[0, 0, .01, .2, .2], [0, 0, .0, .31, .31], [0, 0, -.12, .312, .312], [0, 0, -.16, .3, .3]], 14)), KERN]]);
-  A.meta.jet = { L: 5.4, W: 1.35, H: 2.9, wf: .5, wr: .5, track: 0, wheel: 0, wr_: .34, lampe: null };
+  A.meta.jet = { L: 5.4, W: 1.35, H: 2.9, wf: .5, wr: .5, track: 0, wheel: 0, wr_: .34, lampe: null, fl: [[.47, 1.72, -6.05, 1], [-.47, 1.72, -6.05, 1]], kan: [.72, 2] };
 }
 export const JETPLATZ = { x: -1199, z: M.STRIP.z - 20.5, yaw: Math.PI / 2 };
 const w = new Float32Array(16);
 /** Fahrwerk und Nachbrenner: e ist die Lage des Rumpfs */
 export function jetTeile(P, c, e, T) {
-  const boden = c.y - M.groundH(c.x, c.z, c.y + 1.5) < (c.vy > 2 ? 9 : 26); if (!c.fly || boden) P.jet_r.add(e, 1, 1, 1, 0);
+  const boden = c.y - M.groundH(c.x, c.z, c.y + 1.5) < (c.vy > 2 ? 9 : 26); if (!c.fly || boden) P[c.kind + '_r'].add(e, 1, 1, 1, 0); if (!c.g.fl.length) return;
   const k = c.hp > 0 && (c.mode === 'player' || c.driver || c.rp) ? Math.max(0, c.thr) : 0; c.nb = (c.nb || 0) + (k - (c.nb || 0)) * .12; if (c.nb < .04) return;
-  for (const s of [1, -1]) { const l = c.nb * (2.5 + Math.sin(T * 61 + s) * .3 + Math.sin(T * 37) * .22), b = .82 + c.nb * .16; for (let r = 0; r < 3; r++) { w[r] = e[r] * b; w[4 + r] = e[4 + r] * b; w[8 + r] = e[8 + r] * l; w[12 + r] = e[r] * s * .47 + e[4 + r] * 1.72 - e[8 + r] * 6.05 + e[12 + r]; } w[3] = w[7] = w[11] = 0; w[15] = 1; P.jet_f.add(w, 1, 1, 1, 0); }
+  for (const [fx, fy, fz, gr] of c.g.fl) { const l = c.nb * gr * (2.5 + Math.sin(T * 61 + fx * 2.1) * .3 + Math.sin(T * 37) * .22), b = (.82 + c.nb * .16) * gr; for (let r = 0; r < 3; r++) { w[r] = e[r] * b; w[4 + r] = e[4 + r] * b; w[8 + r] = e[8 + r] * l; w[12 + r] = e[r] * fx + e[4 + r] * fy + e[8 + r] * fz + e[12 + r]; } w[3] = w[7] = w[11] = 0; w[15] = 1; P.jet_f.add(w, 1, 1, 1, 0); }
 }
 export const KANONE = { n: 'Bordkanone', dmg: 46, v: 330, no: 1, auto: 1 };
 /** Dauerfeuer aus beiden Rohren in Flugrichtung, leicht auf das Fadenkreuz gezogen */
 export function jetFeuer(P, c, W, dt) {
-  P.jk = (P.jk || 0) - dt; if (P.jk > 0) return; P.jk = .07; P.js = -(P.js || 1); const cp = Math.cos(c.pitch), dx = Math.sin(c.yaw) * cp, dy = -Math.sin(c.pitch), dz = Math.cos(c.yaw) * cp, sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), s = P.js * .72, q = () => (Math.random() - .5) * .012, v = KANONE.v + (c.fv || 0);
-  const x = c.x + cy * s + dx * 3, y = c.y + 2 + dy * 3, z = c.z - sy * s + dz * 3; W.act.shots.push({ x, y, z, vx: (dx + q()) * v, vy: (dy + q()) * v, vz: (dz + q()) * v, t: 1.5, from: 'player', w: KANONE, age: 0 }); W.audio.gun(c.x, c.z, KANONE); W.fx.flash(x, y, z, 26, 0xffc27a); W.shake(.05);
+  P.jk = (P.jk || 0) - dt; if (P.jk > 0) return; P.jk = .07; P.js = -(P.js || 1); const cp = Math.cos(c.pitch), dx = Math.sin(c.yaw) * cp, dy = -Math.sin(c.pitch), dz = Math.cos(c.yaw) * cp, sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), [kx, ky] = c.g.kan, s = P.js * kx, q = () => (Math.random() - .5) * .012, v = KANONE.v + (c.fv || 0);
+  const x = c.x + cy * s + dx * 3, y = c.y + ky + dy * 3, z = c.z - sy * s + dz * 3; W.act.shots.push({ x, y, z, vx: (dx + q()) * v, vy: (dy + q()) * v, vz: (dz + q()) * v, t: 1.5, from: 'player', w: KANONE, age: 0 }); W.audio.gun(c.x, c.z, KANONE); W.fx.flash(x, y, z, 26, 0xffc27a); W.shake(.05);
   if (!W.noShotCrime && c.y - M.groundH(c.x, c.z) < 90 && M.inCity(c.x + dx * 60, c.z + dz * 60)) W.act.crime(1, 4);
 }

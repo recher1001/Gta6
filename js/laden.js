@@ -1,4 +1,4 @@
-import { JETPLATZ } from './jet.js';
+import { JETS } from './jets.js';
 import { clamp, dist2, hex } from './util.js';
 import * as M from './world_map.js';
 import { P as L } from './city.js';
@@ -24,7 +24,6 @@ export const HAEUSER = [
   { id: 'villa', n: 'Villa Vulkan', t: 'Ganz oben am Berg, mit Pool und Blick übers Meer', p: 120000, x: VILLA.x, z: VILLA.z - 7.4, d: -1, mitte: [VILLA.x + 6, VILLA.z + 30, 34, 13] }
 ];
 const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', 'Kleidung', 'N', '#e79be0'], waffe: ['Eisen und Meer', 'Waffen und Schutz', 'E', '#ff8a7a'], haus: ['', 'Haus', 'H', '#9fd86b'], flug: ['Kaldera Air', 'Jets', 'J', '#7fd0ff'] };
-const JETP = 60000;
 export class Laden {
   constructor(W) {
     this.W = W; this.on = null; const n = el('div', 'hide'); n.id = 'laden'; document.getElementById('ui').append(n); this.n = n; const B = M.TOWNS[1], bx = (B.XS[1] + B.XS[2]) / 2, bz = B.ZS[2] + 8.6;
@@ -34,7 +33,7 @@ export class Laden {
     for (const h of HAEUSER) { let x = h.x, z = h.z; if (h.hof) { const f = M.FARMS[0]; x = f.x + 9; z = f.z + 3.4; } if (h.nova) { x = bx - 60; z = bz; } ort('haus', x, z, { h, n: h.n, d: h.d || 1 }); }
     addEventListener('keydown', e => { if (this.on && e.code === 'Escape') this.close(); });
   }
-  load(S, neu) { const W = this.W; W.safe = neu ? 0 : Math.max(0, +S.safe || 0); W.autos = neu ? [] : Array.isArray(S.autos) ? S.autos.filter(a => SPEC[a?.kind] && Array.isArray(a.col)) : S.own ? [S.own] : []; W.own = W.autos[clamp(S.ownI | 0, 0, 99)] || W.autos[0] || null; const k = !neu && S.kleid || {}; W.kleid = { o: k.o | 0, u: k.u | 0, acc: k.acc | 0, hat: Array.isArray(k.hat) ? k.hat : [] }; W.haus = new Set(neu ? [] : S.haus || []); W.home = !neu && W.haus.has(S.home) ? S.home : null; W.flug = !neu && Array.isArray(S.flug?.jet?.col) ? { jet: { col: S.flug.jet.col.slice(0, 3).map(v => clamp(+v || 0)) } } : {}; W.player.west = neu ? 0 : clamp(+S.west || 0, 0, 100); W.player.wear(W.av); }
+  load(S, neu) { const W = this.W; W.safe = neu ? 0 : Math.max(0, +S.safe || 0); W.autos = neu ? [] : Array.isArray(S.autos) ? S.autos.filter(a => SPEC[a?.kind] && Array.isArray(a.col)) : S.own ? [S.own] : []; W.own = W.autos[clamp(S.ownI | 0, 0, 99)] || W.autos[0] || null; const k = !neu && S.kleid || {}; W.kleid = { o: k.o | 0, u: k.u | 0, acc: k.acc | 0, hat: Array.isArray(k.hat) ? k.hat : [] }; W.haus = new Set(neu ? [] : S.haus || []); W.home = !neu && W.haus.has(S.home) ? S.home : null; W.flug = {}; if (!neu) for (const q in JETS) if (Array.isArray(S.flug?.[q]?.col)) W.flug[q] = { col: S.flug[q].col.slice(0, 3).map(v => clamp(+v || 0)) }; W.player.west = neu ? 0 : clamp(+S.west || 0, 0, 100); W.player.wear(W.av); }
   store() { const W = this.W; return { safe: W.safe || 0, autos: W.autos || [], ownI: Math.max(0, (W.autos || []).indexOf(W.own)), kleid: W.kleid, haus: [...(W.haus || [])], home: W.home, flug: W.flug || {}, west: Math.round(W.player.west || 0) }; }
   /** Wagen mit seinem Ausbau auf die Strasse stellen */
   bau(o, x, z, yaw) { const c = new Car(o.kind, x, z, yaw, [...o.col]), t = o.tune | 0; if (t) c.s = { ...c.s, acc: c.s.acc * (1 + .12 * t), top: c.s.top * (1 + .06 * t), grip: c.s.grip * (1 + .05 * t) }; return c; }
@@ -51,7 +50,7 @@ export class Laden {
   kamera() {
     const W = this.W, P = W.player, k = this, a = () => W.time - k.t0; let c = null;
     if (this.on === 'auto') c = { from: () => { const q = k.wagen || P, w = (q.yaw || 0) + .75 + Math.sin(a() * .16) * 1.15; return [q.x + Math.sin(w) * 5.6, q.y + 1.35, q.z + Math.cos(w) * 5.6]; }, look: () => { const q = k.wagen || P; return [q.x, q.y + .5, q.z]; }, fov: 42 };
-    if (this.on === 'flug') c = { from: () => { const w = JETPLATZ.yaw + .7 + Math.sin(a() * .13) * 1.2; return [JETPLATZ.x + Math.sin(w) * 13.5, M.STRIP.y + 3.1, JETPLATZ.z + Math.cos(w) * 13.5]; }, look: () => [JETPLATZ.x, M.STRIP.y + 1.5, JETPLATZ.z], fov: 44 };
+    if (this.on === 'flug') { const j = () => JETS[Object.keys(JETS)[k.i]] || JETS.jet; c = { from: () => { const J = j(), w = J.yaw + (J.yaw ? .7 : .55) + Math.sin(a() * .13) * (J.yaw ? 1.2 : .7); return [J.x + Math.sin(w) * J.r, M.STRIP.y + 3.1, J.z + Math.cos(w) * J.r]; }, look: () => { const J = j(); return [J.x, M.STRIP.y + 1.5, J.z]; }, fov: 44 }; }
     if (this.on === 'kleid') { const y = P.yaw; c = { from: () => { const w = y + Math.sin(a() * .22) * .7, d = k.teil === 'u' ? 2.7 : k.teil === 'd' ? 1.9 : 2.3; return [P.x + Math.sin(w) * d, P.y + (k.teil === 'u' ? 1 : 1.45), P.z + Math.cos(w) * d]; }, look: () => [P.x, P.y + (k.teil === 'u' ? .8 : 1.22), P.z], fov: 40 }; }
     if (this.on === 'waffe') { const y = P.yaw; c = { from: () => [P.x + Math.sin(y + .7) * 2.1, P.y + 1.5, P.z + Math.cos(y + .7) * 2.1], look: () => [P.x, P.y + 1.15, P.z], fov: 38 }; }
     if (this.on === 'haus') c = { from: () => { const s = k.blick(), w = Math.sin(a() * .1) * .35, d = s.d || 1, g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0] + (m[2] || 21) + Math.sin(a() * .1) * 5, g + (m[3] || 6), m[1] + Math.cos(a() * .1) * 12] : s.h?.hof ? [s.x - 9 + Math.sin(a() * .08) * 27, g + 9, s.z - 9 + Math.cos(a() * .08) * 27] : [s.x + 13 * Math.cos(w), g + 5.2, s.z - d * (15 + 5 * Math.sin(w))]; }, look: () => { const s = k.blick(), g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0], g + 3.6, m[1]] : s.h?.hof ? [s.x - 9, g + 3, s.z - 9] : [s.x - 1, g + 7, s.z + (s.d || 1) * 6]; }, fov: 46 };
@@ -79,9 +78,12 @@ export class Laden {
   }
   /** Jet: kaufen, umlackieren, einsteigen */
   w_flug(b, f) {
-    const W = this.W, J = W.flug.jet, lack = J ? J.col : hex(this.farbe); if (!this.wagen) { for (const c of [...W.cars.list]) if (c.kind === 'jet' && !c.rp && c !== W.player.car && dist2(c.x, c.z, JETPLATZ.x, JETPLATZ.z) < 40) W.cars.remove(c); this.wagen = W.cars.add(new Car('jet', JETPLATZ.x, JETPLATZ.z, JETPLATZ.yaw, [...lack])); this.wagen.keep = this.wagen.locked = 1; } this.wagen.col = [...lack];
-    this.reihe(b, SPEC.jet.n, J ? 'Gehört dir und steht hier bereit' : 'Zwei Triebwerke, Bordkanone, 440 km/h', J ? '' : euro(JETP), 1, () => { }); b.append(el('p', 'text', 'Vollgas auf der Piste, dann ziehen. Zum Landen Gas weg und bremsen.')); this.farben(f, LACK, J ? 0 : this.farbe, c => { if (J) this.zahle(900, () => { J.col = hex(c); }); else { this.farbe = c; this.zeig(); } });
-    if (!J) return void this.kauf(f, 'Jet kaufen', euro(JETP), () => this.zahle(JETP, () => { W.flug.jet = { col: [...hex(this.farbe)] }; W.earn(120); W.hud.toast('Der Speerfisch gehört dir. Er wartet ab jetzt immer am Flugplatz.', 5); })); f.append(el('small', 'lhin', 'Neue Farbe: 900 €')); this.kauf(f, 'Einsteigen', '', () => { const c = this.wagen; this.wagen = null; c.locked = 0; c.free = 1; this.close(); W.later(.05, () => { if (!W.player.car) W.player.enter(c); }); });
+    const W = this.W, arten = Object.keys(JETS), k = arten[this.i] || arten[0], J = JETS[k], mein = W.flug[k], lack = mein ? mein.col : this.jl === k ? hex(this.farbe) : J.col;
+    if (!this.wagen || this.wagen.kind !== k) { if (this.wagen) { this.wagen.locked = 0; this.wagen.klau = W.flug[this.wagen.kind] ? 0 : 1; this.wagen.col = [...(W.flug[this.wagen.kind]?.col || JETS[this.wagen.kind].col)]; this.wagen = null; } for (const c of [...W.cars.list]) if ((c.kind === k || dist2(c.x, c.z, J.x, J.z) < 9) && !c.rp && c !== W.player.car && dist2(c.x, c.z, -1150, M.STRIP.z) < 420) W.cars.remove(c); this.wagen = W.cars.add(new Car(k, J.x, J.z, J.yaw, [...lack])); this.wagen.free = this.wagen.keep = this.wagen.locked = 1; } this.wagen.col = [...lack];
+    arten.forEach((q, i) => this.reihe(b, SPEC[q].n, W.flug[q] ? 'Gehört dir und steht hier bereit' : JETS[q].t, W.flug[q] ? '' : euro(JETS[q].p), q === k, () => { this.i = i; this.zeig(); })); b.append(el('p', 'text', 'Vollgas auf der Piste, dann ziehen. Zum Landen Gas weg und bremsen.'));
+    { const s = SPEC[k], g = el('dl', 'lwerte'); for (const [n, v] of [['Tempo', s.top / 165], ['Antrieb', s.acc / 40], ['Wendig', (s.rr || 1) / 1.3]]) { const d = el('dd'), i = el('i'); i.style.width = clamp(v) * 100 + '%'; d.append(i); g.append(el('dt', '', n), d); } f.append(g); }
+    this.farben(f, LACK, mein || this.jl !== k ? 0 : this.farbe, c => { if (mein) this.zahle(900, () => { mein.col = hex(c); }); else { this.farbe = c; this.jl = k; this.zeig(); } });
+    if (!mein) return void this.kauf(f, `${SPEC[k].n} kaufen`, euro(J.p), () => this.zahle(J.p, () => { W.flug[k] = { col: [...lack] }; W.earn(120); W.hud.toast(`Der ${SPEC[k].n} gehört dir. Er wartet ab jetzt immer am Flugplatz.`, 5); })); f.append(el('small', 'lhin', 'Neue Farbe: 900 €')); this.kauf(f, 'Einsteigen', '', () => { const c = this.wagen; this.wagen = null; c.locked = c.klau = 0; c.free = 1; this.close(); W.later(.05, () => { if (!W.player.car) W.player.enter(c); }); });
   }
   w_kleid(b, f) {
     const W = this.W, K = W.kleid, P = W.player, v = this.vor ||= {}, tab = el('div', 'ltab'); for (const [k, t] of [['o', 'Oberteil'], ['u', 'Hose'], ['d', 'Dazu']]) { const q = el('button', this.teil === k ? 'an' : '', t); q.type = 'button'; q.onclick = () => { W.audio.click(); this.teil = k; this.vor = {}; this.zeig(); }; tab.append(q); } b.append(tab); const t = this.teil, zieh = (o, u, a) => { P.h.farbe = [o, u]; P.h.acc = a; };

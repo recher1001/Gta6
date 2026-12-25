@@ -16,7 +16,7 @@ const stand = i => { const v = SLOT.map(k => localStorage.getItem(`${k}:${i}`)),
 const sichern = (i, L) => { if (!L.w) return; const A = lies(SICHER + i); schreib(SICHER + i, [L, ...(Array.isArray(A) ? A : []).filter(x => x.w !== L.w)].slice(0, 3)); };
 let T = null, ut = null, weg = 0, uhr = 0, laeuft = null, nochmal = false, letzte = 0;
 export const wolke = {
-  get an() { return !!(CFG.key && CFG.projekt); }, get da() { return !!T; }, bereit: Promise.resolve(), /** wird gerufen, wenn das Konto auf einem anderen Geraet weiterspielt */ woanders: null,
+  get an() { return !!(CFG.key && CFG.projekt); }, get da() { return !!T; }, /** Ausweis fuer die Realtime Database (js/funk.js) */ async pass() { const tok = await this.tok(); return { uid: T.uid, tok }; }, bereit: Promise.resolve(), /** wird gerufen, wenn das Konto auf einem anderen Geraet weiterspielt */ woanders: null,
   kennt: i => !!lies(META + i)?.ref, kannte: n => !!lies(META + n.toLowerCase()),
   nimm(i, j) { T = { i, uid: j.localId || j.user_id, tok: j.idToken || j.id_token, ref: j.refreshToken || j.refresh_token, bis: Date.now() + (+(j.expiresIn || j.expires_in) || 3600) * 1000 }; schreib(META + i, { ...(lies(META + i) || {}), uid: T.uid, ref: T.ref }); },
   async rein(i, pw, neu) { const j = await ruf(`https://identitytoolkit.googleapis.com/v1/accounts:${neu ? 'signUp' : 'signInWithPassword'}?key=${CFG.key}`, post({ email: mail(i), password: pw.normalize('NFC'), returnSecureToken: true })); ut = null; weg = 0; this.nimm(i, j); },

@@ -186,3 +186,6 @@ body:not(.touch) #vbtn{right:calc(22px + var(--sr))}
 @media(max-height:520px){#bild i{background-position:58% 74%}.laden #marke{width:min(46vw,430px);bottom:calc(var(--ry) + 92px)}#tipps{margin-bottom:10px;min-height:26px}#tipps p{font-size:18px}#lt{font-size:16px;margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.laeuft #bild i,.laeuft :is(#tipps,#lorte) p{animation-name:ladeblende}#load i::after{display:none}@keyframes ladeblende{0%{opacity:0}4%{opacity:1}25%{opacity:1}30%,100%{opacity:0}}}
 .titel #toast{display:block;z-index:9;top:calc(74px + var(--st));background:#0a1016ee}.titel #toast.off{display:none}
+
+/* Hinweise antippen, Fingergroesse */
+.touch #hint,body.touch #hint{pointer-events:auto;cursor:pointer;padding:12px 20px;border:1px solid rgba(255,255,255,.35)}
