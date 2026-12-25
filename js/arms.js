@@ -1,12 +1,19 @@
 import * as THREE from 'three';
 import { A } from './assets.js';
-// Waffen: Werte, Modelle aus wenigen Koerpern, Leuchtspur
+// Waffen: Werte, Modelle aus Blender (tools/make_waffen.py), Leuchtspur. Reihenfolge nie aendern: sie steht in Spielstaenden und geht uebers Netz
+// lang: zweihaendig · kfz: aus dem Auto · zoom: Zielfernrohr · nah: Schlagwaffe · wurf, rak: eigene Geschosse · p, m: Preis und Munition im Laden
 export const ARMS = [
-  { n: 'Fäuste', ic: 'fist' }, { n: 'Leuchtpistole', k: 'flare', ic: 'gun', cd: .42, dmg: 42, sh: .12 },
-  { n: 'Pistole', k: 'pistole', ic: 'gun', cd: .24, dmg: 27, v: 210, sp: .012, sh: .1, no: 1, pack: 24 },
-  { n: 'Schrotflinte', k: 'flinte', ic: 'lang', cd: .82, dmg: 17, v: 170, sp: .06, sh: .3, no: 8, pack: 12 },
-  { n: 'Maschinenpistole', k: 'mpi', ic: 'mpi', cd: .085, dmg: 13, v: 210, sp: .032, sh: .055, auto: 1, no: 1, pack: 60 }];
-const DARK = [44, 46, 50], STEEL = [96, 100, 106], WOOD = [118, 74, 42], GRIP = [28, 28, 30];
+  { n: 'Fäuste', ic: 'fist' }, { n: 'Leuchtpistole', k: 'flare', ic: 'gun', cd: .42, dmg: 42, sh: .12, kfz: 1 },
+  { n: 'Pistole', k: 'pistole', ic: 'gun', cd: .24, dmg: 27, v: 210, sp: .012, sh: .1, no: 1, pack: 24, kfz: 1, p: 450, m: 50 },
+  { n: 'Schrotflinte', k: 'flinte', ic: 'lang', cd: .82, dmg: 17, v: 170, sp: .06, sh: .3, no: 8, pack: 12, lang: 1, p: 1300, m: 145 },
+  { n: 'Maschinenpistole', k: 'mpi', ic: 'mpi', cd: .085, dmg: 13, v: 210, sp: .032, sh: .055, auto: 1, no: 1, pack: 60, kfz: 1, p: 2400, m: 265 },
+  { n: 'Revolver', k: 'revolver', ic: 'revolver', cd: .5, dmg: 64, v: 230, sp: .007, sh: .22, no: 1, pack: 12, kfz: 1, p: 1100, m: 70 },
+  { n: 'Sturmgewehr', k: 'gewehr', ic: 'gewehr', cd: .1, dmg: 20, v: 260, sp: .02, sh: .07, auto: 1, no: 1, pack: 60, lang: 1, p: 6500, m: 320 },
+  { n: 'Präzisionsgewehr', k: 'scharf', ic: 'scharf', cd: 1.25, dmg: 140, v: 420, sp: .001, sh: .3, no: 1, pack: 10, lang: 1, zoom: 1, p: 9500, m: 260 },
+  { n: 'Maschinengewehr', k: 'mg', ic: 'mg', cd: .075, dmg: 17, v: 240, sp: .036, sh: .09, auto: 1, no: 1, pack: 100, lang: 1, p: 14000, m: 520 },
+  { n: 'Handgranaten', k: 'granate', ic: 'granate', cd: 1, dmg: 120, v: 15, sh: .05, no: 1, pack: 3, wurf: 1, p: 600, m: 300, je: 'Stück' },
+  { n: 'Raketenwerfer', k: 'rakete', ic: 'rakete', cd: 1.7, dmg: 170, v: 58, sp: .004, sh: .35, no: 1, pack: 2, lang: 2, rak: 1, p: 24000, m: 1200 },
+  { n: 'Baseballschläger', k: 'schlaeger', ic: 'schlaeger', cd: .62, dmg: 46, nah: 1, pack: 1, p: 120 }];
 /** Koerper: [mitte, halbe Groesse, Farbe, Neigung um x, Verjuengung vorn] -> Geometrie im Format der Blender-Modelle */
 function solid(parts) {
   const pos = [], nor = [], col = [], mat = [], ix = [];
@@ -16,12 +23,9 @@ function solid(parts) {
   const g = new THREE.BufferGeometry(), n = pos.length / 3; g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(col), 4, true)); g.setAttribute('aMat', new THREE.BufferAttribute(new Uint8Array(mat), 4, false)); g.setIndex(ix); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
 export function armModels() {
-  A.geo.pistole = solid([[[0, .075, .045], [.0135, .017, .1], STEEL], [[0, .05, .035], [.0125, .012, .085], DARK], [[0, -.012, -.028], [.0135, .055, .025], GRIP, .22, .9, 210, 20], [[0, .024, .022], [.005, .003, .024], DARK], [[0, .036, .045], [.004, .013, .003], DARK], [[0, .096, .13], [.003, .005, .004], DARK], [[0, .096, -.045], [.008, .005, .005], DARK]]);
-  A.geo.flinte = solid([[[0, .075, .38], [.0135, .33], STEEL], [[0, .046, .33], [.0125, .26], DARK], [[0, .046, .36], [.021, .021, .1], WOOD, 0, 1, 170, 0], [[0, .06, .03], [.019, .034, .12], DARK], [[0, .012, -.16], [.017, .042, .13], WOOD, -.3, 1.15, 170, 0], [[0, .0, -.035], [.014, .035, .03], WOOD, .3, 1, 170, 0], [[0, .012, .04], [.005, .004, .03], DARK], [[0, .093, .7], [.004, .006, .004], [220, 180, 90]]]);
-  A.geo.mpi = solid([[[0, .075, .06], [.021, .03, .15], DARK], [[0, .075, .25], [.009, .06], STEEL], [[0, .078, .22], [.016, .017, .04], GRIP], [[0, -.02, -.02], [.0145, .055, .024], GRIP, .18, .9, 210, 20], [[0, -.045, .09], [.0115, .095, .019], STEEL, -.08], [[0, .08, -.15], [.005, .006, .08], STEEL], [[0, .045, -.225], [.012, .045, .006], DARK], [[0, .115, .13], [.004, .012, .005], DARK], [[0, .115, -.03], [.009, .01, .005], DARK]]);
   A.geo.fon = solid([[[.026, -.025, .012], [.0045, .036, .074], [16, 17, 20], 0, 1, 40, 60], [[.0312, -.025, .012], [.0006, .033, .069], [96, 150, 190], 0, 1, 30, 0]]); A.geo.becher = solid([[[.03, .0, .03], [.03, .055], [236, 232, 224], Math.PI / 2, 1, 160, 0], [[.03, .058, .03], [.032, .006], [60, 42, 34], Math.PI / 2, 1, 120, 0]]);
   /* Tilos Klapprechner, unter dem Arm getragen */ A.geo.rechner = solid([[[.028, -.1, .02], [.0065, .125, .175], [142, 146, 150], 0, 1, 70, 90], [[.0352, -.1, .02], [.0012, .121, .171], [168, 172, 176], 0, 1, 60, 90], [[.0366, -.1, .02], [.0006, .02, .02], [225, 160, 40], 0, 1, 80, 0]]);
-  const k = Object.keys(A.geo.flare.attributes); for (const n of ['pistole', 'flinte', 'mpi', 'fon', 'becher', 'rechner']) for (const a of Object.keys(A.geo[n].attributes)) if (!k.includes(a)) A.geo[n].deleteAttribute(a);
+  const k = Object.keys(A.geo.flare.attributes); for (const n of ['fon', 'becher', 'rechner']) for (const a of Object.keys(A.geo[n].attributes)) if (!k.includes(a)) A.geo[n].deleteAttribute(a);
 }
 /** Kappe, Sonnenbrille und Rucksack, in der Ruhehaltung der Figur gebaut */
 export function accModels() {

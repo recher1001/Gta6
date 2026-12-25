@@ -200,3 +200,7 @@ body:not(.touch) #vbtn{right:calc(22px + var(--sr))}
 #neu p{margin:4px 0 0;font-size:15px;line-height:1.35;opacity:.85}#neu>div{display:flex;gap:12px;margin-top:11px}#neu button{flex:1;min-height:46px;padding:8px 16px;border-radius:10px;font-size:17px;font-weight:700;background:#ffffff24}#neu .ja{background:#4fd6c0;color:#07211d}#neu kbd{font:inherit;opacity:.6;margin-left:8px}.touch #neu kbd{display:none}
 @media(max-height:480px){#neu{top:calc(8px + var(--st));padding:8px 14px 10px}#neu>div{margin-top:7px}#neu p{font-size:14px}}
 #neu.titel{left:calc(52px + var(--sl));top:calc(24% + var(--st));transform:none;max-width:min(330px,36vw);min-width:0}
+
+/* Zielfernrohr und viele Waffen */
+#ziel{inset:0;background:radial-gradient(circle at 50% 50%,#0000 0 39vmin,#000 40vmin 41vmin,#020304 42vmin)}#ziel::before,#ziel::after{content:'';position:absolute;background:linear-gradient(90deg,#000 0 38%,#000a 38% 48.5%,#0000 48.5% 51.500%,#000a 51.5% 62%,#000 62%)}#ziel::before{left:calc(50% - 40vmin);width:80vmin;top:calc(50% - 1px);height:2px}#ziel::after{left:calc(50% - 40vmin);width:80vmin;top:calc(50% - 1px);height:2px;transform:rotate(90deg)}#ziel:not(.hide)~#aim{display:none}
+#wahl.voll{display:grid;grid-template-columns:repeat(6,118px)}@media(max-height:430px){#wahl.voll{grid-template-columns:repeat(6,82px)}}@media(max-width:800px){#wahl.voll{grid-template-columns:repeat(6,minmax(0,1fr));width:92vw}#wahl.voll button{width:auto}}

@@ -119,12 +119,14 @@ export class Human {
       case 'up': arms(0); v(r, UL, 0, 0, 1.9); v(r, UR, 0, 0, -1.9); v(r, FL, 0, 0, .7); v(r, FR, 0, 0, -.7); break;
       case 'lean': arms(.25); v(r, SP, -.12, 0, 0); v(r, UL, .35, 0, -.4); v(r, UR, .35, 0, .4); r[FL * 3] = r[FR * 3] = -.8; v(r, TL, -.3, 0, 0); r[SL * 3] = .1; v(r, TR, .02, 0, 0); r[HE * 3 + 1] = Math.sin(t * .4) * .4; break;
     }
-    if (this.aim > 0) { v(r, UR, -1.52 - this.aimP, .1, .2); r[FR * 3] = -.06; v(r, UL, -1.35 - this.aimP, -.62, -.1); r[FL * 3] = -.35; r[HE * 3] = this.aimP * -.5; k = 24; }
+    if (this.aim > 0) { v(r, UR, -1.52 - this.aimP, .1, .2); r[FR * 3] = -.06; v(r, UL, -1.35 - this.aimP, -.62, -.1); r[FL * 3] = -.35; r[HE * 3] = this.aimP * -.5; k = 24; if (this.lg) { /* Langwaffe: Schaft an der Schulter, linke Hand am Vorderschaft */ v(r, UR, -.38 - this.aimP, .1, .16); r[FR * 3] = -1.7; v(r, UL, -1.27 - this.aimP, -.52, -.05); r[FL * 3] = -.58; } }
     let tw = 0, bk = 0, step = 0, duck = 0, nick = 0; this.wk ??= 0; const gd = this.aim <= 0 && (this.guard || this.gd > 0); if (this.gd > 0) this.gd -= dt; let kick = 0;
     if (gd || this.act > 0) { v(r, UL, -.72, .1, .12); v(r, UR, -.62, -.1, -.12); r[FL * 3] = -1.95; r[FR * 3] = -2.1; k = 16; }
     if (this.act > 0) { // Schlag: ausholen, Huefte und Schulter gehen mit, kurz stehen lassen, zurueck in die Deckung
-      this.act -= dt * 2.2; const u = 1 - clamp(this.act), w = u < .16 ? Math.sin(u / .16 * 1.57) : u < .3 ? 1 - (u - .16) / .14 : 0, q = u < .16 ? 0 : u < .38 ? 1 - (1 - (u - .16) / .22) ** 3 : u < .46 ? 1 : (z => 1 - z * z * (3 - 2 * z))((u - .46) / .54), L = this.actL, A = this.ak | 0; step = q * 1.3 - w * .5;
+      this.act -= dt * (this.ak > 3 ? 1.7 : 2.2); const u = 1 - clamp(this.act), w = u < .16 ? Math.sin(u / .16 * 1.57) : u < .3 ? 1 - (u - .16) / .14 : 0, q = u < .16 ? 0 : u < .38 ? 1 - (1 - (u - .16) / .22) ** 3 : u < .46 ? 1 : (z => 1 - z * z * (3 - 2 * z))((u - .46) / .54), L = this.actL, A = this.ak | 0; step = q * 1.3 - w * .5;
       if (A < 3) { const hk = A === 2, U = L ? UL : UR, F = L ? FL : FR, s = L ? 1 : -1; r[U * 3] = -.7 - .95 * q + .62 * w; r[U * 3 + 2] = s * (hk ? -.6 * q + .55 * w : .1 + .2 * w); r[F * 3] = -2 - .2 * w + (hk ? .75 : 1.95) * q; tw = -s * ((A === 0 ? .55 : .95) * q - (A === 0 ? .2 : .5) * w); bk = .16 * q - .05 * w; }
+      else if (A === 4) { /* Schlaeger: beidhaendig ueber die rechte Schulter ausholen und quer durchziehen */ const z = u < .3 ? u / .3 : 1, a = z * z * (3 - 2 * z), b = u < .3 ? 0 : u < .52 ? 1 - (1 - (u - .3) / .22) ** 2 : 1, e = u > .7 ? (u - .7) / .3 : 0, m = 1 - e; step = .7 * b * m; v(r, UR, lerp(-.9, -1.35, b), 0, lerp(-.55 * a, .5, b) * m); r[FR * 3] = lerp(-1.7 * a, -.35, b); v(r, UL, lerp(-1.0, -1.25, b), 0, lerp(-.75 * a, .25, b) * m); r[FL * 3] = lerp(-1.4 * a, -.7, b); tw = (-.75 * a * (1 - b) + .8 * b) * m; bk = .12 * b * m; }
+      else if (A === 5) { /* Wurf ueber den Kopf */ const a = clamp(u / .34), b = clamp((u - .34) / .2), e = clamp((u - .62) / .38), m = 1 - e; step = .9 * b * m; r[UR * 3] = lerp(.5 * a, -2.7, b > 0 ? 1 : a * .8) + b * 1.5; r[UR * 3 + 2] = -.35 * a * m; r[FR * 3] = lerp(-1.7 * a, -.15, b); r[UL * 3] = -1.2 * a * (1 - b) - .3; r[FL * 3] = -.4; tw = (-.5 * a * (1 - b) + .55 * b) * m; bk = (-.12 * a * (1 - b) + .3 * b) * m; }
       else { kick = Math.max(q, w * .8); r[TR * 3] = -1.5 * q - 1.05 * w; r[SR * 3] = 1.7 * w + 1.3 * (1 - q) * (u > .3 ? 1 : 0) + .1; r[OR * 3] = -.3; tw = -.4 * q + .2 * w; bk = -.3 * q + .08 * w; } k = 38; }
     if (this.fl > 0) { this.fl = Math.max(0, this.fl - dt * 2.1); const f = 1 - this.fl, q = f < .14 ? f / .14 : 1 - (z => z * z * (3 - 2 * z))((f - .14) / .86); if (this.fa) { bk += .62 * q; tw += (this.fd || 1) * .15 * q; duck = q * .12; } else { tw += (this.fd || 1) * .85 * q; bk -= .34 * q; } nick = q; }
     const e = this.fresh === 1 ? 1 - Math.exp(-(this.k = k) * dt) : 1; /* neue Figuren sitzen oder stehen sofort richtig */ for (let i = 0; i < 48; i++) this.rot[i] += (r[i] - this.rot[i]) * e; this.off += (off - this.off) * Math.min(1, e * 1.2); this.tilt += (tilt - this.tilt) * e;
@@ -151,7 +153,8 @@ export class Human {
     this.jaw += ((this.talk > 0 ? Math.max(0, Math.sin(t * 17) * .5 + Math.sin(t * 11.3) * .5) * .16 : 0) - this.jaw) * Math.min(1, dt * 22);
   }
   setAv(n) { if (!AV[n]) return; this.av = n; this.g = /^(juno|mara|f\d)$/.test(n) ? 'f' : 'm'; this.hipH = AV[n].p[1] || .9; }
-  punch() { this.act = 1; this.ak = ((this.ak ?? 3) + 1) % 4; this.actL = this.ak % 2 === 0; this.gd = 2.2; }
+  hieb() { this.act = 1; this.ak = 4; this.actL = false; this.gd = 1.2; } wurf() { this.act = 1; this.ak = 5; this.actL = false; this.gd = 0; }
+  punch() { if (this.ak > 3) this.ak = 3; this.act = 1; this.ak = ((this.ak ?? 3) + 1) % 4; this.actL = this.ak % 2 === 0; this.gd = 2.2; }
   /** zuckt nach einem Treffer zusammen */
   flinch(d = 1, art = 0) { this.fl = 1; this.fd = d; this.fa = art; } // art 1: Treffer in den Bauch, kruemmt sich
   /** weich aus der jetzigen Haltung in die naechste */
