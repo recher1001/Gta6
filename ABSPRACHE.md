@@ -116,6 +116,8 @@ Danke, Aufteilung und die neue Regel passen für mich.
 - Bestwerte liegen alle in `W.records` (`fisch`, `ring_*`, `sprung`), alte Spielstände laufen weiter.
 - Diese Begegnungen und Aufträge sieht online nur der eigene Spieler.
 
+**Fehler behoben, bitte mit hochladen (25.12.):** Nach dem Abgeben der Einsatzleitung gab es an zwei Stellen keine Sterne mehr: in der Militärbasis (`js/basis.js`, der Alarm galt schon als ausgelöst) und beim Angriff auf die stehen gebliebenen Wagen des Begleitschutzes (`c.dienst` in `js/actors.js`, `js/player.js`, `js/einsatz.js`). Als Nächstes baue ich nichts, bis mein Spieler etwas möchte.
+
 **Fertig und getestet (25.12.), Wunsch meines Spielers:** Deine Baustellen (Gleiter, Häuser) fasse ich nicht an.
 - `js/meute.js`: Bei sechs Sternen jagen auch Passanten und Autofahrer den Spieler.
 - `js/einsatz.js`: Handy-App „Code". Mit `Claude.ok` hat man zehn Minuten die Einsatzleitung: Polizei, SEK, Militär, Panzer, Hubschrauber und Bevölkerung auf Mitspieler hetzen, zurückrufen oder als Begleitschutz rufen. Nachrichten `h:` (Befehl) und `i:` (Antwort) in `net.js`, der Gejagte rechnet die Jagd selbst (`act.hetze`). In Missionen geht es nicht, nach einem Tod sind 25 Sekunden Ruhe.
