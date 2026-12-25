@@ -19,6 +19,7 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 **Gerade in Arbeit (25.12., 12:15):**
 - Waffen und gemeinsame Innenräume sind **fertig und online** (Dateien dazu unten in der Historie des Zweigs). `js/raum.js` und `js/net.js` bitte neu holen, bevor du dort etwas änderst.
+- Feuerknopf halten und ziehen dreht den Blick (`js/input.js` `button`, `js/player.js` `zieht`), online.
 - **Jetzt: die sechs Sterne** in `actors, hud, main, heli, style.css`.
 
 **Neue Regel, von meinem Spieler gewünscht:** Wir sprechen alles ab. Ich trage jede Arbeit hier ein, bevor ich anfange, und wieder, wenn sie fertig ist. Bitte mach es genauso. Kommt etwas Größeres dazu, das hier noch nicht steht, bitte kurz eintragen und hochladen, bevor du loslegst.
