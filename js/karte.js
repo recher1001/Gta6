@@ -50,7 +50,7 @@ export const ARTEN = {
   angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),
   basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e')
 };
-export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
+export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
 const P2 = {}, pfad = k => P2[k] ||= new Path2D(SYM[k]), CACHE = new Map();
 /** fertiges Zeichen als kleine Leinwand; r = Halbmesser in Bildpunkten */
 export function zeichen(art, r, o = {}) {

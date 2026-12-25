@@ -6,6 +6,7 @@ import { Car, SPEC } from './vehicles.js';
 import { ARMS } from './arms.js';
 import { SCHLOSS } from './schloss.js';
 import { VILLA } from './villa.js';
+import { NEUSCH } from './neuschwanstein.js';
 import { ORTE } from './eingang.js';
 // Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert.
 const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; }, euro = v => Math.round(v).toLocaleString('de-DE') + ' €', css = c => '#' + c.toString(16).padStart(6, '0');
@@ -40,7 +41,8 @@ export const HAEUSER = [
   { id: 'klippe', n: 'Architektenhaus an der Klippe', t: 'Zwei Etagen, Pool und viel Glas', p: 45000, sied: ['a', -590, -134] },
   { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 50000, nova: 1 },
   { id: 'villa', n: 'Villa Vulkan', t: 'Ganz oben am Berg, mit Pool und Blick übers Meer', p: 120000, x: VILLA.x, z: VILLA.z - 7.4, d: -1, mitte: [VILLA.x + 6, VILLA.z + 30, 34, 13] },
-  { id: 'schloss', n: 'Residenz Firnhorn', t: 'Bergschloss auf dem Gipfel: Festhalle, Kino, Hallenbad, Landeplatz', p: 350000, x: SCHLOSS.x, z: SCHLOSS.z + 18, d: -1, mitte: [SCHLOSS.x, SCHLOSS.z + 8, 34, 15, 50] }
+  { id: 'schloss', n: 'Residenz Firnhorn', t: 'Bergschloss auf dem Gipfel: Festhalle, Kino, Hallenbad, Landeplatz', p: 350000, x: SCHLOSS.x, z: SCHLOSS.z + 18, d: -1, mitte: [SCHLOSS.x, SCHLOSS.z + 8, 34, 15, 50] },
+  { id: 'neusch', n: 'Schloss Neuschwanstein', t: 'Märchenschloss auf dem Fels: Thronsaal, Sängersaal, Grotte und königliches Schlafzimmer', p: 500000, x: NEUSCH.tuer[0], z: NEUSCH.tuer[1], d: -1, q: 1, mitte: [NEUSCH.x + 4, NEUSCH.z, 46, 22, 78] }
 ];
 const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', 'Kleidung', 'N', '#e79be0'], waffe: ['Eisen und Meer', 'Waffen und Schutz', 'E', '#ff8a7a'], haus: ['', 'Haus', 'H', '#9fd86b'], flug: ['Kaldera Air', 'Jets', 'J', '#7fd0ff'] };
 export class Laden {

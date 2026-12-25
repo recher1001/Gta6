@@ -13,6 +13,7 @@ const SHOPS = [L.SHOP1, L.SHOP2, L.SHOP3, L.SHOP4, L.SHOP5]; export const lawns 
 export const props = {};                                             // typ -> [{x,y,z,r,s,c}]
 import { bauen } from './schnee.js';
 import { gipfel, schloss } from './schloss.js';
+import { neuFels, neuschwanstein } from './neuschwanstein.js';
 import { militaerbasis } from './basis.js';
 import { villa } from './villa.js';
 import { siedlung, TUERORTE } from './siedlung.js';
@@ -185,7 +186,7 @@ export function buildCity(scene, r = rng(4242)) {
   brisa(chunk, gq, slab, lamp, rng(9917)); village(chunk, rng(3121)); sombra(chunk, gq, slab, rng(7781));
   let nf = 0; const ZUEGE = [22, 47, 45, 44, 47, 42, 48, 38, 44, 50, 26, 42, 50, 40, 39];
   for (const f of M.FARMS) { const B = chunk(f.x, f.z), y = f.y; if (f.i === 15) continue; for (let k = ZUEGE[nf++]; k > 0; k--) r(); /* gleiche Zufallszuege wie frueher */ const e = rng(610 + f.i * 7), o = { base: 2, land: 1, tint: pick(e, PASTEL) }; building(B, f.x - 12, f.z - 9, f.x + 4, f.z + 2, y, f.i % 3 ? 2 : 3, 'old', e, o); building(B, f.x + 4, f.z - 6, f.x + 13, f.z + 2, y, f.i % 3 ? 1 : 2, 'old', e, o); if (f.i % 2 === 0) building(B, f.x - 12, f.z + 2, f.x - 5, f.z + 8, y, 1, 'old', e, o); for (let q = 0; q < 5; q++) { const a = r() * 6.3, X = f.x + Math.cos(a) * 17, Z = f.z + Math.sin(a) * 17; tree(pick(r, ['cypress', 'cypress', 'olive', 'oleander']), X, M.terrainH(X, Z) - .05, Z, r); } parking.push({ x: f.x + 2, z: f.z + 8, y, yaw: 1.2, p: .7, farm: 1 }); }
-  landmarks(r); nature(r); haine(rng(5507)); gipfel(); bauen(put, rng(717), lampsAt); decor(treePost); alleen(); for (const [x, z] of cafes) glow(x, z, 9, 'rgba(255,150,70,'); for (const [x, z] of [[128, 433], [222, 433], [318, 433]]) { glow(x - 2, z + 2, 17, 'rgba(255,90,150,'); glow(x + 3, z + 4, 15, 'rgba(255,150,60,'); glow(x - 6, z + 6, 13, 'rgba(40,190,210,'); lampsAt.push([x - 2.2, 5.4, z + 2], [x + 2.2, 5.4, z + 2]); }
+  landmarks(r); nature(r); haine(rng(5507)); gipfel(); neuFels(); bauen(put, rng(717), lampsAt); decor(treePost); alleen(); for (const [x, z] of cafes) glow(x, z, 9, 'rgba(255,150,70,'); for (const [x, z] of [[128, 433], [222, 433], [318, 433]]) { glow(x - 2, z + 2, 17, 'rgba(255,90,150,'); glow(x + 3, z + 4, 15, 'rgba(255,150,60,'); glow(x - 6, z + 6, 13, 'rgba(40,190,210,'); lampsAt.push([x - 2.2, 5.4, z + 2], [x + 2.2, 5.4, z + 2]); }
   // Plaetze, Parks und Durchgaenge im Block: Laternen, wo weit und breit keine steht, damit nachts nichts absaeuft
   { const frei = (x, z, m) => !M.pushOut({ x, z }, m, BY + .2, BY + 1.6); for (const T of M.TOWNS) for (let i = 0; i < T.XS.length - 1; i++) for (let j = 0; j < T.ZS.length - 1; j++) { let n = 0; for (const [u, v] of [[.5, .5], [.3, .32], [.7, .68], [.3, .68], [.7, .32], [.5, .3], [.5, .7]]) { const x = lerp(T.XS[i], T.XS[i + 1], u) + 2.6, z = lerp(T.ZS[j], T.ZS[j + 1], v) + 2.6; if (n > 3 || !frei(x, z, 1.1) || Math.abs(M.groundH(x, z) - BY) > .1 || KEEP.some(k => dist2(x, z, k[0], k[1]) < k[2]) || lampsAt.some(l => dist2(l[0], l[2], x, z) < 15.5)) continue; let rot = 0, best = -1; for (let q = 0; q < 4; q++) { const a = q * Math.PI / 2; let f = 0; for (const d of [2, 4, 6, 8]) if (frei(x + Math.sin(a) * d, z + Math.cos(a) * d, .6)) f++; else break; if (f > best) { best = f; rot = a; } } lamp(x, z, rot); n++; } } }
   // bunte Leuchtreklame: Farbtupfer auf Gehweg und Strasse vor den Laeden der Innenstadt
@@ -199,6 +200,7 @@ export function buildCity(scene, r = rng(4242)) {
   const heben = (l, r) => { const P = GB.p; for (let k = 1; k < 5; k++) { const Q = [l[k], l[k + 1], r[k], r[k + 1]]; let m = 0; for (let u = 0; u < 1.01; u += .125) for (let v = 0; v < 1.01; v += .125) { const w = [(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v]; let X = 0, Y = 0, Z = 0; for (let j = 0; j < 4; j++) { X += P[Q[j] * 3] * w[j]; Y += P[Q[j] * 3 + 1] * w[j]; Z += P[Q[j] * 3 + 2] * w[j]; } m = Math.max(m, M.terrainH(X, Z) + .03 - Y); } if (m > .002) for (const j of Q) P[j * 3 + 1] += m; } };
   villa({ put, props, Builder, group, bm, GB, heben, L, hex, lampsAt, parking });
   schloss({ put, props, Builder, group, bm, GB, heben, L, hex, lampsAt });
+  neuschwanstein({ put, props, Builder, group, bm, GB, heben, L, hex, lampsAt });
   siedlung({ put, props, Builder, group, bm, GB, L, hex, lampsAt, parking, keep: KEEP });
   militaerbasis({ put, props, GB, lampsAt });
   // wo sich Landstrassen treffen: Abstand zum Rand der jeweils anderen, damit dort weder Linien noch Raender quer laufen
