@@ -6,6 +6,7 @@ import { Car, SPEC } from './vehicles.js';
 import { ARMS } from './arms.js';
 import { SCHLOSS } from './schloss.js';
 import { VILLA } from './villa.js';
+import { ORTE } from './eingang.js';
 // Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert.
 const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; }, euro = v => Math.round(v).toLocaleString('de-DE') + ' €', css = c => '#' + c.toString(16).padStart(6, '0');
 import { SAMMLUNG, exklusiv } from './artefakte.js';
@@ -37,10 +38,10 @@ const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', '
 export class Laden {
   constructor(W) {
     this.W = W; this.on = null; const n = el('div', 'hide'); n.id = 'laden'; document.getElementById('ui').append(n); this.n = n; const B = M.TOWNS[1], bx = (B.XS[1] + B.XS[2]) / 2, bz = B.ZS[2] + 8.6;
-    const ort = (typ, x, z, o = {}) => { const p = { x, z }; M.pushOut(p, .5, M.groundH(x, z) + .1, M.groundH(x, z) + 1.7); W.shops.push({ x: p.x, z: p.z, k: T[typ][2], typ, n: T[typ][0], u: T[typ][1], c: T[typ][3], d: 1, ...o }); };
+    const ort = (typ, x, z, o = {}) => { if (ORTE.some(e => e[0] === typ && !e.weg && Math.hypot(e[5] - x, e[6] - z) < 130)) return; /* hat schon eine eigene Ladenfront */ const p = { x, z }; M.pushOut(p, .5, M.groundH(x, z) + .1, M.groundH(x, z) + 1.7); W.shops.push({ x: p.x, z: p.z, k: T[typ][2], typ, n: T[typ][0], u: T[typ][1], c: T[typ][3], d: 1, ...o }); };
     ort('auto', 225, 208.6); ort('kleid', -225, 278.6); ort('kleid', -31, -1172); ort('waffe', -135, 402, { d: -1 }); ort('kleid', bx, bz); ort('auto', bx + 60, bz);
     ort('flug', -1151, M.STRIP.z - 31.6, { d: -1 });
-    for (const h of HAEUSER) { let x = h.x, z = h.z; if (h.hof) { const f = M.FARMS[0]; x = f.x + 9; z = f.z + 3.4; } if (h.nova) { x = bx - 60; z = bz; } if (h.sied && !h.vorn) continue; ort('haus', x, z, { h, n: h.n, d: h.d || 1, q: h.q }); }
+    for (const h of HAEUSER) { let x = h.x, z = h.z; if (h.hof) { const f = M.FARMS[0]; x = f.x + 9; z = f.z + 3.4; } if (h.nova) { x = bx - 60; z = bz; } if (h.sied && !h.vorn) continue; ort('haus', x, z, { h, n: h.n, d: h.d || 1, q: h.q, ...h.tuer && { tuer: h.tuer } }); }
     addEventListener('keydown', e => { if (this.on && e.code === 'Escape') this.close(); });
   }
   load(S, neu) { const W = this.W; W.safe = neu ? 0 : Math.max(0, +S.safe || 0); W.autos = neu ? [] : Array.isArray(S.autos) ? S.autos.filter(a => SPEC[a?.kind] && Array.isArray(a.col)) : S.own ? [S.own] : []; W.own = W.autos[clamp(S.ownI | 0, 0, 99)] || W.autos[0] || null; const k = !neu && S.kleid || {}; W.kleid = { o: k.o | 0, u: k.u | 0, acc: k.acc | 0, hat: Array.isArray(k.hat) ? k.hat : [] }; W.haus = new Set(neu ? [] : S.haus || []); W.home = !neu && W.haus.has(S.home) ? S.home : null; W.flug = {}; if (!neu) for (const q in JETS) if (Array.isArray(S.flug?.[q]?.col)) W.flug[q] = { col: S.flug[q].col.slice(0, 3).map(v => clamp(+v || 0)) }; W.player.west = neu ? 0 : clamp(+S.west || 0, 0, 100); W.player.wear(W.av); }

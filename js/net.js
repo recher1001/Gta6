@@ -1,3 +1,4 @@
+import { ICH } from './rufe.js';
 import { schwimmen } from './wellen.js';
 import * as THREE from 'three';
 import { clamp, lerp, wrap, dist2 } from './util.js';
@@ -22,7 +23,7 @@ const colOf = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.cha
 
 export class Net {
   constructor(W) {
-    this.W = W; this.list = []; this.map = new Map(); this.on = false; this.state = 'aus'; this.me = null; this.room = null; this.cid = 0; this.tk = []; this.seenTk = new Set(); this.hits = []; this.hc = 0; this.sc = 0; this.shot = null; this.pc = 0; this.qc = 0; this.say = null; this.host = null; this.wc = new Map(); this.wp = new Map(); this.gone = new Map(); this.tags = [];
+    this.W = W; this.list = []; this.map = new Map(); this.on = false; this.state = 'aus'; this.me = null; this.room = null; this.cid = 0; this.tk = []; this.seenTk = new Set(); this.hits = []; this.hc = 0; this.sc = 0; this.shot = null; this.pc = 0; this.qc = 0; this.say = null; this.ruf = null; this.rc = 0; this.host = null; this.wc = new Map(); this.wp = new Map(); this.gone = new Map(); this.tags = [];
     this.start().catch(e => { console.warn('Mehrspieler', e); this.state = 'aus'; });
   }
   get others() { return this.list.filter(p => p.live); }
@@ -42,7 +43,7 @@ export class Net {
     if (W.title || !this.link) { this.seit = 0; if (now - (this.lt || 0) < 1000 && !force) return; this.lt = now; this.push({ t: now, n: W.nick, f: 32 | (document.hidden ? 4 : 0), s: null, c: null, w: null, r: null }); return; }
     const c = P.car, h = P.h, ride = P.ride, mis = !!W.mis.cur, f = (mis ? 1 : 0) | (W.paused ? 2 : 0) | (document.hidden ? 4 : 0) | (P.dead ? 16 : 0);
     this.seit ||= Date.now(); const o = { t: now, n: W.nick, j: this.seit, f, l: W.prog.level, h: this.host, s: [AVS.indexOf(h.av), r2(P.x), r2(P.y), r2(P.z), r2(P.yaw), r1(h.speed), Math.max(0, ANIM.indexOf(P.car && !P.car.boat ? 'drive' : h.anim)), h.aim ? 1 : 0, r2(h.aimP || 0), P.weapon, Math.round(P.hp), r2(h.tilt), r2(h.roll), P.h.farbe ? P.h.farbe[0] : 0, P.h.farbe ? P.h.farbe[1] : 0, P.h.acc | 0],
-      c: c && !ride ? [KIND.indexOf(c.kind), r2(c.x), r2(c.y), r2(c.z), r2(c.yaw), r2(c.pitch + c.lp), r2(c.roll + c.lr), r2(c.steer), r1(c.speed), (c.lights ? 1 : 0) | (c.brk || c.hb ? 2 : 0) | (c.siren ? 4 : 0) | (c.horn ? 8 : 0), pack(c.col), Math.round(c.hp), c.s.kette ? r2(wrap(c.ty ?? c.yaw)) : 0] : null, r: ride ? ride.id : null, x: this.shot, u: this.pc, d: this.hits, k: this.tk, q: this.say, i: W.raum?.netz() || null, w: this.world(mis), e: W.evt?.pack() };
+      c: c && !ride ? [KIND.indexOf(c.kind), r2(c.x), r2(c.y), r2(c.z), r2(c.yaw), r2(c.pitch + c.lp), r2(c.roll + c.lr), r2(c.steer), r1(c.speed), (c.lights ? 1 : 0) | (c.brk || c.hb ? 2 : 0) | (c.siren ? 4 : 0) | (c.horn ? 8 : 0), pack(c.col), Math.round(c.hp), c.s.kette ? r2(wrap(c.ty ?? c.yaw)) : 0] : null, r: ride ? ride.id : null, x: this.shot, u: this.pc, d: this.hits, k: this.tk, q: this.say, z: this.ruf, i: W.raum?.netz() || null, w: this.world(mis), e: W.evt?.pack() };
     this.push(o);
   }
   /** sind viele da, bekommen weit entfernte Spieler nur jede vierte Meldung */
@@ -71,7 +72,7 @@ export class Net {
     // einmalige Ereignisse ueber Zaehler
     const first = o.x === undefined, ev = (k, v, g) => { if (o[k] !== v) { o[k] = v; if (!first) g(); } }; const W = this.W, near = !W.title && !W.mis.cine && dist2(S.x, S.z, W.player.x, W.player.z) < 170;
     const x = arr(q.x, 8); ev('x', num(x[0], 0, 1e9), () => { if (!near) return; if (ARMS[x[7] | 0]?.wurf) o.h?.wurf(); const a = x.map(v => num(v, -1700, 1700)), yaw = Math.atan2(a[4] - a[1], a[6] - a[3]); W.act.shoot({ x: a[1], y: a[2], z: a[3], yaw }, a[4], a[5], a[6], { net: o, car: o.car }, ARMS[a[7] | 0]?.v ? ARMS[a[7] | 0] : null); });
-    ev('u', num(q.u, 0, 1e9), () => { if (near && o.h) { ARMS[S.wp].nah ? o.h.hieb() : o.h.punch(); W.audio.swing(); } }); const sy = arr(q.q, 2); ev('q', num(sy[0], 0, 1e9), () => { o.say = PHRASES[num(sy[1], 0, PHRASES.length - 1) | 0]; o.sayT = now + 5000; if (!W.title) W.hud.toast(`${o.name}: ${o.say}`, 4); });
+    ev('u', num(q.u, 0, 1e9), () => { if (near && o.h) { ARMS[S.wp].nah ? o.h.hieb() : o.h.punch(); W.audio.swing(); } }); const ru = arr(q.z, 2); ev('z', num(ru[0], 0, 1e9), () => { if (near && o.h?.show) W.rufe?.sag(ICH[num(ru[1], 0, ICH.length - 1) | 0], o.h, { vor: 1, netz: 1 }); }); const sy = arr(q.q, 2); ev('q', num(sy[0], 0, 1e9), () => { o.say = PHRASES[num(sy[1], 0, PHRASES.length - 1) | 0]; o.sayT = now + 5000; if (o.h) W.rufe?.sag('n' + PHRASES.indexOf(o.say), o.h, { vor: 1 }); if (!W.title) W.hud.toast(`${o.name}: ${o.say}`, 4); });
     for (const d of arr(q.d, 6)) { if (!Array.isArray(d) || typeof d[0] !== 'number') continue; const old = d[0] <= (o.dc ?? (first ? 1e9 : 0)); if (old) continue; o.dc = d[0]; if (d[1] === this.me) this.struck(o, num(d[2], 0, 30), num(d[3], -12, 12), num(d[4], -12, 12)); } if (first) o.dc = Math.max(0, ...arr(q.d, 6).map(d => num(d?.[0], 0, 1e9)));
     for (const k of arr(q.k, 10)) if (typeof k === 'string' && k.length < 60) { if (first && k[0] !== 'p') this.seenTk.add(o.id + k); /* was vor der eigenen Ankunft verschickt wurde, galt jemand anderem */ else this.taken(k, o); }
   }
@@ -109,7 +110,9 @@ export class Net {
   /** grosse Treffer gehen in Teilen zu je 30 hinueber */
   wucht(o, dmg, vx, vz) { for (let k = 0; k < 4 && dmg > 1; k++, dmg -= 30) this.hit(o, Math.min(30, dmg), k ? 0 : clamp(vx, -12, 12), k ? 0 : clamp(vz, -12, 12)); }
   hit(o, dmg, vx, vz) { if (o.f & 1 || this.W.mis.cur) return; this.hits = [...this.hits.slice(-3), [++this.hc, o.id, dmg, r1(vx), r1(vz)]]; }
-  speak(i) { this.say = [++this.qc, i]; this.W.hud.toast(`Du: ${PHRASES[i]}`, 2.4); }
+  /** die eigene Figur hat etwas gesagt: andere in der Naehe hoeren es auch */
+  rufen(i) { if (i >= 0) this.ruf = [++this.rc, i]; }
+  speak(i) { this.say = [++this.qc, i]; this.W.rufe?.sag('n' + i, null, { vor: 1 }); this.W.hud.toast(`Du: ${PHRASES[i]}`, 2.4); }
   /** fremdgerechnetes Auto uebernehmen, bevor man einsteigt */
   claim(c) { const W = this.W, n = new Car(c.kind, c.x, c.z, c.yaw, [...c.col], c.y); n.hp = c.hp; n.vx = c.vx; n.vz = c.vz; n.driver = c.driver; n.mode = 'loose'; n.lt = 0; this.note(`c:${c.net.p.id}:${c.net.id}`); this.gone.set('c' + c.net.p.id + c.net.id, performance.now() + 4000); this.wc.delete(c.net.p.id + ':' + c.net.id); W.cars.remove(c); return W.cars.add(n); }
   // ---- Welt

@@ -22,7 +22,7 @@ export class Street {
   }
   stop(why, place = 0) {
     const R = this.r, W = this.W; if (!R) return; this.r = null; W.music = 0; W.act.density = R.dens; W.control = true; W.hud.markers = []; W.rings = []; W.hud.goal(''); W.hud.timer(null); for (const o of R.ops) { o.c.keep = 0; o.c.locked = 0; o.c.thr = 0; o.c.mode = 'loose'; o.c.lt = 0; }
-    if (place < 0) return; if (!place) return W.hud.toast(why); W.earn([0, 90, 50, 30, 15][place]); const id = R.r.id, old = this.best[id], w = Math.round([0, 1, .4, .15, 0][place] * R.r.win * (old ? .5 : 1) / 5) * 5, rec = !old || R.t < old; if (rec) { this.best[id] = Math.round(R.t * 10) / 10; W.records = this.best; } W.cash += w; W.hud.banner(place === 1 ? 'Gewonnen!' : `Platz ${place}`, `${fmtTime(R.t)}${rec ? ', neue Bestzeit' : `, Bestzeit ${fmtTime(old)}`}${w ? ` · ${w.toLocaleString('de-DE')} €` : ''}`); if (place === 1) W.audio.good(); else W.audio.coin(); W.save();
+    if (place < 0) return; if (!place) return W.hud.toast(why); W.earn([0, 90, 50, 30, 15][place]); const id = R.r.id, old = this.best[id], w = Math.round([0, 1, .4, .15, 0][place] * R.r.win * (old ? .5 : 1) / 5) * 5, rec = !old || R.t < old; if (rec) { this.best[id] = Math.round(R.t * 10) / 10; W.records = this.best; } W.cash += w; W.hud.banner(place === 1 ? 'Gewonnen!' : `Platz ${place}`, `${fmtTime(R.t)}${rec ? ', neue Bestzeit' : `, Bestzeit ${fmtTime(old)}`}${w ? ` · ${w.toLocaleString('de-DE')} €` : ''}`); if (place === 1) { W.audio.good(); W.later(1.6, () => W.rufe?.ich('i_sieg', 20, 1)); } else W.audio.coin(); W.save();
   }
   race(dt) {
     const R = this.r, W = this.W, P = W.player, c = R.c, n = R.cp.length; if (P.car !== c || c.hp <= 0 || P.dead || W.mis.cur) return this.stop('Ausgeschieden');
