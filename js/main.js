@@ -18,7 +18,7 @@ import { Pool } from './props.js';
 import * as M from './world_map.js';
 import { Raum } from './raum.js';
 import { Laden } from './laden.js';
-import { ARMS, accModels, armModels, Tracers } from './arms.js';
+import { ARMS, accModels, Tracers } from './arms.js';
 import { RACES } from './race.js';
 import { P as L } from './city.js';
 import { clamp, dist2, smooth, lerp } from './util.js';
@@ -37,6 +37,7 @@ import { Missions } from './missions.js';
 import { Side } from './side.js';
 import { I, bind, poll, unlock } from './input.js';
 import { Basis } from './basis.js';
+import { Einblick } from './einblick.js';
 const KEY = 'salzwind1', store = { get(k = KEY) { try { return JSON.parse(localStorage.getItem(konto.platz(k))) || null; } catch { return null; } }, set(o, k = KEY) { try { localStorage.setItem(konto.platz(k), JSON.stringify(o)); return true; } catch { return false; } } }, hat = s => !!(s?.done && (s.done.length || s.mis));
 let S = store.get() || {}; const url = new URLSearchParams(location.search), isTouch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1;
 const W = window.W = { records: S.records || {}, online: S.online !== false, camDir: new THREE.Vector3(0, 0, 1), camYaw: 0, time: 0, cash: S.cash ?? 60, night: 0, control: false, title: true, paused: false, later: null, resp: null, slow: 1, mode: 'story', xp: S.xp || 0, own: S.own || null, items: [], rings: [], markers: [], beam: 0, shops: [], gulls: new Set(S.gulls || []), armed: !!S.armed, glider: !!S.glider, last: 0, timers: [], nick: konto.name || cleanName(S.nick) || ['Möwe', 'Welle', 'Brise', 'Koralle', 'Kiesel', 'Segel'][Math.random() * 6 | 0] + ' ' + (10 + Math.random() * 90 | 0), av: PLAY.some(p => p[0] === S.av) ? S.av : 'juno', touch: () => I.touch };
@@ -102,8 +103,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { W.s
 wolke.woanders = () => { W.toTitle(); konto.ab(); W.konto(); hud.menu.login(false, 'Dein Konto spielt gerade auf einem anderen Gerät. Dort liegt der neueste Stand. Willst du hier weitermachen, melde dich wieder an.'); };
 if (konto.id) wolke.start(konto.id, konto.name, () => { W.netzneu = true; W.netzda?.(); });
 try { await e.load(p => hud.loading(p)); } catch (x) { console.error(x); document.getElementById('lade').className = 'kaputt'; document.querySelector('#lt span').textContent = 'Das Spiel konnte nicht geladen werden. Lade die Seite neu.'; throw x; }
-await teileDa; planeModel(); heliModel(); jetModel(); jetsModel(); bootModel(); heliPads(e.scene); W.cars = new CarField(e.scene); W.humans = new HumanField(e.scene); W.cars.hum = W.humans; W.fx = new FX(e.scene); W.fx.spur = new Spur(e.scene); W.verkehr = new Verkehr(W, e.scene); W.bruch = new Bruch(W); armModels(); accModels(); W.act = new Actors(W); W.evt = new Events(W); W.trace = new Tracers(e.scene); W.player = new Player(W); W.player.wear(W.av); W.net = new Net(W); W.cam3 = new CamRig(W); W.crowd = new Crowd(W); W.mis = new Missions(W); W.side = new Side(W); W.schnee = new Schnee(W, e.scene); W.laden = new Laden(W); new Raum(W); W.laden.load(S, !S.done); (S.done || []).forEach(d => W.mis.done.add(d)); W.beam = W.mis.done.has('licht') ? 1 : 0;
+await teileDa; planeModel(); heliModel(); jetModel(); jetsModel(); bootModel(); heliPads(e.scene); W.cars = new CarField(e.scene); W.humans = new HumanField(e.scene); W.cars.hum = W.humans; W.fx = new FX(e.scene); W.fx.spur = new Spur(e.scene); W.verkehr = new Verkehr(W, e.scene); W.bruch = new Bruch(W); accModels(); W.act = new Actors(W); W.evt = new Events(W); W.trace = new Tracers(e.scene); W.player = new Player(W); W.player.wear(W.av); W.net = new Net(W); W.cam3 = new CamRig(W); W.crowd = new Crowd(W); W.mis = new Missions(W); W.side = new Side(W); W.schnee = new Schnee(W, e.scene); W.laden = new Laden(W); new Raum(W); W.laden.load(S, !S.done); (S.done || []).forEach(d => W.mis.done.add(d)); W.beam = W.mis.done.has('licht') ? 1 : 0;
 W.basis = new Basis(W);
+try { W.einblick = new Einblick(W, A.geo); } catch (e) { console.warn('Einblick', e); }
 // ---- Dinge, Marker, Leuchtturmstrahl
 const itemMat = modelMaterial({ blank: true }); const IT = {}; const itemPool = k => IT[k] ||= new Pool(e.scene, A.geo[k], itemMat, 40); const mx = new THREE.Matrix4(), q0 = new THREE.Quaternion(), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), eu = new THREE.Euler();
 /** Waffe in der Hand: beim Zielen genau in Blickrichtung, sonst locker nach unten */
@@ -178,6 +180,7 @@ function wasser(dt) {
 function step(dt, lk) {
   W.time += dt; W.night = G.uNight.value; { const due = []; for (const t of W.timers) if ((t.t -= dt) <= 0) due.push(t); if (due.length) { W.timers = W.timers.filter(t => t.t > 0); for (const t of due) safe('zeit', t.f); } } if (W.title && !W.titleCar) return; watch(dt);
   safe('basis', () => W.basis.update(dt));
+  safe('einblick', () => W.einblick?.update(dt));
   interact(); safe('raum', () => W.raum.update(dt)); if (!W.raum.an) safe('bruch', () => W.bruch.update(dt)); const n = dt > .022 ? 2 : 1; for (let k = 0; k < n; k++) { safe('spieler', () => W.player.update(dt / n)); if (!W.raum.an) safe('leute', () => W.act.update(dt / n)); I.jump = I.fire = I.use = false; } safe('netz', () => W.net.update(dt)); if (W.player.car) { const P = W.player, c = P.car; P.x = c.x; P.y = c.y; P.z = c.z; } safe('mission', () => W.mis.update(dt)); if (!W.raum.an) { safe('neben', () => W.side.update(dt)); safe('event', () => W.evt.update(dt)); } safe('ruf', () => W.ruf(dt)); if (!W.raum.an) { safe('menge', () => W.crowd.update(dt)); safe('schnee', () => W.schnee.update(dt)); } if (W.paused) return; W.cam3.update(dt, lk); skids(dt); W.fx.update(dt); if (!W.raum.an) safe('wasser', () => wasser(dt)); lights(dt); if ((rT -= dt) < 0) { rT = .8; W.updRoute(); if (W.way && dist2(W.way.x, W.way.z, W.player.x, W.player.z) < 18) W.way = null; } if ((areaT -= dt) < 0) { areaT = .5; hud.area(); } if ((saveT += dt) > 20 && !W.mis.cur) { saveT = 0; W.save(0); }
 }
 function contacts(c) { for (const h of W.humans.list) if (h.show && h.anim !== 'glide' && h.anim !== 'swim' && Math.hypot(h.x - c.x, h.z - c.z) < 45) { const g = M.groundH(h.x, h.z, h.y + .5), k = 1 - (h.y - g) / 1.5; if (k > 0) { const d = h.anim === 'down'; W.fx.contact(h.x, g, h.z, h.yaw, d ? .5 : .36, d ? 1 : .36, .42 * k); } } for (const o of W.cars.list) if (!o.boat && !o.air && !o.sunk && Math.hypot(o.x - c.x, o.z - c.z) < 90) W.fx.contact(o.x, o.y, o.z, o.yaw, o.W * 1.22, o.L * 1.12, .72, -Math.sin(o.pitch) * o.L); if (W.night > .2) for (const o of W.cars.list) { if (o.boat || o.air || o.sunk || o.fly || !o.lights || o.hp <= 0 || Math.hypot(o.x - c.x, o.z - c.z) > 170) continue; const s = Math.sin(o.yaw), q = Math.cos(o.yaw), sl = -Math.sin(o.pitch), n = clamp((W.night - .2) / .4), me = o === W.player.car; { const l = me ? 13 : 7.6, m = o.L + l - .2; W.fx.beam(o.x + s * m, o.y + sl * m, o.z + q * m, o.yaw, me ? 5.4 : 3.6, l, n * (me ? .42 : .6), sl * l); } leuchten(o, c, s, q, sl, n); W.fx.beam(o.x - s * (o.L + 1.1), o.y - sl * (o.L + 1.1), o.z - q * (o.L + 1.1), o.yaw, 1.7, 1.9, -n * (o.brk || o.hb ? .26 : .1), sl * 1.9); } W.fx.contactEnd(); }
