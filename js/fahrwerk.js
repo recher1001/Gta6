@@ -8,7 +8,8 @@ const HP = 1 / 120, HK = 1 / 60, DROOP = .1, HUB = .15; // Teilschritt Spieler u
 const T0 = { va: 0, hz: 1.45, ro: .05, ni: .03, ap: .115, le: .6, an: 3, he: .5, sh: .2, br: 1, pw: .3, dn: 0, dr: .62 };
 const TYP = { compact: { va: 1, hz: 1.6, ro: .052, ni: .032, ap: .11, le: .64, an: 3.6, he: .35, sh: .2 }, sedan: {}, taxi: { hz: 1.35, ro: .058, ni: .035, an: 2.8 }, sport: { va: .3, hz: 2.15, ro: .024, ni: .016, ap: .095, an: 4.6, he: 1, sh: .09, br: 1.08, dn: .0011, dr: .72 }, police: { va: .25, hz: 1.75, ro: .036, ni: .024, ap: .1, an: 3.8, he: .7, sh: .13, br: 1.05 }, suv: { va: .5, hz: 1.35, ro: .066, ni: .04, ap: .125, an: 2.5, he: .4, sh: .24 }, pickup: { va: .15, hz: 1.45, ro: .062, ni: .042, ap: .13, le: .62, an: 2.3, he: .65, sh: .26 }, van: { va: 1, hz: 1.3, ro: .078, ni: .046, ap: .13, le: .66, an: 2.1, he: .25, sh: .28 },
   muskel: { hz: 1.6, ro: .044, ni: .034, ap: .12, le: .6, an: 4.2, he: .95, sh: .15, br: .98, dr: .6 }, limo: { hz: 1.25, ro: .05, ni: .032, ap: .115, le: .58, an: 2.9, he: .35, sh: .2 }, gelaende: { va: .5, hz: 1.2, ro: .062, ni: .042, ap: .135, le: .66, an: 2.8, he: .45, sh: .22 },
-  mlaster: { va: .5, hz: 1.2, ro: .055, ni: .034, ap: .13, le: .62, an: 1.9, he: .2, sh: .32 }, panzerwagen: { va: .5, hz: 1.25, ro: .055, ni: .036, ap: .13, le: .62, an: 2.2, he: .3, sh: .28 } };
+  mlaster: { va: .5, hz: 1.2, ro: .055, ni: .034, ap: .13, le: .62, an: 1.9, he: .2, sh: .32 }, panzerwagen: { va: .5, hz: 1.25, ro: .055, ni: .036, ap: .13, le: .62, an: 2.2, he: .3, sh: .28 },
+  panzer: { va: .5, hz: 1.5, ro: .02, ni: .05, ap: .12, le: .85, an: 2.4, he: .1, sh: .2, br: 1.3 } };
 for (const k in TYP) TYP[k] = { ...T0, ...TYP[k] };
 export const GANG = [0, .155, .27, .41, .58, .79, 1.07]; // Endtempo je Gang als Anteil der Spitze
 const tq = r => r < .18 ? .8 : clamp(1 - 1.15 * (r - .66) ** 2, .2, 1); // Drehmoment ueber Drehzahl (0..1)

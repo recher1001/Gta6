@@ -35,7 +35,7 @@ const w = new Float32Array(16);
 /** Fahrwerk und Nachbrenner: e ist die Lage des Rumpfs */
 export function jetTeile(P, c, e, T) {
   const boden = c.y - M.groundH(c.x, c.z, c.y + 1.5) < (c.vy > 2 ? 9 : 26); if (!c.fly || boden) P[c.kind + '_r'].add(e, 1, 1, 1, 0); if (!c.g.fl.length) return;
-  const k = c.hp > 0 && (c.mode === 'player' || c.driver || c.rp) ? Math.max(0, c.thr) : 0; c.nb = (c.nb || 0) + (k - (c.nb || 0)) * .12; if (c.nb < .04) return;
+  const k = c.hp > 0 && (c.mode === 'player' || c.driver || c.rp || c.nachbrenner) ? Math.max(0, c.thr) : 0; c.nb = (c.nb || 0) + (k - (c.nb || 0)) * .12; if (c.nb < .04) return;
   for (const [fx, fy, fz, gr] of c.g.fl) { const l = c.nb * gr * (2.5 + Math.sin(T * 61 + fx * 2.1) * .3 + Math.sin(T * 37) * .22), b = (.82 + c.nb * .16) * gr; for (let r = 0; r < 3; r++) { w[r] = e[r] * b; w[4 + r] = e[4 + r] * b; w[8 + r] = e[8 + r] * l; w[12 + r] = e[r] * fx + e[4 + r] * fy + e[8 + r] * fz + e[12 + r]; } w[3] = w[7] = w[11] = 0; w[15] = 1; P.jet_f.add(w, 1, 1, 1, 0); }
 }
 export const KANONE = { n: 'Bordkanone', dmg: 46, v: 330, no: 1, auto: 1 };

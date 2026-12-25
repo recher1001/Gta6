@@ -1,0 +1,55 @@
+// Schweres Geraet: Kampfpanzer (kaufbar, Turm folgt dem Blick, Kanone) und Kampfjets, die Hubschrauber und Flugzeuge des Spielers jagen.
+import * as M from './world_map.js';
+import { Car } from './vehicles.js';
+import { clamp, damp, dist2, wrap } from './util.js';
+const R = Math.random, GRANATE = { n: 'Panzerkanone', dmg: 190, v: 95, rak: 1, no: 1 }, SPRENG = { n: 'Panzergranate', dmg: 105, v: 88, rak: 1, no: 1 }, LENK = { n: 'Lenkrakete', dmg: 85, v: 82, rak: 1, no: 1 }, BORD = { n: 'Bordkanone', dmg: 60, car: 4, v: 320, no: 1, auto: 1 }, KOAX = { n: 'Turm-MG', dmg: 20, mann: 5, car: 6, v: 240, no: 1, auto: 1 };
+/** Turm auf die Weltrichtung a drehen, hoechstens v im Bogenmass je Sekunde */
+const drehen = (c, a, v, dt) => { const q = wrap(a - (c.ty ?? c.yaw)); c.ty = wrap((c.ty ?? c.yaw) + clamp(q, -v * dt, v * dt)); return Math.abs(q); };
+/** Rohrmuendung in der Welt */
+function muendung(c) { const [tx, ty, tz] = c.g.turm, [h, l] = c.g.rohr, s = Math.sin(c.yaw), q = Math.cos(c.yaw), a = c.ty ?? c.yaw; return [c.x + s * tz + q * tx + Math.sin(a) * l, c.y + ty + h - Math.sin(c.pitch) * l * Math.cos(a - c.yaw), c.z + q * tz - s * tx + Math.cos(a) * l]; }
+function schuss(W, c, x, y, z, from, w) {
+  const [ox, oy, oz] = muendung(c), d = Math.hypot(x - ox, y - oy, z - oz) || 1, v = w.v; if (w.rak) {
+    W.act.shots.push({ x: ox, y: oy, z: oz, vx: (x - ox) / d * v, vy: (y - oy) / d * v, vz: (z - oz) / d * v, t: 3, k: 'geschoss', yaw: c.ty ?? c.yaw, dr: 0, from, w }); W.audio.boom(ox, oz); W.fx.burst(ox, oy, oz, 5, 2.2, .3); for (let i = 0; i < 6; i++) W.fx.smoke(ox, oy, oz, 1.3, .35); W.fx.flash(ox, oy, oz, 80, 0xffb469); c.rs = 1; if (c === W.player.car) W.shake(.45); const a = c.ty ?? c.yaw; c.vx -= Math.sin(a) * .5; c.vz -= Math.cos(a) * .5;
+  } else { W.act.shots.push({ x: ox, y: oy, z: oz, vx: (x - ox) / d * v, vy: (y - oy) / d * v, vz: (z - oz) / d * v, t: .7, from, w, age: 0 }); W.audio.gun(ox, oz, w); W.fx.flash(ox, oy, oz, 30, 0xffc27a); }
+}
+/** Spieler im Panzer: Turm folgt dem Blick, Feuer schiesst die Kanone */
+export function panzerSteuern(P, c, W, dt, feuer) {
+  const k = W.cam.position, f = W.camDir; let x = k.x, y = k.y, z = k.z, t = 0; for (let i = 0; i < 70; i++) { const s = 1 + t * .02; t += s; x += f.x * s; y += f.y * s; z += f.z * s; if (t > 12 && (y < M.groundH(x, z, y + .5) || y < 0)) break; } // Punkt, auf den das Fadenkreuz zeigt
+  const q = drehen(c, Math.atan2(x - c.x, z - c.z), 1.7, dt); P.pk = (P.pk || 0) - dt; if (!feuer || P.pk > 0 || c.hp <= 0 || q > .3) return; P.pk = 1.5; const a = c.ty, d = Math.max(9, dist2(x, z, c.x, c.z)); schuss(W, c, c.x + Math.sin(a) * d, y, c.z + Math.cos(a) * d, 'player', GRANATE); if (M.inCity(c.x, c.z, 20) && !W.noShotCrime) W.act.crime(2, 5);
+}
+/** Panzer der Armee: haelt auf Abstand, richtet den Turm und feuert abwechselnd Kanone und Turm-MG */
+export function panzerKI(H, u, d, sicht, T, dt) {
+  const W = H.W, c = u.c, P = W.player, luft = P.car?.fly && P.y - c.y > 12, ziel = drehen(c, Math.atan2(T.x - c.x, T.z - c.z), .95, dt); if (d < 34 && sicht && !(P.car && P.car.v > 9)) { c.thr = 0; c.brk = 1; c.steer = 0; } else u.ai.step(c, T.x, T.z, 17, dt, 20);
+  u.k = (u.k ?? 2.5) - dt; u.m = (u.m ?? 1) - dt; if (!sicht || P.dead || W.time < H.free || W.raum?.an || ziel > .14 || d > 95) return; const v = d / SPRENG.v, px = P.x + P.vx * v, pz = P.z + P.vz * v;
+  if (u.k <= 0 && !luft && d > 9) { u.k = 4.6 + R() * 1.6; const s = P.car ? 3.2 : 5.5; schuss(W, c, px + (R() - .5) * s, P.y + .6, pz + (R() - .5) * s, { car: c, cop: 1 }, SPRENG); }
+  else if (u.m <= 0 && d < 70) { u.b = u.b > 0 ? u.b - 1 : 9; u.m = u.b > 0 ? .09 : 1.3 + R(); const s = 1.8 + d * .035; schuss(W, c, P.x + P.vx * .2 + (R() - .5) * s, P.y + 1 + (R() - .5), P.z + P.vz * .2 + (R() - .5) * s, { car: c, cop: 1 }, KOAX); }
+}
+const nb = []; function hoch(x, z) { let y = Math.max(0, M.groundH(x, z)); nb.length = 0; for (const b of M.near(x, z, 12, nb)) if (b.y1 > y && b.y1 < 400 && x > b.x0 - 12 && x < b.x1 + 12 && z > b.z0 - 12 && z < b.z1 + 12) y = b.y1; return y; }
+/** Kampfjets: kommen ab drei Sternen, sobald der Spieler selbst fliegt; ab fuenf Sternen zu zweit */
+export class Jaeger {
+  constructor(W) { this.W = W; this.L = []; this.t = 3; }
+  neu() {
+    const W = this.W, P = W.player, a = W.camYaw + Math.PI + (R() - .5) * 1.2, x = P.x + Math.sin(a) * 380, z = P.z + Math.cos(a) * 380, c = W.cars.add(new Car('jet', x, z, wrap(a + Math.PI), [.06, .068, .06], Math.max(hoch(x, z) + 60, P.y + 45)));
+    c.mode = 'net'; c.fly = true; c.keep = c.lights = c.nachbrenner = 1; c.thr = 1; const u = { c, w: 0, rk: 4, cd: 0, bu: 0, pitch: 0, s: this.L.length ? 1 : -1 }; c.cop = u; u.men = []; this.L.push(u); if (this.L.length === 1) W.hud.toast('Kampfjets! Sie haben dich im Visier.', 4); W.audio.alert(); return u;
+  }
+  weg(u) { this.L.splice(this.L.indexOf(u), 1); u.c.cop = null; if (!u.c.gone) this.W.cars.remove(u.c); }
+  alle() { for (const u of [...this.L]) this.weg(u); }
+  update(dt, level) {
+    const W = this.W, P = W.player, H = W.act, k = P.car, luft = k?.plane && k.fly && k.hp > 0 && !P.dead, n = luft && level > 2 ? level > 4 ? 2 : 1 : 0; let sieht = false; this.t -= dt; if (!n && !this.L.length) { this.t = Math.max(this.t, 3); return false; } if (n && this.L.filter(u => !u.fort && u.c.hp > 0).length < n && this.t <= 0) { this.t = 7; this.neu(); }
+    for (const u of [...this.L]) {
+      const c = u.c; if (c.gone) { this.weg(u); continue; } const dx = P.x - c.x, dz = P.z - c.z, dy = P.y - c.y, d = Math.hypot(dx, dz, dy), g = hoch(c.x + c.vx * .9, c.z + c.vz * .9);
+      if (c.hp <= 0) { c.nachbrenner = 0; c.roll += dt * 3.2; u.pitch = damp(u.pitch, .7, 1.2, dt); if (R() < dt * 26) W.fx.smoke(c.x, c.y + 1.5, c.z, 2.2, .1); if (c.y < Math.max(0, M.groundH(c.x, c.z, c.y + 1)) + 1) { W.boom(c); this.weg(u); this.t = 14; continue; } }
+      u.fort = !n; if (u.fort && d > 700 || d > 1500) { this.weg(u); continue; }
+      const v = c.hp > 0 ? 84 + (k?.jet ? clamp(k.fv - 84, 0, 60) : 0) : 70, tv = clamp(d / 300, 0, 1.1); let ty = P.y + 2, wa = Math.atan2(dx + P.vx * tv, dz + P.vz * tv);
+      if (u.w > 0) { u.w -= dt; wa = u.wa; ty = P.y + 42; } else if (d < 75) { u.w = 3.2 + R(); u.wa = wrap(c.yaw + u.s * (.35 + R() * .4)); u.s = -u.s; } if (u.fort) { wa = Math.atan2(-dx, -dz); ty = c.y + 40; } ty = Math.max(ty, g + 26);
+      const q = wrap(wa - c.yaw), yr = clamp(q * 1.6, -.95, .95); if (c.hp > 0) { u.yr = damp(u.yr || 0, yr, 3, dt); c.yaw = wrap(c.yaw + u.yr * dt); c.roll = damp(c.roll, -u.yr * 1.35, 4, dt); u.pitch = damp(u.pitch, -clamp(Math.atan2(ty - c.y, Math.max(40, Math.hypot(dx, dz) * .6)), -.6, .8), 2.4, dt); }
+      c.pitch = u.pitch; const cp = Math.cos(c.pitch); c.vx = Math.sin(c.yaw) * cp * v; c.vz = Math.cos(c.yaw) * cp * v; c.vy = -Math.sin(c.pitch) * v; c.fv = v; c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt; if (c.hp > 0) c.y = Math.max(c.y, hoch(c.x, c.z) + 9); if (c.hp <= 0 || u.fort) continue;
+      if (d < 420) sieht = true; u.rk -= dt; u.cd -= dt; const vor = u.w <= 0 && Math.abs(q) < .2 && W.time > H.free; if (!vor) { u.bu = 0; continue; }
+      if (u.rk <= 0 && d > 130 && d < 360) { u.rk = 8 + R() * 3; const e = Math.hypot(dx, dy, dz); H.shots.push({ x: c.x, y: c.y + .9, z: c.z, vx: dx / e * LENK.v * 1.2, vy: dy / e * LENK.v, vz: dz / e * LENK.v * 1.2, t: 6, k: 'geschoss', yaw: c.yaw, dr: 0, from: { car: c, cop: 1 }, w: LENK, sucht: 1 }); W.audio.rakete(c.x, c.z); W.hud.toast('Rakete im Anflug! Flieg eine enge Kurve!', 2.5); W.audio.alert(); }
+      else if (d < 260 && u.cd <= 0) { u.cd = .075; const t = d / BORD.v, s = 2.5 + d * .022, X = P.x + P.vx * t + (R() - .5) * s - c.x, Y = P.y + .9 + (P.car.vy || 0) * t + (R() - .5) * s * .6 - c.y - 1, Z = P.z + P.vz * t + (R() - .5) * s - c.z, e = Math.hypot(X, Y, Z); H.shots.push({ x: c.x, y: c.y + 1, z: c.z, vx: X / e * BORD.v, vy: Y / e * BORD.v, vz: Z / e * BORD.v, t: 1, from: { car: c, cop: 1 }, w: BORD, age: 0 }); W.audio.gun(c.x, c.z, BORD); W.fx.flash(c.x, c.y, c.z, 20, 0xffc27a); }
+    }
+    // Lenkraketen drehen nur langsam nach, eine enge Kurve schuettelt sie ab
+    for (const s of H.shots) if (s.sucht && P.car) { const v = Math.hypot(s.vx, s.vy, s.vz), x = P.x - s.x, y = P.y + .8 - s.y, z = P.z - s.z, d = Math.hypot(x, y, z) || 1, m = Math.min(1, dt * .95 / Math.max(.02, Math.acos(clamp((s.vx * x + s.vy * y + s.vz * z) / v / d, -1, 1)))); s.vx += (x / d * v - s.vx) * m; s.vy += (y / d * v - s.vy) * m; s.vz += (z / d * v - s.vz) * m; const l = v / Math.hypot(s.vx, s.vy, s.vz); s.vx *= l; s.vy *= l; s.vz *= l; s.yaw = Math.atan2(s.vx, s.vz); if (s.sucht > .9 && d > 40 && (s.vx * x + s.vz * z) < 0) s.sucht = 0; }
+    return sieht;
+  }
+}

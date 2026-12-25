@@ -9,15 +9,16 @@ import { clamp, dist2, wrap } from './util.js';
 const R = Math.random, da = (k, ersatz) => SPEC[k] && A.geo[k] ? k : ersatz;
 /** Trupps: Wagen, Lack, Waffen (Nummern aus ARMS), Lebenspunkte, Schussweite, Kleidung und Ausruestung (Bits wie Human.acc) */
 export const TRUPP = {
-  polizei: { kind: () => 'police', wa: [2], hp: 90, weit: 24, siren: 1 },
-  sek: { kind: () => da('panzerwagen', 'suv'), lack: [.012, .014, .018], wa: [6, 4], hp: 150, weit: 34, siren: 1, stoff: [0x14171b, 0x17191d], acc: () => A.geo.helm_s ? 64 | 128 : 8 },
-  militaer: { kind: () => da('mlaster', 'pickup'), lack: [.075, .088, .04], wa: [6, 8], hp: 130, weit: 38, siren: 0, stoff: [0x4c5236, 0x474b33], acc: () => A.geo.helm ? 32 | 128 : 1 | 4 }
+  polizei: { kind: () => 'police', wa: [2, 4], hp: 110, weit: 28, siren: 1 },
+  sek: { kind: () => da('panzerwagen', 'suv'), lack: [.012, .014, .018], wa: [6, 4, 6], men: 3, hp: 240, weit: 42, siren: 1, stoff: [0x14171b, 0x17191d], acc: () => A.geo.helm_s ? 64 | 128 : 8 },
+  militaer: { kind: () => da('mlaster', 'pickup'), lack: [.075, .088, .04], wa: [6, 8, 6, 6], men: 4, hp: 260, weit: 46, siren: 0, stoff: [0x4c5236, 0x474b33], acc: () => A.geo.helm ? 32 | 128 : 1 | 4 },
+  panzer: { kind: () => da('panzer', 'panzerwagen'), lack: [.075, .088, .04], wa: [6], hp: 200, weit: 46, siren: 0, panzer: 1 }
 };
 /** gewuenschte Wagen und Hubschrauber je Stern */
-export const WUNSCH = [{}, { polizei: 1 }, { polizei: 2 }, { polizei: 3 }, { polizei: 2, sek: 2 }, { polizei: 1, sek: 1, militaer: 3 }, { polizei: 2, sek: 2, militaer: 2 }], HELIS = [0, 0, 0, 1, 1, 2, 2];
+export const WUNSCH = [{}, { polizei: 1 }, { polizei: 2 }, { polizei: 3 }, { polizei: 1, sek: 3 }, { polizei: 1, sek: 1, militaer: 2, panzer: 1 }, { polizei: 1, sek: 2, militaer: 2, panzer: 2 }], HELIS = [0, 0, 0, 1, 1, 2, 2];
 export const RUF = { 3: 'Drei Sterne! Ein Hubschrauber sucht nach dir.', 4: 'Vier Sterne! Die Spezialeinheit rückt aus.', 5: 'Fünf Sterne! Das Militär greift ein.', 6: 'Sechs Sterne! Alle Einheiten sind hinter dir her.' };
 /** so viele duerfen gleichzeitig schiessen, sonst ist man sofort hinueber */
-export const FEUER = [0, 0, 0, 1, 2, 3, 4];
+export const FEUER = [0, 0, 1, 2, 4, 6, 8];
 /** zieht einen Mann seines Trupps an */
 export function kleiden(n, t) { if (!t.stoff) return; const h = n.h; h.farbe = [t.stoff[0] + 1, t.stoff[1] + 1]; h.acc = t.acc(); h.kalt = 0; h.wolle = [[.012, .013, .016], [.012, .013, .016]]; }
 /** hoechster Punkt unter und vor dem Hubschrauber */
@@ -46,7 +47,7 @@ export class Helis {
       let g = hoch(c.x, c.z); for (const k of [.7, 1.5]) g = Math.max(g, hoch(c.x + c.vx * k, c.z + c.vz * k)); const yS = Math.max(g + 13, T.y + (nah ? 19 : 26) + (u.r > 30 ? 8 : 0));
       c.thr = clamp((yS - c.y) / 5, -1, 1); c.steer = clamp(q * 1.7, -1, 1); c.el = c.y < g + 5 && g > 6 ? -.4 : (nah ? .26 : clamp((dt_ - 26) / 55, .3, 1)) * Math.max(.12, Math.cos(q)); this.sitz(u); if (u.fort) continue;
       const los = !W.raum?.an && d < 95 && H.los({ x: c.x, y: c.y - 1.2, z: c.z }, { x: P.x, y: P.y + 1.1, z: P.z }); if (los) sieht = true; if (los && d < 70 && (!this.licht || d < this.licht.d)) this.licht = { u, d };
-      /* der Schuetze feuert kurze Salven aus der Tuer */ u.cd -= dt; if (u.bu > 0) { if (u.cd <= 0) { u.bu--; u.cd = .1; const s = 2.6 + v * .03, yaw = Math.atan2(P.x - c.x, P.z - c.z); H.shoot({ x: c.x, y: c.y - .55, z: c.z, yaw }, P.x + (R() - .5) * s, P.y + 1 + (R() - .5) * .8, P.z + (R() - .5) * s, { car: c, cop: 1 }, ARMS[4]); if (!u.bu) { u.cd = 2.6 + R() * 1.6; H.feuer--; } } } else if (los && d < 58 && u.cd <= 0 && H.feuer < FEUER[level] && !P.dead && W.time > H.free) { u.bu = level > 3 ? 5 : 3; H.feuer++; }
+      /* der Schuetze feuert kurze Salven aus der Tuer */ u.cd -= dt; if (u.bu > 0) { if (u.cd <= 0) { u.bu--; u.cd = .1; const s = 2.6 + v * .03, yaw = Math.atan2(P.x - c.x, P.z - c.z); H.shoot({ x: c.x, y: c.y - .55, z: c.z, yaw }, P.x + (R() - .5) * s, P.y + 1 + (R() - .5) * .8, P.z + (R() - .5) * s, { car: c, cop: 1 }, ARMS[4]); if (!u.bu) { u.cd = 1.5 + R(); H.feuer--; } } } else if (los && d < 58 && u.cd <= 0 && H.feuer < FEUER[level] && !P.dead && W.time > H.free) { u.bu = level > 3 ? 8 : 5; H.feuer++; }
     }
     return sieht;
   }

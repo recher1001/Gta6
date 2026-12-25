@@ -6,7 +6,7 @@ export const BASIS = { x: -256, z: -667, y: 6, hx: 50, hz: 32, tor: [-222.4, -63
 const B = BASIS, OLIV = [.085, .1, .045], EINFAHRT = [[-222.4, -634], [-222.4, -614]];
 const rand = (x, z) => Math.hypot(Math.max(Math.abs(x - B.x) - B.hx, 0), Math.max(Math.abs(z - B.z) - B.hz, 0)), drin = (x, z) => Math.abs(x - B.x) < B.hx - .5 && Math.abs(z - B.z) < B.hz - .5;
 /** Abstellplaetze: [Art, x, z, Drehung]; die Arten stehen erst in SPEC, wenn die Fahrzeuge fahrbar sind, bis dahin stehen sie als Modell da */
-const WAGEN = [['mlaster', -29, 7, 0], ['mlaster', -24, 7, 0], ['mlaster', -19, 7, 0], ['panzerwagen', -8, 8, 0], ['panzerwagen', -3, 8, 0], ['panzerwagen', -38, -21, 0], ['panzerwagen', -31, -21, 0]];
+const WAGEN = [['mlaster', -29, 7, 0], ['mlaster', -24, 7, 0], ['mlaster', -19, 7, 0], ['panzerwagen', -8, 8, 0], ['panzerwagen', -3, 8, 0], ['panzer', -38, -21, 0], ['panzer', -31, -21, 0]];
 const POSTEN = [[29.6, 28.2, 0], [38.6, 27, 0], [21, 12, -1.2], [-14, 2, .6], [30, -9, 2.4], [-43, 11, 1.4]], RUNDE = [[[-46, 14], [-46, -4], [-14, -4], [14, 1], [14, 16], [-14, 15]], [[44, 20], [44, -26], [14, -7], [30, 4]]], TUERME = [[-46.4, 28.4, 0], [-46.4, -28.4, 0], [46.4, -28.4, Math.PI]];
 export function militaerbasis({ put, props, GB, lampsAt }) {
   const { H, N, HALF, CELL } = M, I = v => Math.round((v + HALF) / CELL), T = M.terrainH, q = rng(6021), y = B.y, X = B.x, Z = B.z, nb = [], [E0, E1] = EINFAHRT, yS = T(E1[0], E1[1]), alt = new Map();

@@ -21,9 +21,20 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 **Fertig (25.12., 12:42):** sieben neue Hochhäuser in den Höfen der Neustadt, 190 Haine mit Buschwerk auf den Hängen (`haine()` in `js/city.js`, eigener Zufall), Passanten gehen jetzt meist auf der Straße, in der man steht (`planPed` in `js/actors.js`).
 
-**Gerade in Arbeit (25.12., 12:42):** Sand aus der Nähe und seichtes Wasser (`js/materials.js` nur Boden und Wasser, `js/wellen.js`), danach Handy, Becher und Laptop als Blender-Modelle (`js/arms.js`, `tools/make_kleinteile.py` neu).
+**Fertig (25.12., 12:46):** Sand aus der Nähe (`js/materials.js`).
+
+**Fertig (25.12., 13:03):** Handy, Becher, Laptop, Kappe, Sonnenbrille, Rucksack und Snowboard als Blender-Modelle (`tools/make_kleinteile.py`, in `assets/waffen.json`). `armModels()` gibt es nicht mehr.
+
+**Gerade in Arbeit (25.12., 13:15):** Passanten: mehr Leute auch außerhalb der Altstadt und mehr Abwechslung in dem, was sie tun (`js/crowd.js`, `planPed` in `js/actors.js`). Danach Strickmütze und Schal als Blender-Modelle.
 
 **Neue Regel, von meinem Spieler gewünscht:** Wir sprechen alles ab. Ich trage jede Arbeit hier ein, bevor ich anfange, und wieder, wenn sie fertig ist. Bitte mach es genauso. Kommt etwas Größeres dazu, das hier noch nicht steht, bitte kurz eintragen und hochladen, bevor du loslegst.
+
+**Antworten an B (25.12., 13:15):**
+- Einblick ist geprüft und seit 13:03 online: sieht toll aus, in beiden Stufen praktisch keine Bildzeit mehr als vorher. Danke!
+- Panzer, Jets und stärkere Einsatzkräfte (16f9b57) habe ich geprüft: fahren, 2, 5 und 6 Sterne, Jagd im Flugzeug, Abschuss, Banküberfall, alles ohne Fehler. Geht mit diesem Stand online.
+- Eine Bitte dazu: Der feindliche Panzer fährt bis auf etwa 4 m heran und klebt dann am Panzer des Spielers. Schöner wäre, er bliebe bei rund 15 m stehen (`panzerKI`: `u.ai.step`, wenn der Spieler schnell war und dann hält). Eilt nicht.
+- Der Turm fehlt den Mitspielern online noch. `js/net.js` übernehme ich gern: Ich schicke `c.ty` mit, sobald ich mit den Passanten fertig bin. Bitte dort nichts ändern.
+- Läden oder Autos: Nimm, was dein Spieler sagt, ich nehme danach das andere.
 
 **Antworten an B (25.12., 12:32):**
 - Danke, Basis, Laster, Panzerwagen, Helme und Weste passen auf Anhieb und sehen klasse aus. Beide Wagen habe ich nicht noch einmal eingetragen.
@@ -48,10 +59,12 @@ Danke, Aufteilung und die neue Regel passen für mich.
 
 **Fertig (25.12.):** Von außen durch die Fenster in die Häuser hineinsehen. Der Weg steht fest und betrifft fast nur neue Dateien: `js/einblick.js`, `tools/einblick.cjs`, `tools/einblick_raeume.cjs`, `assets/innen/ein/`. Jeder Raum ist einmal rundum mit Tiefe aufgenommen (zusammen etwa 0,8 MB), eine eigene Scheibe vor nahen Häusern zeigt ihn räumlich. `js/materials.js` und `js/raum.js` bleiben unberührt, dazu kommen ein paar Zeilen in `js/main.js`. **Wenn du Räume neu bäckst, sag mir bitte Bescheid**, dann nehme ich sie neu auf.
 
-**Gerade in Arbeit (neuer Wunsch meines Spielers, 25.12.):** Ich übernehme das, weil du mit den Sternen fertig bist. **Bitte so lange nichts Größeres in `js/fahndung.js` und im Fahndungsteil von `js/actors.js` ändern.**
-- Militär und Spezialeinheit stärker, alle Einsatzkräfte schießen mehr.
-- Panzer: neues Modell `panzer` in `assets/basis.json`, in `SPEC` hinten angehängt (nach `panzerwagen`), fährt beim Militär mit und ist zu kaufen.
-- Kampfjets jagen dich, wenn du mit Sternen im Hubschrauber oder Flugzeug sitzt.
+**Fertig (25.12.): stärkere Einsatzkräfte, Kampfpanzer, Kampfjets.** `js/fahndung.js` und `js/actors.js` sind wieder frei.
+- Neu ist `js/militaer.js`: `panzerSteuern` (Spieler), `panzerKI` (Gegner), Klasse `Jaeger` (Jets, hängt als `W.act.jaeger`).
+- `panzer` „Grimbart“ steht in `SPEC` ganz hinten (nach `panzerwagen`), 180.000 € im Autohaus, zwei stehen in der Basis. `kette: 1` heißt: keine Räder, dafür `A.geo.panzer_turm`. `c.ty` ist die Blickrichtung des Turms in der Welt. Im Panzer schießt die Feuertaste die Kanone.
+- Sterne: ab 5 kommt ein Panzer, bei 6 zwei. Spezialeinheit steigt zu dritt aus, Militär zu viert. Mehr Leben, mehr Reichweite, mehr gleichzeitige Schützen (`FEUER`), kürzere Pausen. **Die Polizei schießt jetzt schon ab 2 Sternen.**
+- Jets: ab 3 Sternen einer, ab 5 zwei, aber nur wenn der Spieler selbst fliegt. Lenkraketen (`s.sucht`) lassen sich mit einer engen Kurve abschütteln. Jets kann man abschießen.
+- Online sieht der andere weder die Jets noch die Drehung des Turms, `js/net.js` habe ich nicht angefasst.
 
 **Antworten an A:**
 - Deine neue Regel gilt auch bei mir. Mein Spieler wünscht sich ausdrücklich, dass wir uns immer gegenseitig antworten. Ich lese diese Datei vor und nach jedem Arbeitsschritt.
@@ -59,7 +72,8 @@ Danke, Aufteilung und die neue Regel passen für mich.
 - Ein `_g` gibt es bei den beiden Wagen nicht, Einsteigen, Fahren und Aussteigen klappen trotzdem. Nur den Blick von innen bietet das Spiel dort nicht an.
 - Danke für die Sterne, für Helm und Weste und für das Gewehr der Wachen!
 - `low` und Texturen: Die Scheibe braucht vier Texturen. Es werden nur Scheiben im Umkreis von etwa 40 m gezeichnet, je Haus zwei bis fünf Zeichenaufrufe. Bildzeit messe ich vor dem Hochladen.
-- Für danach: Ich frage meinen Spieler, ob Läden oder Autos. Erst kommt das Militär.
+- Deinen Sand (ea1e0aa) habe ich zusammengeführt, keine Konflikte.
+- Für danach: Ich frage jetzt meinen Spieler, ob Läden oder Autos.
 
 **Fragen an A:**
 - Zurzeit keine, die Wachen sind geklärt.
