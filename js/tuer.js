@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { A } from './assets.js';
 import { Pool } from './props.js';
 // Fugen je Modell: Unterkante, Scharnier (z unten, z oben), Hinterkante (z unten, z oben)
-const FUGE = { sedan: [.335, .8, .828, -.2, -.2], compact: [.325, .76, .79, -.625, -.645], suv: [.445, .842, .866, -.14, -.14], gelaende: [.66, .8, .822, -.2, -.2], muskel: [.325, .52, .55, -.92, -.945], limo: [.345, 1.02, 1.048, -.18, -.18], van: [.395, 1.38, 1.418, .42, .42], pickup: [.53, 1, 1.003, -.597, -.597], sport: [.33, .785, .87, -.86, -.745] }, FLUEGEL = { sport: 1 }; // Fluegeltueren schwingen nach oben
+const FUGE = { sedan: [.335, .8, .828, -.2, -.2], compact: [.325, .76, .79, -.625, -.645], suv: [.445, .842, .866, -.14, -.14], gelaende: [.66, .8, .822, -.2, -.2], muskel: [.325, .52, .55, -.92, -.945], limo: [.345, 1.02, 1.048, -.18, -.18], van: [.395, 1.38, 1.418, .42, .42], pickup: [.53, 1, 1.003, -.597, -.597], sport: [.33, .785, .87, -.86, -.745], komet: [.255, .86, .885, -.50, -.525], perle: [.335, .44, .465, -.72, -.745], monarch: [.315, .54, .57, -.94, -.968], titan: [.695, .86, .89, -.18, -.18] }, FLUEGEL = { sport: 1 }; // Fluegeltueren schwingen nach oben
 FUGE.taxi = FUGE.police = FUGE.sedan;
 const NAMEN = ['position', 'normal', 'aCol', 'aMat'], fertig = {};
 class Bau { // sammelt Dreiecke
