@@ -124,10 +124,11 @@ export function bladeMaterial() {
     fd: 'varying vec3 vC; varying float vH;', fc: 'diffuseColor.rgb = vC; gAO = mix(.5, 1., clamp(vH, 0., 1.));', fn: 'normal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);',
     fe: 'gEmit += diffuseColor.rgb * uSunCol * pow(max(dot(normalize(vW - cameraPosition), uSun), 0.), 3.) * .35 * gAO * (1. - uNight);' });
 }
-// Autoscheiben: getoent, durchsichtig, mit Spiegelung
+// Autoscheiben: Licht geht hindurch und wird auf dem Weg im Glas schwaecher (schraeg ist der Weg laenger), dazu Spiegelung. Weiter weg dunkler, dort steht das einfache Modell ohne Innenraum
+export const GLASNAH = { uNahG: { value: 21 } };
 export function glassMaterial() {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.FrontSide }); m.premultipliedAlpha = true;
-  return patch(m, { refl: true, vd: 'attribute vec4 aCol, aMat, aInst;', fogK: '0.', post: s => { s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', `{ vec3 V = normalize(vW - cameraPosition), wn = inverseTransformDirection(normal, viewMatrix), R = reflect(V, wn); float F = .07 + .93 * pow(max(1. - max(dot(-V, wn), 0.), 0.), 5.); vec3 e = envRefl(vW, R, .0); float sp = pow(max(dot(R, uSun), 0.), 1200.) * 14.; gl_FragColor = vec4(e * F + uSunCol * sp * (1. - uNight * .8) + vec3(.006, .01, .011), clamp(.7 + F * .3, 0., 1.)); }`); } });
+  return patch(m, { refl: true, uniforms: GLASNAH, fd: 'uniform float uNahG;', vd: 'attribute vec4 aCol, aMat, aInst;', fogK: '0.', post: s => { s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', `{ vec3 V = normalize(vW - cameraPosition), wn = inverseTransformDirection(normal, viewMatrix), R = reflect(V, wn); float F = .07 + .93 * pow(max(1. - max(dot(-V, wn), 0.), 0.), 5.); vec3 e = envRefl(vW, R, .0); float sp = pow(max(dot(R, uSun), 0.), 1200.) * 14.; float nv = max(dot(-V, wn), 0.), weg = 1. / sqrt(1. - (1. - nv * nv) / 2.31), T = exp(-weg * mix(.26, 1.25, smoothstep(.45, 1., length(vW - cameraPosition) / uNahG))) * (1. - F); gl_FragColor = vec4(e * F + uSunCol * sp * (1. - uNight * .8) + vec3(.006, .012, .011) * (1. - T), 1. - T); }`); } });
 }
 // Fassaden: Texture-Array, Fensterlicht bei Nacht
 export function buildingMaterial() {

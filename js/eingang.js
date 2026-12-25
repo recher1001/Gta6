@@ -54,4 +54,5 @@ export function eingaenge({ Builder, group, bm, L, props, lampsAt, keep }) {
   const st = new THREE.CanvasTexture(cv); st.flipY = false; st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = 8; const sm = new THREE.MeshStandardMaterial({ map: st, emissiveMap: st, emissive: 0xffffff, emissiveIntensity: 0, roughness: .5, metalness: .1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const t = new THREE.Texture(); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; }; im.src = 'assets/innen/tuer.webp'; t.image = document.createElement('canvas'); t.image.width = t.image.height = 2; t.needsUpdate = true;
   const gm = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, color: 0x6c7478, emissive: 0xffffff, emissiveIntensity: .3, roughness: .06, metalness: 0 }); netz(sch, sm); netz(bild, gm).onBeforeRender = () => { const n = G.uNight.value; gm.emissiveIntensity = .28 + n * .5; sm.emissiveIntensity = n * .9; };
+  return gm;
 }

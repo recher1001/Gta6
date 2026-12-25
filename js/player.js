@@ -1,3 +1,4 @@
+import { hatKabine, auge } from './kabine.js';
 import { jetFeuer } from './jet.js';
 import * as THREE from 'three';
 import { clamp, lerp, damp, wrap, dampA, dist2, smooth } from './util.js';
@@ -88,6 +89,11 @@ const R4 = () => Math.random() < .45;
 export class CamRig {
   constructor(W) { this.W = W; this.c = W.cam; this.yaw = 0; this.pitch = .18; this.d = 4; this.mode = 0; this.free = 9; this.fov = 62; this.shk = 0; this.p = new THREE.Vector3(); this.cine = null; this.t = new THREE.Vector3(); }
   snap() { const P = this.W.player; this.yaw = P.yaw; this.pitch = .1; this.sm = null; this.free = 9; this.ko = null; }
+  /** Blick des Fahrers: Kopf sitzt fest im Wagen, Umsehen dreht ihn */
+  innen(dt, c) {
+    const W = this.W, K = this.c, k = this.ko, a = auge(c), e = this.eu ||= new THREE.Euler(0, 0, 0, 'YXZ'), q = this.qa ||= new THREE.Quaternion(), r = this.qb ||= new THREE.Quaternion(); q.setFromEuler(e.set(c.pitch + c.lp, c.yaw, c.roll + c.lr)); const d = this.free < 1.2 ? this.kopf = clamp(wrap(this.yaw - c.yaw), -2.3, 2.3) : (this.kopf = damp(this.kopf || 0, clamp((c.steer || 0) * .16, -.16, .16) + (c.speed < -2 ? 0 : 0), 5, dt)); this.yaw = wrap(c.yaw + d); if (this.free >= 1.2) this.kn = damp(this.kn ?? .1, .1, 5, dt); else this.kn = clamp(this.pitch, -.45, .7); if (this.free >= 1.2) this.pitch = this.kn;
+    this.p.set(a[0] + k.o[0] * .06, a[1] + k.o[1] * .08, a[2] + clamp(k.ax, -.5, .5) * -.03).applyQuaternion(q); K.position.set(c.x + this.p.x, c.y + (c.hy || 0) + this.p.y, c.z + this.p.z); K.quaternion.copy(q).multiply(r.setFromEuler(e.set(-this.kn, d + Math.PI, 0))); this.fov = damp(this.fov, 62 + clamp(c.v / 60) * 8, 4, dt); K.fov = this.fov + (innerWidth < innerHeight ? 14 : 0); this.sm = [K.position.x, K.position.y, K.position.z]; W.camYaw = this.yaw; this.finish();
+  }
   /** Verfolgerkamera fuer Autos: haengt am Wagen, zieht bei Gas zurueck, schaut in die Kurve und federt bei Stoessen */
   wagen(dt, c) {
     const W = this.W, K = this.c, v = c.speed, w = c.v, touch = I.touch ? 1.1 : 1.5, big = c.kind === 'van' ? 1.5 : c.kind === 'suv' || c.kind === 'pickup' ? .6 : 0, near = this.mode === 2, neu = !this.ko;
@@ -97,6 +103,7 @@ export class CamRig {
     k.ax = damp(k.ax, clamp((c.ax || 0) * .055, -.75, .55), 3.2, dt); k.yr = damp(k.yr, w > 3 ? c.yr || 0 : 0, 5, dt); k.vy = damp(k.vy, c.vy || 0, c.air > .1 ? 12 : 7, dt); k.y = Math.abs(k.y - c.y) > 6 ? c.y : damp(k.y, c.y + k.vy / 9, 9, dt);
     if (this.free > touch && w > 2) { const rev = v < -2, a = w > 5 ? wrap(Math.atan2(c.vx, c.vz) - c.yaw) : 0, z = c.yaw + (rev ? 0 : clamp(a * .55, -.6, .6) + clamp(k.yr * .15, -.13, .13)); this.yaw = dampA(this.yaw, z, (rev ? 2.6 : 3.4 + clamp(w / 40) * 1.4) * clamp((this.free - touch) * 1.6, .15, 1), dt); this.pitch = damp(this.pitch, (near ? .125 : .3) + (c.air > .1 ? .05 : c.pitch * .5), c.air > .1 ? 1.2 : 2.5, dt); }
     else if (k.t < 3 && this.free > touch) this.pitch = damp(this.pitch, (near ? .125 : .3) + c.pitch * .5, 2.5, dt); // beim Einsteigen gleich in den Fahrwinkel
+    if (this.cockpit) return this.innen(dt, c);
     const D = [7, 9.6, 2.7][this.mode] + big + clamp(w * .03, 0, 1.5) + k.ax, cp = Math.cos(this.pitch), fx = Math.sin(this.yaw) * cp, fy = -Math.sin(this.pitch), fz = Math.cos(this.yaw) * cp, rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw), tx = c.x, ty = k.y + (near ? 1.08 : 1.34) + big * .3, tz = c.z;
     // drei Strahlen halten Abstand zu Waenden, auch an den Bildraendern
     let l = M.ray(tx, ty, tz, -fx, -fy, -fz, D + .4) - .35; for (const q of [-.5, .5]) l = Math.min(l, M.ray(tx + rx * q * .4, ty, tz + rz * q * .4, -fx + rx * q * .09, -fy, -fz + rz * q * .09, D + .4) - .3); if (neu) this.d = D; this.d = l < this.d ? Math.max(.6, l) : damp(this.d, Math.min(D, l), l < D ? 6 : 3.4, dt); const d = this.d;
@@ -108,7 +115,7 @@ export class CamRig {
     this.fov = damp(this.fov, (near ? 60 : 51) + 21 * (1 - Math.exp(-Math.max(0, w - 5) / 24)) + clamp(k.ax, 0, 1) * 4, 4, dt); K.fov = this.fov + (innerWidth < innerHeight ? 14 : 0); this.sm = [tx, ty, tz]; W.camYaw = this.yaw; this.finish();
   }
   update(dt, lk) {
-    const W = this.W, P = W.player, c = this.c; if (lk.lx || lk.ly) this.free = 0; else this.free += dt; this.shk = Math.max(0, this.shk - dt * 1.6);
+    const W = this.W, P = W.player, c = this.c; if (this.mode === 3 && !hatKabine(P.car?.kind)) this.mode = 0; this.cockpit = this.mode === 3 && !this.cine && !P.dead; if (lk.lx || lk.ly) this.free = 0; else this.free += dt; this.shk = Math.max(0, this.shk - dt * 1.6);
     if (this.cine) { const s = this.cine; s.t += dt; const k0 = clamp(s.t / s.d), k = s.lin ? k0 : k0 * k0 * (3 - 2 * k0), f = s.path ? along(s.path, k) : typeof s.from === 'function' ? s.from() : s.from, g = s.to ? (typeof s.to === 'function' ? s.to() : s.to) : f, a = s.lookp ? along(s.lookp, k) : typeof s.look === 'function' ? s.look() : s.look, b = s.look2 ? (typeof s.look2 === 'function' ? s.look2() : s.look2) : a; c.position.set(lerp(f[0], g[0], k), lerp(f[1], g[1], k), lerp(f[2], g[2], k)); const h = s.hand ?? .012, T = W.time; this.t.set(lerp(a[0], b[0], k) + Math.sin(T * .7) * h, lerp(a[1], b[1], k) + Math.sin(T * .9 + 1) * h, lerp(a[2], b[2], k)); c.lookAt(this.t); c.fov = lerp(s.fov || 40, s.fov2 || s.fov || 40, k); this.sm = null; W.camYaw = Math.atan2(this.t.x - c.position.x, this.t.z - c.position.z); this.finish(); return; }
     const liegt = P.dead || P.kn > 0; if (P.dead) { this.yaw += dt * .16; this.pitch = damp(this.pitch, .5, 1.2, dt); } this.yaw = wrap(this.yaw - lk.lx); this.pitch = clamp(this.pitch + lk.ly, -.5, P.car ? 1.1 : .95); if (P.car && !P.car.boat && !P.car.plane) return this.wagen(dt, P.car); if (this.ko) this.sd = 0; this.ko = null; let tx = P.x, ty = P.y + 1.46, tz = P.z, d, fov = 50, side = 0; const aim = !P.car && P.h.aim > 0;
     if (P.car) { const v = P.car.speed, big = P.car.jet ? P.car.L + 2.8 : P.car.plane ? 4.6 : P.car.kind === 'van' ? 1.5 : P.car.kind === 'suv' || P.car.kind === 'pickup' ? .6 : 0; d = [6.7, 9, 2.6][this.mode] + big + clamp(Math.abs(v) * .035, 0, 1.6); ty = P.y + (this.mode === 2 ? 1.05 : 1.32) + big * .3; fov = (this.mode === 2 ? 60 : 51) + clamp(Math.abs(v) - 6, 0, 46) * .56; if (this.free > (I.touch ? 1.1 : 1.5) && Math.abs(v) > 2) { const rev = v < -2 && !P.boat; const vy = P.car.v > 5 ? Math.atan2(P.car.vx, P.car.vz) : P.car.yaw; const ty_ = rev ? P.car.yaw : lerpA(P.car.yaw, vy, .45); this.yaw = dampA(this.yaw, ty_, 3.6, dt); this.pitch = damp(this.pitch, .125 + P.car.pitch * .55, 2.5, dt); } }
