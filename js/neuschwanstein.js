@@ -45,3 +45,11 @@ export function neuschwanstein({ put, props, Builder, group, bm, GB, heben, L, h
   baum(-6.4, -5, .5); baum(-6.4, 5, .5); baum(17, 6.6, .95, 1); for (const x of [11, 23]) { put('bench', X + x, y + .3, Z + 11.4, Math.PI); M.addBox(X + x - .9, Z + 11, X + x + .9, Z + 11.8, y, y + 1.1); }
   { const m = B.mesh(bm); m.name = 'neusch_mauer'; group.add(m); }
 }
+/** Besucher am Schloss: eine Fuehrung im Hof, Leute auf den Baenken, Fotos vor dem Portal und am Aussichtsplatz. Feste Plaetze, eigener Zufall */
+export function schlossLeute(dazu) {
+  const r = rng(1886), X = V.x, Z = V.z, hof = V.y + .3, F = ['f1', 'f2', 'f3', 'f4'], N = ['m1', 'm2', 'm3', 'm4'], add = (x, z, a, k, o = {}) => dazu(X + x, Z + z, a, k, { y: hof, p: r() * .5, type: (r() < .5 ? F : N)[Math.floor(r() * 3.99)], ...o }), zu = (x, z, u, v) => Math.atan2(u - x, v - z);
+  add(8.6, -2.8, zu(8.6, -2.8, 12, -4.6), 'idle', { talk: 1, p: .1, type: 'f2' }); for (const [x, z, k] of [[10.6, -5.9, 'idle'], [11.8, -5, 'phone'], [12.4, -3.7, 'idle'], [11.9, -2.5, 'laugh'], [13.2, -5.4, 'text'], [13.5, -3, 'idle']]) add(x, z, zu(x, z, 8.6, -2.8), k, { p: .12 });
+  add(-3.6, 3.6, zu(-3.6, 3.6, .6, 5), 'wave', { p: .2 }); add(-2.9, 4.5, zu(-2.9, 4.5, .6, 5), 'laugh', { p: .2 }); add(.6, 5, zu(.6, 5, -3.3, 4), 'phone', { p: .2 });
+  for (const x of [10.6, 11.4, 22.7]) add(x, 11.4, Math.PI, 'seat', { p: .3, talk: x > 11 && x < 12 ? 1 : 0 }); add(16.4, 11.7, 0, 'phone'); add(26, 11.5, .3, 'wait'); add(20.4, 4.4, zu(20.4, 4.4, 17, 6.6), 'excited', { p: .4 });
+  for (const s of [-1, 1]) add(39.2, s * 3.6, Math.PI / 2, 'idle', { y: V.y + .07, type: 'm3', p: 0 }); for (const [x, z, a, k] of [[42.6, 5.2, .4, 'phone'], [43.8, -4.6, 2.6, 'idle'], [44.3, -5.4, -.6, 'laugh'], [41, 6, 1.9, 'text']]) add(x, z, a, k, { y: V.y + .07 });
+}

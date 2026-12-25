@@ -3,6 +3,7 @@ import { props, P as L } from './city.js';
 import { Human } from './humans.js';
 import { rng, dist2 } from './util.js';
 import { festLeute, zeltNah } from './oktoberfest.js';
+import { schlossLeute } from './neuschwanstein.js';
 // Leben am Wegesrand: Badegaeste, Cafes, Marktstaende, Gespraeche, Promenaden. Jeder Platz ist fest, darum sehen alle Spieler dieselben Leute.
 const G = 40, F = ['f1', 'f2', 'f3', 'f4'], N = ['m1', 'm2', 'm3', 'm4'];
 /** Rundwege ausserhalb der Haeuserbloecke */
@@ -28,7 +29,7 @@ export class Crowd {
     for (const [x0, x1, z0, z1, n] of [[90, 366, 440, 540, 70], [-1330, -990, 366, 440, 46], [-1290, -960, -370, -230, 34]]) for (let i = 0, c = 0; i < 900 && c < n; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0), h = M.terrainH(x, z); if (h > .35 && h < 1.15 && r() < .4) { c++; r() < .6 ? pair(x, z, .7) : add(x, z, r() * 6.28, pick(['idle', 'wait', 'dance', 'wave', 'drink', 'cheer']), { y: h }); } else if (h < -1.25 && h > -2.1) { c++; add(x, z, r() * 6.28, 'swim', { y: -.05 }); } }
     for (let i = 0; i < 16; i++) pair(-350 + r() * 380, 428 + r() * 34); for (const p of [...(props.kiste_t || [])].slice(0, 30)) if (r() < .25) add(p.x + 1.3, p.z, r() * 6, 'idle', { type: 'dock' });
     M.pools.forEach((p, i) => { if (p.typ === 'pool' && p.y < 5) for (const [u, v] of [[1.6 + i % 3, -1.4], [-.9 + i % 2, 1.5]]) add(p.x + u, p.z + v, i * 1.7 + u, 'swim', { y: p.w - .12 }); }); // Badegaeste in den Hotelbecken
-    festLeute(add);
+    festLeute(add); schlossLeute(add);
   }
   /** sichtbare Plaetze besetzen, ferne raeumen */
   update(dt) {
