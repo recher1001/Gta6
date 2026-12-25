@@ -140,6 +140,9 @@ export function build() {
   for (const e of edges) { e.cum = [0]; for (let i = 1; i < e.pts.length; i++) e.cum.push(e.cum[i - 1] + dist2(e.pts[i][0], e.pts[i][2], e.pts[i - 1][0], e.pts[i - 1][2])); e.len = e.cum[e.cum.length - 1]; }
   makeLanes();
 }
+/** Flaechen ohne Gras (Pflaster, Haeuser) je 8-m-Feld */
+export const kahl = new Map(), istKahl = (x, z, r = 0) => !!kahl.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8))?.some(l => x > l[0] - r && x < l[2] + r && z > l[1] - r && z < l[3] + r);
+export function addKahl(x0, z0, x1, z1) { for (let i = Math.floor(x0 / 8); i <= x1 / 8; i++) for (let j = Math.floor(z0 / 8); j <= z1 / 8; j++) { const k = i * 4096 + j; (kahl.get(k) || kahl.set(k, []).get(k)).push([x0, z0, x1, z1]); } }
 export const roadDist = (x, z) => { const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL); return i < 0 || j < 0 || i >= N || j >= N ? 99 : roadMask[j * N + i]; };
 // ---- begehbare Flaechen ueber dem Gelaende (Stege, Bordstein)
 export const decks = []; export const addDeck = (x0, z0, x1, z1, y) => decks.push({ x0, z0, x1, z1, y });

@@ -1,3 +1,4 @@
+import { unlock, relock } from './input.js';
 import { clamp, dist2 } from './util.js';
 import * as M from './world_map.js';
 import { P as L } from './city.js';
@@ -14,8 +15,8 @@ export class Pages {
   constructor(hud) { this.hud = hud; this.W = hud.W; this.bm = { x: -330, z: -30, k: 1 }; this.filt = { q: 1, r: 1, h: 1, s: 1, b: 1, f: 1 }; this.bindMap(); }
   get open() { return this.now || null; }
   /** alles schliessen, ohne Bedingungen */
-  close() { for (const s of ['#pause', '#karte', '#handy', '#ende', '#laden']) $(s).classList.add('hide'); this.now = null; clearInterval(this.iv); document.body.classList.remove('seite', 'telefon'); }
-  show(p) { this.close(); this.now = p; document.body.classList.toggle('seite', p !== 'handy'); document.body.classList.toggle('telefon', p === 'handy'); $('#' + p).classList.remove('hide'); }
+  close() { for (const s of ['#pause', '#karte', '#handy', '#ende', '#laden']) $(s).classList.add('hide'); this.now = null; clearInterval(this.iv); document.body.classList.remove('seite', 'telefon'); relock(); }
+  show(p) { this.close(); this.now = p; unlock(); document.body.classList.toggle('seite', p !== 'handy'); document.body.classList.toggle('telefon', p === 'handy'); $('#' + p).classList.remove('hide'); }
   // ---- Pause
   pause(tab = '') {
     const W = this.W; this.show('pause'); const nav = $('#pnav'); nav.textContent = ''; nav.append(el('h2', 'wort', 'Pause')); const it = (t, f, c = '') => { const b = btn('pp ' + c, t, e => { W.audio.click(); f(e.currentTarget); }); nav.append(b); return b; }; const tabs = {}; const tab_ = (k, t) => tabs[k] = it(t, () => this.tab(k, tabs));

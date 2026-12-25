@@ -6,7 +6,8 @@ I.platz = null; const RM = 50, nah = (x, y) => I.platz && Math.hypot(x - I.platz
 const side = (x, y) => { if (!I.knobs || y < innerHeight - 260 || x > 330) return 0; return x < 150 ? -1 : 1; };
 export function bind(cb) {
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (['Space', 'ArrowUp', 'ArrowDown', 'Tab'].includes(e.code)) e.preventDefault(); if (!e.repeat) { I.pressed[e.code] = 1; cb.key?.(e.code); } K[e.code] = 1; }); addEventListener('keyup', e => { K[e.code] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; });
-  el.addEventListener('mousedown', e => { if (I.touch) return; if (!lock && cb.playing()) { el.requestPointerLock?.()?.catch?.(() => { }); if (document.pointerLockElement !== el) md = [e.clientX, e.clientY]; } K['M' + e.button] = 1; I.pressed['M' + e.button] = 1; }); let md = null;
+  spielt = () => cb.frei();
+  el.addEventListener('mousedown', e => { if (I.touch) return; if (!lock && cb.frei()) { el.requestPointerLock?.()?.catch?.(() => { }); if (document.pointerLockElement !== el) md = [e.clientX, e.clientY]; } K['M' + e.button] = 1; I.pressed['M' + e.button] = 1; }); let md = null;
   addEventListener('mouseup', e => { K['M' + e.button] = 0; md = null; }); el.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === el; if (lock && !l) cb.unlock?.(); lock = l; });
   addEventListener('mousemove', e => { if (I.touch) return; if (lock) { I.lx += e.movementX * .0023; I.ly += e.movementY * .0023; } else if (md) { I.lx += (e.clientX - md[0]) * .006; I.ly += (e.clientY - md[1]) * .006; md = [e.clientX, e.clientY]; } });
   el.addEventListener('touchstart', e => { e.preventDefault(); I.touch = true; document.body.classList.add('touch'); for (const t of e.changedTouches) { const q = side(t.clientX, t.clientY); if (q) sr.set(t.identifier, q); else if (!I.knobs && t.clientX < innerWidth * .42 && !st) { const f = nah(t.clientX, t.clientY); st = { id: t.identifier, x: f ? I.platz[0] : t.clientX, y: f ? I.platz[1] : t.clientY }; cb.stick?.(...zug(st, t.clientX, t.clientY)); } else if (!lk) lk = { id: t.identifier, x: t.clientX, y: t.clientY, t: performance.now(), m: 0 }; } }, { passive: false });
@@ -21,4 +22,8 @@ export function poll() {
   const g = navigator.getGamepads?.()?.[0]; if (g && g.connected) { const d = v => Math.abs(v) < .14 ? 0 : v, b = i => g.buttons[i]?.value || 0, e = i => { const v = b(i) > .5, o = I['g' + i]; I['g' + i] = v; return v && !o; }; if (d(g.axes[0]) || d(g.axes[1])) { I.mx = d(g.axes[0]); I.my = -d(g.axes[1]); I.run = b(10) > .5 || Math.hypot(I.mx, I.my) > .95; } I.lx += d(g.axes[2]) * .045; I.ly += d(g.axes[3]) * .032; if (b(7) > .05) I.gas = b(7); if (b(6) > .05) I.brake = b(6); I.hb ||= b(1) > .5; I.jump ||= e(0); I.jumpH ||= b(0) > .5; I.use ||= e(3); I.fire ||= e(7) || e(2); I.fireH ||= b(7) > .5; I.aim ||= b(6) > .5; I.cam ||= e(8); I.radio ||= e(14); }
   const r = { lx: I.lx, ly: I.ly }; I.lx = I.ly = 0; I.pressed = {}; return r;
 }
-export const unlock = () => { if (document.pointerLockElement) document.exitPointerLock(); };
+let war = null, spielt = () => false;
+/** Maus freigeben, sobald ein Menue aufgeht */
+export const unlock = () => { const l = document.pointerLockElement; if (l) { war = l; document.exitPointerLock(); } };
+/** Menue zu: war die Maus vorher gefangen, steuert sie sofort wieder die Kamera. Verbietet der Browser das, genuegt wie immer ein Klick */
+export const relock = () => { if (war) setTimeout(() => { if (!war || document.pointerLockElement || !spielt()) return; const l = war; war = null; try { l.requestPointerLock?.()?.catch?.(() => { }); } catch { /* dann eben per Klick */ } }, 60); };

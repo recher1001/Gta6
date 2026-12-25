@@ -4,7 +4,7 @@ import { STRIP } from './world_map.js';
 import { clamp, dist2, smooth, wrap, fmtTime } from './util.js';
 import * as M from './world_map.js';
 import { voll } from './voll.js';
-import { I, button, unlock } from './input.js';
+import { I, button, unlock, relock } from './input.js';
 import { STATIONS } from './audio.js';
 import { QUALITY } from './engine.js';
 import * as THREE from 'three';
@@ -70,7 +70,7 @@ export class Hud {
   vehicle(n) { this.vn = n; } timer(t, up) { const n = $('#timer'); n.classList.toggle('hide', t == null); if (t != null) { n.textContent = fmtTime(Math.max(0, up ? t : Math.ceil(t))); n.classList.toggle('low', !up && t < 10); } }
   hint(t, k = 'E') { const n = $('#hint'); if (this.ht === t) return; this.ht = t; n.classList.toggle('hide', !t); if (t) { n.innerHTML = `<kbd>${k}</kbd><span></span>`; n.lastChild.textContent = t; n.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); I.pressed[k === 'Q' ? 'Tnext' : 'Tuse'] = 1; }; } } /* auf dem Touchschirm geht auch ein Tipp auf den Hinweis selbst */
   hurt() { const n = $('#hurt'); n.style.transition = 'none'; n.style.opacity = .9; requestAnimationFrame(() => { n.style.transition = 'opacity .8s'; n.style.opacity = 0; }); }
-  dialog(h, p, opts) { const W = this.W, n = $('#dlg'); unlock(); W.paused = true; n.innerHTML = '<h2></h2><p></p>'; n.children[0].textContent = h; n.children[1].textContent = p; const done = () => { n.classList.add('hide'); W.paused = false; W.last = performance.now(); }; for (const [t, c, f] of opts) { const b = document.createElement('button'); b.textContent = t; if (c) { const s = document.createElement('span'); s.textContent = c; b.append(s); } b.onclick = () => { done(); f?.(); }; n.append(b); } n.classList.remove('hide'); }
+  dialog(h, p, opts) { const W = this.W, n = $('#dlg'); unlock(); W.paused = true; n.innerHTML = '<h2></h2><p></p>'; n.children[0].textContent = h; n.children[1].textContent = p; const done = () => { n.classList.add('hide'); relock(); W.paused = false; W.last = performance.now(); }; for (const [t, c, f] of opts) { const b = document.createElement('button'); b.textContent = t; if (c) { const s = document.createElement('span'); s.textContent = c; b.append(s); } b.onclick = () => { done(); f?.(); }; n.append(b); } n.classList.remove('hide'); }
   /** grosse Zeile nach dem Rennen, Zaehler, Stilpunkte, Trefferzeichen */
   banner(a, b) { const n = $('#banner'); n.innerHTML = '<b></b><span></span>'; n.firstChild.textContent = a; n.lastChild.textContent = b; n.className = 'an'; clearTimeout(this.bt); this.bt = setTimeout(() => n.className = '', 5200); }
   count(t) { const n = $('#count'); n.textContent = t; n.className = ''; void n.offsetWidth; n.className = 'an'; }

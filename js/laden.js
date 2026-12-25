@@ -20,6 +20,11 @@ export const HAEUSER = [
   { id: 'meer', n: 'Wohnung am Safranstrand', t: 'Frühstück mit Meerblick', p: 18000, x: 225, z: 402, d: -1 },
   { id: 'hof', n: 'Finca im Zitronenhain', t: 'Ruhe, Schatten und ein eigener Hof', p: 26000, hof: 1 },
   { id: 'firn', n: 'Berghütte in Hochfirn', t: 'Kamin, Schnee vor der Tür, Piste ums Eck', p: 32000, x: -56.8, z: -1124, mitte: [-66, -1124] },
+  { id: 'strand', n: 'Strandhaus an der Ostküste', t: 'Veranda, Garten und das Meer vor der Tür', p: 14000, sied: ['c', 583, 148] },
+  { id: 'finca', n: 'Finca an der Küstenstraße', t: 'Dicke Mauern, Bogengang und Olivenbäume', p: 21000, sied: ['b', -583, 103] },
+  { id: 'mangrove', n: 'Haus am Mangrovenweg', t: 'Still gelegen auf der Isla Sombra', p: 16000, sied: ['c', -1195, -352] },
+  { id: 'scheune', n: 'Schwarzes Haus im Norden', t: 'Holz, Glas und eine eigene Garage', p: 30000, sied: ['d', 461, -433] },
+  { id: 'klippe', n: 'Architektenhaus an der Klippe', t: 'Zwei Etagen, Pool und viel Glas', p: 45000, sied: ['a', -590, -134] },
   { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 50000, nova: 1 },
   { id: 'villa', n: 'Villa Vulkan', t: 'Ganz oben am Berg, mit Pool und Blick übers Meer', p: 120000, x: VILLA.x, z: VILLA.z - 7.4, d: -1, mitte: [VILLA.x + 6, VILLA.z + 30, 34, 13] }
 ];
@@ -30,7 +35,7 @@ export class Laden {
     const ort = (typ, x, z, o = {}) => { const p = { x, z }; M.pushOut(p, .5, M.groundH(x, z) + .1, M.groundH(x, z) + 1.7); W.shops.push({ x: p.x, z: p.z, k: T[typ][2], typ, n: T[typ][0], u: T[typ][1], c: T[typ][3], d: 1, ...o }); };
     ort('auto', 225, 208.6); ort('kleid', -225, 278.6); ort('kleid', -31, -1172); ort('waffe', -135, 402, { d: -1 }); ort('kleid', bx, bz); ort('auto', bx + 60, bz);
     ort('flug', -1151, M.STRIP.z - 31.6, { d: -1 });
-    for (const h of HAEUSER) { let x = h.x, z = h.z; if (h.hof) { const f = M.FARMS[0]; x = f.x + 9; z = f.z + 3.4; } if (h.nova) { x = bx - 60; z = bz; } ort('haus', x, z, { h, n: h.n, d: h.d || 1 }); }
+    for (const h of HAEUSER) { let x = h.x, z = h.z; if (h.hof) { const f = M.FARMS[0]; x = f.x + 9; z = f.z + 3.4; } if (h.nova) { x = bx - 60; z = bz; } if (h.sied && !h.vorn) continue; ort('haus', x, z, { h, n: h.n, d: h.d || 1, q: h.q }); }
     addEventListener('keydown', e => { if (this.on && e.code === 'Escape') this.close(); });
   }
   load(S, neu) { const W = this.W; W.safe = neu ? 0 : Math.max(0, +S.safe || 0); W.autos = neu ? [] : Array.isArray(S.autos) ? S.autos.filter(a => SPEC[a?.kind] && Array.isArray(a.col)) : S.own ? [S.own] : []; W.own = W.autos[clamp(S.ownI | 0, 0, 99)] || W.autos[0] || null; const k = !neu && S.kleid || {}; W.kleid = { o: k.o | 0, u: k.u | 0, acc: k.acc | 0, hat: Array.isArray(k.hat) ? k.hat : [] }; W.haus = new Set(neu ? [] : S.haus || []); W.home = !neu && W.haus.has(S.home) ? S.home : null; W.flug = {}; if (!neu) for (const q in JETS) if (Array.isArray(S.flug?.[q]?.col)) W.flug[q] = { col: S.flug[q].col.slice(0, 3).map(v => clamp(+v || 0)) }; W.player.west = neu ? 0 : clamp(+S.west || 0, 0, 100); W.player.wear(W.av); }
@@ -53,7 +58,7 @@ export class Laden {
     if (this.on === 'flug') { const j = () => JETS[Object.keys(JETS)[k.i]] || JETS.jet; c = { from: () => { const J = j(), w = J.yaw + (J.yaw ? .7 : .55) + Math.sin(a() * .13) * (J.yaw ? 1.2 : .7); return [J.x + Math.sin(w) * J.r, M.STRIP.y + 3.1, J.z + Math.cos(w) * J.r]; }, look: () => { const J = j(); return [J.x, M.STRIP.y + 1.5, J.z]; }, fov: 44 }; }
     if (this.on === 'kleid') { const y = P.yaw; c = { from: () => { const w = y + Math.sin(a() * .22) * .7, d = k.teil === 'u' ? 2.7 : k.teil === 'd' ? 1.9 : 2.3; return [P.x + Math.sin(w) * d, P.y + (k.teil === 'u' ? 1 : 1.45), P.z + Math.cos(w) * d]; }, look: () => [P.x, P.y + (k.teil === 'u' ? .8 : 1.22), P.z], fov: 40 }; }
     if (this.on === 'waffe') { const y = P.yaw; c = { from: () => [P.x + Math.sin(y + .7) * 2.1, P.y + 1.5, P.z + Math.cos(y + .7) * 2.1], look: () => [P.x, P.y + 1.15, P.z], fov: 38 }; }
-    if (this.on === 'haus') c = { from: () => { const s = k.blick(), w = Math.sin(a() * .1) * .35, d = s.d || 1, g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0] + (m[2] || 21) + Math.sin(a() * .1) * 5, g + (m[3] || 6), m[1] + Math.cos(a() * .1) * 12] : s.h?.hof ? [s.x - 9 + Math.sin(a() * .08) * 27, g + 9, s.z - 9 + Math.cos(a() * .08) * 27] : [s.x + 13 * Math.cos(w), g + 5.2, s.z - d * (15 + 5 * Math.sin(w))]; }, look: () => { const s = k.blick(), g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0], g + 3.6, m[1]] : s.h?.hof ? [s.x - 9, g + 3, s.z - 9] : [s.x - 1, g + 7, s.z + (s.d || 1) * 6]; }, fov: 46 };
+    if (this.on === 'haus') c = { from: () => { const s = k.blick(), w = Math.sin(a() * .1) * .35, d = s.d || 1, g = M.groundH(s.x, s.z); const m = s.h.mitte, V = s.h.vorn; if (V) return [V[0][0] + (V[1][0] - V[0][0]) * (w + .35) / .7, g + 4.6, V[0][1] + (V[1][1] - V[0][1]) * (w + .35) / .7]; return m ? [m[0] + (m[2] || 21) + Math.sin(a() * .1) * 5, g + (m[3] || 6), m[1] + Math.cos(a() * .1) * 12] : s.h?.hof ? [s.x - 9 + Math.sin(a() * .08) * 27, g + 9, s.z - 9 + Math.cos(a() * .08) * 27] : [s.x + 13 * Math.cos(w), g + 5.2, s.z - d * (15 + 5 * Math.sin(w))]; }, look: () => { const s = k.blick(), g = M.groundH(s.x, s.z); const m = s.h.mitte; return m ? [m[0], g + 3.6, m[1]] : s.h?.hof ? [s.x - 9, g + 3, s.z - 9] : [s.x - 1, g + 7, s.z + (s.d || 1) * 6]; }, fov: 46 };
     // Tafel links: Motiv in die freie rechte Haelfte ruecken
     if (c) { const f = c.from, l = c.look, br = innerWidth, k = clamp(Math.min(400, br * .44) / br) * .5; W.cam3.cine = { t: 0, d: 1, hand: .004, ...c, look: () => { const a = f(), b = l(), dx = b[0] - a[0], dz = b[2] - a[2], q = Math.tan(c.fov * Math.PI / 360) * W.cam.aspect * 2 * k * .8; return [b[0] + dz * q, b[1], b[2] - dx * q]; } }; }
   }
