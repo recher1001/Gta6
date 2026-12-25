@@ -62,7 +62,7 @@ export class Actors {
     let b = null, bd = 2.5; for (const o of this.peds) { if (o.net || o.arm || o.st === 'down' || o.box || o.h.anim === 'swim') continue; const d = dist2(o.h.x, o.h.z, P.x, P.z); if (d < bd && Math.abs(o.h.y - P.y) < 1.5 && (d < .9 || Math.abs(wrap(Math.atan2(o.h.x - P.x, o.h.z - P.z) - P.yaw)) < 1)) { b = o; bd = d; } } return b && { t: 'Geldbörse verlangen', f: () => this.beraube(b) };
   }
   beraube(o) {
-    const W = this.W, P = W.player, h = o.h, n = 20 + Math.round(R() * 20) * 5; o.arm = 1; P.yaw = Math.atan2(h.x - P.x, h.z - P.z); P.h.yaw = P.yaw; o.st = 'cower'; o.ct = 9 + R() * 4; h.talk = 0; h.still = 0; h.sv = 0; W.audio.alert(); W.hud.sub?.('Passant', 'Hier, nehmen Sie alles! Bitte tun Sie mir nichts!');
+    const W = this.W, P = W.player, h = o.h, n = 10 + Math.round(R() * 8) * 5; o.arm = 1; P.yaw = Math.atan2(h.x - P.x, h.z - P.z); P.h.yaw = P.yaw; o.st = 'cower'; o.ct = 9 + R() * 4; h.talk = 0; h.still = 0; h.sv = 0; W.audio.alert(); W.hud.sub?.('Passant', 'Hier, nehmen Sie alles! Bitte tun Sie mir nichts!');
     W.later(.8, () => { if (o.st === 'down') return; W.cash += n; W.audio.coin(); W.hud.toast(`${n} € in der Geldbörse`, 2.5); this.crime(1, 3); this.panic(h.x, h.z, 14); o.st = 'cower'; W.save(0); }); W.later(3.2, () => W.hud.sub?.());
   }
   scare(o, x, z, t = 5) { if (o.st === 'down') return; if (o.amb && o.h.anim === 'swim') return; o.h.talk = 0; o.h.still = 0; o.st = 'flee'; o.t = t + R() * 3; o.from = { x, z }; o.bias = (R() - .5) * 1.2; }

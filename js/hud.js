@@ -74,7 +74,7 @@ export class Hud {
   /** grosse Zeile nach dem Rennen, Zaehler, Stilpunkte, Trefferzeichen */
   banner(a, b) { const n = $('#banner'); n.innerHTML = '<b></b><span></span>'; n.firstChild.textContent = a; n.lastChild.textContent = b; n.className = 'an'; clearTimeout(this.bt); this.bt = setTimeout(() => n.className = '', 5200); }
   count(t) { const n = $('#count'); n.textContent = t; n.className = ''; void n.offsetWidth; n.className = 'an'; }
-  style(t, e) { const n = $('#style'), s = document.createElement('p'); s.innerHTML = '<span></span><b></b>'; s.firstChild.textContent = t; s.lastChild.textContent = `${e} €`; n.append(s); while (n.children.length > 3) n.firstChild.remove(); setTimeout(() => s.remove(), 2600); }
+  style(t, e) { const n = $('#style'), s = document.createElement('p'); s.innerHTML = '<span></span><b></b>'; s.firstChild.textContent = t; s.lastChild.textContent = `+${e} Erfahrung`; n.append(s); while (n.children.length > 3) n.firstChild.remove(); setTimeout(() => s.remove(), 2600); }
   mark(k) { const n = $('#aim'); n.classList.remove('hit', 'ko'); void n.offsetWidth; n.classList.add(k ? 'ko' : 'hit'); }
   // ---- Karte
   bake() { this.map = gelaende(); this.kachel = new Kachel(); }
