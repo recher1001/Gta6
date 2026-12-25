@@ -1,0 +1,1 @@
+Meldung im Spiel, sobald es eine neue Version gibt, mit Knopf zum Aktualisieren

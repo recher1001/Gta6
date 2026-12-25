@@ -195,3 +195,8 @@ body:not(.touch) #vbtn{right:calc(22px + var(--sr))}
 #frage>i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#4fd6c0;transform-origin:left}
 #frage>div{display:flex;gap:12px;margin-top:12px}#frage button{flex:1;min-height:48px;padding:8px 16px;border-radius:10px;font-size:18px;font-weight:700;background:#ffffff24}#frage .ja{background:#4fd6c0;color:#07211d}
 #frage kbd{font:inherit;opacity:.6;margin-left:8px}.touch #frage kbd{display:none}@keyframes frage{to{transform:scaleX(0)}}
+/* Neue Fassung verfuegbar */
+#neu{position:fixed;left:50%;top:calc(64px + var(--st));transform:translateX(-50%);z-index:11;background:#0a1016f2;border-radius:14px;padding:12px 18px 14px;font-size:19px;text-align:center;min-width:300px;max-width:min(460px,88vw);pointer-events:auto}
+#neu p{margin:4px 0 0;font-size:15px;line-height:1.35;opacity:.85}#neu>div{display:flex;gap:12px;margin-top:11px}#neu button{flex:1;min-height:46px;padding:8px 16px;border-radius:10px;font-size:17px;font-weight:700;background:#ffffff24}#neu .ja{background:#4fd6c0;color:#07211d}#neu kbd{font:inherit;opacity:.6;margin-left:8px}.touch #neu kbd{display:none}
+@media(max-height:480px){#neu{top:calc(8px + var(--st));padding:8px 14px 10px}#neu>div{margin-top:7px}#neu p{font-size:14px}}
+#neu.titel{left:calc(52px + var(--sl));top:calc(24% + var(--st));transform:none;max-width:min(330px,36vw);min-width:0}
