@@ -47,7 +47,7 @@ export function tueren(feld, kind) {
 const _t = new Float32Array(16);
 /** zeichnet ein Auto mit offener Tuer; e = Lage der Karosserie */
 export function offen(p, c, e, q, st, sv, sw) {
-  const T = fertig[c.kind], k = c.kind, r = c.col[0] * q, g = c.col[1] * q, b = c.col[2] * q; if (sv) { p[k + '_o'].add(e, r, g, b, st); p[k + '_og'].add(e, 1, 1, 1, 0); } if (sw) p[k + '_o'].s?.add(e, 1, 1, 1, 0);
+  const T = fertig[c.kind], k = c.kind, r = c.col[0] * q, g = c.col[1] * q, b = c.col[2] * q; if (sv) { p[k + '_o'].add(e, r, g, b, st); if (!c.boom) p[k + '_og'].add(e, 1, 1, 1, 0); } if (sw) p[k + '_o'].s?.add(e, 1, 1, 1, 0);
   for (const s of [1, -1]) { const u = s > 0 ? c.tl || 0 : c.tr || 0, a = -s * u * 1.12, ca = Math.cos(a), sa = Math.sin(a); if (T.hoch) { /* nach oben und etwas nach aussen */ const w = u * 1.08, cw = Math.cos(w), sw2 = Math.sin(w), py = .5; for (let i = 0; i < 3; i++) { const ex = e[i], ey = e[4 + i], ez = e[8 + i]; _t[i] = ex; _t[4 + i] = ey * cw + ez * sw2 + ex * s * .16 * u; _t[8 + i] = -ey * sw2 + ez * cw; _t[12 + i] = ex * s * (T.X + .1 * u) + ez * T.Z + e[12 + i] + ey * py - _t[4 + i] * py; } } else for (let i = 0; i < 3; i++) { _t[i] = e[i] * ca - e[8 + i] * sa; _t[4 + i] = e[4 + i]; _t[8 + i] = e[i] * sa + e[8 + i] * ca; _t[12 + i] = e[i] * s * T.X + e[8 + i] * T.Z + e[12 + i]; } _t[3] = _t[7] = _t[11] = 0; _t[15] = 1; if (sv) { p[k + '_o' + s].add(_t, r, g, b, st); p[k + '_og' + s].add(_t, 1, 1, 1, 0); } if (sw) p[k + '_o' + s].s?.add(_t, 1, 1, 1, 0); }
 }
 /** Tuer folgt ihrem Ziel: zugeschlagen faellt sie schnell ins Schloss */

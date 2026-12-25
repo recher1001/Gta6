@@ -53,7 +53,7 @@ export function kabinenMaterial() {
       else if (pt == 4) { float r = vno(vec2(vO.x * 3.2, vO.y * 34. + vO.z * 20.)) * 2.2 + vno(vec2(vO.x * 14., vO.y * 160.)) * .5; float l = .5 + .5 * sin(r * 11.); c = mix(vec3(.10, .036, .014), vec3(.30, .125, .045), l) * (.75 + .4 * vno(vec2(vO.x * 42., vO.y * 700.))); }
       else if (pt == 5) { vec2 q = u / .0065, i = floor(q), f = fract(q); float s = mod(i.x + i.y, 4.) < 2. ? 1. : 0.; float g = s > .5 ? sin(f.x * 3.1416) : sin(f.y * 3.1416); c = vec3(.014) + mix(.022, (s > .5 ? .055 : .022) * (.4 + .6 * g), k); }
       else if (pt == 6) { c *= .86 + .2 * vno(vec2(vO.x * 5., vO.y * 900.)); }
-      diffuseColor.rgb = c; }`,
+      if (vInst.w > .5) c = vec3(.009) + c * .05 + vec3(.09, .035, .012) * smoothstep(.55, .75, vno(u * 7.)); /* ausgebrannt */ diffuseColor.rgb = c; }`,
     fr: 'roughnessFactor = max(vMat.x / 255., .04); { int pt = int(vMat.w + .5); if (pt == 1 || pt == 2 || pt == 7) roughnessFactor += (vno(vO.xz * 26. + vO.y * 19.) - .5) * .16; }', fm: 'metalnessFactor = vMat.y / 255.;',
     fn: 'if (gK > 0. || gH != 0.) { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec3 g = sign(dt) * (dFdx(gH) * r1 + dFdy(gH) * r2); normal = normalize(abs(dt) * normal - clamp(g, -abs(dt) * .8, abs(dt) * .8)); }',
     fe: `{ int pt = int(vMat.w + .5); float on = vInst.y; if (pt == 8 || pt == 9) { vec3 e = pt == 8 ? tacho(vT, vInst.x) : navi(vT, vInst.x); gEmit += e * on * mix(1.5, .8, uNight); }
@@ -73,8 +73,8 @@ export function kabinen(feld, scene) {
 const art = c => c.kr ??= c.kind === 'police' ? 0 : c.kind === 'taxi' ? 1 : c.kind === 'limo' ? 2 : Math.floor((c.col[0] * 37.7 + c.col[1] * 91.3 + c.col[2] * 53.9) * 7) % 4;
 /** zeichnet den Innenraum; e = Lage der Karosserie */
 export function kabine(p, c, e) {
-  const k = form(c.kind), P = p[k + '_i']; if (!P) return; const an = c.hp > 0 && (c.driver || c.mode === 'player' || c.mode === 'rail') ? 1 : 0, v = Math.min(1, c.v / 62), z = art(c); P.add(e, v, an, z, 0); const M = MASS[k]; if (!M) return;
-  _a.fromArray(e).multiply(_b.makeTranslation(.37, M[0], M[1])).multiply(NEIG).multiply(_c.makeRotationZ(-(c.steer || 0) * 1.5)); p.rad_i.add(_a.elements, v, an, z, 0);
+  const k = form(c.kind), P = p[k + '_i']; if (!P) return; const an = c.hp > 0 && (c.driver || c.mode === 'player' || c.mode === 'rail') ? 1 : 0, v = Math.min(1, c.v / 62), z = art(c); const br = c.boom ? 1 : 0; P.add(e, v, an, z, br); const M = MASS[k]; if (!M) return;
+  _a.fromArray(e).multiply(_b.makeTranslation(.37, M[0], M[1])).multiply(NEIG).multiply(_c.makeRotationZ(-(c.steer || 0) * 1.5)); p.rad_i.add(_a.elements, v, an, z, br);
 }
 /** Augen des Fahrers im Wagen [x, y, z] */
 export const auge = c => { const s = c.g.seat; return [s[0], s[1] + .6, s[2] + .1]; };

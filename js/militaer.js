@@ -35,7 +35,7 @@ export class Jaeger {
   weg(u) { this.L.splice(this.L.indexOf(u), 1); u.c.cop = null; if (!u.c.gone) this.W.cars.remove(u.c); }
   alle() { for (const u of [...this.L]) this.weg(u); }
   update(dt, level) {
-    const W = this.W, P = W.player, H = W.act, k = P.car, luft = k?.plane && k.fly && k.hp > 0 && !P.dead, n = luft && level > 2 ? level > 4 ? 2 : 1 : 0; let sieht = false; this.t -= dt; if (!n && !this.L.length) { this.t = Math.max(this.t, 3); return false; } if (n && this.L.filter(u => !u.fort && u.c.hp > 0).length < n && this.t <= 0) { this.t = 7; this.neu(); }
+    const W = this.W, P = W.player, H = W.act, k = P.car, luft = k?.plane && k.fly && k.hp > 0 && !P.dead, n = luft && level > 2 ? H.hetze ? H.hetze.bits & 16 ? 2 : 0 : level > 4 ? 2 : 1 : 0; let sieht = false; this.t -= dt; if (!n && !this.L.length) { this.t = Math.max(this.t, 3); return false; } if (n && this.L.filter(u => !u.fort && u.c.hp > 0).length < n && this.t <= 0) { this.t = 7; this.neu(); }
     for (const u of [...this.L]) {
       const c = u.c; if (c.gone) { this.weg(u); continue; } const dx = P.x - c.x, dz = P.z - c.z, dy = P.y - c.y, d = Math.hypot(dx, dz, dy), g = hoch(c.x + c.vx * .9, c.z + c.vz * .9);
       if (c.hp <= 0) { c.nachbrenner = 0; c.roll += dt * 3.2; u.pitch = damp(u.pitch, .7, 1.2, dt); if (R() < dt * 26) W.fx.smoke(c.x, c.y + 1.5, c.z, 2.2, .1); if (c.y < Math.max(0, M.groundH(c.x, c.z, c.y + 1)) + 1) { W.boom(c); this.weg(u); this.t = 14; continue; } }

@@ -16,7 +16,7 @@ export const TRUPP = {
 };
 /** gewuenschte Wagen und Hubschrauber je Stern */
 export const WUNSCH = [{}, { polizei: 1 }, { polizei: 2 }, { polizei: 3 }, { polizei: 1, sek: 3 }, { polizei: 1, sek: 1, militaer: 2, panzer: 1 }, { polizei: 1, sek: 2, militaer: 2, panzer: 2 }], HELIS = [0, 0, 0, 1, 1, 2, 2];
-export const RUF = { 3: 'Drei Sterne! Ein Hubschrauber sucht nach dir.', 4: 'Vier Sterne! Die Spezialeinheit rückt aus.', 5: 'Fünf Sterne! Das Militär greift ein.', 6: 'Sechs Sterne! Alle Einheiten sind hinter dir her.' };
+export const RUF = { 3: 'Drei Sterne! Ein Hubschrauber sucht nach dir.', 4: 'Vier Sterne! Die Spezialeinheit rückt aus.', 5: 'Fünf Sterne! Das Militär greift ein.', 6: 'Sechs Sterne! Alle Einheiten und die ganze Insel sind hinter dir her.' };
 /** so viele duerfen gleichzeitig schiessen, sonst ist man sofort hinueber */
 export const FEUER = [0, 0, 1, 2, 4, 6, 8];
 /** zieht einen Mann seines Trupps an */
@@ -38,7 +38,7 @@ export class Helis {
   alle() { for (const u of [...this.L]) { this.weg(u); if (!u.c.gone) this.W.cars.remove(u.c); } }
   /** ein Schritt; gibt zurueck, ob einer die Figur sieht */
   update(dt, level) {
-    const W = this.W, P = W.player, H = W.act, n = P.dead ? 0 : HELIS[level] || 0; let sieht = false; this.licht = null; this.t -= dt;
+    const W = this.W, P = W.player, H = W.act, n = P.dead ? 0 : H.hetze && level ? H.hetze.bits & 16 ? 2 : 0 : HELIS[level] || 0; let sieht = false; this.licht = null; this.t -= dt;
     if (this.L.filter(u => !u.fort).length < n && this.t <= 0 && !W.raum?.an) { this.t = 5; this.neu(level >= 5 && this.L.some(u => !u.armee)); }
     for (const u of [...this.L]) {
       const c = u.c; if (c.gone) { this.weg(u); continue; } const d = dist2(c.x, c.z, P.x, P.z); if (c.hp <= 0) { c.siren = 0; c.keep = 0; c.lights = 0; if (c.boom || c.sunk) { this.weg(u); c.mode = 'loose'; c.lt = 0; this.t = 16; } else this.sitz(u); continue; }
