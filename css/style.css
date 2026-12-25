@@ -167,3 +167,22 @@ body:not(.touch) #vbtn{right:calc(22px + var(--sr))}
 #cash .wf{pointer-events:auto;cursor:pointer}
 @media(max-height:430px){#wahl{bottom:calc(8px + var(--sb));gap:5px;padding:5px}#wahl button{width:82px;min-height:72px;padding:5px 2px}#wahl svg{width:30px;height:30px}#wahl b{font-size:12px}#wahl small{font-size:12px}}
 #menu .konten.eins{grid-template-columns:1fr}#title.holt #menu{opacity:.45;pointer-events:none}#title.holt::after{content:'Spielstand wird geholt …';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 22px;border-radius:14px;background:#0a1016e0;font-size:22px;font-weight:600;z-index:9}
+
+/* Ladebildschirm: grosse Bilder aus dem Spiel, unten Tipp, Fortschritt und Schritt. Alles laeuft ueber transform und opacity, damit es beim Rechnen nicht stockt */
+.laden::before{opacity:1!important;background:linear-gradient(to top,#07060cf2,#07060cb0 24%,#07060c00 58%),linear-gradient(to right,#07060c8c,#07060c00 46%)!important}
+#bild i{inset:-3%;background-position:58% 38%;background-color:#0b0d12}#bild i:nth-child(n){opacity:0;animation:none}.laeuft #bild i{animation:ladebild 26s linear infinite both}
+#bild i:nth-child(2n){--z:-1}.laeuft :is(#bild i,#lorte p,#tipps p):nth-child(1){animation-delay:0s}.laeuft :is(#bild i,#lorte p,#tipps p):nth-child(2){animation-delay:6.5s}.laeuft :is(#bild i,#lorte p,#tipps p):nth-child(3){animation-delay:13s}.laeuft :is(#bild i,#lorte p,#tipps p):nth-child(4){animation-delay:19.5s}
+@keyframes ladebild{0%{opacity:0;transform:scale(1.01) translateX(calc(var(--z,1)*-1.1%))}4%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1.09) translateX(calc(var(--z,1)*1.1%))}100%{opacity:0;transform:scale(1.09) translateX(calc(var(--z,1)*1.1%))}}
+@keyframes ladetext{0%{opacity:0;transform:translateY(10px)}3%{opacity:1;transform:none}23%{opacity:1;transform:none}25%{opacity:0;transform:translateY(-6px)}100%{opacity:0}}
+.laden #marke{left:var(--rx);top:auto;bottom:calc(var(--ry) + 118px);width:min(52vw,640px);translate:none}
+#lade{left:var(--rx);right:calc(6vw + var(--sr));bottom:var(--ry);width:auto;translate:none;text-align:left}
+#tipps,#lorte{display:grid}#tipps p,#lorte p{grid-area:1/1;margin:0;opacity:0}.laeuft :is(#tipps,#lorte) p{animation:ladetext 26s linear infinite both}
+#tipps{min-height:34px;margin-bottom:16px;align-items:end}#tipps p{font-size:clamp(19px,1.9vw,25px);font-weight:500;line-height:1.25;max-width:38em;text-shadow:0 1px 10px #000c}
+#load{height:6px;background:#ffffff2e}#load i{width:100%;transform:scaleX(.015);transform-origin:0 50%;transition:transform 1.1s cubic-bezier(.2,.7,.3,1);position:relative;overflow:hidden}#load i::after{content:'';position:absolute;inset:0;width:30%;background:linear-gradient(90deg,#fff0,#ffffffb0,#fff0);animation:glanz 1.9s linear infinite}@keyframes glanz{from{transform:translateX(-110%)}to{transform:translateX(440%)}}
+#lt{display:flex;justify-content:space-between;gap:20px;margin:11px 0 0;font-size:18px;font-weight:500;color:#ffffffd0}#lt b{font-weight:700;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}.kaputt #tipps,.kaputt #load,.kaputt #lt b{display:none}.kaputt #lt{font-size:22px;color:#fff}
+#lorte{right:calc(6vw + var(--sr));top:calc(5vh + var(--st));justify-items:end}#lorte p{font:italic 700 clamp(18px,2vw,28px)/1.1 'Archivo',sans-serif;font-stretch:88%;letter-spacing:-.02em;text-shadow:0 2px 14px #000c}
+.handy.vollkann:not(.vollan) #title:is(.laden,.warten)>#vtitel{display:flex;left:auto;bottom:auto;right:calc(4vw + var(--sr));top:calc(14px + var(--st))}.handy #lorte{right:auto;left:var(--rx);justify-items:start}
+#vdreh{display:none;margin-top:22px;min-height:52px;padding:8px 24px;border-radius:14px;background:var(--sonne);color:#1a1008;font-size:22px;font-weight:700}.kanndrehen #vdreh{display:block}
+@media(max-height:520px){#bild i{background-position:58% 74%}.laden #marke{width:min(46vw,430px);bottom:calc(var(--ry) + 92px)}#tipps{margin-bottom:10px;min-height:26px}#tipps p{font-size:18px}#lt{font-size:16px;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.laeuft #bild i,.laeuft :is(#tipps,#lorte) p{animation-name:ladeblende}#load i::after{display:none}@keyframes ladeblende{0%{opacity:0}4%{opacity:1}25%{opacity:1}30%,100%{opacity:0}}}
+.titel #toast{display:block;z-index:9;top:calc(74px + var(--st));background:#0a1016ee}.titel #toast.off{display:none}
