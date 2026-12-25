@@ -163,6 +163,9 @@ function topOf(q, x, z) { const p = q.p, dx = (x - p.x) / p.s, dz = (z - p.z) / 
 export function rockH(x, z, y = 1e9) { const L = rocksAt(x, z); let h = -99; if (L) for (const q of L) { if (q.p.off) continue; const t = topOf(q, x, z); if (t > h && t <= y) h = t; } return h; }
 /** Boden fuer Figuren: Gelaende, Stege und begehbare Felsen */
 export function walkH(x, z, y) { return Math.max(groundH(x, z, y), rockH(x, z, y)); }
+/** Boden fuer den Spieler: dazu Mauern, Baenke, Kisten, Container und alles andere, dessen Oberkante er erreicht */
+const sT = []; export const steigbar = b => !b.occ && !b.thin && (b.c ? b.r > .26 : Math.min(b.x1 - b.x0, b.z1 - b.z0) > .14);
+export function standH(x, z, y) { let h = walkH(x, z, y); near(x, z, .3, sT); for (const b of sT) if (b.y1 > h && b.y1 <= y && steigbar(b) && (b.c ? (x - b.x) ** 2 + (z - b.z) ** 2 < (b.r + .12) ** 2 : x > b.x0 - .14 && x < b.x1 + .14 && z > b.z0 - .14 && z < b.z1 + .14)) h = b.y1; return h; }
 function pushRocks(p, r, y0, y1, step) {
   const L = rocksAt(p.x, p.z); let hit = null; if (L) for (const q of L) { const o = q.p; if (o.off) continue; let dx = p.x - o.x, dz = p.z - o.z, l = Math.hypot(dx, dz); if (l > q.rad + r || y1 < o.y + RS.y0 * o.s || y0 + step > o.y + RS.y1 * o.s) continue; if (l < .01) { dx = .01; l = .01; }
     const lx = dx * q.c - dz * q.s, lz = dx * q.s + dz * q.c, fa = (Math.atan2(lx, lz) / 6.28319 + 1) * NA - .5, a0 = Math.floor(fa) % NA, a1 = (a0 + 1) % NA, w = fa - Math.floor(fa); let R = 0; for (let j = Math.max(0, Math.floor(((y0 + step - o.y) / o.s - RS.y0) / RS.hy)); j < NY && o.y + o.s * (RS.y0 + j * RS.hy) < y1; j++) R = Math.max(R, RS.R[a0 * NY + j] * (1 - w) + RS.R[a1 * NY + j] * w); if (!R) continue; const d = R * o.s + r * .8 - l; if (d <= 0) continue; dx /= l; dz /= l; p.x += dx * d; p.z += dz * d; if (!hit || d > hit.d) hit = { nx: dx, nz: dz, d, b: { fels: 1, x: o.x, z: o.z } }; }

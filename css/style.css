@@ -189,3 +189,9 @@ body:not(.touch) #vbtn{right:calc(22px + var(--sr))}
 
 /* Hinweise antippen, Fingergroesse */
 .touch #hint,body.touch #hint{pointer-events:auto;cursor:pointer;padding:12px 20px;border:1px solid rgba(255,255,255,.35)}
+
+/* Anfrage eines Mitspielers */
+#frage{left:50%;top:calc(64px + var(--st));transform:translateX(-50%);z-index:12;pointer-events:auto;background:#0a1016ee;border-radius:14px;padding:14px 18px 16px;font-size:20px;text-align:center;overflow:hidden;min-width:300px;max-width:88vw}
+#frage>i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#4fd6c0;transform-origin:left}
+#frage>div{display:flex;gap:12px;margin-top:12px}#frage button{flex:1;min-height:48px;padding:8px 16px;border-radius:10px;font-size:18px;font-weight:700;background:#ffffff24}#frage .ja{background:#4fd6c0;color:#07211d}
+#frage kbd{font:inherit;opacity:.6;margin-left:8px}.touch #frage kbd{display:none}@keyframes frage{to{transform:scaleX(0)}}

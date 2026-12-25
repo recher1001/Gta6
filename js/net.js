@@ -73,7 +73,7 @@ export class Net {
     const x = arr(q.x, 8); ev('x', num(x[0], 0, 1e9), () => { if (!near) return; const a = x.map(v => num(v, -1700, 1700)), yaw = Math.atan2(a[4] - a[1], a[6] - a[3]); W.act.shoot({ x: a[1], y: a[2], z: a[3], yaw }, a[4], a[5], a[6], { net: o, car: o.car }, ARMS[a[7] | 0]?.v ? ARMS[a[7] | 0] : null); });
     ev('u', num(q.u, 0, 1e9), () => { if (near && o.h) { o.h.punch(); W.audio.swing(); } }); const sy = arr(q.q, 2); ev('q', num(sy[0], 0, 1e9), () => { o.say = PHRASES[num(sy[1], 0, PHRASES.length - 1) | 0]; o.sayT = now + 5000; if (!W.title) W.hud.toast(`${o.name}: ${o.say}`, 4); });
     for (const d of arr(q.d, 6)) { if (!Array.isArray(d) || typeof d[0] !== 'number') continue; const old = d[0] <= (o.dc ?? (first ? 1e9 : 0)); if (old) continue; o.dc = d[0]; if (d[1] === this.me) this.struck(o, num(d[2], 0, 30), num(d[3], -12, 12), num(d[4], -12, 12)); } if (first) o.dc = Math.max(0, ...arr(q.d, 6).map(d => num(d?.[0], 0, 1e9)));
-    for (const k of arr(q.k, 10)) if (typeof k === 'string' && k.length < 60) this.taken(k, o);
+    for (const k of arr(q.k, 10)) if (typeof k === 'string' && k.length < 60) { if (first && k[0] !== 'p') this.seenTk.add(o.id + k); /* was vor der eigenen Ankunft verschickt wurde, galt jemand anderem */ else this.taken(k, o); }
   }
   /** jeder Name nur einmal: wer zuerst auf der Insel war, behaelt ihn, die anderen heissen "Name 2", "Name 3". Alle rechnen das gleich aus. neu: Spieler, der gerade etwas geschickt hat */
   namen(neu) {
@@ -88,8 +88,20 @@ export class Net {
   struck(o, dmg, vx, vz) { const W = this.W, P = W.player, now = performance.now(); if (W.title || W.mis.cur || P.dead || W.paused || now - (o.sk || 0) < 250) return; const b = o.buf[o.buf.length - 1]; if (!b || dist2(b.x, b.z, P.x, P.z) > 75) return; o.sk = now; if (P.car) { if (!P.ride) P.car.damage(dmg, W); W.shake(.2); } else { P.kx = vx; P.kz = vz; P.by = o; W.hurt(dmg); } }
   taken(k, o) {
     const id = o.id + k; if (this.seenTk.has(id)) return; this.seenTk.add(id); if (this.seenTk.size > 400) this.seenTk.delete(this.seenTk.values().next().value); const W = this.W, a = k.split(':'); if (a[0] === 'g') { const v = Math.trunc(+a[2]) || 0; if (a[1] === this.me && v && Math.abs(v) <= 1e7 && chef(o.name) && chef(this.nick)) { W.cash = Math.max(0, W.cash + v); W.hud.toast(`${o.name} ${v > 0 ? 'gibt dir' : 'nimmt dir'} ${Math.abs(v).toLocaleString('de-DE')} €`, 4); W.audio.good(); W.save(0); } return; } if (a[0] === 'p') { const p = W.act.pk[a[1] | 0]; if (p?.on) { p.on = false; if (p.c && p.c !== W.player.car && p.c.mode === 'parked') W.cars.remove(p.c); p.c = null; } return; }
-    if (a[1] !== this.me) return; const n = a[2] | 0; if (a[0] === 'c') { const c = W.cars.list.find(c => c.nid === n && !c.net); if (c && c !== W.player.car) { if (c.cop) { const u = W.act.cops.find(u => u.c === c); if (u) W.act.dropCop(u); } W.cars.remove(c); } } else if (a[0] === 'k') { const q = W.act.peds.find(q => q.nid === n && !q.net); if (q && q.st !== 'down') W.act.knock(q, 0, 0); } }
+    if (a[1] !== this.me) return; const n = a[2] | 0; if (a[0] === 'r') return this.gefragt(o, n); if (a[0] === 'j') return this.antwort(o, n, a[3] === '1'); if (a[0] === 'c') { const c = W.cars.list.find(c => c.nid === n && !c.net); if (c && c !== W.player.car) { if (c.cop) { const u = W.act.cops.find(u => u.c === c); if (u) W.act.dropCop(u); } W.cars.remove(c); } } else if (a[0] === 'k') { const q = W.act.peds.find(q => q.nid === n && !q.net); if (q && q.st !== 'down') W.act.knock(q, 0, 0); } }
   note(k) { this.tk = [...this.tk.slice(-7), k]; }
+  // ---- Reisen zu Mitspielern: erst fragen, dann reisen
+  /** fragt o, ob man zu ihm reisen darf */
+  anfragen(o) {
+    const W = this.W, H = W.hud, now = performance.now(); if (!o.live) return H.toast(`${o.name} ist gerade nicht auf der Insel.`); if (W.mis.cur) return H.toast('Während einer Mission kannst du nicht reisen.'); if (this.fr && now < this.fr.bis) return H.toast(this.fr.id === o.id ? `${o.name} hat noch nicht geantwortet.` : `Du wartest noch auf eine Antwort von ${this.fr.name}.`); if (now < (o.sp || 0)) return H.toast(`${o.name} möchte gerade keinen Besuch.`);
+    const f = this.fr = { id: o.id, name: o.name, n: ++this.cid, bis: now + 24000 }; this.note(`r:${o.id}:${f.n}`); this.send(true); H.toast(`Anfrage an ${o.name} geschickt`, 3); setTimeout(() => { if (this.fr === f) { this.fr = null; H.toast(`${o.name} hat nicht geantwortet.`, 3); } }, 24000);
+  }
+  /** jemand will zu mir */
+  gefragt(o, n) {
+    const W = this.W, now = performance.now(), ant = ja => { this.note(`j:${o.id}:${n}:${ja ? 1 : 0}`); this.send(true); }; if (W.title || o.f & 32) return; if (now < (o.zu || 0) || W.hud.frageAn) return ant(false);
+    W.audio.click(); W.hud.frage(`${o.name} möchte zu dir reisen`, 20, ja => { if (ja === null) return; if (!ja) o.zu = performance.now() + 60000; ant(ja); W.hud.toast(ja ? `${o.name} kommt zu dir` : `Du hast ${o.name} abgelehnt`, 3); });
+  }
+  antwort(o, n, ja) { const f = this.fr, W = this.W; if (!f || f.id !== o.id || f.n !== n || performance.now() > f.bis) return; this.fr = null; if (!ja) { o.sp = performance.now() + 30000; return W.hud.toast(`${o.name} hat abgelehnt.`, 3); } if (W.title) return; if (W.mis.cur) return W.hud.toast('Während einer Mission kannst du nicht reisen.'); W.hud.toast(`${o.name} hat angenommen`, 3); W.audio.good(); if (W.paused) W.pause(false); W.visit(o); }
   /** trifft ein eigener Schuss jemanden zu Fuss? */
   struckBy(s) { for (const o of this.list) if (o.live && o.h && !o.car && !o.ride && dist2(s.x, s.z, o.h.x, o.h.z) < .6 && s.y > o.h.y && s.y < o.h.y + 1.95) return o; return null; }
   // ---- Aktionen des eigenen Spielers
