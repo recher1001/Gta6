@@ -41,6 +41,11 @@ export class Engine {
   }
   /** Beim Laden alle Grafikprogramme uebersetzen, auch die der noch unsichtbaren Teile (Staub, Leuchtspuren), sonst hakt es beim ersten Mal */
   vorab() { this.r.setRenderTarget(this.post.rt); this.r.compile(this.scene, this.cam); this.r.setRenderTarget(null); }
+  /** Vor dem ersten Bild alle Programme gleichzeitig anstossen und einmal warten. Sonst baut das erste Bild eins nach dem anderen */
+  async vorabAlle(bild) {
+    const r = this.r, echt = r.render, S = r.shadowMap; let da = 0; r.render = (s, c) => { if (s === this.scene) { if (r.getRenderTarget() !== this.post.rt || da) return; da = 1; } r.compile(s, c); }; try { bild(); } finally { r.render = echt; S.needsUpdate = true; this.frame = 0; }
+    const t = performance.now() + 20000; while (performance.now() < t && r.info.programs.some(p => !p.isReady())) await new Promise(f => setTimeout(f, 12));
+  }
   /** Beim Start einmal in alle Richtungen zeichnen: dann laedt beim ersten Umdrehen nichts mehr nach */
   rundblick() { const q = this.cam.quaternion.clone(), a = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); for (let k = 1; k <= 4; k++) { this.cam.quaternion.copy(q).premultiply(a.setFromAxisAngle(Y, k * Math.PI / 2)); this.render(0); } }
   marke() { const g = this.gl2 ||= this.r.getContext(), F = this.zaun ||= []; if (F.length > 3) { const s = F.shift(); if (s) g.deleteSync(s); } F.push(g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0)); g.flush(); }

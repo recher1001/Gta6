@@ -1,1 +1,1 @@
-Das Spiel läuft flüssiger: weniger Rechenarbeit bei Autos, Schüssen und Bäumen
+Schnelleres Laden beim Start
