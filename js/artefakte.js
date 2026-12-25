@@ -4,6 +4,7 @@ import { A } from './assets.js';
 import * as M from './world_map.js';
 import { bake, box, tube } from './plane.js';
 import { dist2 } from './util.js';
+import { chef } from './net.js';
 /** Wagen, Preis, Satz im Autohaus, Name der Sammlung, Modell, Fundstuecke [x, z, Name, Hinweis] */
 export const SAMMLUNG = [
   { kind: 'perle', p: 90000, t: 'Klassiker mit Holzkoffer, nur für Kenner', n: 'Schätze des Meeres', m: 'art_perle', c: [1, 1, 1], o: [[72.7, 458.2, 'Mondperle', 'Am Strand, nicht weit vom Hafen, wo der Sand noch feucht ist'], [674, -220, 'Leuchtturmperle', 'Auf der Wiese an der Ostküste, der Leuchtturm schaut zu'], [-1200.7, -320.7, 'Schwarze Perle', 'Auf der Isla Sombra, zwischen Mangrovenweg und Flugplatz']] },
@@ -35,8 +36,10 @@ export class Artefakte {
     if (d < 2 && Math.abs(P.y - a.y) < 3 && P.state === 'foot') this.nimm(a);
   }
   nimm(a) { const W = this.W, s = a.s; this.da().push(a.id); this.weg(this.ding.get(a)); this.nah = this.war = null; const n = this.zahl(s), voll = n === s.o.length; W.cash += 250; W.earn(40); W.audio.good(); W.hud.banner(voll ? 'Sammlung vollständig!' : 'Artefakt gefunden', voll ? `${s.n}: Im Autohaus wartet jetzt der ${W.wagenName(s.kind)}` : `${a.n}, ${n} von ${s.o.length} · 250 €`); W.save(0); }
+  /** Knopf fuer die beiden Chefs: alles auf einmal finden, ohne Fundgeld */
+  alle() { const W = this.W, D = this.da(); for (const a of STUECKE) { if (!D.includes(a.id)) D.push(a.id); this.weg(this.ding.get(a)); } this.nah = this.war = null; W.audio.good(); W.hud.toast('Alle Artefakte freigeschaltet. Die vier exklusiven Autos warten im Autohaus.', 5); W.save(0); }
   /** Seite im Handy */
   seite(n, el, row, S) {
-    n.append(el('p', 'text', 'Zwölf Artefakte sind auf den Inseln versteckt. Eine volle Sammlung schaltet im Autohaus einen exklusiven Wagen frei.')); for (const s of SAMMLUNG) { const z = this.zahl(s); n.append(el('h3', '', `${s.n}, ${z} von ${s.o.length}`)); for (const a of STUECKE.filter(a => a.s === s)) { const da = this.hat(a), b = row(da ? `✓ ${a.n}` : 'Noch nicht gefunden', da ? 'Gefunden' : a.h, () => { }, 1); if (!da) b.classList.add('offen'); } row(this.W.wagenName(s.kind), z === s.o.length ? 'Freigeschaltet, im Autohaus ansehen' : `Fehlt noch: ${s.o.length - z} Stück`, () => { S.close(); this.W.laden.platz = null; this.W.laden.open('auto'); this.W.laden.zu(s.kind); }, !!this.W.mis.cur); }
+    n.append(el('p', 'text', 'Zwölf Artefakte sind auf den Inseln versteckt. Eine volle Sammlung schaltet im Autohaus einen exklusiven Wagen frei.')); if (chef(this.W.net?.nick || this.W.nick) && STUECKE.some(a => !this.hat(a))) row('Alle freischalten', 'Alle zwölf Artefakte sofort bekommen', () => { this.alle(); S.handy('art'); }); for (const s of SAMMLUNG) { const z = this.zahl(s); n.append(el('h3', '', `${s.n}, ${z} von ${s.o.length}`)); for (const a of STUECKE.filter(a => a.s === s)) { const da = this.hat(a), b = row(da ? `✓ ${a.n}` : 'Noch nicht gefunden', da ? 'Gefunden' : a.h, () => { }, 1); if (!da) b.classList.add('offen'); } row(this.W.wagenName(s.kind), z === s.o.length ? 'Freigeschaltet, im Autohaus ansehen' : `Fehlt noch: ${s.o.length - z} Stück`, () => { S.close(); this.W.laden.platz = null; this.W.laden.open('auto'); this.W.laden.zu(s.kind); }, !!this.W.mis.cur); }
   }
 }
