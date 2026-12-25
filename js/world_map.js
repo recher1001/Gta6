@@ -232,10 +232,11 @@ function route0(x0, z0, x1, z1) { // Dijkstra auf Knoten; liefert Punktliste
 }
 // ---- Hindernisse im Raster
 const GC = 16, grid = new Map(); const gk = (i, j) => i * 4096 + j; export const boxes = [];
-export function addBox(x0, z0, x1, z1, y0, y1, o = {}) { const b = { x0, z0, x1, z1, y0, y1, ...o }; boxes.push(b); for (let i = Math.floor(x0 / GC); i <= Math.floor(x1 / GC); i++) for (let j = Math.floor(z0 / GC); j <= Math.floor(z1 / GC); j++) { const k = gk(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(b); } return b; }
+export function addBox(x0, z0, x1, z1, y0, y1, o = {}) { const b = { x0, z0, x1, z1, y0, y1, nq: 0, ...o }; boxes.push(b); for (let i = Math.floor(x0 / GC); i <= Math.floor(x1 / GC); i++) for (let j = Math.floor(z0 / GC); j <= Math.floor(z1 / GC); j++) { const k = gk(i, j); (grid.get(k) || grid.set(k, []).get(k)).push(b); } return b; }
 export function boxWeg(K) { for (const b of K) { const i = boxes.indexOf(b); if (i >= 0) boxes.splice(i, 1); for (let i = Math.floor(b.x0 / GC); i <= Math.floor(b.x1 / GC); i++) for (let j = Math.floor(b.z0 / GC); j <= Math.floor(b.z1 / GC); j++) { const g = grid.get(gk(i, j)), n = g ? g.indexOf(b) : -1; if (n >= 0) g.splice(n, 1); } } }
 export const addPost = (x, z, r, y, h, o) => addBox(x - r, z - r, x + r, z + r, y, y + h, { c: 1, x, z, r, ...o });
-export function near(x, z, r, out) { out.length = 0; for (let i = Math.floor((x - r) / GC); i <= Math.floor((x + r) / GC); i++) for (let j = Math.floor((z - r) / GC); j <= Math.floor((z + r) / GC); j++) { const g = grid.get(gk(i, j)); if (g) for (const b of g) if (!b.off && !out.includes(b)) out.push(b); } return out; }
+let nq = 0; /** nq: Nummer der Abfrage, damit kein Kasten doppelt kommt */
+export function near(x, z, r, out) { out.length = 0; const q = ++nq; for (let i = Math.floor((x - r) / GC); i <= Math.floor((x + r) / GC); i++) for (let j = Math.floor((z - r) / GC); j <= Math.floor((z + r) / GC); j++) { const g = grid.get(gk(i, j)); if (g) for (const b of g) if (b.nq !== q && !b.off) { b.nq = q; out.push(b); } } return out; }
 const tmp = [];
 /** schiebt Kreis aus Hindernissen; liefert Normale des staerksten Kontakts oder null */
 export function pushOut(p, r, y0, y1, step = .6) {

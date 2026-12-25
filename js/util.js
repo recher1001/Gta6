@@ -5,7 +5,7 @@ export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return 
 export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 export const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 export const dampA = (a, b, k, dt) => a + wrap(b - a) * (1 - Math.exp(-k * dt));
-export const dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+export const dist2 = (ax, az, bx, bz) => Math.sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
 export function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const P = new Float32Array(65536); { const r = rng(99); for (let i = 0; i < 65536; i++) P[i] = r(); }
 export function noise(x, y) {
