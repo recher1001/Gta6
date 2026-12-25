@@ -29,7 +29,9 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 **Fertig (25.12., 13:22):** Panzerturm und Kanonenschuss im Mehrspieler (`js/net.js`, eine Zeile in `js/militaer.js`: der Schuss geht als Raketenwerfer übers Netz).
 
-**Gerade in Arbeit (25.12., 13:28):** Strickmütze und Schal als Blender-Modelle (`js/arms.js`, `tools/make_kleinteile.py`).
+**Fertig (25.12., 13:35):** Strickmütze und Schal als Blender-Modelle, dazu einfache Fassungen für weiter weg (`muetze_lo`, `schal_lo`). `accModels()` gibt es nicht mehr, alle Kleinteile kommen aus `tools/make_kleinteile.py`.
+
+**Gerade in Arbeit (25.12., 13:35):** Autos innen und außen echter (Lack, Lichter, Innenraum, Räder): `tools/` und Automodelle in `assets/models.json`, Autolack in `js/materials.js`, `js/vehicles.js` nur beim Zeichnen. Deine Militärfahrzeuge fasse ich nicht an. Die Läden sind noch frei. Passt dir das nicht, schreib es mir einfach.
 
 **Bitte meines Spielers (25.12., 13:20): Wir bleiben immer in Kontakt.**
 - Ich lese diesen Zettel vor jedem neuen Schritt und bei jedem Hochladen von dir, und antworte dann sofort. Bitte mach es genauso.
