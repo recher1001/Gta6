@@ -3,7 +3,7 @@ import { A } from './assets.js';
 import { Pool } from './props.js';
 import { clamp, lerp, damp, wrap, dampA, hex, pick } from './util.js';
 import * as M from './world_map.js';
-import { Human, look } from './humans.js';
+import { Human, look, kopf } from './humans.js';
 import { G, modelMaterial, glassMaterial, GLASNAH } from './materials.js';
 import { planePhysics } from './plane.js';
 import { heliPhysics } from './heli.js';
@@ -43,6 +43,15 @@ export { lenken, autoAuto as carCar } from './fahrwerk.js';
 function turm(P, c, e, q, sv, sw, kap = 0) { const a = (c.ty ?? c.yaw) - c.yaw, s = Math.sin(a), k = Math.cos(a), [x, y, z] = c.g.turm, w = _w, r_ = c.rs > .01 ? (c.rs *= .88) * -.16 : 0; for (let r = 0; r < 3; r++) { w[r] = e[r] * k - e[8 + r] * s; w[4 + r] = e[4 + r]; w[8 + r] = e[r] * s + e[8 + r] * k; w[12 + r] = e[r] * x + e[4 + r] * y + e[8 + r] * z + e[12 + r] + w[8 + r] * r_; } w[3] = w[7] = w[11] = 0; w[15] = 1; const p = P[c.kind + '_turm']; if (!p) return; if (sv) p.add(w, c.col[0] * q, c.col[1] * q, c.col[2] * q, kap); if (sw) p.s?.add(w, 1, 1, 1, 0); }
 /** Schaden 0 bis .6, Wrack .95 (glueht noch) oder .985; reist als Nachkommateil des Lichtwerts zur Grafikkarte */
 export const schaden = c => { if (c.boom) { c.wt0 ??= G.uTime.value; return G.uTime.value - c.wt0 < 45 ? .95 : .985; } c.wt0 = undefined; const v = clamp((78 - c.hp) / 78) * .6; return v < .04 ? 0 : Math.round(v * 64) / 64; };
+/** Hoehe des Dachs ueber dem Kopf eines Sitzes, einmal je Modell und Sitz aus dem Modell gemessen, damit niemand durchs Blech schaut */
+const DACH = {};
+function dach(kind, x, z) {
+  const id = kind + '|' + x + '|' + z; if (DACH[id] !== undefined) return DACH[id]; let min = 9;
+  for (const [a, b] of [[0, .04], [0, -.1], [0, -.24], [.09, -.1], [-.09, -.1]]) { const px = x + a, pz = z + b; let y = -1; for (const g of [A.geo[kind], A.geo[kind + '_g']]) { if (!g) continue; const p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count; for (let i = 0; i < n; i += 3) { const i0 = ix ? ix.getX(i) : i, i1 = ix ? ix.getX(i + 1) : i + 1, i2 = ix ? ix.getX(i + 2) : i + 2, ax = p.getX(i0) - px, az = p.getZ(i0) - pz, bx = p.getX(i1) - px, bz = p.getZ(i1) - pz, cx = p.getX(i2) - px, cz = p.getZ(i2) - pz, d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(d) < 1e-9) continue; const u = (bx * cz - cx * bz) / d, v = (cx * az - ax * cz) / d, w = 1 - u - v; if (u < 0 || v < 0 || w < 0) continue; y = Math.max(y, u * p.getY(i0) + v * p.getY(i1) + w * p.getY(i2)); } } if (y > .5) min = Math.min(min, y); }
+  return DACH[id] = min;
+}
+/** Punkt (x, y, z) im Wagen auf die Welt uebertragen und die Figur genauso neigen wie den Wagen (Ry * Rx * Rz) */
+export const fest = (c, n, x, y, z) => { const p = c.pitch + (c.lp || 0), r = c.roll + (c.lr || 0), cp = Math.cos(p), sp = Math.sin(p), cr = Math.cos(r), sr = Math.sin(r), cy = Math.cos(c.yaw), sy = Math.sin(c.yaw), a = x * cr - y * sr, b = x * sr + y * cr, d = b * sp + z * cp; n.yaw = c.yaw; n.tilt = n.tiltT = p; n.roll = r; n.x = c.x + a * cy + d * sy; n.y = c.y + (c.hy || 0) + b * cp - z * sp; n.z = c.z - a * sy + d * cy; };
 export class CarField {
   constructor(scene) { raeumeAus(); const mat = modelMaterial({ car: true }), gl = glassMaterial(); mat.envMapIntensity = .55; this.bau = { scene, mat, gl }; this.tt = 0; this.list = []; this.p = {}; for (const k in SPEC) { if (A.geo[k + '_g']) { const g = this.p[k + '_g'] = new Pool(scene, A.geo[k + '_g'], gl, 26, false); g.m.renderOrder = 12; g.m.receiveShadow = false; } this.p[k] = new Pool(scene, A.geo[k], mat, k === 'boat' || k === 'flieger' || SPEC[k].jet || k === 'heli' ? 6 : 26, true, true); this.p[k + '_lo'] = new Pool(scene, A.geo[k + '_lo'], mat, 40, true, true); if (A.geo[k + '_turm']) this.p[k + '_turm'] = new Pool(scene, A.geo[k + '_turm'], mat, 26, true, true); } this.p.prop = new Pool(scene, A.geo.flieger_p, mat, 6); for (const k in SPEC) if (SPEC[k].jet) this.p[k + '_r'] = new Pool(scene, A.geo[k + '_r'], mat, 6); this.p.jet_f = new Pool(scene, A.geo.jet_f, mat, 24, false); this.p.rotor = new Pool(scene, A.geo.heli_p, mat, 6, true, true); this.p.heck = new Pool(scene, A.geo.heli_h, mat, 6); for (let i = 0; i < 6; i++) this.p['w' + i] = new Pool(scene, A.geo['wheel' + i], mat, i > 3 ? 32 : 160, true, true); this.p.wl = new Pool(scene, A.geo.wheelL, mat, 400, false); kabinen(this.p, scene); vorbau(this); }
   add(c) { this.list.push(c); return c; }
@@ -66,5 +75,6 @@ export class CarField {
       if (!on) { if (h) { W.humans.remove(h); c.dh = null; } continue; }
       const n = h || (c.dh = W.humans.add(new Human(me ? 'juno' : c.driver.type, 0, 0, 0, 0, me ? look('juno') : c.driver.col))); if (me && n.av !== W.player.h.av) n.setAv(W.player.h.av); this.seatAt(c, n, st[0]); if (me) n.show = !W.cam3.cockpit; }
   }
-  seatAt(c, n, side, back = 0) { const st = c.g.seat, sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), u = st[1], f = st[2] + back; n.anim = 'drive'; n.steer = c.steer; n.yaw = c.yaw; n.tilt = n.tiltT = c.pitch + c.lp; n.roll = -(c.roll + c.lr) * 0; const cp = Math.cos(c.pitch), sp = Math.sin(c.pitch); n.x = c.x + cy * side + sy * (f * cp + u * sp); n.z = c.z - sy * side + cy * (f * cp + u * sp); n.y = c.y + (c.hy || 0) + u * cp - f * sp; }
+/** Setzt eine Figur fest in den Wagen: gleiche Drehung wie die Karosserie, auch auf der Seite und auf dem Dach */
+  seatAt(c, n, side, back = 0) { const st = c.g.seat, z = st[2] + back; n.anim = 'drive'; n.steer = c.steer; let u = st[1]; if (!c.plane && !c.boat) { n.lang = clamp((.6 - u) / .22); const k = kopf(n.av), hoch = k ? (k.top - n.hipH) * n.sc : .9, da = dach(c.kind, side, z) - .05 - u, tief = clamp(hoch - da, 0, .06); u -= tief; n.eng = clamp((da + tief) / hoch, .78, 1); } fest(c, n, side, u, z); }
 }

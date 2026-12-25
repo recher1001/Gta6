@@ -3,7 +3,7 @@ import { schwimmen } from './wellen.js';
 import * as THREE from 'three';
 import { clamp, lerp, wrap, dist2 } from './util.js';
 import * as M from './world_map.js';
-import { Car, SPEC } from './vehicles.js';
+import { Car, SPEC, fest } from './vehicles.js';
 import { Human, look, who } from './humans.js';
 import { rtcRoom } from './rtc.js';
 import { ARMS } from './arms.js';
@@ -89,7 +89,7 @@ export class Net {
   struck(o, dmg, vx, vz) { const W = this.W, P = W.player, now = performance.now(); if (W.title || W.mis.cur || P.dead || W.paused || now - (o.sk || 0) < 250) return; const b = o.buf[o.buf.length - 1]; if (!b || dist2(b.x, b.z, P.x, P.z) > 75) return; o.sk = now; if (P.car) { if (!P.ride) P.car.damage(dmg, W); W.shake(.2); } else { P.kx = vx; P.kz = vz; P.by = o; W.hurt(dmg); } }
   taken(k, o) {
     const id = o.id + k; if (this.seenTk.has(id)) return; this.seenTk.add(id); if (this.seenTk.size > 400) this.seenTk.delete(this.seenTk.values().next().value); const W = this.W, a = k.split(':'); if (a[0] === 'g') { const v = Math.trunc(+a[2]) || 0; if (a[1] === this.me && v && Math.abs(v) <= 1e7 && chef(o.name) && chef(this.nick)) { W.cash = Math.max(0, W.cash + v); W.hud.toast(`${o.name} ${v > 0 ? 'gibt dir' : 'nimmt dir'} ${Math.abs(v).toLocaleString('de-DE')} €`, 4); W.audio.good(); W.save(0); } return; } if (a[0] === 'p') { const p = W.act.pk[a[1] | 0]; if (p?.on) { p.on = false; if (p.c && p.c !== W.player.car && p.c.mode === 'parked') W.cars.remove(p.c); p.c = null; } return; }
-    if (a[1] !== this.me) return; const n = a[2] | 0; if (a[0] === 'r') return this.gefragt(o, n); if (a[0] === 'h') return W.einsatz.befehl(o, n); if (a[0] === 'i') return W.einsatz.antwort(o, n); if (a[0] === 'j') return this.antwort(o, n, a[3] === '1'); if (a[0] === 'c') { const c = W.cars.list.find(c => c.nid === n && !c.net); if (c && c !== W.player.car) { if (c.cop) { const u = W.act.cops.find(u => u.c === c); if (u) W.act.dropCop(u); } W.cars.remove(c); } } else if (a[0] === 'k') { const q = W.act.peds.find(q => q.nid === n && !q.net); if (q && q.st !== 'down') W.act.knock(q, 0, 0); const v = !q && W.act.meute.L.find(v => v.nid === n); if (v) W.act.hitNpc(v, 200, 0, 0); } }
+    if (a[1] !== this.me) return; const n = a[2] | 0; if (a[0] === 'r') return this.gefragt(o, n); if (a[0] === 'h') return W.einsatz.befehl(o, n, +a[4] || 0); if (a[0] === 'i') return W.einsatz.antwort(o, n); if (a[0] === 'j') return this.antwort(o, n, a[3] === '1'); if (a[0] === 'c') { const c = W.cars.list.find(c => c.nid === n && !c.net); if (c && c !== W.player.car) { if (c.cop) { const u = W.act.cops.find(u => u.c === c); if (u) W.act.dropCop(u); } W.cars.remove(c); } } else if (a[0] === 'k') { const q = W.act.peds.find(q => q.nid === n && !q.net); if (q && q.st !== 'down') W.act.knock(q, 0, 0); const v = !q && W.act.meute.L.find(v => v.nid === n); if (v) W.act.hitNpc(v, 200, 0, 0); } }
   note(k) { this.tk = [...this.tk.slice(-7), k]; }
   // ---- Reisen zu Mitspielern: erst fragen, dann reisen
   /** fragt o, ob man zu ihm reisen darf */
@@ -136,7 +136,7 @@ export class Net {
     if (now - (this.nt || 0) > 400) { this.nt = now; this.namen(); } this.share(dt, now); this.clock(dt); this.drawTags(now);
   }
   riders(id) { return this.list.filter(o => o.live && o.ride === id); }
-  seat(c, h, i) { const st = c.g.seat; h.aim = 0; h.speed = 0; if (!st) { const s = Math.sin(c.yaw), q = Math.cos(c.yaw), lx = i % 2 ? -.38 : .38, lz = -.52 - (i >> 1) * .8; h.anim = 'sit'; h.x = c.x + s * lz + q * lx; h.z = c.z + q * lz - s * lx; h.y = c.y + .34 - c.pitch * lz; h.yaw = c.yaw; h.tilt = c.pitch; return; } this.W.cars.seatAt(c, h, i === 0 || i === 3 ? st[0] : i === 2 ? -st[0] : -st[0], i > 1 ? -.85 : 0); if (i) { h.steer = 0; h.anim = 'pass'; } }
+  seat(c, h, i) { const st = c.g.seat; h.aim = 0; h.speed = 0; if (!st) { h.anim = 'sit'; fest(c, h, i % 2 ? -.38 : .38, .34, -.52 - (i >> 1) * .8); return; } this.W.cars.seatAt(c, h, i === 0 || i === 3 ? st[0] : i === 2 ? -st[0] : -st[0], i > 1 ? -.85 : 0); if (i) { h.steer = 0; h.anim = 'pass'; } }
   // ---- Gemeinsamer Verkehr: der Spieler mit der kleinsten Kennung in der Naehe rechnet ihn fuer alle
   share(dt, now) {
     const W = this.W, P = W.player, free = !W.mis.cur; let best = free ? this.me : null; if (free) for (const o of this.others) { if (o.f & 7 || o.d === undefined || o.host !== o.id) continue; if (o.d < (this.host === o.id ? SPLIT : JOIN) && o.id < best) best = o.id; }
