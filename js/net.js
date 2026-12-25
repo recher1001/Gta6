@@ -28,24 +28,25 @@ export class Net {
   get others() { return this.list.filter(p => p.live); }
   get count() { return 1 + this.others.length; }
   async start() {
-    this.state = 'sucht'; for (let i = 0; i < (/claude/.test(location.hostname) ? 40 : 3) && !window.claude?.use; i++) await new Promise(r => setTimeout(r, 250)); this.web = !window.claude?.use; if (this.web) { this.state = 'bereit'; await new Promise(r => { this.go = r; }); if (!this.link) { this.state = 'aus'; return; } this.state = 'sucht'; }
+    this.state = 'sucht'; for (let i = 0; i < (/claude/.test(location.hostname) ? 40 : 3) && !window.claude?.use; i++) await new Promise(r => setTimeout(r, 250)); this.web = !window.claude?.use; if (this.web) { this.state = 'bereit'; await new Promise(r => { this.go = r; }); this.state = 'sucht'; }
     const room = this.room = this.web ? await rtcRoom() : await window.claude.use('room'); if (!room) { this.state = 'aus'; return; } const dead = () => { this.state = 'aus'; this.on = false; this.drop(); };
     room.onPeers(c => this.peers(c), dead); room.onConnection(ok => { this.on = ok; if (ok) this.state = 'an'; else { clearTimeout(this.ct); this.ct = setTimeout(() => { if (!this.on && this.state !== 'aus') this.state = 'sucht'; }, 2500); } }, dead);
     setInterval(() => this.send(), 85); addEventListener('visibilitychange', () => this.send(true)); this.send(true);
   }
-  /** Auf der Website wird erst beim Spielstart verbunden, und nur wenn es in den Einstellungen an ist */
-  join() { this.link = this.W.online !== false; if (this.go) { this.go(); this.go = null; } }
+  /** Auf der Website wird erst beim Spielstart verbunden: mit „Online“ immer, in der Geschichte nur, wenn es in den Einstellungen an ist */
+  join() { this.link = this.W.mode === 'online' || this.W.online !== false; if (!this.link) for (const o of this.list) this.hide(o); if (this.link && this.go) { this.go(); this.go = null; } }
   drop() { for (const p of [...this.list]) this.bye(p); this.list = []; this.map.clear(); this.release(); }
   // ---- Senden
   send(force) {
-    const W = this.W, P = W.player; if (!this.room || !P || this.state === 'aus') return; const now = Math.round(performance.now()); if (document.hidden && !force) return;
-    if (W.title) { this.seit = 0; if (now - (this.lt || 0) < 1000 && !force) return; this.lt = now; this.push({ t: now, n: W.nick, f: 32 | (document.hidden ? 4 : 0), s: null, c: null, w: null, r: null }); return; }
+    const W = this.W, P = W.player; if (!this.room || !P || this.state === 'aus') return; const now = Math.round(performance.now()); if (document.hidden && !force) { if (now - (this.ht || 0) < 3000) return; this.ht = now; } /* im Hintergrund nur ein Lebenszeichen, damit die Verbindung bleibt */
+    if (W.title || !this.link) { this.seit = 0; if (now - (this.lt || 0) < 1000 && !force) return; this.lt = now; this.push({ t: now, n: W.nick, f: 32 | (document.hidden ? 4 : 0), s: null, c: null, w: null, r: null }); return; }
     const c = P.car, h = P.h, ride = P.ride, mis = !!W.mis.cur, f = (mis ? 1 : 0) | (W.paused ? 2 : 0) | (document.hidden ? 4 : 0) | (this.pvp ? 0 : 8) | (P.dead ? 16 : 0);
     this.seit ||= Date.now(); const o = { t: now, n: W.nick, j: this.seit, f, l: W.prog.level, h: this.host, s: [AVS.indexOf(h.av), r2(P.x), r2(P.y), r2(P.z), r2(P.yaw), r1(h.speed), Math.max(0, ANIM.indexOf(P.car && !P.car.boat ? 'drive' : h.anim)), h.aim ? 1 : 0, r2(h.aimP || 0), P.weapon, Math.round(P.hp), r2(h.tilt), r2(h.roll), P.h.farbe ? P.h.farbe[0] : 0, P.h.farbe ? P.h.farbe[1] : 0, P.h.acc | 0],
       c: c && !ride ? [KIND.indexOf(c.kind), r2(c.x), r2(c.y), r2(c.z), r2(c.yaw), r2(c.pitch + c.lp), r2(c.roll + c.lr), r2(c.steer), r1(c.speed), (c.lights ? 1 : 0) | (c.brk || c.hb ? 2 : 0) | (c.siren ? 4 : 0) | (c.horn ? 8 : 0), pack(c.col), Math.round(c.hp)] : null, r: ride ? ride.id : null, x: this.shot, u: this.pc, d: this.hits, k: this.tk, q: this.say, w: this.world(mis), e: W.evt?.pack() };
     this.push(o);
   }
-  push(o) { this.room.presence(o).catch(() => { }); }
+  /** sind viele da, bekommen weit entfernte Spieler nur jede vierte Meldung */
+  push(o) { const n = this.nn = (this.nn || 0) + 1, viele = this.others.length > 5; this.room.presence(o, viele ? id => { const q = this.map.get(id); return q?.live && q.d > 420 && (n + this.list.indexOf(q)) % 4; } : null).catch(() => { }); }
   world(mis) {
     const W = this.W, P = W.player; if (mis || !this.others.length) return null; const lead = this.host === this.me, C = [], N = [];
     for (const c of W.cars.list) { if (c.net || c === P.car || c.boat || c.keep || c.gone || !(c.mode === 'loose' || c.cop || (lead && c.mode === 'rail'))) continue; const d = dist2(c.x, c.z, P.x, P.z); if (d < 210) C.push([d, c]); } C.sort((a, b) => a[0] - b[0]);
@@ -61,7 +62,7 @@ export class Net {
   }
   read(o, q, now) {
     const t = num(q.t, 0, 1e12, -1); if (t < 0) return; const f = num(q.f, 0, 63) | 0, off = t - now; if (o.off === null || Math.abs(off - o.off) > 1500) { o.off = off; o.buf = []; } else o.off = off > o.off ? off : o.off + (off - o.off) * .01;
-    o.echt = cleanName(q.n) || 'Gast'; o.j = num(q.j, 0, 1e14); if (o.basis !== o.echt) { o.basis = o.echt; o.nr = 1; } o.name = o.nr > 1 ? `${o.echt} ${o.nr}` : o.echt; o.lv = num(q.l, 1, 999, 1) | 0; o.f = f; o.title = !!(f & 32); o.away = !!(f & 4); o.mis = !!(f & 1); o.last = now; o.ev = Array.isArray(q.e) ? { s: num(q.e[0], 0, 1e6, -1) | 0, p: num(q.e[1], 0, 999), m: num(q.e[2], 0, 4095) | 0 } : null; o.host = typeof q.h === 'string' ? q.h : null; o.ride = typeof q.r === 'string' ? q.r : null; if (o.title || o.away || !Array.isArray(q.s)) { this.hide(o); return; }
+    o.echt = cleanName(q.n) || 'Gast'; o.j = num(q.j, 0, 1e14); if (o.basis !== o.echt) { o.basis = o.echt; o.nr = 1; } o.name = o.nr > 1 ? `${o.echt} ${o.nr}` : o.echt; o.lv = num(q.l, 1, 999, 1) | 0; o.f = f; o.title = !!(f & 32); o.away = !!(f & 4); o.mis = !!(f & 1); o.last = now; o.ev = Array.isArray(q.e) ? { s: num(q.e[0], 0, 1e6, -1) | 0, p: num(q.e[1], 0, 999), m: num(q.e[2], 0, 4095) | 0 } : null; o.host = typeof q.h === 'string' ? q.h : null; o.ride = typeof q.r === 'string' ? q.r : null; if (o.title || o.away || !this.link || !Array.isArray(q.s)) { this.hide(o); return; }
     const s = q.s, S = { t, x: num(s[1], -1600, 1600), y: num(s[2], -20, 400), z: num(s[3], -1600, 1600), yaw: num(s[4], -7, 7), sp: num(s[5], 0, 12), an: ANIM[num(s[6], 0, ANIM.length - 1) | 0], aim: s[7] ? 1 : 0, ap: num(s[8], -1, 1), wp: num(s[9], 0, ARMS.length - 1) | 0, hp: num(s[10], 0, 100), tilt: num(s[11], -2, 2), roll: num(s[12], -2, 2) }; o.farbe = [num(s[13], 0, 16777216) | 0, num(s[14], 0, 16777216) | 0]; o.acc = num(s[15], 0, 31) | 0; o.av = AVS[num(s[0], 0, AVS.length - 1) | 0]; o.hp = S.hp; if (!o.hi) this.namen(o);
     if (Array.isArray(q.c)) { const c = q.c; S.c = { k: KIND[num(c[0], 0, KIND.length - 1) | 0], x: num(c[1], -1600, 1600), y: num(c[2], -20, 400), z: num(c[3], -1600, 1600), yaw: num(c[4], -7, 7), p: num(c[5], -1.5, 1.5), r: num(c[6], -1.5, 1.5), st: num(c[7], -1, 1), v: num(c[8], -30, 80), f: num(c[9], 0, 15) | 0, col: num(c[10], 0, 0xffffff), hp: num(c[11], 0, 100) }; }
     if (q.w && typeof q.w === 'object') { S.C = new Map(); for (const c of arr(q.w.c, 24)) if (Array.isArray(c)) S.C.set(num(c[0], 0, 1e9) | 0, { k: KIND[num(c[1], 0, KIND.length - 1) | 0], x: num(c[2], -1600, 1600), y: num(c[3], -20, 400), z: num(c[4], -1600, 1600), yaw: num(c[5], -7, 7), v: num(c[6], -30, 80), f: num(c[7], 0, 15) | 0, col: num(c[8], 0, 0xffffff), dr: num(c[9], -1, AVS.length - 1, -1) | 0, hp: num(c[10], 0, 100) }); S.P = new Map(); for (const c of arr(q.w.p, 24)) if (Array.isArray(c)) S.P.set(num(c[0], 0, 1e9) | 0, { av: AVS[num(c[1], 0, AVS.length - 1) | 0], x: num(c[2], -1600, 1600), y: num(c[3], -20, 400), z: num(c[4], -1600, 1600), yaw: num(c[5], -7, 7), sp: num(c[6], 0, 12), an: ANIM[num(c[7], 0, ANIM.length - 1) | 0] }); }
