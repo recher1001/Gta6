@@ -13,6 +13,7 @@ const SHOPS = [L.SHOP1, L.SHOP2, L.SHOP3, L.SHOP4, L.SHOP5]; export const lawns 
 export const props = {};                                             // typ -> [{x,y,z,r,s,c}]
 import { bauen } from './schnee.js';
 import { gipfel, schloss } from './schloss.js';
+import { militaerbasis } from './basis.js';
 import { villa } from './villa.js';
 import { siedlung, TUERORTE } from './siedlung.js';
 import { neon } from './neon.js';
@@ -197,6 +198,7 @@ export function buildCity(scene, r = rng(4242)) {
   villa({ put, props, Builder, group, bm, GB, heben, L, hex, lampsAt, parking });
   schloss({ put, props, Builder, group, bm, GB, heben, L, hex, lampsAt });
   siedlung({ put, props, Builder, group, bm, GB, L, hex, lampsAt, parking, keep: KEEP });
+  militaerbasis({ put, props, GB, lampsAt });
   // wo sich Landstrassen treffen: Abstand zum Rand der jeweils anderen, damit dort weder Linien noch Raender quer laufen
   const land = nd => M.nodes[nd].e.filter(e => !e.city), rand = (e, x, z) => { let d = 9; const P = e.pts; for (const [a, st] of [[0, 1], [P.length - 1, -1]]) { if (dist2(x, z, P[a][0], P[a][2]) > 40) continue; for (let q = 0; q < 8; q++) { const A = P[a + q * st], B = P[a + (q + 1) * st]; if (!A || !B) break; const ux = B[0] - A[0], uz = B[2] - A[2], t = clamp(((x - A[0]) * ux + (z - A[2]) * uz) / (ux * ux + uz * uz || 1)); d = Math.min(d, dist2(x, z, A[0] + ux * t, A[2] + uz * t) - e.hw); } } return d; };
   for (const nd of M.nodes) if (!nd.city && nd.e.length > 1) { const E = land(nd.id), hw = Math.max(...E.map(e => e.hw)); if (E.some(e => e.bridge) || M.inCity(nd.x, nd.z, 12)) continue; const c = GB.c, V = (x, z, y) => { const d = Math.min(...E.map(e => rand(e, x, z))); GB.c++; GB.p.push(x, M.terrainH(x, z) + y, z); GB.n.push(0, 1, 0); GB.g.push(0, 6, hw, 9); GB.u.push(Math.max(0, hw + d), 0); }; V(nd.x, nd.z, .07); for (const [f, y] of [[.5, .07], [1, .07], [1.22, -.05]]) for (let q = 0; q < 24; q++) V(nd.x + Math.cos(q / 12 * Math.PI) * hw * f, nd.z + Math.sin(q / 12 * Math.PI) * hw * f, y); for (let q = 0; q < 24; q++) { const w = (q + 1) % 24; GB.i.push(c, c + 1 + w, c + 1 + q); for (let k = 0; k < 2; k++) { const a = c + 1 + k * 24; GB.i.push(a + q, a + w, a + 24 + w, a + q, a + 24 + w, a + 24 + q); } } }

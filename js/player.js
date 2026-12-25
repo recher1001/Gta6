@@ -102,7 +102,7 @@ export class CamRig {
   }
   /** Verfolgerkamera fuer Autos: haengt am Wagen, zieht bei Gas zurueck, schaut in die Kurve und federt bei Stoessen */
   wagen(dt, c) {
-    const W = this.W, K = this.c, v = c.speed, w = c.v, touch = I.touch ? 1.1 : 1.5, big = c.kind === 'van' ? 1.5 : c.kind === 'suv' || c.kind === 'pickup' ? .6 : 0, near = this.mode === 2, neu = !this.ko;
+    const W = this.W, K = this.c, v = c.speed, w = c.v, touch = I.touch ? 1.1 : 1.5, big = c.H > 2.5 ? 2.4 : c.kind === 'van' ? 1.5 : c.kind === 'suv' || c.kind === 'pickup' ? .6 : 0, near = this.mode === 2, neu = !this.ko;
     if (neu) this.ko = { y: c.y, ax: 0, br: 0, vy: 0, yr: 0, o: [0, 0, 0], u: [0, 0, 0], t: 0, d: 0 }; const k = this.ko; k.t += dt;
     // Stoss und Landung geben der Kamera einen Schubs, eine Feder holt sie zurueck
     if (c.stx || c.stz) { k.u[0] -= clamp(c.stx * .28, -3.2, 3.2); k.u[2] -= clamp(c.stz * .28, -3.2, 3.2); c.stx = c.stz = 0; } if (c.land) { k.u[1] -= Math.min(4, c.land * .34); c.land = 0; } { const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { k.u[j] += (-k.o[j] * 190 - k.u[j] * 13) * h; k.o[j] = clamp(k.o[j] + k.u[j] * h, -.7, .7); } }

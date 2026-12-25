@@ -28,6 +28,7 @@ export const SYM = {
   heli: 'M3.500 3h17v2h-7.300v2.200c4.500.2 7.800 2.700 7.800 6.300v2.300h-8.300a5.400 5.400 0 0 1-4.900-3.200L3 11.800 1.500 7.500h2.200l1.400 2.200h5.600V5H3.500zm10.700 6.300v4.200h4.500c-.3-2.400-1.900-4-4.500-4.200zM8 18h12.500v2.200H8z',
   flugzeug: 'M12 1.800c1.100 0 1.800 1.300 1.800 3.200v4l8.400 5v2.300l-8.400-2.500v4.300l2.900 2v1.700L12 20.500l-4.700 1.300v-1.700l2.900-2v-4.300l-8.400 2.500V14l8.400-5V5c0-1.900.7-3.200 1.800-3.200z',
   jet: 'M12 1.300 13.800 7l.9 4.500 7.500 5.300v2.300L14.500 18l-.8 3.700h-3.400L9.500 18l-7.700 1.100v-2.300l7.500-5.300L10.200 7z',
+  basis: 'M12 1.500 21 4.600v7c0 5.300-3.600 9.100-9 11.200-5.400-2.100-9-5.900-9-11.200v-7zM12 6.200 7 10.200v2.800l5-4 5 4v-2.800zM12 11.400 7 15.400v2.600l5-4 5 4v-2.600z',
   lift: 'M1.500 5.200 22.500 2v2.200l-9.400 1.400v3.600h3.200v7.300h4.200v2.300H8.200a2.200 2.200 0 0 1-2.200-2.200V9.200h5V6L1.500 7.400zM8.200 11.400v5.100h5.900v-5.100z',
   person: 'M12 2.800a4.300 4.300 0 1 1 0 8.600 4.300 4.300 0 0 1 0-8.600zM3.800 20.500c0-4.500 3.500-7.300 8.200-7.300s8.200 2.800 8.200 7.300z',
   ziel: 'M12 2a7.200 7.200 0 0 1 7.200 7.200C19.200 14.500 12 22 12 22S4.800 14.500 4.800 9.200A7.200 7.200 0 0 1 12 2zm0 4.500a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400z',
@@ -40,7 +41,8 @@ export const ARTEN = {
   haus: A('haus', '#1f9d6b', 'h', 'Haus zu kaufen', 'e'), hochhaus: A('hochhaus', '#1f9d6b', 'h', 'Wohnung zu kaufen', 'e'), villa: A('villa', '#1f9d6b', 'h', 'Villa zu kaufen', 'e'), huette: A('huette', '#1f9d6b', 'h', 'Hütte zu kaufen', 'e'),
   kleid: A('kleid', '#c850b4', 's', 'Kleidung', 'e'), auto: A('auto', '#2f73dd', 's', 'Autohaus', 'e'), waffe: A('waffe', '#c9402f', 's', 'Waffen', 'e'), cafe: A('cafe', '#a8652a', 's', 'Café', 'e'), markt: A('markt', '#4f9a2f', 's', 'Supermarkt', 'e'), kiosk: A('kiosk', '#16899a', 's', 'Kiosk', 'e'), werkstatt: A('werkstatt', '#5d6b79', 's', 'Werkstatt', 'e'),
   bank: A('bank', '#6f4bc4', 'b', 'Bank', 'e'), juwel: A('juwel', '#6f4bc4', 'b', 'Juwelier', 'e'), wohn: A('einbruch', '#4b3f63', 'b', 'Fremde Wohnung', 'e'),
-  wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Flugzeuge kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift')
+  wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Flugzeuge kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift'),
+  basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e')
 };
 export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
 const P2 = {}, pfad = k => P2[k] ||= new Path2D(SYM[k]), CACHE = new Map();
