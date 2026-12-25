@@ -2,7 +2,7 @@
 import * as M from './world_map.js';
 import { Car } from './vehicles.js';
 import { clamp, damp, dist2, wrap } from './util.js';
-const R = Math.random, GRANATE = { n: 'Panzerkanone', dmg: 190, v: 95, rak: 1, no: 1 }, SPRENG = { n: 'Panzergranate', dmg: 105, v: 88, rak: 1, no: 1 }, LENK = { n: 'Lenkrakete', dmg: 85, v: 82, rak: 1, no: 1 }, BORD = { n: 'Bordkanone', dmg: 60, car: 4, v: 320, no: 1, auto: 1 }, KOAX = { n: 'Turm-MG', dmg: 20, mann: 5, car: 6, v: 240, no: 1, auto: 1 };
+const R = Math.random, GRANATE = { n: 'Panzerkanone', dmg: 190, v: 95, rak: 1, no: 1 }, SPRENG = { n: 'Panzergranate', dmg: 105, v: 88, rak: 1, no: 1 }, LENK = { n: 'Lenkrakete', dmg: 85, v: 82, rak: 1, no: 1 }, BORD = { n: 'Bordkanone', dmg: 60, car: 4, v: 320, no: 1, auto: 1 }, TIEF = { n: 'Bordkanone', dmg: 40, mann: 5, car: 5, v: 320, no: 1, auto: 1 }, KOAX = { n: 'Turm-MG', dmg: 20, mann: 5, car: 6, v: 240, no: 1, auto: 1 };
 /** Turm auf die Weltrichtung a drehen, hoechstens v im Bogenmass je Sekunde */
 const drehen = (c, a, v, dt) => { const q = wrap(a - (c.ty ?? c.yaw)); c.ty = wrap((c.ty ?? c.yaw) + clamp(q, -v * dt, v * dt)); return Math.abs(q); };
 /** Rohrmuendung in der Welt */
@@ -25,26 +25,31 @@ export function panzerKI(H, u, d, sicht, T, dt) {
   else if (u.m <= 0 && d < 70) { u.b = u.b > 0 ? u.b - 1 : 9; u.m = u.b > 0 ? .09 : 1.3 + R(); const s = 1.8 + d * .035; schuss(W, c, P.x + P.vx * .2 + (R() - .5) * s, P.y + 1 + (R() - .5), P.z + P.vz * .2 + (R() - .5) * s, { car: c, cop: 1 }, KOAX); }
 }
 const nb = []; function hoch(x, z) { let y = Math.max(0, M.groundH(x, z)); nb.length = 0; for (const b of M.near(x, z, 12, nb)) if (b.y1 > y && b.y1 < 400 && x > b.x0 - 12 && x < b.x1 + 12 && z > b.z0 - 12 && z < b.z1 + 12) y = b.y1; return y; }
-/** Kampfjets: kommen ab drei Sternen, sobald der Spieler selbst fliegt; ab fuenf Sternen zu zweit */
+/** Kampfjets: kommen ab drei Sternen, sobald der Spieler selbst fliegt; ab fuenf Sternen zu zweit. Schickt sie die Einsatzleitung, greifen sie auch am Boden im Tiefflug an. */
 export class Jaeger {
   constructor(W) { this.W = W; this.L = []; this.t = 3; }
   neu() {
-    const W = this.W, P = W.player, a = W.camYaw + Math.PI + (R() - .5) * 1.2, x = P.x + Math.sin(a) * 380, z = P.z + Math.cos(a) * 380, c = W.cars.add(new Car('jet', x, z, wrap(a + Math.PI), [.06, .068, .06], Math.max(hoch(x, z) + 60, P.y + 45)));
-    c.mode = 'net'; c.fly = true; c.keep = c.lights = c.nachbrenner = 1; c.thr = 1; const u = { c, w: 0, rk: 4, cd: 0, bu: 0, pitch: 0, s: this.L.length ? 1 : -1 }; c.cop = u; u.men = []; this.L.push(u); if (this.L.length === 1) W.hud.toast('Kampfjets! Sie haben dich im Visier.', 4); W.audio.alert(); return u;
+    const W = this.W, P = W.player, a = W.camYaw + Math.PI + (R() - .5) * (W.act.jagd ? 6.2 : 1.2), x = P.x + Math.sin(a) * 380, z = P.z + Math.cos(a) * 380, c = W.cars.add(new Car('jet', x, z, wrap(a + Math.PI), [.06, .068, .06], Math.max(hoch(x, z) + 60, P.y + 45)));
+    c.mode = 'net'; c.fly = true; c.keep = c.lights = c.nachbrenner = 1; c.thr = 1; const u = { c, w: 0, rk: 4, cd: 0, bu: 0, pitch: 0, s: this.L.length % 2 ? 1 : -1, ho: this.L.length % 4 * 7 }; c.cop = u; u.men = []; this.L.push(u); if (this.L.length === 1) W.hud.toast('Kampfjets! Sie haben dich im Visier.', 4); if (!W.act.jagd || this.L.length === 1) W.audio.alert(); return u;
   }
   weg(u) { this.L.splice(this.L.indexOf(u), 1); u.c.cop = null; if (!u.c.gone) this.W.cars.remove(u.c); }
   alle() { for (const u of [...this.L]) this.weg(u); }
   update(dt, level) {
-    const W = this.W, P = W.player, H = W.act, k = P.car, luft = k?.plane && k.fly && k.hp > 0 && !P.dead, n = luft && level > 2 ? H.hetze ? H.hetze.bits & 16 ? H.hetze.j : 0 : level > 4 ? 2 : 1 : 0; let sieht = false; this.t -= dt; if (!n && !this.L.length) { this.t = Math.max(this.t, 3); return false; } if (n && this.L.filter(u => !u.fort && u.c.hp > 0).length < n && this.t <= 0) { this.t = 7; this.neu(); }
+    const W = this.W, P = W.player, H = W.act, k = P.car, luft = k?.plane && k.fly && k.hp > 0 && !P.dead, n = level > 2 && !P.dead ? H.jagd ? H.jagd.j : luft ? level > 4 ? 2 : 1 : 0 : 0; let sieht = false; this.t -= dt; if (!n && !this.L.length) { this.t = Math.max(this.t, 3); return false; } if (n && this.L.filter(u => !u.fort && u.c.hp > 0).length < n && this.t <= 0) { this.t = H.jagd ? .8 : 7; this.neu(); }
     for (const u of [...this.L]) {
       const c = u.c; if (c.gone) { this.weg(u); continue; } const dx = P.x - c.x, dz = P.z - c.z, dy = P.y - c.y, d = Math.hypot(dx, dz, dy), g = hoch(c.x + c.vx * .9, c.z + c.vz * .9);
       if (c.hp <= 0) { c.nachbrenner = 0; c.roll += dt * 3.2; u.pitch = damp(u.pitch, .7, 1.2, dt); if (R() < dt * 26) W.fx.smoke(c.x, c.y + 1.5, c.z, 2.2, .1); if (c.y < Math.max(0, M.groundH(c.x, c.z, c.y + 1)) + 1) { W.boom(c); this.weg(u); this.t = 14; continue; } }
       u.fort = !n; if (u.fort && d > 700 || d > 1500) { this.weg(u); continue; }
-      const v = c.hp > 0 ? 84 + (k?.jet ? clamp(k.fv - 84, 0, 60) : 0) : 70, tv = clamp(d / 300, 0, 1.1); let ty = P.y + 2, wa = Math.atan2(dx + P.vx * tv, dz + P.vz * tv);
-      if (u.w > 0) { u.w -= dt; wa = u.wa; ty = P.y + 42; } else if (d < 75) { u.w = 3.2 + R(); u.wa = wrap(c.yaw + u.s * (.35 + R() * .4)); u.s = -u.s; } if (u.fort) { wa = Math.atan2(-dx, -dz); ty = c.y + 40; } ty = Math.max(ty, g + 26);
+      const v = c.hp > 0 ? 84 + (k?.jet ? clamp(k.fv - 84, 0, 60) : 0) : 70, tv = clamp(d / 300, 0, 1.1); let ty = luft ? P.y + 2 : P.y + 30 + u.ho, wa = Math.atan2(dx + P.vx * tv, dz + P.vz * tv);
+      if (u.w > 0) { u.w -= dt; wa = u.wa; ty = P.y + 42 + u.ho; } else if (d < 75) { u.w = 3.2 + R(); u.wa = wrap(c.yaw + u.s * (.35 + R() * .4)); u.s = -u.s; } if (u.fort) { wa = Math.atan2(-dx, -dz); ty = c.y + 40; } ty = Math.max(ty, g + 26);
       const q = wrap(wa - c.yaw), yr = clamp(q * 1.6, -.95, .95); if (c.hp > 0) { u.yr = damp(u.yr || 0, yr, 3, dt); c.yaw = wrap(c.yaw + u.yr * dt); c.roll = damp(c.roll, -u.yr * 1.35, 4, dt); u.pitch = damp(u.pitch, -clamp(Math.atan2(ty - c.y, Math.max(40, Math.hypot(dx, dz) * .6)), -.6, .8), 2.4, dt); }
       c.pitch = u.pitch; const cp = Math.cos(c.pitch); c.vx = Math.sin(c.yaw) * cp * v; c.vz = Math.cos(c.yaw) * cp * v; c.vy = -Math.sin(c.pitch) * v; c.fv = v; c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt; if (c.hp > 0) c.y = Math.max(c.y, hoch(c.x, c.z) + 9); if (c.hp <= 0 || u.fort) continue;
-      if (d < 420) sieht = true; u.rk -= dt; u.cd -= dt; const vor = u.w <= 0 && Math.abs(q) < .2 && W.time > H.free; if (!vor) { u.bu = 0; continue; }
+      if (luft && d < 420) sieht = true; u.rk -= dt; u.cd -= dt; const vor = u.w <= 0 && Math.abs(q) < .2 && W.time > H.free && !W.raum?.an; if (!vor) { u.bu = 0; continue; }
+      if (!luft) { // Tiefflug auf ein Ziel am Boden: kurze Salven und ab und zu eine ungelenkte Rakete daneben
+        const X = P.x + P.vx * d / 320, Z = P.z + P.vz * d / 320, los = (w, s, y, rest) => { const x = X + (R() - .5) * s - c.x, h = P.y + y - c.y, z = Z + (R() - .5) * s - c.z, e = Math.hypot(x, h, z); H.shots.push({ x: c.x, y: c.y - .4, z: c.z, vx: x / e * w.v, vy: h / e * w.v, vz: z / e * w.v, from: { car: c, cop: 1 }, w, ...rest }); };
+        if (u.rk <= 0 && d > 110 && d < 300) { u.rk = 13 + R() * 8; los(LENK, 17, .3, { t: 6, k: 'geschoss', yaw: c.yaw, dr: 0 }); W.audio.rakete(c.x, c.z); if (W.time > (this.warn || 0)) { this.warn = W.time + 8; W.hud.toast('Die Jets feuern Raketen! Weg da!', 2.5); W.audio.alert(); } }
+        else if (d < 230 && u.cd <= 0) { u.cd = .11; los(TIEF, 2 + d * .02, .9, { t: 1, age: 0 }); W.audio.gun(c.x, c.z, BORD); W.fx.flash(c.x, c.y, c.z, 20, 0xffc27a); } continue;
+      }
       if (u.rk <= 0 && d > 130 && d < 360) { u.rk = 8 + R() * 3; const e = Math.hypot(dx, dy, dz); H.shots.push({ x: c.x, y: c.y + .9, z: c.z, vx: dx / e * LENK.v * 1.2, vy: dy / e * LENK.v, vz: dz / e * LENK.v * 1.2, t: 6, k: 'geschoss', yaw: c.yaw, dr: 0, from: { car: c, cop: 1 }, w: LENK, sucht: 1 }); W.audio.rakete(c.x, c.z); W.hud.toast('Rakete im Anflug! Flieg eine enge Kurve!', 2.5); W.audio.alert(); }
       else if (d < 260 && u.cd <= 0) { u.cd = .075; const t = d / BORD.v, s = 2.5 + d * .022, X = P.x + P.vx * t + (R() - .5) * s - c.x, Y = P.y + .9 + (P.car.vy || 0) * t + (R() - .5) * s * .6 - c.y - 1, Z = P.z + P.vz * t + (R() - .5) * s - c.z, e = Math.hypot(X, Y, Z); H.shots.push({ x: c.x, y: c.y + 1, z: c.z, vx: X / e * BORD.v, vy: Y / e * BORD.v, vz: Z / e * BORD.v, t: 1, from: { car: c, cop: 1 }, w: BORD, age: 0 }); W.audio.gun(c.x, c.z, BORD); W.fx.flash(c.x, c.y, c.z, 20, 0xffc27a); }
     }

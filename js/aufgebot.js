@@ -1,14 +1,14 @@
 // Aufgebot der Einsatzleitung: wie viele Einheiten welcher Art gehetzt werden. Zusammen hoechstens 50, jede Zahl stellt man im Handy selbst ein.
 export const GESAMT = 50;
 /** Schluessel, Name, Obergrenze (so viele kann das Spiel je Art gleichzeitig zeichnen), Vorgabe */
-export const EINHEITEN = [['polizei', 'Polizei', 25, 10], ['sek', 'SWAT', 25, 10], ['militaer', 'Militär', 25, 10], ['panzer', 'Panzer', 15, 6], ['heli', 'Hubschrauber', 6, 4], ['leute', 'Bevölkerung', 25, 10]];
+export const EINHEITEN = [['polizei', 'Polizei', 25, 9], ['sek', 'SWAT', 25, 9], ['militaer', 'Militär', 25, 9], ['panzer', 'Panzer', 15, 6], ['heli', 'Hubschrauber', 6, 4], ['leute', 'Bevölkerung', 25, 9], ['jets', 'Kampfjets', 10, 4]];
 export const summe = z => EINHEITEN.reduce((n, [k]) => n + (z[k] || 0), 0);
 /** ungepruefte Zahlen in die Grenzen bringen, der Reihe nach, bis 50 voll sind */
 export function pruefe(z) { const o = {}; let frei = GESAMT; for (const [k, , max] of EINHEITEN) { const n = Math.max(0, Math.min(max, frei, Math.floor(+z?.[k]) || 0)); o[k] = n; frei -= n; } return o; }
 export const vorgabe = () => Object.fromEntries(EINHEITEN.map(([k, , , n]) => [k, n]));
 /** fuer die Nachricht an den Gejagten: ein Zeichen je Art */
 export const packe = z => { const o = pruefe(z); return EINHEITEN.map(([k]) => o[k].toString(36)).join(''); };
-export const lies = s => { const t = String(s ?? ''); return pruefe(Object.fromEntries(EINHEITEN.map(([k], i) => [k, parseInt(t[i], 36) || 0]))); };
+export const lies = s => { const t = String(s ?? ''); return pruefe(Object.fromEntries(EINHEITEN.map(([k], i) => [k, parseInt(t[i] || '0', 36) || 0]))); };
 /** alles auf Maximum: 50 im selben Verhaeltnis wie die Vorgabe; nur: diese Art allein */
 export function voll(nur) { if (!nur) return pruefe(vorgabe()); const z = {}; for (const [k, , max] of EINHEITEN) if (k === nur) z[k] = max; return pruefe(z); }
 /** Einstell-Seite: aendert z direkt. Minus und Plus gedrueckt halten zaehlt weiter */

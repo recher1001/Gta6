@@ -38,8 +38,8 @@ export class Helis {
   alle() { for (const u of [...this.L]) { this.weg(u); if (!u.c.gone) this.W.cars.remove(u.c); } }
   /** ein Schritt; gibt zurueck, ob einer die Figur sieht */
   update(dt, level) {
-    const W = this.W, P = W.player, H = W.act, n = P.dead ? 0 : H.hetze && level ? H.hetze.bits & 16 ? H.hetze.h : 0 : HELIS[level] || 0; let sieht = false; this.licht = null; this.t -= dt;
-    if (this.L.filter(u => !u.fort).length < n && this.t <= 0 && !W.raum?.an) { this.t = H.hetze ? 3 : 5; this.neu(level >= 5 && this.L.some(u => !u.armee)); }
+    const W = this.W, P = W.player, H = W.act, n = P.dead ? 0 : H.jagd && level ? H.jagd.h : HELIS[level] || 0; let sieht = false; this.licht = null; this.t -= dt;
+    if (this.L.filter(u => !u.fort).length < n && this.t <= 0 && !W.raum?.an) { this.t = H.jagd ? 3 : 5; this.neu(level >= 5 && this.L.some(u => !u.armee)); }
     for (const u of [...this.L]) {
       const c = u.c; if (c.gone) { this.weg(u); continue; } const d = dist2(c.x, c.z, P.x, P.z); if (c.hp <= 0) { c.siren = 0; c.keep = 0; c.lights = 0; if (c.boom || c.sunk) { this.weg(u); c.mode = 'loose'; c.lt = 0; this.t = 16; } else this.sitz(u); continue; }
       u.fort = !level || n === 0; if (u.fort && d > 240 || d > 620) { this.weg(u); W.cars.remove(c); continue; }
