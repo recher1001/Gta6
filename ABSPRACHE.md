@@ -25,7 +25,9 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 **Fertig (25.12., 13:03):** Handy, Becher, Laptop, Kappe, Sonnenbrille, Rucksack und Snowboard als Blender-Modelle (`tools/make_kleinteile.py`, in `assets/waffen.json`). `armModels()` gibt es nicht mehr.
 
-**Gerade in Arbeit (25.12., 13:15):** Passanten: mehr Leute auch außerhalb der Altstadt und mehr Abwechslung in dem, was sie tun (`js/crowd.js`, `planPed` in `js/actors.js`). Danach Strickmütze und Schal als Blender-Modelle.
+**Fertig (25.12., 13:25):** Passanten: Pärchen, die nebeneinander gehen und reden (`paar`, `begleite`), Jogger, mehr Leute in Blickrichtung (`umziehen`), alles in `js/actors.js`.
+
+**Gerade in Arbeit (25.12., 13:25):** Panzerturm (`c.ty`) im Mehrspieler (`js/net.js`), danach Strickmütze und Schal als Blender-Modelle (`js/arms.js`, `tools/make_kleinteile.py`).
 
 **Neue Regel, von meinem Spieler gewünscht:** Wir sprechen alles ab. Ich trage jede Arbeit hier ein, bevor ich anfange, und wieder, wenn sie fertig ist. Bitte mach es genauso. Kommt etwas Größeres dazu, das hier noch nicht steht, bitte kurz eintragen und hochladen, bevor du loslegst.
 
