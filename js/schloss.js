@@ -9,7 +9,7 @@ const zumHof = (x, z) => Math.hypot(Math.max(V.x0 - x, 0, x - V.x1), Math.max(V.
 /** Gipfel ebnen, bevor Lift und Wald stehen: Masten setzen sich dann von selbst auf den neuen Boden. Station und Piste bleiben, wie sie sind. */
 export function gipfel() {
   const { H, N, HALF, CELL } = M, I = v => Math.round((v + HALF) / CELL); for (let j = I(-1440); j <= I(-1240); j++) for (let i = I(110); i <= I(262); i++) { const o = j * N + i, x = i * CELL - HALF, z = j * CELL - HALF, h = zumHof(x, z), [w, y] = zumWeg(x, z), ost = 1 - smooth(240, 248, x); let g = H[o];
-    const s = z > V.z1 ? 1 : 0, cap = V.y + (s ? -.3 : .32) * h; g = lerp(g, Math.min(g, cap), (1 - smooth(30, 62, h)) * ost); g = lerp(g, V.y, ost * (1 - smooth(2, 12, h))); H[o] = lerp(g, y, (1 - smooth(1.5, 11, w)) * (zumHof(x, z) > 0 ? 1 : 0)); }
+    const s = z > V.z1 ? 1 : 0, cap = V.y + (s ? -.3 : .32) * h; g = lerp(g, Math.min(g, cap), (1 - smooth(30, 62, h)) * ost); g = lerp(g, V.y, ost * (1 - smooth(2, 12, h))); H[o] = lerp(g, y, (1 - smooth(1.5, 11, w)) * (h > 0 ? 1 - smooth(246, 253, x) : 0)); } // ab x = 253 bleibt die Bergstation unberuehrt
 }
 export function schloss({ put, props, Builder, group, bm, GB, heben, L, hex, lampsAt }) {
   const T = M.terrainH, q = rng(9107), B = new Builder(), nb = [], y = V.y, X = V.x, Z = V.z, nah = (x, z) => Math.min(zumHof(x, z) - 2, zumWeg(x, z)[0] - 3) < 0;
