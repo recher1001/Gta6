@@ -7,6 +7,7 @@ const TAU = Math.PI * 2;
 
 /** Symbole im Raster 24 x 24 */
 export const SYM = {
+  angel: 'M2 12c3-5 9-6.500 14-2l4.500-3.500-1 5.500 1 5.500-4.500-3.500c-5 4.500-11 3-14-2zM7 10a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z',
   mission: 'M12 2.200l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.100l-5.900 3.100 1.200-6.500L2.500 9.100l6.600-.9z',
   quest: 'M10 3h4l-.6 11h-2.800zM12 16.200a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600z',
   rennen: 'M4 2.500h2V22H4zM7 3.500h13.500l-2.700 4.700 2.700 4.800H7zm2.300 0v2.400h2.400V3.500zm4.700 0v2.400h2.400V3.500zm-2.300 2.400v2.400H14V5.900zM9.300 8.300v2.400h2.400V8.300zm4.700 0v2.400h2.400V8.300z',
@@ -42,6 +43,7 @@ export const ARTEN = {
   kleid: A('kleid', '#c850b4', 's', 'Kleidung', 'e'), auto: A('auto', '#2f73dd', 's', 'Autohaus', 'e'), waffe: A('waffe', '#c9402f', 's', 'Waffen', 'e'), cafe: A('cafe', '#a8652a', 's', 'Café', 'e'), markt: A('markt', '#4f9a2f', 's', 'Supermarkt', 'e'), kiosk: A('kiosk', '#16899a', 's', 'Kiosk', 'e'), werkstatt: A('werkstatt', '#5d6b79', 's', 'Werkstatt', 'e'),
   bank: A('bank', '#6f4bc4', 'b', 'Bank', 'e'), juwel: A('juwel', '#6f4bc4', 'b', 'Juwelier', 'e'), wohn: A('einbruch', '#4b3f63', 'b', 'Fremde Wohnung', 'e'),
   wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Flugzeuge kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift'),
+  angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),
   basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e')
 };
 export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };

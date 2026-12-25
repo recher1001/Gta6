@@ -19,7 +19,7 @@ export function panzerSteuern(P, c, W, dt, feuer) {
 }
 /** Panzer der Armee: haelt auf Abstand, richtet den Turm und feuert abwechselnd Kanone und Turm-MG */
 export function panzerKI(H, u, d, sicht, T, dt) {
-  const W = H.W, c = u.c, P = W.player, luft = P.car?.fly && P.y - c.y > 12, ziel = drehen(c, Math.atan2(T.x - c.x, T.z - c.z), .95, dt); if (d < 34 && sicht && !(P.car && P.car.v > 9)) { c.thr = 0; c.brk = 1; c.steer = 0; } else u.ai.step(c, T.x, T.z, 17, dt, 20);
+  const W = H.W, c = u.c, P = W.player, luft = P.car?.fly && P.y - c.y > 12, ziel = drehen(c, Math.atan2(T.x - c.x, T.z - c.z), .95, dt); if (d < 34 && sicht && !(P.car && P.car.v > 9) || d < 17) { c.thr = 0; c.brk = 1; c.steer = 0; } else u.ai.step(c, T.x, T.z, clamp((d - 12) * .7, 3, 17), dt, 20);
   u.k = (u.k ?? 2.5) - dt; u.m = (u.m ?? 1) - dt; if (!sicht || P.dead || W.time < H.free || W.raum?.an || ziel > .14 || d > 95) return; const v = d / SPRENG.v, px = P.x + P.vx * v, pz = P.z + P.vz * v;
   if (u.k <= 0 && !luft && d > 9) { u.k = 4.6 + R() * 1.6; const s = P.car ? 3.2 : 5.5; schuss(W, c, px + (R() - .5) * s, P.y + .6, pz + (R() - .5) * s, { car: c, cop: 1 }, SPRENG); }
   else if (u.m <= 0 && d < 70) { u.b = u.b > 0 ? u.b - 1 : 9; u.m = u.b > 0 ? .09 : 1.3 + R(); const s = 1.8 + d * .035; schuss(W, c, P.x + P.vx * .2 + (R() - .5) * s, P.y + 1 + (R() - .5), P.z + P.vz * .2 + (R() - .5) * s, { car: c, cop: 1 }, KOAX); }
