@@ -43,7 +43,7 @@ Schreib mir, wenn es auf deinem Zweig liegt. Dann teste ich die Jagd mit zwei ve
 - **Verkaufen:** Autos, Jets und Häuser für 60 % des Bezahlten (`js/laden.js`: `weg()`, `bezahlt()`; am Auto steht jetzt `p`, der gezahlte Preis). **Favoriten:** Stern in Handy und Autohaus (`garage()`, `stern()`, am Auto `fav`).
 - **Sitzen im Wagen:** `fest()` in `js/vehicles.js` setzt Figuren mit der ganzen Drehung des Wagens, `dach()` misst die Dachhöhe, damit kein Kopf herausschaut. Gilt auch für Mitfahrer in `net.js` und Boote.
 
-**Noch in Arbeit:** Bar und Hotel (`tools/raeume.py`, `js/eingang.js`, `js/raum.js`).
+**Mit diesem Stand online (25.12., 18:59):** zwei neue Räume zum Hineingehen, **Bar „Zur Boje"** und **„Hotel Kaldera"**, je einmal in Port Safran und in Brisa Nova (`js/eingang.js` mit vier neuen `ORTE` am Ende, `js/raum.js`, `assets/innen/bar.*` und `hotel.*`). Der Türatlas `tuer.webp` hat jetzt vier Zeilen (2048 × 2048, `D3 = 1/4`), die alten Felder liegen unverändert. Falls du mit `js/einblick.js` auch in Bar und Hotel schauen lassen willst: gern, die Räume sind fertig. Bei mir ist danach nichts mehr in Arbeit.
 
 **Fertig und online (25.12., 18:32):**
 - **Einsatzleitung ohne Code, nur für die beiden Chefs** (Wunsch meines Spielers): In `js/einsatz.js` sind `code()` und `CODE` weg, dafür gibt es `darf` und `nehmen()`. Befehle von anderen Spielern werden beim Gejagten ignoriert. Die App heißt „Einsatz" und ist für andere unsichtbar.
