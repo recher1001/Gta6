@@ -9,7 +9,8 @@ const f = v => v.toFixed(5), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); r
 /** Staerke des Seegangs: am Strand fast glatt, im Hafen ruhig, draussen hoch */
 export const kraft = (x, z) => { const d = -M.terrainH(x, z); return (.05 + .72 * ss(.8, 7, d) + .72 * Math.max(ss(9.5, 22, d), ss(570, 720, z) * .8)) * (1 + G.uStorm.value * .7); };
 /** Wasserhoehe an einer Stelle; die Wellen schieben das Wasser auch seitlich, darum zwei Naeherungen */
-export function hoehe(x, z, k = kraft(x, z)) {
+export function hoehe(x, z, k) {
+  { const p = M.poolAt(x, z); if (p) return p.w; } k ??= kraft(x, z);
   const t = G.uTime.value; let px = x, pz = z; for (let j = 0; j < 2; j++) { let dx = 0, dz = 0; for (const w of W5) { const c = Math.cos((px * w.x + pz * w.z) * w.k - w.w * t) * w.a * k * SCH; dx += w.x * c; dz += w.z * c; } px = x - dx; pz = z - dz; }
   let h = 0; for (const w of W5) h += Math.sin((px * w.x + pz * w.z) * w.k - w.w * t) * w.a * k; return k < .5 ? h + brandung(-M.terrainH(x, z), x, z) : h;
 }
@@ -56,7 +57,7 @@ export class Spur {
     this.rm.frustumCulled = false; this.rm.renderOrder = 11; scene.add(this.rm);
   }
   /** Ring im Wasser: Groesse am Ende, Dauer, Deckkraft */
-  ring(x, z, s = 2, t = 1.6, a = .7) { if (this.R.length >= NR) this.R.shift(); this.R.push({ x, z, s, t, T: t, a }); }
+  ring(x, z, s = 2, t = 1.6, a = .7) { if (M.poolAt(x, z)) return window.W?.e.becken?.ring(x, z, Math.min(1.6, .35 + s * .3)); if (this.R.length >= NR) this.R.shift(); this.R.push({ x, z, s, t, T: t, a }); }
   update(dt, cars, cam) {
     this.t = (this.t || 0) + dt; for (const B of this.b) if (B.c && (B.c.gone || !B.c.boat)) B.c = null;
     for (const c of cars) { if (!c.boat || c.gone || c.hp <= 0 || Math.hypot(c.vx, c.vz) < 1.2 || Math.hypot(c.x - cam.x, c.z - cam.z) > 260 || this.b.some(B => B.c === c)) continue; const B = this.b.find(B => !B.c && !B.P.length) || c.mode === 'player' && this.b[0]; if (B) { B.c = c; B.P = []; } }

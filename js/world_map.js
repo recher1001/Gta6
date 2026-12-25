@@ -167,7 +167,7 @@ export function rockH(x, z, y = 1e9) { const L = rocksAt(x, z); let h = -99; if 
 /** Boden fuer Figuren: Gelaende, Stege und begehbare Felsen */
 export function walkH(x, z, y) { return Math.max(groundH(x, z, y), rockH(x, z, y)); }
 /** Boden fuer den Spieler: dazu Mauern, Baenke, Kisten, Container und alles andere, dessen Oberkante er erreicht */
-const sT = []; export const steigbar = b => !b.occ && !b.thin && (b.c ? b.r > .26 : Math.min(b.x1 - b.x0, b.z1 - b.z0) > .14);
+const sT = []; export const steigbar = b => !b.rad && !b.occ && !b.thin && (b.c ? b.r > .26 : Math.min(b.x1 - b.x0, b.z1 - b.z0) > .14);
 export function standH(x, z, y) { let h = walkH(x, z, y); near(x, z, .3, sT); for (const b of sT) if (b.y1 > h && b.y1 <= y && steigbar(b) && (b.c ? (x - b.x) ** 2 + (z - b.z) ** 2 < (b.r + .12) ** 2 : x > b.x0 - .14 && x < b.x1 + .14 && z > b.z0 - .14 && z < b.z1 + .14)) h = b.y1; return h; }
 function pushRocks(p, r, y0, y1, step) {
   const L = rocksAt(p.x, p.z); let hit = null; if (L) for (const q of L) { const o = q.p; if (o.off) continue; let dx = p.x - o.x, dz = p.z - o.z, l = Math.hypot(dx, dz); if (l > q.rad + r || y1 < o.y + RS.y0 * o.s || y0 + step > o.y + RS.y1 * o.s) continue; if (l < .01) { dx = .01; l = .01; }
@@ -178,9 +178,18 @@ export function pushOutRock(p, r, y0, y1) { for (let i = 0; i < 6; i++) if (!pus
 export const INNEN = { y: 0 };                                        // Boden des Innenraums, in dem der Spieler gerade ist (raum.js)
 /** Oberkante des hoechsten Kastens unter y, sonst -1e9 */
 const dT = [];
-export function dachH(x, z, y) { let h = -1e9; near(x, z, .1, dT); for (const b of dT) if (!b.c && b.y1 > h && b.y1 < y + 1.2 && b.y1 > 6 && b.x1 - b.x0 > 2.5 && b.z1 - b.z0 > 2.5 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) h = b.y1; return h; }
+export function dachH(x, z, y) { let h = -1e9; near(x, z, .1, dT); for (const b of dT) if (!b.c && !b.rad && b.y1 > h && b.y1 < y + 1.2 && b.y1 > 6 && b.x1 - b.x0 > 2.5 && b.z1 - b.z0 > 2.5 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) h = b.y1; return h; }
+/** Schwimmbecken: Mitte, Drehung in Vierteln, Boden mit vier Stufen am Einstieg und Gefaelle zum tiefen Ende (gleiche Masse wie tools/make_pool.py) */
+export const BECKEN = { pool: { W: 3.2, L: 6.4, st: .38, a: 1.2, b: 1.65, R: 1.8 }, poolk: { W: 1.6, L: 3.2, st: .3, a: 1.15, b: 1.35, R: .9 }, poolh: { W: 2.79, L: 3.29, st: .3, a: 1.25, b: 1.5, R: .41 } }, pools = [], pGit = new Map();
+export function beckenDaten(typ, x, z, rot, y) { const T = BECKEN[typ], c = Math.round(Math.cos(rot)), s = Math.round(Math.sin(rot)), hx = c ? T.L : T.W, hz = c ? T.W : T.L; return { typ, T, x, z, y, rot, c, s, w: y - .08, hx, hz, loch: [x - hx - .1, z - hz - .1, x + hx + .1, z + hz + .1] }; }
+export function addPool(typ, x, z, rot, y) { const p = beckenDaten(typ, x, z, rot, y), { T, hx, hz } = p; pools.push(p); for (let i = Math.floor((x - hx - T.R) / 16); i <= (x + hx + T.R) / 16; i++) for (let j = Math.floor((z - hz - T.R) / 16); j <= (z + hz + T.R) / 16; j++) { const k = i * 4096 + j; (pGit.get(k) || pGit.set(k, []).get(k)).push(p); } addKahl(x - hx - T.R, z - hz - T.R, x + hx + T.R, z + hz + T.R); addBox(x - hx - .3, z - hz - .3, x + hx + .3, z + hz + .3, y - .5, y + .56, { rad: 1, thin: 1 }); return p; }
+/** Becken an dieser Stelle (nur die Wasserflaeche), r > 0: mit so viel Rand */
+export function poolAt(x, z, y = 1e9, r = 0) { if (INNEN.y) { const p = INNEN.pool; return p && Math.abs(x - p.x) < p.hx + r && Math.abs(z - p.z) < p.hz + r && (y > 1e6 || y < p.y + 3.6) ? p : null; } const g = pGit.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)); if (g) for (const p of g) if (Math.abs(x - p.x) < p.hx + r && Math.abs(z - p.z) < p.hz + r && (y > 1e6 || y > p.y - 4 && y < p.y + 40)) return p; return null; }
+/** Hoehe des Beckenbodens */
+export function beckenH(p, x, z) { const T = p.T, u = (x - p.x) * p.c - (z - p.z) * p.s + T.L, k = Math.floor(u / T.st); return p.y + (k < 4 ? -.05 - .25 * (Math.max(k, 0) + 1) : -T.a - (T.b - T.a) * (u - 4 * T.st) / (2 * T.L - 4 * T.st)); }
 export function groundH(x, z, y = 1e9) {
-  if (INNEN.y && y > INNEN.y - 3 && y < 1e6) { let h = INNEN.y; if (INNEN.et) for (const e of INNEN.et) if (x > e[0] && x < e[2] && z > e[1] && z < e[3]) { const q = e[5] === null ? e[4] : e[4] + (e[5] - e[4]) * (e[6] === 'x' ? (x - e[0]) / (e[2] - e[0]) : (z - e[1]) / (e[3] - e[1])); if (q > h && q < y + .15) h = q; } return h; } // Stockwerke und Treppen
+  if (INNEN.y && y > INNEN.y - 3 && y < 1e6) { let h = INNEN.y; { const p = INNEN.pool && y > INNEN.y + .3 - 3 && poolAt(x, z, y, INNEN.pool.T.R); /* Becken und sein Marmorrand */ if (p) { if (Math.abs(x - p.x) < p.hx && Math.abs(z - p.z) < p.hz) return beckenH(p, x, z); if (y > p.y - .2) h = p.y; } } if (INNEN.et) for (const e of INNEN.et) if (x > e[0] && x < e[2] && z > e[1] && z < e[3]) { const q = e[5] === null ? e[4] : e[4] + (e[5] - e[4]) * (e[6] === 'x' ? (x - e[0]) / (e[2] - e[0]) : (z - e[1]) / (e[3] - e[1])); if (q > h && q < y + .15) h = q; } return h; } // Stockwerke und Treppen
+  { const p = pGit.size && poolAt(x, z, y, 1.8); if (p) { if (Math.abs(x - p.x) < p.hx && Math.abs(z - p.z) < p.hz) return beckenH(p, x, z); if (Math.abs(x - p.x) < p.hx + p.T.R && Math.abs(z - p.z) < p.hz + p.T.R) return p.y + .055; } }
   for (const d of decks) if (x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 && y > d.y - 1.2) return d.y;
   if (onBridge(x, z)) { const b = bridgeY(x); if (y > b - 1.6) return b + .02; }
   if (y > 9 && y < 1e6) { const b = dachH(x, z, y); if (b > -1e8) return b; }
@@ -231,7 +240,7 @@ const tmp = [];
 /** schiebt Kreis aus Hindernissen; liefert Normale des staerksten Kontakts oder null */
 export function pushOut(p, r, y0, y1, step = .6) {
   near(p.x, p.z, r, tmp); let hit = null;
-  for (const b of tmp) { if (y1 < b.y0 || y0 > b.y1 - .25) continue; let nx, nz, d;
+  for (const b of tmp) { if (y1 < b.y0 || y0 > b.y1 - .25 || b.rad && step !== .2) continue; /* rad: haelt nur Fahrzeuge auf */ let nx, nz, d;
     if (b.c) { nx = p.x - b.x; nz = p.z - b.z; const l = Math.hypot(nx, nz) || .001; d = r + b.r - l; if (d <= 0) continue; nx /= l; nz /= l; }
     else { const cx = clamp(p.x, b.x0, b.x1), cz = clamp(p.z, b.z0, b.z1); nx = p.x - cx; nz = p.z - cz; const l = Math.hypot(nx, nz); if (l > 0) { d = r - l; if (d <= 0) continue; nx /= l; nz /= l; } else { const e = [p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z], m = Math.min(...e), k = e.indexOf(m); d = m + r; nx = k === 0 ? -1 : k === 1 ? 1 : 0; nz = k === 2 ? -1 : k === 3 ? 1 : 0; } }
     p.x += nx * d; p.z += nz * d; if (!hit || d > hit.d) hit = { nx, nz, d, b };

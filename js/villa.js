@@ -27,7 +27,7 @@ export function villa({ put, props, Builder, group, bm, GB, heben, L, hex, lamps
   put('villa', X, y, Z, 0); const K = (a, b, c, d, u, o) => M.addBox(X + a, Z + b, X + c, Z + d, y + u, y + o); K(-14, -6.1, 10, 5.8, -1, 4.12); K(-8, -5.4, 13.6, 4.7, 3.8, 7.7); K(10, -5.9, 18.4, 1.2, -1, 3.72); K(-17.3, -5.7, -13.8, -2.1, -1, 9.7); K(-15.2, -6.4, 10.6, 9, 3.7, 4.12); for (const x of [-14.4, -8.2, -2, 4.2, 9.8]) M.addPost(X + x, Z + 8.5, .12, y, 3.7, { thin: 1 }); for (const x of [-3, 3]) M.addPost(X + x, Z - 8.8, .1, y, 3.9, { thin: 1 }); M.addDeck(X - 15, Z - 7, X + 11, Z + 9.5, y + .3);
   for (const [x, z, h] of [[-9, 7.4, 3.4], [0, 7.4, 3.4], [8, 7.4, 3.4], [0, -7.6, 3.6], [14.2, -7, 3], [-11.5, 3, 6.4], [2, 6.4, 7]]) lampsAt.push([X + x, y + h, Z + z, 0, 1]);
   // Pool und Garten
-  const pz = Z + 16.6; put('pool', X - 3, y + .06, pz, 0); M.addBox(X - 9.85, pz - 3.65, X + 3.85, pz + 3.65, y, y + .5); 
+  const pz = Z + 16.6; put('pool', X - 3, y + .06, pz, 0); M.addPool('pool', X - 3, pz, 0, y + .06); 
   for (let k = 0; k < 4; k++) { const x = X + 6.4 + k * 2.6; put('lounger', x, y + .06, pz - .4 + (k % 2) * .4, 0); if (k % 2 === 0) put('parasol', x + 1.3, y + .06, pz, q() * 3, 1, [.9, .87, .8]); }
   const palme = (t, x, z, s) => { const a = q() * 6.28; put(t, X + x, y - .02, Z + z, a, s); put(t + '_l', X + x, y - .02, Z + z, a, s); M.addPost(X + x, Z + z, .3, y, 6, { thin: 1 }); };
   for (const [x, z, s] of [[-19, 3, 1.05], [-20.4, 12, .9], [-17.6, 20.6, 1.15], [20.8, 20.4, 1.1], [21, 10, .95], [20.7, 2.6, .85]]) palme('palm', x, z, s); for (let k = 0; k < 6; k++) palme('cypress', -21.8, -16 + k * 2.5, .62 + q() * .12); for (let k = 0; k < 6; k++) palme('cypress', -20 + k * 5.4, -18.4, .5 + q() * .12);
