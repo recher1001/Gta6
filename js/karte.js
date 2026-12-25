@@ -18,6 +18,7 @@ export const SYM = {
   hochhaus: 'M4 3h9v5h7v13h-6.500v-3.500h-3V21H4zm2.500 2.500v2.200h1.700V5.500zm2.800 0v2.200H11V5.500zM6.500 9.700v2.200h1.700V9.700zm2.800 0v2.200H11V9.700zM6.500 13.900v2.200h1.700v-2.200zm2.800 0v2.200H11v-2.200zm6-3.200v2.200H17v-2.200zm0 4.200v2.200H17v-2.200z',
   villa: 'M2 8.500 13 4v2.300h9v2.400h-1.300V19H22v2H2v-2h1.300V8.900zM5.600 11v8h2.200v-8zm4.400 0v3.500h3V11zm5.200 0v3.500h3V11zM10 16.200V19h8.200v-2.800z',
   huette: 'M12 2.500 1.300 14.700l1.700 1.500 1.600-1.800V21h5v-4.700h4.800V21h5v-6.600l1.600 1.800 1.700-1.500zm0 6.300a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+  fest: 'M5 5.500h10v2h2.500a2.500 2.500 0 0 1 2.500 2.500v5a2.500 2.500 0 0 1-2.500 2.500H15V20H5zM15 9.500v6h2.300a.7.7 0 0 0 .7-.7v-4.600a.7.7 0 0 0-.7-.7zM7.200 9.500h1.600v8H7.200zM11.200 9.500h1.600v8h-1.600z',
   kleid: 'M8.300 3 1.800 6.300 4 11.400l2.600-.9V21h10.800V10.500l2.600.9 2.200-5.100L15.700 3a3.800 3.800 0 0 1-7.400 0z',
   auto: 'M6.300 5h11.400l2.300 5.600 1.500 1.400v6h-1.300v2h-3v-2H6.800v2h-3v-2H2.500v-6L4 10.600zm1.500 2-1.300 3.300h11L16.200 7zM6 12.600a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zm12 0a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z',
   waffe: 'M2 6.500h18.500V8H22v3.200h-8.200v1.600a2.200 2.200 0 0 1-2.200 2.200H9.200L7.600 20H2.800l2.100-8.300L2 10.500zm8.200 4.700-.5 1.900h1.500a.6.6 0 0 0 .6-.6v-1.300z',
@@ -46,7 +47,7 @@ export const ARTEN = {
   haus: A('haus', '#1f9d6b', 'h', 'Haus zu kaufen', 'e'), hochhaus: A('hochhaus', '#1f9d6b', 'h', 'Wohnung zu kaufen', 'e'), villa: A('villa', '#1f9d6b', 'h', 'Villa zu kaufen', 'e'), huette: A('huette', '#1f9d6b', 'h', 'Hütte zu kaufen', 'e'),
   kleid: A('kleid', '#c850b4', 's', 'Kleidung', 'e'), auto: A('auto', '#2f73dd', 's', 'Autohaus', 'e'), waffe: A('waffe', '#c9402f', 's', 'Waffen', 'e'), cafe: A('cafe', '#a8652a', 's', 'Café', 'e'), bar: A('bar', '#b8482f', 's', 'Bar', 'e'), hotel: A('hotel', '#a5812c', 's', 'Hotel', 'e'), markt: A('markt', '#4f9a2f', 's', 'Supermarkt', 'e'), kiosk: A('kiosk', '#16899a', 's', 'Kiosk', 'e'), werkstatt: A('werkstatt', '#5d6b79', 's', 'Werkstatt', 'e'),
   bank: A('bank', '#6f4bc4', 'b', 'Bank', 'e'), juwel: A('juwel', '#6f4bc4', 'b', 'Juwelier', 'e'), wohn: A('einbruch', '#4b3f63', 'b', 'Fremde Wohnung', 'e'),
-  wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Flugzeuge kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift'),
+  wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Flugzeuge kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift'), fest: A('fest', '#2463b4', 'f', 'Oktoberfest'),
   sprung: A('sprung', '#d8642a', 'r', 'Stuntrampe'),
   angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),
   basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e')
