@@ -15,7 +15,7 @@ function schuss(W, c, x, y, z, from, w) {
 /** Spieler im Panzer: Turm folgt dem Blick, Feuer schiesst die Kanone */
 export function panzerSteuern(P, c, W, dt, feuer) {
   const k = W.cam.position, f = W.camDir; let x = k.x, y = k.y, z = k.z, t = 0; for (let i = 0; i < 70; i++) { const s = 1 + t * .02; t += s; x += f.x * s; y += f.y * s; z += f.z * s; if (t > 12 && (y < M.groundH(x, z, y + .5) || y < 0)) break; } // Punkt, auf den das Fadenkreuz zeigt
-  const q = drehen(c, Math.atan2(x - c.x, z - c.z), 1.7, dt); P.pk = (P.pk || 0) - dt; if (!feuer || P.pk > 0 || c.hp <= 0 || q > .3) return; P.pk = 1.5; const a = c.ty, d = Math.max(9, dist2(x, z, c.x, c.z)); schuss(W, c, c.x + Math.sin(a) * d, y, c.z + Math.cos(a) * d, 'player', GRANATE); if (M.inCity(c.x, c.z, 20) && !W.noShotCrime) W.act.crime(2, 5);
+  const q = drehen(c, Math.atan2(x - c.x, z - c.z), 1.7, dt); P.pk = (P.pk || 0) - dt; if (!feuer || P.pk > 0 || c.hp <= 0 || q > .3) return; P.pk = 1.5; const a = c.ty, d = Math.max(9, dist2(x, z, c.x, c.z)), m = muendung(c); W.net.shoot([m[0] - Math.sin(a), m[1] - 1.5, m[2] - Math.cos(a), c.x + Math.sin(a) * d, y, c.z + Math.cos(a) * d, 10]); /* fuer die Mitspieler ein Geschoss wie aus dem Raketenwerfer */ schuss(W, c, c.x + Math.sin(a) * d, y, c.z + Math.cos(a) * d, 'player', GRANATE); if (M.inCity(c.x, c.z, 20) && !W.noShotCrime) W.act.crime(2, 5);
 }
 /** Panzer der Armee: haelt auf Abstand, richtet den Turm und feuert abwechselnd Kanone und Turm-MG */
 export function panzerKI(H, u, d, sicht, T, dt) {
