@@ -43,7 +43,7 @@ const LEUTE = { m2: 'Der Verkäufer', f3: 'Die Verkäuferin' }; void LEUTE;
 /** fertig gebaute Raeume */
 const FERTIG = new Set(['bank', 'juwel', 'wohnung', 'loft', 'huette', 'villa', 'mode', 'waffen', 'cafe', 'markt']);
 /** Raumart je Haus */
-const HAUS = { dach: ['wohnung', 'stadt'], loft: ['loft', 'stadt'], meer: ['loft', 'meer'], hof: ['huette', 'hain'], firn: ['huette', 'schnee'], nova: ['loft', 'nova'], villa: ['villa', 'meer'], strand: ['wohnung', 'meer'], finca: ['huette', 'hain'], mangrove: ['wohnung', 'hain'], scheune: ['loft', 'hain'], klippe: ['loft', 'meer'] };
+const HAUS = { dach: ['wohnung', 'stadt'], loft: ['loft', 'stadt'], meer: ['loft', 'meer'], hof: ['huette', 'hain'], firn: ['huette', 'schnee'], nova: ['loft', 'nova'], villa: ['villa', 'meer'], schloss: ['schloss', 'schnee'], strand: ['wohnung', 'meer'], finca: ['huette', 'hain'], mangrove: ['wohnung', 'hain'], scheune: ['loft', 'hain'], klippe: ['loft', 'meer'] };
 export class Raum {
   constructor(W) {
     this.W = W; this.an = null; this.bau = new Map(); this.leer = new Map(); W.raum = this;

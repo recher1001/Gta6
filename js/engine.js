@@ -18,7 +18,7 @@ export const QUALITY = {
   high: { name: 'Schön', dpr: 1.75, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 70, dist: 1.15, grass: 1, grassR: 26, peds: 38, amb: 56, ambR: 90, cars: 26, small: false, shEvery: 1, cube: 256, cubeE: 1, ao: true, rays: true }
 };
 /** wo im Raum das Spiegelbild aufgenommen wird: in der Halle, nicht unter der Galerie */
-const MITTE = { loft: [6, 2.2, .6], huette: [3.4, 2.2, 2], wohnung: [1.6, 1.6, .4], villa: [0, 2.4, 5.6] };
+const MITTE = { loft: [6, 2.2, .6], huette: [3.4, 2.2, 2], wohnung: [1.6, 1.6, .4], villa: [0, 2.4, 5.6], schloss: [0, 2.8, 7] };
 export class Engine {
   constructor(canvas, qn) {
     this.canvas = canvas; this.qn = qn; this.deckel = 2; this.deckelT = 0; this.q = QUALITY[qn]; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
