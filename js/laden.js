@@ -14,6 +14,8 @@ const LACK = [[0xb4231c, 'Rot'], [0xd9902a, 'Safran'], [0xe6e2d8, 'Weiß'], [0x2
 const STOFF = [[0, 'Original', 0], [0xe9e4d8, 'Leinen', 70], [0x17191c, 'Schwarz', 90], [0xa8231f, 'Rot', 90], [0x1e4a78, 'Marine', 90], [0xd58a2b, 'Safran', 110], [0x2f5d43, 'Oliv', 110], [0x6f7c86, 'Grau', 70], [0x1c948c, 'Türkis', 130], [0x7a3f8c, 'Violett', 130], [0xe07a94, 'Rosa', 130], [0x8b5a3a, 'Leder', 260]];
 const DAZU = [[1, 'Kappe', 120], [2, 'Sonnenbrille', 180], [4, 'Rucksack', 240], [8, 'Strickmütze', 90], [16, 'Schal', 60]];
 /** Haeuser: Preis, Tuer, Blick */
+/** Preis des Gleitschirms, im Kleiderladen und am Kiosk */
+export const GLEITER = 6500;
 /** Papiere fuer einen gefundenen Wagen: ein Fuenftel des Neupreises; null, wenn er sich nicht behalten laesst */
 export const papiere = c => { const a = !c.own && !c.cop && AUTOS.find(q => q[0] === c.kind); return a ? Math.round(a[1] / 50) * 10 : null; };
 export const HAEUSER = [
@@ -55,7 +57,7 @@ export class Laden {
   close() {
     const W = this.W, P = W.player; if (!this.on) return; if (this.wagen) { W.cars.remove(this.wagen); this.wagen = null; } P.wear(W.av); this.on = null; W.cam3.cine = null; W.cam3.snap(); W.control = true; P.god = false; W.hud.pages.close(); W.save(0);
   }
-  zahle(p, f) { const W = this.W; if (W.cash < p) { W.audio.bad?.(); W.hud.toast(`Dir fehlen noch ${euro(p - W.cash)}.`); return; } W.cash -= p; f(); W.audio.coin(); W.audio.good(); W.save(); this.zeig(); }
+  zahle(p, f) { const W = this.W; if (W.cash < p) { W.rufe?.verkauf('arm'); W.audio.bad?.(); W.hud.toast(`Dir fehlen noch ${euro(p - W.cash)}.`); return; } W.cash -= p; f(); W.rufe?.verkauf('danke'); W.audio.coin(); W.audio.good(); W.save(); this.zeig(); }
   // ---- Blick
   kamera() {
     const W = this.W, P = W.player, k = this, a = () => W.time - k.t0; let c = null;
@@ -98,7 +100,7 @@ export class Laden {
   w_kleid(b, f) {
     const W = this.W, K = W.kleid, P = W.player, v = this.vor ||= {}, tab = el('div', 'ltab'); for (const [k, t] of [['o', 'Oberteil'], ['u', 'Hose'], ['d', 'Dazu'], ['g', 'Gleiter']]) { const q = el('button', this.teil === k ? 'an' : '', t); q.type = 'button'; q.onclick = () => { W.audio.click(); this.teil = k; this.vor = {}; this.zeig(); }; tab.append(q); } b.append(tab); const t = this.teil, zieh = (o, u, a) => { P.h.farbe = [o, u]; P.h.acc = a; };
     if (t === 'd') { zieh(K.o, K.u, K.acc | (v.d || 0)); DAZU.forEach(([m, n, p]) => { const hat = K.hat.includes('d' + m); this.reihe(b, n, hat ? K.acc & m ? 'Trägst du gerade' : 'Gehört dir' : 'Neu', hat ? '' : euro(p), v.d === m || !v.d && K.acc & m, () => { if (hat) { K.acc ^= m; v.d = 0; W.save(0); } else v.d = m; this.zeig(); }); }); const d = DAZU.find(q => q[0] === v.d); if (d) this.kauf(f, `${d[1]} kaufen`, euro(d[2]), () => this.zahle(d[2], () => { K.hat.push('d' + d[0]); K.acc |= d[0]; v.d = 0; })); return; }
-    if (t === 'g') { zieh(K.o, K.u, K.acc); const hat = W.glider; this.reihe(b, 'Gleitschirm', hat ? 'Gehört dir, immer dabei' : 'Passt in den Rucksack', hat ? '' : euro(900), 1, () => { }); b.append(el('p', 'text', W.touch() ? 'Von Berg, Dach, Hubschrauber oder Flugzeug springen und den Schirm-Knopf drücken: auf. Noch einmal: zu, du fällst weiter. So oft du willst.' : 'Von Berg, Dach, Hubschrauber oder Flugzeug springen und G drücken: auf. Noch einmal: zu, du fällst weiter. So oft du willst.')); if (!hat) this.kauf(f, 'Gleitschirm kaufen', euro(900), () => this.zahle(900, () => { W.glider = P.glider = true; W.hud.toast(W.touch() ? 'Der Gleitschirm gehört dir. Sein Knopf ist jetzt immer unten rechts.' : 'Der Gleitschirm gehört dir. Mit G geht er auf und zu.', 6); })); return; }
+    if (t === 'g') { zieh(K.o, K.u, K.acc); const hat = W.glider; this.reihe(b, 'Gleitschirm', hat ? 'Gehört dir, immer dabei' : 'Passt in den Rucksack', hat ? '' : euro(GLEITER), 1, () => { }); b.append(el('p', 'text', W.touch() ? 'Springen und noch einmal springen, oder den Schirm-Knopf drücken: auf. Noch einmal: zu, du fällst weiter. Geht überall, vom Boden aus und von Berg, Dach oder Flugzeug.' : 'Springen und noch einmal springen, oder G drücken: auf. Noch einmal: zu, du fällst weiter. Geht überall, vom Boden aus und von Berg, Dach oder Flugzeug.')); if (!hat) this.kauf(f, 'Gleitschirm kaufen', euro(GLEITER), () => this.zahle(GLEITER, () => { W.glider = P.glider = true; W.hud.toast(W.touch() ? 'Der Gleitschirm gehört dir. Sein Knopf ist jetzt immer unten rechts.' : 'Der Gleitschirm gehört dir. Mit G geht er auf und zu.', 6); })); return; }
     const jetzt = K[t] ? K[t] - 1 : 0, c = v[t] ?? jetzt, S = STOFF.find(q => q[0] === c) || STOFF[0], hat = !S[0] || K.hat.includes(t + S[0]); zieh(t === 'o' ? c && c + 1 : K.o, t === 'u' ? c && c + 1 : K.u, K.acc); this.farben(b, STOFF, c, q => { v[t] = q; if (!q || K.hat.includes(t + q)) { K[t] = q ? q + 1 : 0; W.save(0); } this.zeig(); }, q => K.hat.includes(t + q)); b.append(el('p', 'text', `${S[1]}${hat ? ', gehört dir' : ''}`)); if (!hat) this.kauf(f, `${t === 'o' ? 'Oberteil' : 'Hose'} in ${S[1]}`, euro(S[2]), () => this.zahle(S[2], () => { K.hat.push(t + c); K[t] = c + 1; }));
   }
   w_waffe(b, f) {
