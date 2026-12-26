@@ -1,4 +1,5 @@
-import { INSEL } from './privatinsel.js';
+import { INSEL, zumUfer } from './privatinsel.js';
+import { TRUPP, kleiden } from './fahndung.js';
 import { randomLook } from './humans.js';
 import { clamp, dist2 } from './util.js';
 // Leben auf Isla Perla: Hausdame an der Tuer, Barkeeper und ein paar Gaeste; an der Bar kann man eine Strandparty bestellen
@@ -13,10 +14,15 @@ export class Inselparty {
   get an() { return this.bis > this.W.time; }
   weg() { for (const n of this.L) if (this.W.act.npcs.includes(n)) this.W.act.removeNpc(n); this.L = []; this.da = 0; }
   stelle(party) {
-    const klein = this.W.q.small; LEUTE.forEach(([typ, x, z, yaw, anim, rolle, b], i) => { if (!!b !== party || party && klein && i % 2) return; const n = this.W.act.npc(typ, X + x, Z + z, yaw, { keep: 1, god: 1, friend: 1, y: Y, anim, col: randomLook(R) }); n.rolle = rolle; n.party = party; n.grund = anim; this.L.push(n); });
+    const klein = this.W.q.small; LEUTE.forEach(([typ, x, z, yaw, anim, rolle, b], i) => { if (!!b !== party || party && klein && i % 2) return; const n = this.W.act.npc(typ, X + x, Z + z, yaw, { keep: 1, zivil: 1, hp: 60, y: Y, anim, col: randomLook(R) }); n.rolle = rolle; n.party = party; n.grund = anim; this.L.push(n); });
+  }
+  /** Auf die Insel fuehrt keine Strasse: die Einsatzkraefte werden abgesetzt und kommen zu Fuss */
+  landung(dt, d) {
+    const W = this.W, P = W.player, H = W.act; if (!H.level || d > 125 || zumUfer(P.x, P.z) > 0 || W.mis.cur || W.raum.an || P.dead || (this.lt = (this.lt ?? 2) - dt) > 0) return; this.lt = H.level > 3 ? 3 : 5; const da = H.rest.reduce((n, u) => n + u.men.filter(q => q.hp > 0).length, 0); if (da >= Math.min(2 + H.level * 2, W.q.small ? 7 : 13)) return;
+    for (let k = 0; k < 24; k++) { const a = R() * 6.283, r = 34 + R() * 20, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (zumUfer(x, z) > -8 || Math.abs(x - X) < 34 && Math.abs(z - Z) < 18 || Math.abs(x - X) < 11 && Math.abs(z - Z - 25) < 8 || !H.hidden(x, z, 26)) continue; const art = H.level > 4 ? 'militaer' : H.level > 3 ? 'sek' : 'polizei', t = TRUPP[art], u = { art, t, men: [] }; for (let i = 0; i < 2; i++) { const n = H.npc(t.stoff ? 'm' + (2 + i) : 'guard', x + i * 1.4, z, a + PI, { col: t.stoff ? null : 'watch', ai: 'cop', cop: 1, armed: 1, t, hp: t.hp, wa: t.wa[i], weit: t.weit }); kleiden(n, t); u.men.push(n); } H.rest.push(u); if (!this.funk) { this.funk = 1; W.hud.toast('Die Inselwacht landet auf Isla Perla!', 4); } return; }
   }
   open() {
-    const W = this.W, P = W.player, D = W.hud, mein = W.haus.has('insel'), trink = (n, p, hp) => [n, `${p} €`, () => { if (W.cash < p) return D.toast('Dafür reicht dein Geld nicht.'); W.cash -= p; W.audio.coin(); P.hp = Math.min(100, P.hp + hp); D.toast(`${n}: Prost!`); P.mime = 'drink'; P.h.mass = 1; W.later(7, () => { if (P.mime === 'drink') P.mime = null; P.h.mass = 0; }); W.save(); }];
+    const W = this.W; if (this.L.some(n => n.rolle === 'bar' && (n.hp <= 0 || n.weg))) return W.hud.toast('Hier ist gerade niemand, der dich bedient.'); const P = W.player, D = W.hud, mein = W.haus.has('insel'), trink = (n, p, hp) => [n, `${p} €`, () => { if (W.cash < p) return D.toast('Dafür reicht dein Geld nicht.'); W.cash -= p; W.audio.coin(); P.hp = Math.min(100, P.hp + hp); D.toast(`${n}: Prost!`); P.mime = 'drink'; P.h.mass = 1; W.later(7, () => { if (P.mime === 'drink') P.mime = null; P.h.mass = 0; }); W.save(); }];
     const o = [trink('Kokosnuss mit Strohhalm', 8, 30), trink('Mangolimo', 6, 20)]; if (this.an) o.push(['Party beenden', 'Gäste nach Hause schicken', () => { this.bis = 0; D.toast('Die Gäste machen sich auf den Heimweg.'); }]); else if (mein) o.push(['Strandparty', `${PREIS.toLocaleString('de-DE')} €, Musik, Gäste, Feuerwerk`, () => this.los()]);
     D.dialog('Bar Perla', mein ? 'Was darf es sein?' : 'Was darf es sein? Wem die Insel gehört, der kann hier auch eine Party bestellen.', [...o, ['Nichts, danke', '']]);
   }
@@ -25,9 +31,9 @@ export class Inselparty {
     const W = this.W, P = W.player, d = dist2(P.x, P.z, X, Z), frei = !W.mis.cur && !W.title;
     if (!this.da && frei && d < 150) { this.da = 1; this.stelle(false); } else if (this.da && (!frei || d > 190)) { this.weg(); this.bis = 0; }
     if (this.da && this.L.length && !W.act.npcs.includes(this.L[0])) { this.L = []; this.da = 0; } // nach einem Neustart raeumt das Spiel alle Leute weg
-    if (this.war && !this.an) for (const n of this.L.filter(n => n.party)) { if (W.act.npcs.includes(n)) W.act.removeNpc(n); this.L.splice(this.L.indexOf(n), 1); } this.war = this.an;
-    if (this.da && (this.tt = (this.tt || 0) - dt) < 0) { this.tt = .5; for (const n of this.L) if (n.rolle === 'dame') { const e = dist2(P.x, P.z, n.h.x, n.h.z); n.h.anim = e < 9 && !n.gruss ? 'wave' : n.grund; if (e < 9 && !n.gruss) { n.gruss = 1; n.t0 = W.time; W.hud.toast(W.haus.has('insel') ? '„Willkommen zu Hause!“' : '„Willkommen auf Isla Perla!“', 3); } else if (n.gruss && W.time - n.t0 < 2.5) n.h.anim = 'wave'; if (e > 60) n.gruss = 0; } }
-    this.feuer(dt, d); this.musik();
+    if (!W.act.level) this.funk = 0; if (this.war && !this.an) for (const n of this.L.filter(n => n.party)) { if (W.act.npcs.includes(n)) W.act.removeNpc(n); this.L.splice(this.L.indexOf(n), 1); } this.war = this.an;
+    if (this.da && (this.tt = (this.tt || 0) - dt) < 0) { this.tt = .5; for (const n of this.L) if (n.rolle === 'dame' && n.hp > 0 && !n.weg && !W.act.level) { const e = dist2(P.x, P.z, n.h.x, n.h.z); n.h.anim = e < 9 && !n.gruss ? 'wave' : n.grund; if (e < 9 && !n.gruss) { n.gruss = 1; n.t0 = W.time; W.hud.toast(W.haus.has('insel') ? '„Willkommen zu Hause!“' : '„Willkommen auf Isla Perla!“', 3); } else if (n.gruss && W.time - n.t0 < 2.5) n.h.anim = 'wave'; if (e > 60) n.gruss = 0; } }
+    this.landung(dt, d); this.feuer(dt, d); this.musik();
   }
   feuer(dt, d) {
     const W = this.W, t = W.e.sky.t, q = R; if (this.an && d < 170 && !W.raum.an && (t > 19.5 || t < 5) && W.time > this.rt) { this.rt = W.time + 1.1 + q() * 2.2; this.rak.push({ x: X + (q() - .5) * 60, y: INSEL.y, z: Z + 98 + q() * 16, v: 14.5 + q() * 5, t: 1.5 + q() * .4, c: [[2.6, .35, .08], [.12, .6, 2.6], [1.9, .15, 2.2], [.2, 2.2, .35], [2.6, 1.3, .2]][q() * 5 | 0] }); }

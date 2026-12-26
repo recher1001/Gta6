@@ -1,0 +1,21 @@
+// Beute aus dem Bankraub: Man traegt sie bei sich und hat sie erst sicher, wenn man alle sechs Sterne abgehaengt hat. Wer erwischt wird, verliert alles.
+const euro = n => n.toLocaleString('de-DE') + ' €', PAUSE = 20 * 60e3;
+export class Beute {
+  constructor(W) { this.W = W; this.bis = 0; this.t = 0; this.ziel = 0; }
+  get n() { return this.W.records.raub || 0; }
+  dazu(n) { this.W.records.raub = this.n + n; }
+  /** Bank bleibt zwanzig Minuten echte Zeit zu, auch nach dem Neuladen */
+  zu(s) { (this.W.records.bank ||= {})[`${Math.round(s.x)}_${Math.round(s.z)}`] = Date.now() + PAUSE; }
+  /** aus der Bank hinaus: sechs Sterne, und eine Minute lang hilft kein Verstecken */
+  los() { if (!this.n) return; this.bis = this.W.time + 60; this.W.act.crime(6, 6); }
+  /** entkommen */
+  frei() { const W = this.W, n = this.n; if (!n) return; delete W.records.raub; W.cash += n; W.audio.coin(); W.audio.good(); W.hud.banner('Entkommen!', `${euro(n)} gehören dir`); W.earn(300); this.anzeige(); W.save(); }
+  /** erwischt oder ohnmaechtig */
+  weg(s) { const n = this.n; if (!n) return s; delete this.W.records.raub; this.anzeige(); return `${s} Die Beute von ${euro(n)} ist weg.`; }
+  anzeige(t, u) { const H = this.W.hud; if (t) { this.ziel = 1; H.goal(t, u); } else if (this.ziel) { this.ziel = 0; H.goal(''); } }
+  update(dt) {
+    if ((this.t -= dt) > 0) return; this.t = .25; const W = this.W, H = W.act; for (const s of W.shops) if (s.typ === 'bank') { const r = (W.records.bank?.[`${Math.round(s.x)}_${Math.round(s.z)}`] || 0) - Date.now(); if (r > 0) s.shut = Math.max(s.shut || 0, W.time + r / 1000); }
+    if (!this.n || W.mis.cur || W.title || W.resp) { if (!W.mis.cur) this.anzeige(); return; } if (W.raum.an) return this.anzeige(`Beute <b>${euro(this.n)}</b>`, 'Draußen warten sechs Sterne auf dich'); if (H.level < 6) H.crime(6, 6); // auch nach dem Laden oder einer Mission geht die Jagd weiter
+    const r = Math.ceil(this.bis - W.time), v = Math.ceil(H.braucht - H.lost); this.anzeige(`Entkomme mit <b>${euro(this.n)}</b>`, r > 0 ? `Noch ${r} s suchen dich alle, verstecken hilft erst danach` : H.lost > .5 ? `Sie haben dich verloren: noch ${v} s versteckt bleiben` : 'Sie sehen dich! Raus aus ihrem Blick');
+  }
+}
