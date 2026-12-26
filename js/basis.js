@@ -47,7 +47,7 @@ export class Basis {
   an() {
     this.da = 1; for (const [x, z, a] of POSTEN) this.soldat(x, z, a); for (const r of RUNDE) { const n = this.soldat(r[0][0], r[0][1], 0); n.runde = r; n.ri = 0; n.rw = 0; }
     const W = this.W; if (SPEC.mlaster && !this.wagen.some(c => W.cars.list.includes(c))) this.wagen = WAGEN.map(([k, x, z, r]) => { const c = W.cars.add(new Car(k, B.x + x, B.z + z, r, [...OLIV])); c.keep = c.free = 1; return c; });
-    if (!W.cars.list.some(c => c.heli && dist2(c.x, c.z, B.x + 22, B.z - 20) < 60)) { const c = W.cars.add(new Car('heli', B.x + 22, B.z - 20, 0, [...OLIV])); c.keep = c.free = 1; this.wagen.push(c); }
+    if (!W.cars.list.some(c => c.heli && dist2(c.x, c.z, B.x + 22, B.z - 20) < 60)) { const c = W.cars.add(new Car('heli', B.x + 22, B.z - 20, 0, [...OLIV])); c.keep = c.free = c.klau = 1; this.wagen.push(c); }
   }
   aus() { const W = this.W; this.da = 0; this.warn = 0; for (const n of this.leute) if (W.act.npcs.includes(n)) W.act.removeNpc(n); this.leute = []; this.wagen = this.wagen.filter(c => { if (!W.cars.list.includes(c)) return false; if (c === W.player.car || c.own) return false; if (dist2(c.x, c.z, B.x, B.z) < 75) { W.cars.remove(c); return false; } return false; }); }
   alarm() { for (const n of this.leute) if (n.hp > 0 && dist2(n.h.x, n.h.z, this.W.player.x, this.W.player.z) < 75) n.ai = 'fight'; }

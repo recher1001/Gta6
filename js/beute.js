@@ -12,7 +12,7 @@ export class Beute {
   /** aus der Bank hinaus: sechs Sterne, und vier Minuten lang hilft kein Verstecken */
   los() { if (!this.n) return; this.bis = this.W.time + 240; this.W.act.crime(6, 6); }
   /** entkommen */
-  frei() { const W = this.W, n = this.n; if (!n) return; delete W.records.raub; W.cash += n; W.audio.coin(); W.audio.good(); W.hud.banner('Entkommen!', `${euro(n)} gehören dir`); W.earn(300); this.anzeige(); W.save(); }
+  frei() { const W = this.W, n = this.n; if (!n) return; delete W.records.raub; W.records.fluchten = (W.records.fluchten | 0) + 1; /* zaehlt fuer den Komet im Autohaus */ W.cash += n; W.audio.coin(); W.audio.good(); W.hud.banner('Entkommen!', `${euro(n)} gehören dir`); W.earn(300); this.anzeige(); W.save(); }
   /** erwischt oder ohnmaechtig */
   weg(s) { const n = this.n; if (!n) return s; delete this.W.records.raub; this.anzeige(); return `${s} Die Beute von ${euro(n)} ist weg.`; }
   anzeige(t, u) { const H = this.W.hud; if (t) { this.ziel = 1; H.goal(t, u); } else if (this.ziel) { this.ziel = 0; H.goal(''); } }
