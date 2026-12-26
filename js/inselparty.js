@@ -10,9 +10,14 @@ const LEUTE = [
   ['f1', -28, 5.6, 1.2, 'dance', 0, 1], ['m2', -26.4, 6.6, -2, 'dance', 0, 1], ['f4', -24.5, 5.8, -1.2, 'dance', 0, 1], ['m1', -25.6, 8.6, 2.6, 'dance', 0, 1], ['f2', -28.4, 8.2, 2, 'cheer', 0, 1], ['m4', -23.4, 8.4, -2.2, 'laugh', 0, 1],
   ['f3', -4, 13.6, .2, 'dance', 0, 1], ['m2', -2.2, 13.9, -.4, 'dance', 0, 1], ['f4', 2.4, 13.8, .3, 'dance', 0, 1], ['m3', 4.2, 13.5, -.2, 'cheer', 0, 1]];
 export class Inselparty {
-  constructor(W) { this.W = W; this.L = []; this.bis = 0; this.nah = 0; this.rak = []; this.rt = 0; W.shops.push({ x: X - 27.4, z: Z + 3.4, k: 'F', typ: 'fest', fk: 'insel', n: 'Bar Perla', u: 'Bestellen', c: '#8fd0ff', d: 1, leise: 1 }); }
-  get an() { return this.bis > this.W.time; }
-  weg() { for (const n of this.L) if (this.W.act.npcs.includes(n)) this.W.act.removeNpc(n); this.L = []; this.da = 0; }
+  constructor(W) { this.W = W; this.L = []; this.bis = 0; this.fern = 0; this.nah = 0; this.rak = []; this.rt = 0; W.shops.push({ x: X - 27.4, z: Z + 3.4, k: 'F', typ: 'fest', fk: 'insel', n: 'Bar Perla', u: 'Bestellen', c: '#8fd0ff', d: 1, leise: 1 }); }
+  /** eigene Party oder die eines Mitspielers */
+  get an() { return Math.max(this.bis, this.fern) > this.W.time; }
+  /** Ein Mitspieler feiert: s = Sekunden, die es noch geht. Er meldet sich alle 15 s, bleibt das aus, ist nach 40 s Schluss */
+  einladung(o, s) { const W = this.W, neu = !this.an; this.fern = s > 0 ? W.time + Math.min(s, 40) : 0; if (s > 0 && neu && !W.title && !W.mis.cur) W.hud.toast(`${o.name} feiert eine Strandparty auf Isla Perla`, 5); }
+  /** eigene Party den anderen melden, auch das Ende */
+  melden(dt) { const N = this.W.net, s = Math.max(0, Math.ceil(this.bis - this.W.time)); if (!s && !this.gm) return; if (s && (this.mt = (this.mt || 0) - dt) > 0) return; this.mt = 15; this.gm = s > 0; N?.note(`s:${s}:${Math.random().toString(36).slice(2, 7)}`); }
+  weg() { for (const n of this.L) if (this.W.act.npcs.includes(n)) this.W.act.removeNpc(n); this.L = []; this.da = this.gaeste = 0; }
   stelle(party) {
     const klein = this.W.q.small; LEUTE.forEach(([typ, x, z, yaw, anim, rolle, b], i) => { if (!!b !== party || party && klein && i % 2) return; const n = this.W.act.npc(typ, X + x, Z + z, yaw, { keep: 1, zivil: 1, hp: 60, y: Y, anim, col: randomLook(R) }); n.rolle = rolle; n.party = party; n.grund = anim; this.L.push(n); });
   }
@@ -23,14 +28,15 @@ export class Inselparty {
   }
   open() {
     const W = this.W; if (this.L.some(n => n.rolle === 'bar' && (n.hp <= 0 || n.weg))) return W.hud.toast('Hier ist gerade niemand, der dich bedient.'); const P = W.player, D = W.hud, mein = W.haus.has('insel'), trink = (n, p, hp) => [n, `${p} €`, () => { if (W.cash < p) return D.toast('Dafür reicht dein Geld nicht.'); W.cash -= p; W.audio.coin(); P.hp = Math.min(100, P.hp + hp); D.toast(`${n}: Prost!`); P.mime = 'drink'; P.h.mass = 1; W.later(7, () => { if (P.mime === 'drink') P.mime = null; P.h.mass = 0; }); W.save(); }];
-    const o = [trink('Kokosnuss mit Strohhalm', 8, 30), trink('Mangolimo', 6, 20)]; if (this.an) o.push(['Party beenden', 'Gäste nach Hause schicken', () => { this.bis = 0; D.toast('Die Gäste machen sich auf den Heimweg.'); }]); else if (mein) o.push(['Strandparty', `${PREIS.toLocaleString('de-DE')} €, Musik, Gäste, Feuerwerk`, () => this.los()]);
+    const o = [trink('Kokosnuss mit Strohhalm', 8, 30), trink('Mangolimo', 6, 20)]; if (this.bis > W.time) o.push(['Party beenden', 'Gäste nach Hause schicken', () => { this.bis = 0; D.toast('Die Gäste machen sich auf den Heimweg.'); }]); else if (mein && !this.an) o.push(['Strandparty', `${PREIS.toLocaleString('de-DE')} €, Musik, Gäste, Feuerwerk`, () => this.los()]);
     D.dialog('Bar Perla', mein ? 'Was darf es sein?' : 'Was darf es sein? Wem die Insel gehört, der kann hier auch eine Party bestellen.', [...o, ['Nichts, danke', '']]);
   }
-  los() { const W = this.W; if (W.act.level) return W.hud.toast('Erst die Inselwacht abhängen.'); if (W.cash < PREIS) return W.hud.toast('Dafür reicht dein Geld nicht.'); W.cash -= PREIS; W.audio.coin(); W.save(); this.bis = W.time + DAUER; this.rt = W.time + 6; this.stelle(true); W.hud.toast('Die Party steigt! Nach Einbruch der Dunkelheit gibt es Feuerwerk.', 5); }
+  los() { const W = this.W; if (W.act.level) return W.hud.toast('Erst die Inselwacht abhängen.'); if (W.cash < PREIS) return W.hud.toast('Dafür reicht dein Geld nicht.'); W.cash -= PREIS; W.audio.coin(); W.save(); this.bis = W.time + DAUER; this.rt = W.time + 6; this.mt = 0; W.hud.toast('Die Party steigt! Nach Einbruch der Dunkelheit gibt es Feuerwerk.', 5); }
   update(dt) {
     const W = this.W, P = W.player, d = dist2(P.x, P.z, X, Z), frei = !W.mis.cur && !W.title;
     if (!this.da && frei && d < 150) { this.da = 1; this.stelle(false); } else if (this.da && (!frei || d > 190)) { this.weg(); this.bis = 0; }
-    if (this.da && this.L.length && !W.act.npcs.includes(this.L[0])) { this.L = []; this.da = 0; } // nach einem Neustart raeumt das Spiel alle Leute weg
+    if (this.da && this.L.length && !W.act.npcs.includes(this.L[0])) { this.L = []; this.da = this.gaeste = 0; } // nach einem Neustart raeumt das Spiel alle Leute weg
+    this.melden(dt); if (this.da && this.an && !this.gaeste) { this.gaeste = 1; this.stelle(true); } if (!this.an) this.gaeste = 0;
     if (!W.act.level) this.funk = 0; if (this.war && !this.an) for (const n of this.L.filter(n => n.party)) { if (W.act.npcs.includes(n)) W.act.removeNpc(n); this.L.splice(this.L.indexOf(n), 1); } this.war = this.an;
     if (this.da && (this.tt = (this.tt || 0) - dt) < 0) { this.tt = .5; for (const n of this.L) if (n.rolle === 'dame' && n.hp > 0 && !n.weg && !W.act.level) { const e = dist2(P.x, P.z, n.h.x, n.h.z); n.h.anim = e < 9 && !n.gruss ? 'wave' : n.grund; if (e < 9 && !n.gruss) { n.gruss = 1; n.t0 = W.time; W.hud.toast(W.haus.has('insel') ? '„Willkommen zu Hause!“' : '„Willkommen auf Isla Perla!“', 3); } else if (n.gruss && W.time - n.t0 < 2.5) n.h.anim = 'wave'; if (e > 60) n.gruss = 0; } }
     this.landung(dt, d); this.feuer(dt, d); this.musik();
