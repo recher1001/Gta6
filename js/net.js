@@ -30,7 +30,7 @@ export class Net {
   get others() { return this.list.filter(p => p.live); }
   get count() { return 1 + this.others.length; }
   async start() {
-    this.state = 'sucht'; for (let i = 0; i < (/claude/.test(location.hostname) ? 40 : 3) && !window.claude?.use; i++) await new Promise(r => setTimeout(r, 250)); this.web = !window.claude?.use; if (this.web) { this.state = 'bereit'; await new Promise(r => { this.go = r; }); this.state = 'sucht'; }
+    this.state = 'sucht'; for (let i = 0; i < (/claude/.test(location.hostname) ? 40 : 3) && !window.claude?.use; i++) await new Promise(r => setTimeout(r, 250)); this.web = !window.claude?.use; if (this.web) { this.state = 'bereit'; if (!this.link) await new Promise(r => { this.go = r; }); /* wer schneller gestartet hat, ist schon dabei */ this.state = 'sucht'; }
     const room = this.room = this.web ? await rtcRoom() : await window.claude.use('room'); if (!room) { this.state = 'aus'; return; } const dead = () => { this.state = 'aus'; this.on = false; this.drop(); };
     room.onPeers(c => this.peers(c), dead); room.onConnection(ok => { this.on = ok; if (ok) this.state = 'an'; else { clearTimeout(this.ct); this.ct = setTimeout(() => { if (!this.on && this.state !== 'aus') this.state = 'sucht'; }, 2500); } }, dead);
     setInterval(() => this.send(), 85); addEventListener('visibilitychange', () => this.send(true)); this.send(true);

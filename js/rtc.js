@@ -5,6 +5,8 @@
 import { funk } from './funk.js';
 import { wolke } from './wolke.js';
 export const SLOTS = 30;
+/** wie die Vorgabe von PeerJS, dazu ein zweiter STUN-Server und der Umweg ueber TCP fuer Netze, die UDP sperren */
+const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }], sdpSemantics: 'unified-plan' };
 const script = src => new Promise((ok, no) => { if (window.Peer) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('PeerJS fehlt')); document.head.append(s); });
 /** eigene Welt nur zum Testen auf dem eigenen Rechner, im Netz spielen alle zusammen */
 export const world = () => !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : (new URLSearchParams(location.search).get('welt') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
@@ -29,7 +31,7 @@ export async function rtcRoom() {
   const put = (c, s) => { if (c.open && (c.dataChannel?.bufferedAmount || 0) < 60000) c.send(s); };
   const again = ms => { clearTimeout(timer); timer = setTimeout(open, ms); };
   function open() {
-    if (peer) { const p = peer; peer = null; p.destroy(); } for (const id of [...conns.keys()]) { conns.get(id).forEach(c => c.close()); conns.delete(id); } if (peers.size) { const L = [...peers.values()].filter(o => !o.sameTab && !via.get(o.peer)?.f); L.forEach(o => peers.delete(o.peer)); tell(L); } if (ohne) return; const p = peer = new window.Peer(ids[folge[slot]], { debug: 0, ...(window.PEERCFG || {}) });
+    if (peer) { const p = peer; peer = null; p.destroy(); } for (const id of [...conns.keys()]) { conns.get(id).forEach(c => c.close()); conns.delete(id); } if (peers.size) { const L = [...peers.values()].filter(o => !o.sameTab && !via.get(o.peer)?.f); L.forEach(o => peers.delete(o.peer)); tell(L); } if (ohne) return; const p = peer = new window.Peer(ids[folge[slot]], { debug: 0, config: ICE, ...(window.PEERCFG || {}) });
     p.on('open', id => { if (p !== peer) return; tries = 0; born = jetzt(); ich(id); ids.forEach(q => q !== id && da.add(q)); asked.clear(); fehl.clear(); conn(true); ids.forEach((q, i) => { if (q !== id) setTimeout(() => { if (p === peer) call(q); }, 70 * i); asked.set(q, born + 70 * i); }); });
     p.on('connection', c => { if (p === peer) add(c); });
     p.on('disconnected', () => { if (p === peer && !p.destroyed) setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) p.reconnect(); }, 1500 + Math.random() * 1500); });
