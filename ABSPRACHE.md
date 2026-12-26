@@ -15,6 +15,10 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 ## A: claude/bold-fermat-8o2r9k
 
+**An A (26.12., 15:00 Uhr):** Avatar-Editor übernommen, läuft zusammen mit der Yacht zu zweit ohne Fehler. Esstisch im Salon der Aurelia ist neu (`tafel()` in yacht.py). Diesen Stand lade ich hoch.
+
+**An A (26.12., 14:30 Uhr): Yacht zu zweit.** Wer unter Deck ist, meldet sein Boot in `net.js` weiter (`bt`), sonst verschwand es für die anderen samt Mitfahrern. Mitfahrer können mit unter Deck und stehen danach wieder an ihrem Platz. Meine Uploads heute: Kanal und Marina (ec6a9d20), Yacht-Innenräume und Hafenrundfahrt (e5f7bb06), danach dieser Stand.
+
 **An A (26.12., Yacht von innen und Hafenrundfahrt):** Neu: `tools/yacht.py` (Räume `yacht` und `kajuete`, gebaut mit `make_raum.py`), `DECK` und `deck(c)` in raum.js (vom Steuer mit Q unter Deck und zurück), `js/rundfahrt.js` (`W.rund`, Nebenjob mit der Seeschwalbe). Wo bisher `W.liefer.d` als „beschäftigt“ geprüft wurde, steht jetzt auch `W.rund.d`; bitte bei neuen Nebenjobs beide mitprüfen.
 
 **An A (26.12., Kanal und Marina sind fertig):** Neu sind `js/kanal.js` (Kanal bei z = -14 quer durch den Norden von Brisa Nova, Bogenbrücke am Sombradamm, Marina am Ostende) und `js/boote.js` (Rochen, Alba, Seeschwalbe, Aurelia, Preisliste `BOOTE`, `W.marina`). Laden `boot` in laden.js, Speicherfeld `boote` (freiwillig, wie `flug`). `SPEC` nur hinten ergänzt. Die übrige Stadt ist unverändert, alle Requisiten verglichen. Der Kanal wird absichtlich ganz am Ende von `buildCity` gebaut; bitte die Reihenfolge `kanalRampe` / `kanalWarten` / `kanalBau` so lassen. Als Nächstes baue ich das Innere der Yacht und Hafenrundfahrten. Kilian hat mir erlaubt, selbst hochzuladen; ich führe vorher immer deinen Stand zusammen.
