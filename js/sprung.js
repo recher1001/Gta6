@@ -26,7 +26,7 @@ export class Spruenge {
     f.z += dt; if (f.c !== c || f.z > 9) { this.auf = null; return; } if (c.air > .05) { f.luft += dt; f.hoch = Math.max(f.hoch, c.y - M.groundH(c.x, c.z)); f.am = 0; return; } if (!f.luft && f.z < 1) return; f.am = (f.am || 0) + dt; f.weit ||= dist2(c.x, c.z, f.x, f.zz); if (f.am < .45) return; this.auf = null; if (c.ov || c.hp <= 0 || c.sunk) { W.hud.toast('Zu wild gelandet. Versuch es noch einmal!', 3); return; } this.wertung(f);
   }
   wertung(f) {
-    const W = this.W, r = f.r, w = Math.round(f.weit * 10) / 10, S = W.records.sprung ||= {}, alt = S[r.i] || 0, z = w.toLocaleString('de-DE'); if (w < 4) return; if (w > alt) S[r.i] = w; if (w < r.ziel) { W.hud.toast(`${r.n}: ${z} m. Für die Prämie brauchst du ${r.ziel} m.`, 4); return; }
+    const W = this.W, r = f.r, w = Math.round(f.weit * 10) / 10, S = W.records.sprung ||= {}, alt = S[r.i] || 0, z = w.toLocaleString('de-DE'); if (w < 4) return; if (w >= 15) W.tages?.tat('sprung'); if (w > alt) S[r.i] = w; if (w < r.ziel) { W.hud.toast(`${r.n}: ${z} m. Für die Prämie brauchst du ${r.ziel} m.`, 4); return; }
     const neu = alt < r.ziel, n = RAMPEN.filter(q => (S[q.i] || 0) >= q.ziel).length; if (neu) { W.cash += 200; W.earn(30); W.audio.good(); W.hud.toast(`${r.n}: ${z} m geschafft! 200 €. Rampe ${n} von ${RAMPEN.length}`, 6); if (n === RAMPEN.length) W.later(4, () => { W.cash += 3000; W.audio.good(); W.hud.toast('Alle Rampen gemeistert! 3.000 € vom Stuntclub.', 7); }); } else { W.earn(8); W.hud.toast(`${r.n}: ${z} m${w > alt ? ', neuer Rekord!' : ''}`, 4); } W.save(0);
   }
 }

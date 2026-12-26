@@ -10,7 +10,8 @@ const TYP = { compact: { va: 1, hz: 1.6, ro: .052, ni: .032, ap: .11, le: .64, a
   muskel: { hz: 1.6, ro: .044, ni: .034, ap: .12, le: .6, an: 4.2, he: .95, sh: .15, br: .98, dr: .6 }, limo: { hz: 1.25, ro: .05, ni: .032, ap: .115, le: .58, an: 2.9, he: .35, sh: .2 }, gelaende: { va: .5, hz: 1.2, ro: .062, ni: .042, ap: .135, le: .66, an: 2.8, he: .45, sh: .22 },
   mlaster: { va: .5, hz: 1.2, ro: .055, ni: .034, ap: .13, le: .62, an: 1.9, he: .2, sh: .32 }, panzerwagen: { va: .5, hz: 1.25, ro: .055, ni: .036, ap: .13, le: .62, an: 2.2, he: .3, sh: .28 },
   panzer: { va: .5, hz: 1.5, ro: .02, ni: .05, ap: .12, le: .85, an: 2.4, he: .1, sh: .2, br: 1.3 },
-  perle: { hz: 1.5, ro: .042, ni: .03, ap: .11, le: .62, an: 4, he: .7, sh: .16 }, titan: { va: .5, hz: 1.35, ro: .05, ni: .036, ap: .13, le: .66, an: 3.2, he: .35, sh: .16, br: 1.1 }, monarch: { va: .15, hz: 1.6, ro: .034, ni: .024, ap: .105, an: 4, he: .6, sh: .1, br: 1.06 }, komet: { va: .35, hz: 2.3, ro: .018, ni: .012, ap: .09, an: 5.2, he: .75, sh: .06, br: 1.18, dn: .0016, dr: .72 } };
+  perle: { hz: 1.5, ro: .042, ni: .03, ap: .11, le: .62, an: 4, he: .7, sh: .16 }, titan: { va: .5, hz: 1.35, ro: .05, ni: .036, ap: .13, le: .66, an: 3.2, he: .35, sh: .16, br: 1.1 }, monarch: { va: .15, hz: 1.6, ro: .034, ni: .024, ap: .105, an: 4, he: .6, sh: .1, br: 1.06 }, komet: { va: .35, hz: 2.3, ro: .018, ni: .012, ap: .09, an: 5.2, he: .75, sh: .06, br: 1.18, dn: .0016, dr: .72 },
+  roller: { hz: 2, ro: 0, ni: .016, ap: .1, le: .62, an: 4.4, he: .2, sh: .1, br: .92 }, motorrad: { hz: 1.9, ro: 0, ni: .022, ap: .095, le: .56, an: 4.6, he: .3, sh: .08, br: 1.08 } };
 for (const k in TYP) TYP[k] = { ...T0, ...TYP[k] };
 export const GANG = [0, .155, .27, .41, .58, .79, 1.07]; // Endtempo je Gang als Anteil der Spitze
 const tq = r => r < .18 ? .8 : clamp(1 - 1.15 * (r - .66) ** 2, .2, 1); // Drehmoment ueber Drehzahl (0..1)
@@ -19,10 +20,10 @@ const kurve = (s, f) => s < 1 ? s * (1.5 - .5 * s * s) : 1 - f * (1 - Math.exp((
 const _d = {};
 /** Zwei Tasten lenken: zuegig hinein, noch schneller zurueck in die Mitte, bei hohem Tempo ruhiger */
 export function lenken(c, st, dt) { const v = Math.abs(c.speed), z = c.steer * st < 0 || Math.abs(st) < Math.abs(c.steer), r = z ? 1 / (.035 + v * .0007) : 1 / (.04 + v * .0016); c.steer += clamp(st - c.steer, -r * dt, r * dt); }
-function daten(c) { const S = c.s, T = TYP[c.kind] || TYP.sedan, g = c.g, a = g.wf || 1.4, b = -g.wr || 1.4, t = g.track || .8; let e = 0; { const v = S.top; e = zug(S, T, v, 6) - .25; } return c.fz = { S, T, a, b, t, Lw: a + b, kz: a * b * (c.kind === 'van' || c.kind === 'pickup' ? 1.12 : .98), kx: (c.W * c.W + c.H * c.H * .25) / 3 + .08, ky: (c.L * c.L + c.H * c.H * .25) / 3 * .86, cd: Math.max(.2, e) / (S.top * S.top), om: 2 * Math.PI * T.hz }; }
+function daten(c) { const S = c.s, T = TYP[c.kind] || TYP.sedan, g = c.g, a = g.wf || 1.4, b = -g.wr || 1.4, t = S.rad ? .5 : g.track || .8; let e = 0; { const v = S.top; e = zug(S, T, v, 6) - .25; } return c.fz = { S, T, a, b, t, Lw: a + b, kz: S.rad ? 1.15 : a * b * (c.kind === 'van' || c.kind === 'pickup' ? 1.12 : .98), kx: (c.W * c.W + c.H * c.H * .25) / 3 + .08, ky: (c.L * c.L + c.H * c.H * .25) / 3 * .86, cd: Math.max(.2, e) / (S.top * S.top), om: 2 * Math.PI * T.hz }; }
 const LX = [1, 1, -1, -1], LW = [1, -1, 1, -1];
 export function autoPhysik(c, dt, W) {
-  const me = c === W.player?.car; c.t += dt; if (c.hp <= 0) c.thr = 0;
+  const me = c === W.player?.car; c.t += dt; if (c.hp <= 0) c.thr = 0; if (c.s.rad) { c.v0x = c.vx; c.v0z = c.vz; if (c.lieg) { const k = Math.exp(-2.6 * dt); c.vx *= k; c.vz *= k; c.yr *= k; } }
   // Schlaf: stehende Wagen kosten nichts
   if (!me && !c.ov && c.ruhe > .6 && !c.thr && c.vx === 0 && c.vz === 0 && !c.yr && !c.vy && c.rx === c.x && c.rz === c.z && !c.sunk) return; if (c.rx !== c.x || c.rz !== c.z) c.ruhe = 0;
   const F = c.fz?.S === c.s ? c.fz : daten(c), n = Math.max(1, Math.round(dt / (me || c.keep ? HP : HK))), h = dt / n, q = _d; q.off = M.roadDist(c.x, c.z) > 1.5 && !M.inCity(c.x, c.z, 10) && c.z < 420 && c.y > .5 ? 1 : 0; q.eis = c.z > -800 ? 0 : M.snowAt(c.x, c.z); q.me = me; q.nass = c.y < 1.9 ? 1 : 0;
@@ -87,7 +88,7 @@ function schritt(c, F, h, W, q) {
   const rz = clamp(vx < -.4 ? av / 11.5 * .75 : (av + c.ws * .8) / (S.top * GANG[c.gear]), 0, 1.04); c.rpm = damp(c.rpm || 0, Math.max(rz, thr0 && av < 4 ? .3 * Math.abs(thr0) : .12, hb && gas ? .7 : 0, !boden && gas ? .95 : 0) - (c.sh > 0 ? .1 : 0), 14, h);
   // ---- Luft und Landung
   if (boden) { if (c.air > .2 && !c.sunk) landung(c, W, q, h); if (c.air) c.vm = 0; c.air = 0; } else { c.air += h; c.vm = Math.min(c.vm || 0, vY); }
-  const kp = Math.abs(wrap(R - (boden ? gr : 0))); if (boden && kp > .8) { c.ov = .001; c.oy = 0; c.y = Y; c.hy = 0; c.pitch = P; c.roll = R; c.lp = c.lr = 0; }
+  const kp = Math.abs(wrap(R - (boden ? gr : 0))); if (S.rad) { /* kippt nicht wie ein Auto: Schraeglage und Sturz rechnet zweirad.js */ if (kp > .3) { c.vq = 0; c.lr = clamp(c.lr, -.3, .3); } } else if (boden && kp > .8) { c.ov = .001; c.oy = 0; c.y = Y; c.hy = 0; c.pitch = P; c.roll = R; c.lp = c.lr = 0; }
 }
 function landung(c, W, q) { const v = -(c.vm || 0); if (v < 1.6) return; c.land = v; c.ld = .35; if (v > 2.4) W.audio?.thud(clamp(v / 11)); if (q.me) W.shake?.(clamp((v - 1.5) / 13, 0, .75)); if (v > 10.5) c.damage((v - 10.5) * 5, W); const n = Math.min(14, v * 1.6 | 0), sn = q.eis > .4; if (c.v > 3 || v > 4) for (let i = 0; i < n; i++) W.fx?.emit(c.x + (Math.random() - .5) * 2.4, c.y + .15, c.z + (Math.random() - .5) * 3, c.vx * .25 + (Math.random() - .5) * 4, .7 + Math.random(), c.vz * .25 + (Math.random() - .5) * 4, .9, .35, 2.4, sn ? .9 : .6, sn ? .94 : .54, sn ? 1 : .44, .2 * (1 - (W.night || 0) * .7), .4); }
 /** Ueberschlag: Kasten rollt ueber seine Kanten, bleibt liegen und richtet sich nach kurzer Zeit selbst auf */
@@ -106,7 +107,7 @@ export function stoss(c, nx, nz, rx, rz, W, mu = .1) {
   c.vx += nx * j + tx * jt; c.vz += nz * j + tz * jt; c.yr = clamp(c.yr + (rn * j + rt * jt) / kz, -4.5, 4.5); wucht(c, nx * j, nz * j); return -vn;
 }
 /** Aufbau nickt und wankt mit dem Stoss (dvx, dvz) */
-export function wucht(c, dvx, dvz) { if (c.boat || c.plane) return; const s = Math.sin(c.yaw), q = Math.cos(c.yaw), l = dvx * s + dvz * q, o = dvx * q - dvz * s; if (Math.abs(l) + Math.abs(o) < .6) return; c.vp = clamp((c.vp || 0) - l * .11, -2.2, 2.2); c.vq = clamp((c.vq || 0) + clamp(o * .16, -2.6, 2.6), -4, 4); c.stx = (c.stx || 0) + dvx; c.stz = (c.stz || 0) + dvz; }
+export function wucht(c, dvx, dvz) { if (c.boat || c.plane) return; const s = Math.sin(c.yaw), q = Math.cos(c.yaw), l = dvx * s + dvz * q, o = dvx * q - dvz * s; if (Math.abs(l) + Math.abs(o) < .6) return; c.vp = clamp((c.vp || 0) - l * .11, -2.2, 2.2); if (!c.s.rad) c.vq = clamp((c.vq || 0) + clamp(o * .16, -2.6, 2.6), -4, 4); c.stx = (c.stx || 0) + dvx; c.stz = (c.stz || 0) + dvz; }
 export function autoAuto(a, b, W) {
   const D = a.L + b.L; if (Math.abs(a.x - b.x) > D || Math.abs(a.z - b.z) > D || Math.abs(a.y - b.y) > 1.7) return false; const R = (a.W + b.W) * .94, ma = a.s.m * (a.heavy || 1), mb = b.s.m * (b.heavy || 1), ka = a.fz?.kz || a.L * a.L / 2.4, kb = b.fz?.kz || b.L * b.L / 2.4; let hit = false, mx = 0, cx = 0, cz = 0; const A = a.pts(), B = b.pts();
   let bd = 0, bp = null; for (const p of A) for (const q of B) { const dx = p[0] - q[0], dz = p[1] - q[1], d = Math.hypot(dx, dz); if (d < R && d > 1e-4 && R - d > bd) { bd = R - d; bp = [p, q, dx / d, dz / d]; } } if (!bp) return false; // tiefster Kontakt zuerst

@@ -51,5 +51,12 @@ export const wolke = {
     const i = T?.i; try { if (ut === null) { const R = await this.hole(), alt = lies(META + i)?.w; if (R && R.w !== alt && !eigen(i, R)) throw fehler('VERALTET'); } if (stand(i).w === weg && sofort !== 2) return; await this.lege(name, sofort); }
     catch (e) { if (e.code !== 'VERALTET' || T?.i !== i) return; try { const R = await this.hole(); if (R && R.g !== ICH) { T = null; sichern(i, stand(i)); this.woanders?.(); schreib(META + i, { ...lies(META + i), w: stand(i).w }); } else await this.lege(name); } catch { /* naechstes Mal */ } }
   },
+  /** beim Abgleich verdraengte Staende, die noch auf diesem Geraet liegen (hoechstens drei, neueste zuerst) */
+  frueher(i) { const A = lies(SICHER + i), j = stand(i), kurz = x => { try { const o = JSON.parse(x); return o && { geld: Math.max(0, Math.round(+o.cash || 0)), miss: Array.isArray(o.done) ? o.done.length : 0 }; } catch { return null; } }; return (Array.isArray(A) ? A : []).filter(x => x && x.w && (x.s || x.o) && !(x.s === j.s && x.o === j.o)).map(x => ({ w: x.w, s: kurz(x.s), o: kurz(x.o) })).filter(x => x.s || x.o); },
+  /** so einen Stand wieder zum aktuellen machen. Der bisherige kommt dafuer in die Sicherung, es geht also nichts verloren */
+  zurueck(i, w) {
+    const e = (lies(SICHER + i) || []).find(x => x.w === w); if (!e) return false; const L = stand(i), v = [e.s, e.o].map(x => { try { return x ? JSON.stringify({ ...JSON.parse(x), wann: Date.now() }) : ''; } catch { return ''; } }); if (!v[0] && !v[1]) return false;
+    sichern(i, L); if (L.w && !(lies(SICHER + i) || []).some(x => x.w === L.w)) return false; /* Speicher voll: lieber nichts anfassen */ for (let n = 0; n < 2; n++) if (v[n]) try { localStorage.setItem(`${SLOT[n]}:${i}`, v[n]); } catch { return false; } schreib(SICHER + i, lies(SICHER + i).filter(x => x.w !== w)); return true;
+  },
   ab() { clearTimeout(uhr); uhr = 0; const i = T?.i; T = null; ut = null; if (i) { const m = lies(META + i); if (m) schreib(META + i, { ...m, ref: null }); } }
 };

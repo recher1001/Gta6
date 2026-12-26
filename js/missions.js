@@ -13,6 +13,8 @@ export class Missions {
   list() { return LIST; }
   open(m) { return this.W.mode === 'online' && m.side || (m.need || []).every(n => this.done.has(n)); }
   all() { const on = this.W.mode === 'online'; return LIST.filter(m => (!m.hid || this.done.has(m.id)) && (!on || m.side)).map(m => ({ id: m.id, name: m.name, side: m.side, state: this.cur?.id === m.id ? 'on' : this.done.has(m.id) ? 'done' : this.open(m) ? 'open' : 'no' })); }
+  /** alle Missionen und Quests, auch erledigte */
+  liste() { return LIST; }
   contacts() { if (this.cur || this.W.title) return []; const on = this.W.mode === 'online', t = this.W.time + on * 1e7 + this.done.size * 1e8; if (this.kontT === t && this.kontL) return [...this.kontL]; /* wird je Bild mehrmals gefragt */ this.kontT = t; return [...this.kontL = LIST.filter(m => !m.hid && (!on || m.side) && !this.done.has(m.id) && this.open(m)).map(m => { const [x, z] = m.at(); return { x, z, k: m.k, m }; })]; }
   // ---- Ablauf
   /** cp: so viele Abschnitte sind schon geschafft und werden im Schnelldurchlauf erledigt */

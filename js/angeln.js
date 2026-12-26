@@ -43,7 +43,7 @@ export class Angeln {
   ende() { this.a = null; this.d.classList.add('hide'); this.W.items = this.W.items.filter(i => !i.angel); }
   /** Fisch ist da: verkaufen, Bestmarke merken */
   gelandet(a) {
-    const W = this.W, f = a.f, r = W.records.fisch ||= {}; a.ph = 'da'; a.t = 0; W.audio.splash(); if (!f.id) { W.hud.toast(`Du ziehst ${f.n} aus dem Wasser.`, 4); W.earn(2); return; }
+    const W = this.W, f = a.f, r = W.records.fisch ||= {}; a.ph = 'da'; a.t = 0; W.audio.splash(); if (!f.id) { W.hud.toast(`Du ziehst ${f.n} aus dem Wasser.`, 4); W.earn(2); return; } W.tages?.tat('fisch');
     const neu = !r[f.id], best = !neu && f.kg > r[f.id], z = f.kg.toLocaleString('de-DE'); if (neu || best) r[f.id] = f.kg; W.cash += f.e; W.earn(neu ? 25 : 6); W.audio.good(); const n = FISCHE.filter(q => r[q[0]]).length; W.hud.toast(`${f.n}, ${z} kg, für ${f.e} € verkauft. ${neu ? `Neue Art: ${n} von ${FISCHE.length}!` : best ? 'Dein schwerster!' : ''}`, 6);
     if (neu && n === FISCHE.length && !r.alle) { r.alle = 1; W.cash += 3000; W.later(3, () => W.hud.toast('Alle zehn Fischarten gefangen! Die Fischer von Port Safran schenken dir 3.000 €.', 7)); } W.save(0);
   }
