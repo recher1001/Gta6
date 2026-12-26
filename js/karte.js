@@ -9,6 +9,7 @@ const TAU = Math.PI * 2;
 
 /** Symbole im Raster 24 x 24 */
 export const SYM = {
+  minen: 'M12 6.200a5.800 5.800 0 1 0 0 11.600 5.800 5.800 0 0 0 0-11.600zM11 2h2v5h-2zM11 17h2v5h-2zM2 11h5v2H2zM17 11h5v2h-5zM4.200 5.600l1.400-1.400 3.600 3.600-1.400 1.400zM14.800 16.200l1.400-1.400 3.600 3.600-1.400 1.400zM18.400 4.200l1.400 1.400-3.600 3.600-1.400-1.400zM7.800 14.800l1.400 1.400-3.600 3.600-1.400-1.400z',
   sos: 'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 5.700a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600zM10.800 3.900v3.100h2.400V3.900zM10.800 17v3.100h2.400V17zM3.900 10.800v2.400H7v-2.400zM17 10.800v2.400h3.100v-2.400z',
   geleit: 'M12 2l8 3v6.500c0 5-3.400 8.600-8 10.500-4.600-1.900-8-5.500-8-10.500V5zM11 7v2H9v2h2v5.500c-1.500-.3-2.600-1.200-3.200-2.500l-1 1.500c1 2 2.900 3 5.200 3s4.200-1 5.200-3l-1-1.500c-.6 1.300-1.700 2.200-3.200 2.500V11h2V9h-2V7z',
   pirat: 'M12 3c4.400 0 7.500 3 7.500 7 0 2.500-1.200 4.300-3 5.400V19h-9v-3.600c-1.800-1.100-3-2.900-3-5.400 0-4 3.100-7 7.500-7zM9 9a1.800 1.800 0 1 0 0 3.600A1.800 1.800 0 0 0 9 9zm6 0a1.800 1.800 0 1 0 0 3.600A1.800 1.800 0 0 0 15 9z',
@@ -58,7 +59,7 @@ export const ARTEN = {
   sprung: A('sprung', '#d8642a', 'r', 'Stuntrampe'),
   angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),
   basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e'),
-  sos: A('sos', '#d4431c', 'r', 'Notruf auf See'), geleit: A('geleit', '#2f5d8a', 'r', 'Marineauftrag: Geleitschutz'), pirat: A('pirat', '#8a1f1f', 'r', 'Piraten'),
+  sos: A('sos', '#d4431c', 'r', 'Notruf auf See'), minen: A('minen', '#3d4450', 'r', 'Minenfeld auf See'), geleit: A('geleit', '#2f5d8a', 'r', 'Marineauftrag: Geleitschutz'), pirat: A('pirat', '#8a1f1f', 'r', 'Piraten'),
   frachter: A('frachter', '#b4531f', 'r', 'Frachter zum Entern')
 };
 export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
