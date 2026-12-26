@@ -18,7 +18,7 @@ import { jetsModel } from './jets.js';
 import { bootModel } from './boot.js';
 import { Verkehr } from './hafen.js';
 import * as THREE from 'three';
-import { Net, PLAY, cleanName } from './net.js';
+import { Net, PLAY, cleanName, chef } from './net.js';
 import { wolke } from './wolke.js';
 import { konto } from './konto.js';
 import { teileDa, hatKabine } from './kabine.js';
@@ -57,7 +57,7 @@ const W = window.W = { records: S.records || {}, online: S.online !== false, cam
 const e = W.e = new Engine(document.getElementById('view'), url.get('q') || S.q || (isTouch ? Math.min(screen.width, screen.height) < 560 ? 'low' : 'mid' : 'high')); W.cam = e.cam;
 W.audio = new Audio(W); if (S.vol && S.vv === 3) W.audio.vol = S.vol; W.station = S.st ?? 1; W.audio.station = W.station;
 const hud = W.hud = new Hud(W); I.touch = isTouch; hud.touch(isTouch);
-Object.defineProperties(W, { prog: { get: () => { const l = Math.floor(Math.sqrt(W.xp / 90)) + 1; return { level: l, need: Math.ceil(90 * l * l - W.xp) }; } }, q: { get: () => e.q }, pcar: { get: () => W.player?.car || null } });
+Object.defineProperties(W, { prog: { get: () => { const l = Math.floor(Math.sqrt(W.xp / 90)) + 1; return { level: l, need: Math.ceil(90 * l * l - W.xp) }; } }, q: { get: () => e.q }, pcar: { get: () => W.player?.car || null }, /** mit einem Online-Konto angemeldet? */ echt: { get: () => !!konto.id && wolke.kennt(konto.id) }, /** einer der beiden Chefs, und auch wirklich angemeldet */ chef: { get: () => chef(W.net?.nick) } });
 Object.assign(W, {
   later(t, f) { W.timers.push({ t, f }); },
   /** Erfahrungspunkte: Missionen, Rennen und Fahrten heben die Stufe, andere sehen sie am Namen */

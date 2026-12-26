@@ -21,7 +21,7 @@ export class Einsatz {
   /** solange die Leitung laeuft, gehorchen alle Einheiten und jagen einen nicht; Missionen bleiben wie sie sind */
   get an() { return this.rest > 0 && !this.W.mis.cur; }
   /** nur die beiden Chefs duerfen die Leitung uebernehmen, ganz ohne Code */
-  get darf() { const W = this.W; return chef(W.net?.nick || W.nick); }
+  get darf() { return this.W.chef; }
   nehmen() { const W = this.W; if (!this.darf) return false; this.bis = performance.now() + DAUER; this.warn = 0; if (W.act.level && !W.mis.cur && !W.act.hetze) W.act.setLevel(0); /* eine laufende Jagd eines anderen Chefs geht weiter */ W.audio.radio(); this.funk(0); W.hud.toast('Einsatzleitung übernommen. Zehn Minuten lang hören alle auf dich.', 5); return true; }
   /** Zentrale am Funkgeraet */
   funk(i) { this.W.later(.5, () => this.W.rufe?.sag('leitung' + i, null, { vor: 1 })); }

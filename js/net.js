@@ -11,7 +11,7 @@ import { warp } from './sky.js';
 // Mehrspieler: alle, die die Seite offen haben, sind auf derselben Insel.
 // Jeder sendet nur seinen eigenen Zustand. Verkehr und Passanten einer Gegend rechnet genau ein Spieler, die anderen zeigen sie an.
 export const AVS = ['juno', 'falk', 'mara', 'bartos', 'tilo', 'viktor', 'm1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4', 'dock', 'thug', 'watch'];
-/** diese beiden Spielernamen duerfen sich im Handy Geld geben und wegnehmen */
+/** diese beiden Spielernamen duerfen sich im Handy Geld geben und wegnehmen und haben die Einsatzleitung. Sie gelten nur mit angemeldetem Online-Konto (W.echt), ohne Anmeldung heisst man fuer alle „Gast“ (siehe Net.rufname) */
 export const chef = n => ['recher1001', 'bayernmaxxer'].includes(String(n || '').trim().toLowerCase());
 export const PLAY = [['juno', 'Juno'], ['falk', 'Falk'], ['mara', 'Mara'], ['m1', 'Nico'], ['f2', 'Lena'], ['m3', 'Sami'], ['f4', 'Ria'], ['dock', 'Hafenmann'], ['bartos', 'Bartos']];
 export const PHRASES = ['Komm mit!', 'Hier bin ich!', 'Rennen?', 'Steig ein!', 'Danke!', 'Warte kurz'];
@@ -40,9 +40,9 @@ export class Net {
   // ---- Senden
   send(force) {
     const W = this.W, P = W.player; if (!this.room || !P || this.state === 'aus') return; const now = Math.round(performance.now()); if (document.hidden && !force) { if (now - (this.ht || 0) < 3000) return; this.ht = now; } /* im Hintergrund nur ein Lebenszeichen, damit die Verbindung bleibt */
-    if (W.title || !this.link) { this.seit = 0; if (now - (this.lt || 0) < 1000 && !force) return; this.lt = now; this.push({ t: now, n: W.nick, f: 32 | (document.hidden ? 4 : 0), s: null, c: null, w: null, r: null }); return; }
+    if (W.title || !this.link) { this.seit = 0; if (now - (this.lt || 0) < 1000 && !force) return; this.lt = now; this.push({ t: now, n: this.rufname, f: 32 | (document.hidden ? 4 : 0), s: null, c: null, w: null, r: null }); return; }
     const c = P.car, h = P.h, ride = P.ride, mis = !!W.mis.cur, f = (mis ? 1 : 0) | (W.paused ? 2 : 0) | (document.hidden ? 4 : 0) | (P.dead ? 16 : 0);
-    this.seit ||= Date.now(); const o = { t: now, n: W.nick, j: this.seit, f, l: W.prog.level, h: this.host, s: [AVS.indexOf(h.av), r2(P.x), r2(P.y), r2(P.z), r2(P.yaw), r1(h.speed), Math.max(0, ANIM.indexOf(P.car && !P.car.boat ? 'drive' : h.anim)), h.aim ? 1 : 0, r2(h.aimP || 0), P.weapon, Math.round(P.hp), r2(h.tilt), r2(h.roll), P.h.farbe ? P.h.farbe[0] : 0, P.h.farbe ? P.h.farbe[1] : 0, P.h.acc | 0],
+    this.seit ||= Date.now(); const o = { t: now, n: this.rufname, j: this.seit, f, l: W.prog.level, h: this.host, s: [AVS.indexOf(h.av), r2(P.x), r2(P.y), r2(P.z), r2(P.yaw), r1(h.speed), Math.max(0, ANIM.indexOf(P.car && !P.car.boat ? 'drive' : h.anim)), h.aim ? 1 : 0, r2(h.aimP || 0), P.weapon, Math.round(P.hp), r2(h.tilt), r2(h.roll), P.h.farbe ? P.h.farbe[0] : 0, P.h.farbe ? P.h.farbe[1] : 0, P.h.acc | 0],
       c: c && !ride ? [KIND.indexOf(c.kind), r2(c.x), r2(c.y), r2(c.z), r2(c.yaw), r2(c.pitch + c.lp), r2(c.roll + c.lr), r2(c.steer), r1(c.speed), (c.lights ? 1 : 0) | (c.brk || c.hb ? 2 : 0) | (c.siren ? 4 : 0) | (c.horn ? 8 : 0), pack(c.col), Math.round(c.hp), c.s.kette ? r2(wrap(c.ty ?? c.yaw)) : 0] : null, r: ride ? ride.id : null, x: this.shot, u: this.pc, d: this.hits, k: this.tk, q: this.say, z: this.ruf, i: W.raum?.netz() || null, w: this.world(mis), e: W.evt?.pack(), y: W.fangen?.pack() || null, v: W.wett?.pack() || null };
     this.push(o);
   }
@@ -79,13 +79,15 @@ export class Net {
   /** jeder Name nur einmal: wer zuerst auf der Insel war, behaelt ihn, die anderen heissen "Name 2", "Name 3". Alle rechnen das gleich aus. neu: Spieler, der gerade etwas geschickt hat */
   namen(neu) {
     const jetzt = performance.now(), G = new Map(), dazu = o => { const k = o.echt.toLowerCase(); G.has(k) ? G.get(k).push(o) : G.set(k, [o]); };
-    if (this.seit && !this.W.title) dazu(Object.assign(this.ich ||= { ich: 1 }, { echt: String(this.W.nick), j: this.seit, id: String(this.me) }));
+    if (this.seit && !this.W.title) dazu(Object.assign(this.ich ||= { ich: 1 }, { echt: String(this.rufname), j: this.seit, id: String(this.me) }));
     for (const o of this.list) if (o.echt && !o.title && !o.away && (o === neu || jetzt - o.last < 9000)) dazu(o);
     let nr = 1; for (const L of G.values()) { if (L.length > 1) L.sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1)); L.forEach((o, i) => { if (o.ich) nr = i + 1; else { o.nr = i + 1; o.name = i ? `${o.echt} ${i + 1}` : o.echt; } }); }
-    if (nr === (this.nr || 1)) return; const vor = this.nr || 1; this.nr = nr; if (nr > 1 && vor === 1) this.W.hud.toast(`${this.W.nick} ist schon online, vielleicht auf einem anderen Gerät. Du heißt hier solange „${this.W.nick} ${nr}“ und kannst kein Geld verschicken.`, 8); else if (nr === 1) this.W.hud.toast(`Du heißt wieder ${this.W.nick}.`, 4);
+    if (nr === (this.nr || 1)) return; const vor = this.nr || 1; this.nr = nr; if (nr > 1 && vor === 1) this.W.hud.toast(`${this.rufname} ist schon online, vielleicht auf einem anderen Gerät. Du heißt hier solange „${this.rufname} ${nr}“ und kannst kein Geld verschicken.`, 8); else if (nr === 1) this.W.hud.toast(`Du heißt wieder ${this.rufname}.`, 4);
   }
   /** der eigene Name, wie ihn alle sehen */
-  get nick() { return this.nr > 1 ? `${this.W.nick} ${this.nr}` : this.W.nick; }
+  get nick() { return this.nr > 1 ? `${this.rufname} ${this.nr}` : this.rufname; }
+  /** geschuetzte Namen nur mit Anmeldung */
+  get rufname() { const W = this.W; return chef(W.nick) && !W.echt ? 'Gast' : W.nick; }
   struck(o, dmg, vx, vz) { const W = this.W, P = W.player, now = performance.now(); if (W.title || W.mis.cur || P.dead || W.paused || W.fangen?.mit(o) || W.wett?.mit(o)) return; if (now - (o.sk || 0) >= 250) o.sn = 0; else if (vx || vz || ++o.sn > 3) return; /* ein grosser Treffer kommt in Teilen (siehe wucht), nur die Teile duerfen dicht aufeinander folgen */ const b = o.buf[o.buf.length - 1]; if (!b || dist2(b.x, b.z, P.x, P.z) > 75) return; if (!o.sn) o.sk = now; if (P.car) { if (!P.ride) P.car.damage(dmg, W); W.shake(.2); } else { P.kx = vx; P.kz = vz; P.by = o; W.hurt(dmg); } }
   taken(k, o) {
     const id = o.id + k; if (this.seenTk.has(id)) return; this.seenTk.add(id); if (this.seenTk.size > 400) this.seenTk.delete(this.seenTk.values().next().value); const W = this.W, a = k.split(':'); if (a[0] === 'g') { const v = Math.trunc(+a[2]) || 0; if (a[1] === this.me && v && Math.abs(v) <= 1e7 && chef(o.name) && chef(this.nick)) { W.cash = Math.max(0, W.cash + v); W.hud.toast(`${o.name} ${v > 0 ? 'gibt dir' : 'nimmt dir'} ${Math.abs(v).toLocaleString('de-DE')} €`, 4); W.audio.good(); W.save(0); } return; } if (a[0] === 'p') { if (+a[1] >= 1e5) return W.roller.fort(a[1] - 1e5); const p = W.act.pk[a[1] | 0]; if (p?.on) { p.on = false; if (p.c && p.c !== W.player.car && p.c.mode === 'parked') W.cars.remove(p.c); p.c = null; } return; }
