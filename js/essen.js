@@ -56,7 +56,7 @@ function autoZiel(P, c, W, dt) {
   const T = (h, r, y, plus, weit) => { const d = Math.hypot(h.x - c.x, h.z - c.z), s = d + plus - (z?.r === r ? 12 : 0); if (d < weit && d > 1 && s < bs && W.act.los(P, h)) { bs = s; b = { h, r, y }; } };
   for (const n of W.act.npcs) if (n.hp > 0 && (n.ai || n.cop) && !n.friend) T(n.h, n, 1.15, 0, 80); for (const q of W.cars.list) if (q !== c && gut(q) && !q.rp) { if (q.fly && (q.cop || q.driver || q.target)) T(q, q, (q.H || 2) * .5, 0, 150); else if (q.target || q.cop) T(q, q, .7, 8, 90); }
   for (const u of W.act.helis?.L || []) { const q = u.c || u; if (q.x !== undefined && gut(q)) T(q, q, (q.H || 2) * .5, 0, 150); } for (const o of W.net?.others || []) if (o.live && o.x_ !== undefined) { const q = o.car || o.h; if (q) T(q, q, o.car ? .7 : 1.15, 400, 80); }
-  return c.az = b;
+  for (const q of W.act.jaeger?.dr || []) T(q, q, 0, -10, 90); return c.az = b;
 }
 export function kometFeuer(P, c, W, dt, feuer) {
   P.kk = (P.kk || 0) - dt; c.tur = Math.max(0, Math.min(1, (c.tur || 0) + (feuer || (c.tz = (c.tz || 0) - dt) > 0 ? dt * 5 : -dt * 2.5))); if (feuer) c.tz = 1.6; if (!feuer || c.hp <= 0 || c.sunk || c.tur < .8) return;

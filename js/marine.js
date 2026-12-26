@@ -44,7 +44,7 @@ export function marinehafen({ boden, put, props, Builder, group, bm, L, hex, lam
   for (let x = H.x0 + 2; x < H.x1; x += 4) st('bs_zaun', x, H.z0 - 2, Math.PI); for (let z = H.z0; z < H.z1 - 1; z += 4) if (z < 431 || z > 448) st('bs_zaun', H.x1, z, 1.57); K(0, 0, H.x0, H.z0 - 2.15, H.x1, H.z0 - 1.85, -1, 2.9); K(0, 0, H.x1 - .15, H.z0 - 2, H.x1 + .15, 432, -1, 2.9); K(0, 0, H.x1 - .15, 448, H.x1 + .15, H.z1, -1, 2.9);
   st('bs_tor', H.x1 - .4, 440, 1.57); K(H.x1 - .4, 440, -2, 4.4, 2, 7.8, -1, 3); licht(H.x1 - 2, 5.6, 440);
   // Heliplatz und Boote am kleinen Steg
-  M.addKahl(H.x0, H.z0 - 3, H.x1 + 1, H.z1); for (const [x, z] of [[-470.2, 502], [-470.2, 536], [-453.8, 502], [-453.8, 536]]) { put('patrol', x, 0, z, 0, 1, null, { bob: 1 }); M.addBox(x - 1.7, z - 6, x + 1.7, z + 6, -4, 2.2); }
+  M.addKahl(H.x0, H.z0 - 3, H.x1 + 1, H.z1); for (const [x, z] of [[-470.2, 502], [-470.2, 536]]) { put('patrol', x, 0, z, 0, 1, null, { bob: 1 }); M.addBox(x - 1.7, z - 6, x + 1.7, z + 6, -4, 2.2); }
   const m = B.mesh(bm); m.name = 'marinehafen'; group.add(m); const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', G.p, 3], ['normal', G.n, 3], ['aG', G.g, 4], ['aUV', G.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(G.i); g.computeBoundingSphere(); const w = new THREE.Mesh(g, boden); w.name = 'marineboden'; w.receiveShadow = true; group.add(w);
 }
 /** Wachen und Fahrzeuge. Man darf hinein: Hier liegen auch die eigenen Schiffe. Nur wer angreift oder klaut, bekommt Aerger */

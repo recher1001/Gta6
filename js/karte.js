@@ -9,6 +9,7 @@ const TAU = Math.PI * 2;
 
 /** Symbole im Raster 24 x 24 */
 export const SYM = {
+  frachter: 'M3 14.500h18l-2.200 5.500H5.200zM5 9h4v4.500H5zM10 9h4v4.500h-4zM10 4h4v4h-4zM15 6h4v7.500h-4z',
   sprung: 'M2 20L15 13V20zM16.500 4.500l5.500 1.500-4 4-.6-2.200c-3.200.4-6 1.600-8.600 3.700l-1.300-1.700c2.900-2.300 6-3.700 9.500-4.100z',
   angel: 'M2 12c3-5 9-6.500 14-2l4.500-3.500-1 5.500 1 5.500-4.500-3.500c-5 4.500-11 3-14-2zM7 10a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z',
   mission: 'M12 2.200l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.100l-5.900 3.100 1.200-6.500L2.500 9.100l6.600-.9z',
@@ -53,7 +54,8 @@ export const ARTEN = {
   wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Jets und Hubschrauber kaufen', 'e'), boot: A('boot', '#2a93cf', 'f', 'Boote und Yachten kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift'), fest: A('fest', '#2463b4', 'f', 'Oktoberfest'),
   sprung: A('sprung', '#d8642a', 'r', 'Stuntrampe'),
   angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),
-  basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e')
+  basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e'),
+  frachter: A('frachter', '#b4531f', 'r', 'Frachter zum Entern')
 };
 export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
 const P2 = {}, pfad = k => P2[k] ||= new Path2D(SYM[k]), CACHE = new Map();
