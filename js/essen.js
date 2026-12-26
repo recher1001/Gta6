@@ -49,7 +49,7 @@ export function westeNach(W) {
   W.later(.8, () => { if (W.player.dead || W.player.west > 0) return; if (W.cash - WESTEN[a].p < (r.westRest | 0) || !westeKaufen(W, a)) { W.nachT = W.time + 90; return W.hud.toast('Weste kaputt. Zum Nachkaufen reicht dein Geld nicht.'); } W.audio.coin(); W.hud.toast(`${WESTEN[a].n} nachgekauft, ${WESTEN[a].p.toLocaleString('de-DE')} €.`); });
 }
 /** Bordkanone im Komet: ein kleiner Drehturm faehrt aus dem Dach und schiesst in jede Richtung. Der Tauschen-Knopf wechselt die Richtung */
-const RICHT = [['Automatik', 'auto'], ['Blickrichtung'], ['Vorne', 0], ['Hinten', Math.PI], ['Links', Math.PI / 2], ['Rechts', -Math.PI / 2], ['Rundum']], KAN = { n: 'Bordkanone', v: 240, dmg: 22, auto: 1, no: 1, sh: .05 };
+const RICHT = [['Automatik', 'auto'], ['Blickrichtung'], ['Vorne', 0], ['Hinten', Math.PI], ['Links', Math.PI / 2], ['Rechts', -Math.PI / 2], ['Rundum']], KAN = { n: 'Bordkanone', v: 240, dmg: 90, pvp: 30, auto: 1, no: 1, sh: .05 };
 export const richtung = P => RICHT[P.kr || 0][0];
 export function kometRichtung(W) { const P = W.player; P.kr = ((P.kr || 0) + 1) % RICHT.length; W.audio.click(); W.hud.toast(`Bordkanone: ${richtung(P)}`, 1.6); }
 /** Automatik: sucht rundum das naechste Ziel, Gegner zuerst, Mitspieler nur, wenn sonst niemand da ist */
@@ -67,7 +67,7 @@ export function kometFeuer(P, c, W, dt, feuer) {
     W.fx.flash(x, y0 + .25, z, 26, 0xffc27a); W.fx.emit(x + s * .3, y0 + .25, z + k * .3, 0, 0, 0, .05, .2, 1, 8, 4.6, 1.8, 0); W.net.shoot([c.x, c.y - .3, c.z, c.x + s * 40, y0 + dy * 40, c.z + k * 40, 6]);
   }, hang = a => { const x = c.x + Math.sin(a) * 26, z = c.z + Math.cos(a) * 26; return Math.max(-.25, Math.min(.35, (M.groundH(x, z, c.y + 2) + 1 - y0 - .25) / 26)); };
   let a, dy; if (r[1] >= -9) { a = c.yaw + r[1]; dy = hang(a); } else { let t = null; if (r[1]) { const q = autoZiel(P, c, W, dt); if (q) { const h = q.h, w = Math.hypot(h.x - c.x, h.z - c.z) / KAN.v; t = { x: h.x + ((h.vx || 0) - c.vx) * w, y: h.y + q.y + (h.fly ? (h.vy || 0) * w : 0), z: h.z + ((h.vz || 0) - c.vz) * w, r: q.r }; } } t ||= P.target(KAN.v); const f = W.camDir; P.tgt = t; if (t) { const x = t.x - c.x, z = t.z - c.z; a = Math.atan2(x, z); dy = (t.y - y0 - .25) / Math.max(3, Math.hypot(x, z)); } else { a = Math.atan2(f.x, f.z); dy = Math.max(hang(a), Math.min(1.5, f.y / Math.max(.3, Math.hypot(f.x, f.z)))); } }
-  c.ta = ring ? (c.ta || 0) + dt * 14 : a; if (P.kk > 0) return; P.kk = ring ? .3 : .085; if (ring) for (let i = 0; i < 8; i++) { const b = c.yaw + i * Math.PI / 4; schuss(b, hang(b)); } else schuss(a, dy);
+  c.ta = ring ? (c.ta || 0) + dt * 14 : (c.ta ?? a) + Math.atan2(Math.sin(a - (c.ta ?? a)), Math.cos(a - (c.ta ?? a))) * Math.min(1, dt * 22); if (P.kk > 0) return; P.kk = ring ? .3 : .085; if (ring) for (let i = 0; i < 8; i++) { const b = c.yaw + i * Math.PI / 4; schuss(b, hang(b)); } else schuss(a, dy);
   W.audio.gun(c.x, c.z, KAN); W.shake(.04); if (M.inCity(c.x, c.z) && !W.noShotCrime) W.act.crime(1, 3);
 }
 /** Flugbild: Raeder klappen flach nach unten, blaue Duesen in den Naben */
