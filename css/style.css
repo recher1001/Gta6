@@ -235,3 +235,29 @@ canvas.kurve{display:block;width:100%;height:150px;background:#ffffff0d;border-r
 .lgit i{display:block;aspect-ratio:1;background:#2a3138 url(../assets/ui/avatar.webp) 0 0/1000% auto;margin-bottom:5px}.lgit i.fa{aspect-ratio:2.2;box-shadow:inset 0 -8px 14px #0004}.lgit b{font-size:16px;line-height:1.12;padding:0 8px;overflow-wrap:break-word;hyphens:auto}.lgit small{font-size:15px;opacity:.8;padding:1px 8px 0}.lgit .mein small{color:#a9e67a;opacity:1}
 @media(max-height:520px){.ltab.lauf button{min-height:38px;font-size:16px}.lgit b{font-size:14px}.lgit small{font-size:13px}}
 #dlg p{white-space:pre-line}@media(max-height:430px){#dlg{padding:14px 20px;max-height:calc(100% - 16px);overflow-y:auto;box-sizing:border-box}#dlg h2{font-size:25px}#dlg p{font-size:18px;margin-bottom:8px}}
+
+/* Handy quer: kleine, durchsichtige Knoepfe, damit man das Spiel sieht. Oben rechts die Leiste, darunter Geld und Uhr */
+@media(max-height:430px){
+.touch #pbtn,.touch #hbtn,.touch #vbtn,#pad #bcam{top:calc(8px + var(--st))!important;width:40px!important;height:40px!important;background:#0a10164d;box-shadow:inset 0 0 0 1px #ffffff40}
+.touch #pbtn{right:calc(12px + var(--sr))}.touch #hbtn{right:calc(60px + var(--sr))}#pad #bcam{right:calc(108px + var(--sr))!important}.touch #vbtn{right:calc(156px + var(--sr))}
+.touch #pbtn svg,.touch #hbtn svg,.touch #vbtn svg,#pad #bcam svg{width:19px;height:19px}
+.touch #cash{top:calc(54px + var(--st));right:calc(14px + var(--sr));font-size:18px}.touch #cash small{font-size:13px;margin-top:2px}.touch #cash .wf{top:-3px;margin-right:12px;column-gap:5px}.touch #cash .wf svg{width:24px;height:24px}.touch #cash .wf b{font-size:16px}.touch #cash .wf span{font-size:11px;margin-top:-2px}
+.touch #net{top:calc(72px + var(--st));right:calc(52px + var(--sr));font-size:12px;gap:4px}.touch #net::before{width:6px;height:6px}
+#mini,.touch #mini{width:96px;height:96px;top:calc(8px + var(--st));left:calc(10px + var(--sl))}
+#goal,.touch #goal{top:calc(10px + var(--st));left:calc(116px + var(--sl));max-width:25vw;font-size:15px;line-height:1.15}#goal span{font-size:13px;margin-top:1px}
+.touch #event{top:calc(6px + var(--st));min-width:0;max-width:24vw;padding:3px 10px 4px;font-size:12px;gap:0 8px}.touch #event b,.touch #event i{font-size:14px}.touch #event li{font-size:12px}
+#pad .b{background:#0a101640;box-shadow:inset 0 0 0 1px #ffffff40}#pad .b.s,#pad #buse{width:46px;height:46px}#pad .b.s svg,#pad #buse svg{width:22px;height:22px}#pad .b svg{opacity:.9}
+#pad #bgas{width:66px;height:84px;border-radius:20px;right:calc(16px + var(--sr))!important;bottom:calc(14px + var(--sb))!important}
+#pad #bbrake{width:66px;height:54px;border-radius:18px;right:calc(90px + var(--sr))!important;bottom:calc(14px + var(--sb))!important}
+#pad #bhb{width:66px;height:54px;border-radius:18px;right:calc(90px + var(--sr))!important;bottom:calc(76px + var(--sb))!important}#pad #bhb svg{width:28px;height:28px}
+#pad #bfire{width:60px;height:60px;right:calc(18px + var(--sr))!important;bottom:calc(84px + var(--sb))!important}.imauto #pad #bfire{width:54px;height:54px;right:calc(22px + var(--sr))!important;bottom:calc(106px + var(--sb))!important}
+#pad #bjump{width:56px;height:56px;right:calc(20px + var(--sr))!important;bottom:calc(16px + var(--sb))!important}
+#pad #buse{right:calc(90px + var(--sr))!important;bottom:calc(30px + var(--sb))!important}.imauto #pad #buse{right:calc(166px + var(--sr))!important;bottom:calc(14px + var(--sb))!important}
+#pad #bnext{right:calc(92px + var(--sr))!important;bottom:calc(92px + var(--sb))!important}.imauto #pad #bnext{display:none}
+#pad #baim{right:calc(26px + var(--sr))!important;bottom:calc(154px + var(--sb))!important}#pad #bgleit{right:calc(148px + var(--sr))!important;bottom:calc(30px + var(--sb))!important}
+#pad #bhorn{right:calc(166px + var(--sr))!important;bottom:calc(70px + var(--sb))!important}#pad #bradio{right:calc(220px + var(--sr))!important;bottom:calc(14px + var(--sb))!important}
+#lenk{left:calc(16px + var(--sl));bottom:calc(14px + var(--sb));gap:10px}#lenk i{width:84px;height:80px;border-radius:20px;background:#0a101640;box-shadow:inset 0 0 0 1px #ffffff40}#lenk svg{width:36px;height:36px}
+#stick{width:108px;height:108px;margin:-54px;background:#0a10162e}#stick i{width:46px;height:46px;margin:-23px;background:#ffffffa0}
+.touch #veh{bottom:calc(6px + var(--sb));font-size:12px}.touch #veh b{font-size:24px}
+.touch #hint,body.touch #hint{bottom:calc(62px + var(--sb));font-size:16px;padding:9px 14px;max-width:38vw;overflow:hidden;text-overflow:ellipsis}.touch #area{top:calc(104px + var(--st));right:calc(16px + var(--sr));font-size:20px}
+}

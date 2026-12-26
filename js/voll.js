@@ -8,10 +8,20 @@ export const voll = {
   /** laeuft schon als App vom Home-Bildschirm, also ohne jede Leiste */
   get app() { return navigator.standalone === true || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches && !an_(); },
   get kann() { return !!rein && !IPAD && !this.app && (D.fullscreenEnabled ?? D.webkitFullscreenEnabled ?? true); }, get an() { return !!an_(); },
-  /** nur auf Knopfdruck, nie von allein; nur waehrend eines Fingertipps erlaubt; ein Nein des Browsers stoert das Spiel nicht */
-  async rein() { if (!this.kann || an_()) return false; try { await rein.call(R, { navigationUI: 'hide' }); try { screen.orientation?.lock?.('landscape')?.catch?.(() => { }); } catch { /* Drehen gesperrt: Vollbild gilt trotzdem */ } return true; } catch { return false; } },
+  /** nur waehrend eines Fingertipps erlaubt; manche Browser moegen die Zusatzangabe nicht, dann ohne; grund: was der Browser zuletzt gesagt hat */
+  grund: '',
+  async rein() {
+    if (!this.kann || an_()) return false; this.grund = '';
+    const dreh = () => { try { screen.orientation?.lock?.('landscape')?.catch?.(() => { }); } catch { /* Drehen gesperrt: Vollbild gilt trotzdem */ } };
+    for (const o of [[{ navigationUI: 'hide' }], []]) try { await rein.apply(R, o); dreh(); return true; } catch (e) { this.grund = e?.message || String(e); if (an_()) return true; }
+    return false;
+  },
   async raus() { if (an_()) try { await raus.call(D); } catch { /* schon draussen */ } },
   um() { return !an_() ? this.rein() : this.raus(); },
+  /** Handy: der erste Tipp ins Spiel macht Vollbild. Wer es wieder verlaesst, wird nicht noch einmal hineingeholt */
+  erster() { if (!HANDY || !this.kann) return; let n = 0; const t = async e => { if (e.target.closest?.('#vbtn,#vtitel,#vdreh,input,textarea')) return; if (an_() || ++n > 4) return aus(); if (await this.rein()) aus(); }, aus = () => removeEventListener('pointerup', t, true); addEventListener('pointerup', t, true); D.addEventListener('fullscreenchange', () => { if (an_()) aus(); }); },
+  /** Knopf, der auch mit einem zweiten Finger auf dem Schirm geht: dann schickt der Browser naemlich keinen click */
+  knopf(n, f) { let z = 0; const los = e => { if (performance.now() - z < 700) return; z = performance.now(); e.stopPropagation(); f(); }; n.addEventListener('pointerup', e => { if (e.pointerType === 'touch') los(e); }); n.addEventListener('click', los); n.style.touchAction = 'none'; },
   start(f) { const g = () => { D.body.classList.toggle('vollan', !!an_()); D.body.classList.toggle('vollkann', !this.app && !IPAD); D.body.classList.toggle('handy', HANDY); D.body.classList.toggle('kanndrehen', HANDY && this.kann); dispatchEvent(new Event('resize')); f?.(!!an_()); }; for (const e of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(e, g); g(); }
 };
 const MEINE = k => /^salzwind(1o?|_konten)(:|$)/.test(k);
