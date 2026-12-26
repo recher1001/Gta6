@@ -1,5 +1,6 @@
 // Essen und Trinken zum Mitnehmen: liegt im Rucksack und kommt als eigener Platz in der Waffenauswahl in die Hand. Gegessen wird immer das teuerste zuerst.
 // [Name, Preis, Leben, Modell, Getraenk]  Reihenfolge nie aendern, nur anhaengen: die Nummern stehen in Spielstaenden
+import { RAMPEN } from './sprung.js';
 import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
 import { dist2 } from './util.js';
@@ -76,8 +77,15 @@ function klappe(c, W, dt, hoch, schub) {
   for (const lz of [g.wf, g.wr]) for (const lx of [g.track, -g.track]) { const x = c.x + k * lx + s * lz, y = c.y + .02 - Math.sin(c.pitch) * lz, q = c.z - s * lx + k * lz; W.fx.emit(x, y, q, c.vx, c.vy - 7 - schub * 5, c.vz, .09 + schub * .06, .3, .05, .22, .7, 2.3, 0); if (Math.random() < schub * .35) W.fx.emit(x, y - .5, q, c.vx * .7, c.vy - 4, c.vz * .7, .35, .15, .9, .75, .8, .88, .12); }
   const b = M.groundH(c.x, c.z, c.y + .5); if (c.y - b < 5 && Math.random() < .5) { const a = Math.random() * 6.283; W.fx.emit(c.x + Math.sin(a) * 1.6, Math.max(0, b) + .12, c.z + Math.cos(a) * 1.6, Math.sin(a) * 5, .4, Math.cos(a) * 5, .6, .25, 1.5, .8, .75, .68, .16); }
 }
+/** Abtrieb: ueber Kanten, Bordsteine und nach leichten Stoessen hebt der Komet nur kurz ab. Sprungknopf und Schanzen bleiben frei */
+function kleben(c, dt) {
+  if (!c.air) { c.schanze = RAMPEN.some(r => dist2(c.x, c.z, r[0], r[1]) < 16) ? 1 : 0; return; } if (c.hn_ || c.schanze || c.ov || c.sunk) return;
+  const g = M.groundH(c.x, c.z, c.y + .5), h = c.y - Math.max(0, g); if (h > 24) return; /* von einer hohen Klippe faellt er normal */ const v = Math.max(-38, Math.min(0, (M.groundH(c.x + c.vx * .12, c.z + c.vz * .12, c.y + .5) - g) / .12)) - 3.5;
+  if (c.vy > 1.6) c.vy = 1.6; if (c.vy > v) c.vy = Math.max(v, c.vy - 95 * dt); c.vm = Math.max(c.vm || 0, -5); const k = Math.min(1, 7 * dt), p = (c.pitch || 0) + (c.lp || 0), r = (c.roll || 0) + (c.lr || 0); c.vp += (-p * 5 - c.vp) * k; c.vq += (-r * 5 - c.vq) * k;
+}
 /** Komet: springt aus dem Stand oder in voller Fahrt, in der Luft geht noch ein zweiter Sprung */
 export function kometSprung(c, W, dt, drueckt, haelt) {
+  kleben(c, dt); /* repariert sich langsam selbst, wenn ihn acht Sekunden nichts trifft */ if (c.hp < (c.hpv ?? c.hp) - .01) c.rep = 8; else if (c.hp > 0 && (c.rep = (c.rep || 0) - dt) < 0) c.hp = Math.min(100, c.hp + 2 * dt); c.hpv = c.hp;
   { /* Knopf halten: schwebt bis zu drei Sekunden auf vier Duesen und laesst sich dabei lenken */ const luft = c.air > .06 && c.hn_ > 0, h = c.y - Math.max(0, M.groundH(c.x, c.z, c.y + .5)); if (!luft) c.sb = 3; const an = luft && haelt && c.sb > 0 && !c.ov; if (an) { c.sb -= dt; c.vy += 9.81 * dt + ((h < 4 ? 2.6 : 0) - c.vy) * Math.min(1, 3.2 * dt); c.yaw += c.steer * 1.1 * dt; const v = Math.hypot(c.vx, c.vz), s = Math.sin(c.yaw), k = Math.cos(c.yaw); if (c.thr > 0 && v < 45) { c.vx += s * 14 * dt; c.vz += k * 14 * dt; } } if (luft) { const p = (c.pitch || 0) + (c.lp || 0), r = (c.roll || 0) + (c.lr || 0), zp = an ? (c.thr > 0 ? .05 : -.02) : c.vy > 1 ? -.1 : .03; c.vp += ((zp - p) * 14 - c.vp * 4) * dt; c.vq += ((-c.steer * .22 * (an ? 1 : .3) - r) * 14 - c.vq * 4) * dt; } if ((c.ds = (c.ds || 0) - dt) < 0 && (an || luft && c.vy > 3)) { c.ds = .13; W.audio.noise(.2, an ? 1100 : 1700, 'bandpass', .35, .35); } klappe(c, W, dt, luft && (an || c.vy > -3 || h > 3), an ? 1 : luft && c.vy > 0 ? .8 : luft && h < 3 ? .5 : 0); }
   c.hz = Math.max(0, (c.hz || 0) - dt); const boden = !c.air; if (boden && !c.hz) c.hn_ = 0; if (!boden) { const k = Math.exp(-3 * dt); c.vp *= k; c.vq *= k; }
   if (!drueckt || c.hz || c.hp <= 0 || c.sunk || c.ov || !boden && c.hn_ !== 1) return; c.hn_ = boden ? 1 : 2; c.hz = .3; c.ruhe = 0; c.vy = Math.max(0, c.vy) + (boden ? 11 : 9); const s = Math.sin(c.yaw), k = Math.cos(c.yaw), v = c.speed > 2 ? 3 : 0; c.vx += s * v; c.vz += k * v;
@@ -85,22 +93,22 @@ export function kometSprung(c, W, dt, drueckt, haelt) {
 }
 /** Bomben hinter dem Komet: W.minen = [{ x, y, z, id, t, mein }]. Wer sie legt, rechnet; die anderen sehen sie ueber die Notiz m:an:id:x:y:z */
 const REIF = .7, LANG = 20, NAH = 4.2; let mnr = 0;
-export const EXTRA = [['Bombe', 'granate'], ['Nebelwand', 'nebel'], ['Ölspur', 'oel'], ['Turbo', 'turbo']];
-/** die Extras des Komet: ein Knopf wechselt, der andere loest aus */
-export function kometExtras(P, c, W, dt, los, wechsel) {
-  if (wechsel) { P.kx_ = ((P.kx_ || 0) + 1) % EXTRA.length; W.audio.click(); W.hud.toast(`Extra: ${EXTRA[P.kx_][0]}`, 1.6); } const e = P.kx_ || 0, warten = c.xz ||= [0, 0, 0, 0]; for (let i = 1; i < 4; i++) warten[i] = Math.max(0, warten[i] - dt);
+/** die Extras des Komet: jedes hat seinen eigenen Knopf; los sind die vier Knoepfe: Bombe, Nebelwand, Oelspur, Turbo; gedrueckt halten wiederholt */
+export function kometExtras(P, c, W, dt, los) {
+  /* druecken, dann wirkt es einige Sekunden von allein, danach zwei Sekunden Pause; die Bombe hat keine */ const an = c.xa ||= [0, 0, 0, 0], warten = c.xz ||= [0, 0, 0, 0]; for (let i = 1; i < 4; i++) { if (an[i] > 0) { an[i] -= dt; if (an[i] <= 0) warten[i] = 2; } else warten[i] = Math.max(0, warten[i] - dt); }
   const s = Math.sin(c.yaw), k = Math.cos(c.yaw);
   if (c.tb > 0) { c.tb -= dt; const v = c.vx * s + c.vz * k; if (!c.air || c.y < 200) { const q = v < c.s.top * 1.25 ? 34 * dt : 0; c.vx += s * q; c.vz += k * q; } for (const d of [-.45, .45]) for (let i = 0; i < 2; i++) W.fx.emit(c.x - s * 2.4 + k * d, c.y + .28, c.z - k * 2.4 - s * d, c.vx - s * 9, .3, c.vz - k * 9, .16, .3, .05, 2.2, .8 + Math.random() * .8, .22, 0); W.shake(.05); }
+  if (an[2] > 0 && !c.air && !c.schwimmt && c.hp > 0 && (c.ot = (c.ot || 0) - dt * (1 + c.v * .12)) < 0) { c.ot = 1.1; lege(c, W, 'o'); }
   if (c.nt > 0) { c.nt -= dt; if ((c.nq = (c.nq || 0) - dt) < 0) { c.nq = .05; for (let i = 0; i < 2; i++) W.fx.smoke(c.x - s * 2.6 + (Math.random() - .5) * 2, c.y + .5, c.z - k * 2.6 + (Math.random() - .5) * 2, 3.4, .8); } }
-  if (e === 0) return kometBombe(P, c, W, dt, los); c.bz = Math.max(0, (c.bz || 0) - dt); if (!los || c.hp <= 0 || c.sunk) return; if (warten[e]) return W.hud.toast(`${EXTRA[e][0]} lädt noch ${Math.ceil(warten[e])} s`, 1.2);
-  if (e === 1) { warten[1] = 14; c.nt = 3; W.nebel = W.time + 8; W.audio.noise(1.2, 1400, 'lowpass', .5, .5); } else if (e === 2) { warten[2] = 4; lege(c, W, 'o'); W.audio.noise(.5, 500, 'lowpass', .5, .5); } else { warten[3] = 7; c.tb = 2.5; W.audio.noise(1.6, 700, 'lowpass', .9, .7); W.audio.tone(90, 1.4, .2, 'sawtooth', 260); }
+  kometBombe(P, c, W, dt, los[0]); if (c.hp <= 0 || c.sunk) return;
+  for (let e = 1; e < 4; e++) if (los[e] && !warten[e] && !(an[e] > 0)) if (e === 1) { an[1] = 6; c.nt = 6; W.nebel = W.time + 9; W.audio.noise(1.2, 1400, 'lowpass', .5, .5); } else if (e === 2) { an[2] = 4; c.ot = 0; W.audio.noise(.5, 500, 'lowpass', .5, .5); } else { an[3] = 5; c.tb = 5; W.audio.noise(1.6, 700, 'lowpass', .9, .7); W.audio.tone(90, 1.4, .2, 'sawtooth', 260); }
 }
-function lege(c, W, art) { const x = c.x - Math.sin(c.yaw) * 3.4, z = c.z - Math.cos(c.yaw) * 3.4, y = art === 'o' ? Math.max(0, M.groundH(x, z, c.y + 1)) : c.air ? c.y : Math.max(0, M.groundH(x, z, c.y + 1)), id = `${W.net.me || 0}_${++mnr}`; (W.minen ||= []).push({ x, y, z, id, art, t: 0, mein: 1, vy: 0, piep: 0 }); W.net.note(`m:1:${id}:${x.toFixed(1)}:${y.toFixed(1)}:${z.toFixed(1)}:${art}`); }
+function lege(c, W, art) { if (art === 'o') { const O = (W.minen || []).filter(m => m.mein && m.art === 'o'); if (O.length >= 24) W.minen.splice(W.minen.indexOf(O[0]), 1); } const x = c.x - Math.sin(c.yaw) * 3.4, z = c.z - Math.cos(c.yaw) * 3.4, y = art === 'o' ? Math.max(0, M.groundH(x, z, c.y + 1)) : c.air ? c.y : Math.max(0, M.groundH(x, z, c.y + 1)), id = `${W.net.me || 0}_${++mnr}`; (W.minen ||= []).push({ x, y, z, id, art, t: 0, mein: 1, vy: 0, piep: 0 }); W.net.note(`m:1:${id}:${x.toFixed(1)}:${y.toFixed(1)}:${z.toFixed(1)}:${art}`); }
 /** wer ueber Oel faehrt, dreht sich; jeder rechnet seinen eigenen Wagen, der Leger dazu die Wagen der Stadt */
 function oel(W, m, dt) { const P = W.player; for (const c of W.cars.list) { if (c.rp || c.fly || c.boat || c.gone || c.air > .3 || c === P.car && (m.mein || c.kind === 'komet') || c !== P.car && !m.mein) continue; if (!(c.oel > 0) && dist2(c.x, c.z, m.x, m.z) < 3.2 && Math.abs(c.y - m.y) < 2 && Math.hypot(c.vx || 0, c.vz || 0, c.v || 0) > 3) { if (c.mode === 'rail') W.act.loosen(c); c.oel = 1.7; c.od = Math.random() < .5 ? 1 : -1; W.audio.noise(.6, 1800, 'bandpass', .5, .5); if (c !== P.car) c.damage(18, W); } } }
 export function kometBombe(P, c, W, dt, drueckt) {
-  c.bz = Math.max(0, (c.bz || 0) - dt); if (!drueckt || c.bz || c.hp <= 0 || c.sunk) return; const L = W.minen ||= []; if (L.filter(m => m.mein && m.art !== 'o').length >= 6) return W.hud.toast('Es liegen schon sechs Bomben.', 2);
-  c.bz = .8; lege(c, W, 'b'); W.audio.tone(520, .09, .12, 'square', 260); W.audio.thud(.5);
+  c.bz = Math.max(0, (c.bz || 0) - dt); if (!drueckt || c.bz || c.hp <= 0 || c.sunk) return; const L = W.minen ||= []; if (L.filter(m => m.mein && m.art !== 'o').length >= 12) return W.hud.toast('Es liegen schon zwölf Bomben.', 2);
+  c.bz = .3; lege(c, W, 'b'); W.audio.tone(520, .09, .12, 'square', 260); W.audio.thud(.5);
 }
 export function minen(W, dt) {
   for (const c of W.cars.list) if (c.kind === 'komet' && c.rp) { const b = M.groundH(c.x, c.z, c.y + .5); c.schwimmt = b < -.75 && c.y < 1.6 ? 1 : 0; klappe(c, W, dt, !c.schwimmt && c.y - Math.max(0, b) > 1.2, .7); }

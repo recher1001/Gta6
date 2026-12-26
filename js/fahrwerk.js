@@ -111,8 +111,10 @@ export function stoss(c, nx, nz, rx, rz, W, mu = .1) {
 }
 /** Aufbau nickt und wankt mit dem Stoss (dvx, dvz) */
 export function wucht(c, dvx, dvz) { if (c.boat || c.plane) return; const s = Math.sin(c.yaw), q = Math.cos(c.yaw), l = dvx * s + dvz * q, o = dvx * q - dvz * s; if (Math.abs(l) + Math.abs(o) < .6) return; c.vp = clamp((c.vp || 0) - l * .11, -2.2, 2.2); if (!c.s.rad) c.vq = clamp((c.vq || 0) + clamp(o * .16, -2.6, 2.6), -4, 4); c.stx = (c.stx || 0) + dvx; c.stz = (c.stz || 0) + dvz; }
+/** der Komet schiebt wie ein Schneepflug: normale Wagen fliegen zur Seite, ein Panzer gibt etwa halb so viel nach */
+const gewicht = c => c.s.m * (c.heavy || 1) * (c.kind === 'komet' && (c.v > 3 || c.thr) ? 7 : 1);
 export function autoAuto(a, b, W) {
-  const D = a.L + b.L; if (Math.abs(a.x - b.x) > D || Math.abs(a.z - b.z) > D || Math.abs(a.y - b.y) > 1.7) return false; const R = (a.W + b.W) * .94, ma = a.s.m * (a.heavy || 1), mb = b.s.m * (b.heavy || 1), ka = a.fz?.kz || a.L * a.L / 2.4, kb = b.fz?.kz || b.L * b.L / 2.4; let hit = false, mx = 0, cx = 0, cz = 0; const A = a.pts(), B = b.pts();
+  const D = a.L + b.L; if (Math.abs(a.x - b.x) > D || Math.abs(a.z - b.z) > D || Math.abs(a.y - b.y) > 1.7) return false; const R = (a.W + b.W) * .94, ma = gewicht(a), mb = gewicht(b), ka = a.fz?.kz || a.L * a.L / 2.4, kb = b.fz?.kz || b.L * b.L / 2.4; let hit = false, mx = 0, cx = 0, cz = 0; const A = a.pts(), B = b.pts();
   let bd = 0, bp = null; for (const p of A) for (const q of B) { const dx = p[0] - q[0], dz = p[1] - q[1], d = Math.hypot(dx, dz); if (d < R && d > 1e-4 && R - d > bd) { bd = R - d; bp = [p, q, dx / d, dz / d]; } } if (!bp) return false; // tiefster Kontakt zuerst
   const los = []; los.push(bp); for (const p of A) for (const q of B) { const dx = p[0] - q[0], dz = p[1] - q[1], d = Math.hypot(dx, dz); if (d < R && d > 1e-4 && !(p === bp[0] && q === bp[1])) los.push([p, q, dx / d, dz / d]); }
   const k = mb / (ma + mb), oz = Math.max(0, bd - .01) * .8; a.x += bp[2] * oz * k; a.z += bp[3] * oz * k; b.x -= bp[2] * oz * (1 - k); b.z -= bp[3] * oz * (1 - k);
@@ -121,5 +123,6 @@ export function autoAuto(a, b, W) {
     a.vx += Jx / ma; a.vz += Jz / ma; b.vx -= Jx / mb; b.vz -= Jz / mb; a.yr = clamp(a.yr + (az * Jx - ax * Jz) / ka / ma, -4.5, 4.5); b.yr = clamp(b.yr - (bz * Jx - bx * Jz) / kb / mb, -4.5, 4.5); wucht(a, Jx / ma, Jz / ma); wucht(b, -Jx / mb, -Jz / mb); a.ruhe = b.ruhe = 0; if (-vn > mx) { mx = -vn; cx = px; cz = pz; } }
   { // wer Gas gibt, schiebt stehende Wagen weg: niemand bleibt zwischen Autos eingekeilt
     const p = a.mode === 'player' ? a : b.mode === 'player' ? b : null; if (p && Math.abs(p.thr || 0) > .1) { const o = p === a ? b : a, s = p === a ? -1 : 1, nx = bp[2] * s, nz = bp[3] * s, d = Math.sign(p.thr), f = (Math.sin(p.yaw) * nx + Math.cos(p.yaw) * nz) * d; if (f > .15 && o.mode !== 'net' && o.vx * nx + o.vz * nz < 2.2) { o.vx += nx * .5; o.vz += nz * .5; o.ruhe = 0; } } }
-  if (mx > 2.2) { if (mx > 4) { const D = mx - 3.4, da = o => o.weich || .8; a.damage(D * da(a), W); b.damage(D * da(b), W); } W.crash?.(a, mx, cx, cz, b); } return hit;
+  { const p = a.kind === 'komet' ? a : b.kind === 'komet' ? b : null, o = p === a ? b : a; if (p && hit && o.kind !== 'komet' && o.mode !== 'net' && mx > 1.5) { /* aus der Fahrspur druecken */ const v = Math.hypot(p.vx, p.vz) || 1, ux = p.vx / v, uz = p.vz / v, q = (o.x - p.x) * uz - (o.z - p.z) * ux, S = (q < 0 ? -1 : 1) * Math.min(11, 2 + v * .16) * (gewicht(o) > 5 ? .4 : 1), j = (o.vx * uz - o.vz * ux) * Math.sign(S), k = Math.max(0, Math.abs(S) - Math.max(0, j)) * Math.sign(S); o.vx += uz * k; o.vz -= ux * k; o.ruhe = 0; } }
+  if (mx > 2.2) { if (mx > 4) { const D = Math.min(mx - 3.4, a.kind === 'komet' || b.kind === 'komet' ? 30 : 1e3), da = o => o.weich || .8; a.damage(D * da(a), W); b.damage(D * da(b), W); } W.crash?.(a, mx, cx, cz, b); } return hit;
 }
