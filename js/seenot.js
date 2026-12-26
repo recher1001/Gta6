@@ -28,7 +28,7 @@ export class Seenot {
   weg() { const W = this.W, n = this.n; if (!n) return; this.n = null; for (const h of n.leute) W.humans.remove(h); W.items = W.items.filter(q => q !== n.i); this.text(''); this.t = 170 + R() * 160; }
   text(a, b) { const W = this.W; if (a) { this.an = 1; W.hud.goal(a, b); } else if (this.an) { this.an = 0; if (!W.mis.cur) W.hud.goal(''); } }
   update(dt) {
-    const W = this.W, P = W.player, n = this.n, c = this.retter(), stoer = W.title || W.mis.cur || W.geleit?.d || W.act.level || W.act.hetze || W.job || W.resp || P.dead || W.wett?.an;
+    const W = this.W, P = W.player, n = this.n, c = this.retter(), stoer = W.title || W.mis.cur || W.geleit?.d || W.geist?.u || W.act.level || W.act.hetze || W.job || W.resp || P.dead || W.wett?.an;
     if (!n) { if (c && !stoer && !W.wracks?.ziel && M.terrainH(P.x, P.z) < -2 && (this.t -= dt) <= 0) { this.t = 30; this.neu(); } return; }
     if (W.title || W.mis.cur || W.geleit?.d) return this.weg(); n.t += dt; const e = dist2(P.x, P.z, n.x, n.z);
     if (n.leute.length) {

@@ -4,12 +4,12 @@ import { A } from './assets.js';
 import { SEE } from './frachter.js';
 import { clamp, dist2, wrap } from './util.js';
 const R = Math.random, v = new THREE.Vector3(), LENKRAKETE = { n: 'Lenkrakete', dmg: 300, v: 105, rak: 1, no: 1 }, SALVE = 4,
-  /** Beute je Schiffsart: Kisten und Wert je Kiste */ BEUTE = { schnellboot: [1, 800], renner: [1, 700], patrouille: [2, 1200], uboot: [3, 2500], kreuzer: [4, 3000], traeger: [6, 5000], kuemo: [2, 1500], frachter: [3, 2500], massengut: [4, 3000], goliath: [6, 4000] }, KLEIN = { patrouille: 1, schnellboot: 1 };
+  /** Beute je Schiffsart: Kisten und Wert je Kiste */ BEUTE = { geister: [5, 4000], schnellboot: [1, 800], renner: [1, 700], patrouille: [2, 1200], uboot: [3, 2500], kreuzer: [4, 3000], traeger: [6, 5000], kuemo: [2, 1500], frachter: [3, 2500], massengut: [4, 3000], goliath: [6, 4000] }, KLEIN = { patrouille: 1, schnellboot: 1 };
 /** ab dieser Tiefe findet einen niemand mehr */
 export const SICHER = 12;
 export class Seeschlacht {
   constructor(W) { this.W = W; this.B = []; this.wt = 0; this.t = 0; const n = this.n = document.createElement('div'); n.id = 'feind'; n.className = 'hide'; n.innerHTML = '<b></b><i><u></u></i>'; document.body.append(n); }
-  gegner() { const W = this.W, L = W.frachter.L.map(u => u.c); if (W.geleit.d) { for (const u of W.geleit.d.P) L.push(u.c); for (const j of W.geleit.d.J || []) if (j.feind) L.push(j.c); } for (const c of W.cars.list) if (c.net && c.pirat === 1 && !c.rp) L.push(c); return L; }
+  gegner() { const W = this.W, L = W.frachter.L.map(u => u.c); if (W.geist?.c) L.push(W.geist.c); if (W.geleit.d) { for (const u of W.geleit.d.P) L.push(u.c); for (const j of W.geleit.d.J || []) if (j.feind) L.push(j.c); } for (const c of W.cars.list) if (c.net && c.pirat === 1 && !c.rp) L.push(c); return L; }
   /** dazu die Schiffe der Mitspieler, wenn man selbst ein Kriegsschiff faehrt und gerade niemand gemeinsam gegen Piraten kaempft */
   ziele() { const W = this.W, L = this.gegner(); if (!W.player.car?.s.marine || W.geleit.d || L.some(c => c.net)) return L; for (const c of W.cars.list) if (c.rp && c.boat && c.hp > 0) L.push(c); return L; }
   schaden(q, d) { const W = this.W; if (q.rp) return W.net.wucht(q.rp, d, 0, 0); if (q.net) return W.net.treffer(q, d); const s = q.schutz; q.schutz = 0; q.damage(d, W); q.schutz = s; q.onHit?.(); }
