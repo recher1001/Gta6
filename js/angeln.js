@@ -49,7 +49,7 @@ export class Angeln {
   }
   update(dt) {
     const W = this.W, P = W.player; this.st = P.state === 'foot' && !P.car && Math.hypot(P.vx, P.vz) < .25 ? this.st + dt : 0; const a = this.a; if (!a) return;
-    if (P.state !== 'foot' || P.car || P.dead || W.mis.cur || W.act.level || P.weapon || W.raum.an || W.title || dist2(P.x, P.z, a.x, a.z) > 1.1) return this.ende();
+    if (P.state !== 'foot' || P.car || P.dead || W.mis.cur || W.act.level || P.droht || W.raum.an || W.title || dist2(P.x, P.z, a.x, a.z) > 1.1) return this.ende();
     a.t += dt; P.yaw += wrap(a.ri - P.yaw) * Math.min(1, dt * 8); const h = P.h; h.yaw = P.yaw; const s = Math.sin(a.ri), c = Math.cos(a.ri); let zx = P.x + s * a.d, zz = P.z + c * a.d; const wy = hoehe(zx, zz); let y = wy + .01, bieg = .02;
     if (a.ph === 'wurf') { const k = Math.min(1, a.t / .85); zx = P.x + s * (1.5 + (a.d - 1.5) * k); zz = P.z + c * (1.5 + (a.d - 1.5) * k); y = (P.y + 2.2) * (1 - k) + wy * k + Math.sin(k * Math.PI) * 1.7; if (k === 1) { a.ph = 'warten'; a.t = 0; a.wt = 3 + R() * 6; W.fx.spur.ring(zx, zz, .5, 1.2, .5); W.audio.tick(zx, zz); } }
     else if (a.ph === 'warten') { y += Math.sin(a.t * 2.1) * .01; if (a.wt - a.t < 1.6 && a.wt - a.t > .5 && Math.sin(a.t * 19) > .7) { y -= .05; if (!a.zup) { a.zup = 1; W.fx.spur.ring(zx, zz, .3, .8, .35); } } if (a.t > a.wt) { a.ph = 'biss'; a.t = 0; a.zup = 0; W.fx.splash(zx, zz, 5, .5); W.audio.beep?.(0); } }

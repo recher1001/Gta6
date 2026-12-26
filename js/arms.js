@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 // Waffen: Werte, Modelle aus Blender (tools/make_waffen.py), Leuchtspur. Reihenfolge nie aendern: sie steht in Spielstaenden und geht uebers Netz
-// lang: zweihaendig · kfz: aus dem Auto · zoom: Zielfernrohr · nah: Schlagwaffe · wurf, rak: eigene Geschosse · p, m: Preis und Munition im Laden
+// essen: Rucksack mit Speisen · lang: zweihaendig · kfz: aus dem Auto · zoom: Zielfernrohr · nah: Schlagwaffe · wurf, rak: eigene Geschosse · p, m: Preis und Munition im Laden
 export const ARMS = [
   { n: 'Fäuste', ic: 'fist' }, { n: 'Leuchtpistole', k: 'flare', ic: 'gun', cd: .42, dmg: 42, sh: .12, kfz: 1 },
   { n: 'Pistole', k: 'pistole', ic: 'gun', cd: .24, dmg: 27, v: 210, sp: .012, sh: .1, no: 1, pack: 24, kfz: 1, p: 450, m: 50 },
@@ -13,7 +13,8 @@ export const ARMS = [
   { n: 'Maschinengewehr', k: 'mg', ic: 'mg', cd: .075, dmg: 17, v: 240, sp: .036, sh: .09, auto: 1, no: 1, pack: 100, lang: 1, p: 14000, m: 520 },
   { n: 'Handgranaten', k: 'granate', ic: 'granate', cd: 1, dmg: 120, v: 15, sh: .05, no: 1, pack: 3, wurf: 1, p: 600, m: 300, je: 'Stück' },
   { n: 'Raketenwerfer', k: 'rakete', ic: 'rakete', cd: 1.7, dmg: 170, v: 58, sp: .004, sh: .35, no: 1, pack: 2, lang: 2, rak: 1, p: 24000, m: 1200 },
-  { n: 'Baseballschläger', k: 'schlaeger', ic: 'schlaeger', cd: .62, dmg: 46, nah: 1, pack: 1, p: 120 }];
+  { n: 'Baseballschläger', k: 'schlaeger', ic: 'schlaeger', cd: .62, dmg: 46, nah: 1, pack: 1, p: 120 },
+  { n: 'Essen', k: 'e_burger', ic: 'essen', essen: 1, je: 'Portionen' }]; // Vorrat und Speisen: js/essen.js
 /* Telefon, Becher, Rechner, Kappe, Brille, Rucksack, Snowboard, Strickmuetze und Schal kommen aus tools/make_kleinteile.py (assets/waffen.json) */
 /** Leuchtspuren als schmale, zur Kamera gedrehte Streifen */
 const TN = 48, d = new THREE.Vector3(), e = new THREE.Vector3(), s = new THREE.Vector3();

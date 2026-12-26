@@ -61,10 +61,10 @@ const RT = 84, KT = [9, 7, 30, 7], KS = KT[0] + KT[1] + KT[2] + KT[3], KW = 1.06
 function kk(t) { const u = t % KS, [p, a, l] = KT, q = clamp((u - p) / a), e = clamp((u - p - a - l) / a), w = KW * Math.min(q, 1 - e), g = KW * (a + l), runde = Math.floor(t / KS) % 1000; let s = 0; if (u > p) { const v = Math.min(u - p, a); s += KW * v * v / a / 2; } if (u > p + a) s += KW * Math.min(u - p - a, l); if (u > p + a + l) { const v = Math.min(u - p - a - l, a); s += KW * (v - v * v / a / 2); } return { a: (s + runde * g) % TAU, w, u, rest: KS - u }; }
 const FARBE = [[.55, .03, .03], [.03, .16, .5], [.6, .36, .02], [.05, .3, .12]];
 const ESSEN = {
-  brezn: ['Brezn und Hendl', 'Frisch vom Grill.', [['Riesenbreze', 6, 25], ['Halbes Hendl', 15, 70], ['Limo', 5, 15]]],
-  mandel: ['Gebrannte Mandeln', 'Es duftet nach Zucker und Zimt.', [['Tüte Mandeln', 6, 25], ['Zuckerwatte', 5, 20]]],
-  zelt: ['Schänke', 'Die Kapelle spielt, die Tische wackeln.', [['Eine frische Maß', 14, 40, 'drink'], ['Maß Spezi', 9, 40, 'drink'], ['Käsespätzle', 13, 60]]],
-  herz: ['Lebkuchenherzen', 'Mit Zuckerguss und Schleife.', [['Lebkuchenherz', 9, 30]]]
+  brezn: ['Brezn und Hendl', 'Frisch vom Grill.', [3, 9, 1]],
+  mandel: ['Gebrannte Mandeln', 'Es duftet nach Zucker und Zimt.', [4, 1]],
+  zelt: ['Schänke', 'Die Kapelle spielt, die Tische wackeln.', [10, 12, 9]],
+  herz: ['Lebkuchenherzen', 'Mit Zuckerguss und Schleife.', [6]]
 };
 export class Fest {
   constructor(W) {
@@ -78,9 +78,9 @@ export class Fest {
     if (s.fk === 'rad') return D.dialog('Riesenrad', 'Eine große Runde über Port Safran und das Meer.', [['Einsteigen', '12 €', () => this.zahle(12, () => this.start('rad'))], ['Lieber nicht', '']]);
     if (s.fk === 'kk') return D.dialog('Kettenkarussell', 'Füße hoch und festhalten.', [['Einsteigen', '8 €', () => this.zahle(8, () => this.start('kk'))], ['Lieber nicht', '']]);
     if (s.fk === 'lukas') return D.dialog('Hau den Lukas', 'Schlag zu, wenn der Zeiger ganz oben ist. Klingelt die Glocke, gibt es 20 € zurück.', [['Zuschlagen', '5 €', () => this.zahle(5, () => this.lukas())], ['Lieber nicht', '']]);
-    const opt = e[2].map(([n, p, hp, mime]) => [n, `${p} €`, () => this.zahle(p, () => { P.hp = Math.min(100, P.hp + hp); D.toast(`${n}: ${mime ? 'Prost!' : 'Mahlzeit!'}`); if (mime) { P.mime = mime; P.h.mass = 1; W.later(7, () => { if (P.mime === mime) P.mime = null; P.h.mass = 0; }); } })]);
+    const opt = e[2].map(i => W.essen.zeile(i, () => this.open(s)));
     if (s.fk === 'herz') { const K = W.kleid, hat = K.hat.includes('d256'); opt.push(hat ? [K.acc & 256 ? 'Trachtenhut absetzen' : 'Trachtenhut aufsetzen', 'Gehört dir', () => { K.acc ^= 256; P.h.acc = K.acc; W.save(0); }] : ['Trachtenhut', '120 €', () => this.zahle(120, () => { K.hat.push('d256'); K.acc = (K.acc | 256) & ~9; P.h.acc = K.acc; D.toast('Der Trachtenhut gehört dir.'); })]); }
-    D.dialog(s.fk === 'zelt' ? s.n : e[0], e[1], [...opt, ['Nichts, danke', '']]);
+    D.dialog(s.fk === 'zelt' ? s.n : e[0], `${e[1]} Im Rucksack: ${W.essen.n} Portionen.`, [...opt, ['Nichts, danke', '']]);
   }
   start(art) {
     const W = this.W, P = W.player; W.hud.fade(1, .25); W.later(.3, () => { let i = 0, b = 9; const t = jetzt(); if (art === 'rad') { for (let k = 0; k < NG; k++) { const d = Math.abs(((t / RT + k / NG + .25) % 1 + .5) % 1 - .5); if (d < b) { b = d; i = k; } } } else i = 3 + Math.floor(Math.random() * 9); this.fahrt = { art, i, t0: t, lang: art === 'rad' ? RT : 0, runden: 0 }; P.leave(true); P.vx = P.vz = P.vy = 0; P.weapon = 0; W.hud.goal('', ''); this.fahren(); W.cam3.snap(); if (art === 'rad') W.cam3.yaw = -Math.PI / 2; W.hud.fade(0, .4); W.hud.toast(W.touch() ? 'Genieß die Fahrt. Springen: aussteigen.' : 'Genieß die Fahrt. Leertaste: aussteigen.', 5); });

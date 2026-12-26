@@ -28,6 +28,6 @@ export const stufe = {
   },
   /** kleine Frage links unten nach einem unerwarteten Ende; verschwindet von selbst */
   ecke() {
-    if (!this.sturz) return; this.sturz = 0; const n = el('div'), j = el('button', '', 'Ja'), x = el('button', '', 'Nein'); n.id = 'gecke'; n.append(el('span', '', 'Lief das Spiel nicht rund? Mit einfacherer Grafik spielen?'), j, x); x.onclick = () => n.remove(); j.onclick = () => { this.merke(NAMEN[NAMEN.indexOf(this.jetzt) - 1]); location.reload(); }; D.body.append(n); setTimeout(() => n.remove(), 15000);
+    if (!this.sturz) return; this.sturz = 0; /* hoechstens einmal in drei Tagen fragen */ if (Date.now() - (+lies('salzwind-gefragt') || 0) < 2592e5) return; setz('salzwind-gefragt', String(Date.now())); const n = el('div'), j = el('button', '', 'Ja'), x = el('button', '', 'Nein'); n.id = 'gecke'; n.append(el('span', '', 'Lief das Spiel nicht rund? Mit einfacherer Grafik spielen?'), j, x); x.onclick = () => n.remove(); j.onclick = () => { this.merke(NAMEN[NAMEN.indexOf(this.jetzt) - 1]); location.reload(); }; D.body.append(n); setTimeout(() => n.remove(), 15000);
   }
 };

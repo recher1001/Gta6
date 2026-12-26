@@ -35,6 +35,6 @@ export class Meute {
     const W = this.W, H = W.act, P = W.player, h = n.h, c = P.car; n.cd -= dt; h.guard = d < 3.4 && !c && !P.dead ? 1 : 0; if (P.dead || W.time < H.free) { h.speed = h.sv = 0; h.anim = P.dead ? 'cheer' : 'angry'; return; }
     const zu = Math.atan2(P.x - h.x, P.z - h.z); if (c) { if (d > c.L + .7 || c.v > 4) return void H.moveTo(h, P.x, P.z, n.v + .6, dt, c.W + .7); h.yaw = zu; h.speed = 0; h.anim = 'idle'; if (n.cd <= 0) { n.cd = 1 + R(); h.punch(); if (!c.fly) { c.damage(1.2, W); W.audio.thud(.3); } } return; }
     const r = n.vorn ? 1.05 : 2.5; if (d > r + .45) return void H.moveTo(h, P.x + Math.sin(n.a) * r, P.z + Math.cos(n.a) * r, n.v, dt, .4); h.speed = h.sv = 0; h.yaw = zu; h.anim = n.vorn ? 'idle' : 'angry';
-    if (n.vorn && n.cd <= 0 && this.cd <= 0 && Math.abs(P.y - h.y) < 1.6) { this.cd = .3; n.cd = 1 + R() * .9; h.punch(); if (R() < .2) W.rufe?.sag('meute', h); W.later(.22, () => { if (n.hp > 0 && dist2(h.x, h.z, P.x, P.z) < 2 && !P.car) W.hurt(5, h.x, h.z); }); }
+    if (n.vorn && n.cd <= 0 && this.cd <= 0 && Math.abs(P.y - h.y) < 1.6) { this.cd = .3; n.cd = 1 + R() * .9; h.punch(); if (R() < .2) W.rufe?.sag('meute', h); W.later(.22, () => { if (n.hp > 0 && dist2(h.x, h.z, P.x, P.z) < 2 && !P.car) W.hurt(5, h.x, h.z, 'Wütende Passanten haben dich niedergeschlagen.'); }); }
   }
 }
