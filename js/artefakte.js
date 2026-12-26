@@ -26,6 +26,7 @@ export class Artefakte {
   da() { const R = this.W.records; if (!Array.isArray(R.artefakte)) R.artefakte = []; return R.artefakte; }
   hat(a) { return this.da().includes(a.id); }
   zahl(s) { return STUECKE.filter(a => a.s === s && this.hat(a)).length; }
+  get frei() { return STUECKE.every(a => this.hat(a)); }
   offen(k) { return !exklusiv(k) || !this.fehlt(k).length; }
   /** was noch fehlt, in Worten. Der Komet verlangt alle vier Sammlungen einen geglueckten Bankraub und die ganze Geschichte; wer ihn schon hat, behaelt ihn */
   fehlt(k) { const s = exklusiv(k), z = this.zahl(s), n = STUECKE.filter(a => this.hat(a)).length; if (k !== 'komet') return z < s.o.length ? [`noch ${s.o.length - z} Stück aus „${s.n}“`] : []; const L = []; if (n < STUECKE.length) L.push(`noch ${STUECKE.length - n} von allen ${STUECKE.length} Artefakten`); if (!this.W.records.fluchten) L.push('einmal mit der Beute aus der Bank entkommen'); { const m = this.W.storyRest(); if (m) L.push(`die Geschichte durchspielen (noch ${m} ${m === 1 ? 'Mission' : 'Missionen'})`); } return L; }
