@@ -14,15 +14,15 @@ import { Becken } from './pool.js';
 import { NAH } from './materials.js';
 import { Fernlicht } from './fernlicht.js';
 export const QUALITY = {
-  low: { name: 'Sparsam', dpr: 1, out: 1.5, msaa: 0, bloom: true, shadow: 1024, shadowR: 45, dist: .65, grass: 1, grassR: 9, peds: 16, amb: 16, ambR: 48, cars: 12, small: true, shEvery: 2, cube: 64, cubeE: 2, ao: false, rays: false, sharp: .7 },
-  mid: { name: 'Ausgewogen', dpr: 1.5, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 58, dist: .9, grass: 1, grassR: 17, peds: 30, amb: 44, ambR: 76, cars: 24, small: false, shEvery: 2, cube: 256, cubeE: 2, ao: true, rays: true },
-  high: { name: 'Schön', dpr: 1.75, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 70, dist: 1.15, grass: 1, grassR: 26, peds: 38, amb: 56, ambR: 90, cars: 26, small: false, shEvery: 1, cube: 256, cubeE: 1, ao: true, rays: true }
+  low: { name: 'Sparsam', txt: 'Einfacheres Bild, schont Akku und Grafikchip.', echt: 0, dpr: 1, out: 1.5, msaa: 0, bloom: true, shadow: 1024, shadowR: 45, dist: .65, grass: 1, grassR: 9, peds: 16, amb: 16, ambR: 48, cars: 12, small: true, shEvery: 2, cube: 64, cubeE: 2, ao: false, rays: false, sharp: .7 },
+  mid: { name: 'Standard', txt: 'Die schöne Grafik, so wie das Spiel gedacht ist.', echt: 1, dpr: 1.5, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 58, dist: .9, grass: 1, grassR: 17, peds: 30, amb: 44, ambR: 76, cars: 24, small: false, shEvery: 2, cube: 256, cubeE: 2, ao: true, rays: true },
+  high: { name: 'Sehr schön', txt: 'Noch schärfer, mit mehr Details in der Ferne. Braucht ein starkes Gerät.', echt: 1, dpr: 1.75, out: 2, msaa: 4, bloom: true, shadow: 2048, shadowR: 70, dist: 1.15, grass: 1, grassR: 26, peds: 38, amb: 56, ambR: 90, cars: 26, small: false, shEvery: 1, cube: 256, cubeE: 1, ao: true, rays: true }
 };
 /** wo im Raum das Spiegelbild aufgenommen wird: in der Halle, nicht unter der Galerie */
 const MITTE = { loft: [6, 2.2, .6], huette: [3.4, 2.2, 2], wohnung: [1.6, 1.6, .4], villa: [0, 2.4, 5.6], inselhaus: [0, 2.4, -3], schloss: [0, 2.8, 7], neusch: [0, 2.8, 6] };
 export class Engine {
   constructor(canvas, qn) {
-    this.canvas = canvas; this.qn = qn; this.deckel = 2; this.deckelT = 0; this.q = QUALITY[qn]; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
+    this.canvas = canvas; this.qn = this.q0 = qn; /* q0: Stufe beim Laden, danach richten sich die Texturen */ this.deckel = 2; this.deckelT = 0; this.q = QUALITY[qn]; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(62, 1, .12, 5200); this.scale = 1; this.frame = 0; this.focus = new THREE.Vector3(); this.post = new Post(r, this.q); this.ft = 16;
     SICHT.vor = () => { this.resize(); this.cam.updateMatrixWorld(); SICHT.bild(this.cam); }; { const S = r.shadowMap, f = S.render; S.render = (l, s, c) => { c.layers.enable(EB.schatten); f.call(S, l, s, c); c.layers.disable(EB.schatten); }; } // nur der Schattendurchgang sieht die Ebene der Schattenwerfer
   }
