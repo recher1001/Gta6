@@ -1,5 +1,5 @@
 // Weitere Duesenflugzeuge: Mauersegler (Schulmaschine), Kormoran (Reisejet), Manta (Deltafluegel), Wanderfalke (vorwaerts gepfeilt). Preisliste und Stellplaetze am Flughafen.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import * as M from './world_map.js';
 import { bake, loft, box, tube } from './plane.js';

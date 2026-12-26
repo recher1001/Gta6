@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 // Waffen: Werte, Modelle aus Blender (tools/make_waffen.py), Leuchtspur. Reihenfolge nie aendern: sie steht in Spielstaenden und geht uebers Netz
 // lang: zweihaendig · kfz: aus dem Auto · zoom: Zielfernrohr · nah: Schlagwaffe · wurf, rak: eigene Geschosse · p, m: Preis und Munition im Laden

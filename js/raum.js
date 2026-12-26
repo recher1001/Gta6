@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { ORTE } from './eingang.js';
 import { einrichten, leisten, bad } from './einrichtung.js';
 import { schneiden, hallenbad } from './pool.js';

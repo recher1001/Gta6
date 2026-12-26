@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A, NEU } from './assets.js';
 import { modelMaterial, bladeMaterial, GR, NAH, LOD } from './materials.js';
 import { SICHT, EB } from './sicht.js';

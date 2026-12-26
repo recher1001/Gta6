@@ -1,6 +1,6 @@
 // Echte Fenster: Wer drinnen steht, sieht durch die Scheiben die wirkliche Insel. Dazu wird die Aussenwelt von der Stelle des Hauses aus in ein eigenes Bild gezeichnet;
 // die Scheibe (raum.js, Schicht 17) blickt in dieses Bild, bricht es leicht und spiegelt den Raum. Kein festes Foto: Tageszeit, Wetter und Autos sind die von draussen.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
 import { G, NAH } from './materials.js';
 import { SICHT } from './sicht.js';

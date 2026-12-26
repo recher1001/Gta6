@@ -1,6 +1,6 @@
 // Tiere: Tauben in den Staedten, Moewen am Wasser, Schafe und Hasen auf dem Land, Schmetterlinge am Tag. Wo sie wohnen, steht je Feld fest (eigener Zufall), darum sehen alle Mitspieler dieselben Orte.
 // Keinem Tier passiert etwas: Sie fliegen auf, laufen weg oder springen zur Seite. Fluegel und Beine bewegt der Shader (materials.js, tier).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
 import { Pool } from './props.js';
 import { modelMaterial } from './materials.js';

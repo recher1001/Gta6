@@ -7,7 +7,7 @@ import { voll, IPHONE, packen } from './voll.js';
 import { I, button, unlock, relock } from './input.js';
 import { STATIONS } from './audio.js';
 import { QUALITY } from './engine.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { Menu, SHELL } from './menu.js';
 import { LOGO } from './logo.js';
 import { RACES } from './race.js';

@@ -2,7 +2,7 @@ import { stoff } from './avatar.js';
 import { hatKabine, auge } from './kabine.js';
 import { jetFeuer } from './jet.js';
 import { panzerSteuern } from './militaer.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, damp, wrap, dampA, dist2, smooth } from './util.js';
 import { tueren, tuerMass } from './tuer.js';
 import * as M from './world_map.js';

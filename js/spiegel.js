@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { G } from './materials.js';
 // Echtes Spiegelbild der Umgebung: ein kleiner Wuerfel um den Spieler, je Bild wird nur eine Seite neu gezeichnet. Zwei Wuerfel wechseln sich ab.
 export class Spiegel {

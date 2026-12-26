@@ -1,5 +1,5 @@
 // Gewitter: in starken Regenabschnitten blitzt es, der Donner kommt je nach Entfernung spaeter. Haengt an der Uhrzeit, darum sehen alle Mitspieler dieselben Blitze.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { rng, clamp } from './util.js';
 const TAKT = 11, NS = 420, sanft = matchMedia('(prefers-reduced-motion:reduce)');
 export class Gewitter {

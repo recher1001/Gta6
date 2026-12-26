@@ -1,6 +1,6 @@
 // Tueren, die wirklich aufgehen. Geschlossen stehen sie fest im Stadtmodell und kosten nichts. Beim Hineingehen legt sich eine unsichtbare Flaeche vor die Tuer;
 // alles dahinter (Leibung, Blick ins Haus, echter Fluegel) wird mit richtiger Reihenfolge in eine hauchduenne Schicht davor gedrueckt und ersetzt so das feste Blatt.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
 import { G } from './materials.js';
 import { hex } from './util.js';

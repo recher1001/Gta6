@@ -5,6 +5,7 @@ import { Angeln } from './angeln.js';
 import { Luft } from './luft.js';
 import { Boerse } from './boerse.js';
 import { Zahlen } from './zahlen.js';
+import { stufe } from './stufe.js';
 import { Inselparty } from './inselparty.js';
 import { Artefakte } from './artefakte.js';
 import { Einsatz } from './einsatz.js';
@@ -19,7 +20,7 @@ import { jetModel } from './jet.js';
 import { jetsModel } from './jets.js';
 import { bootModel } from './boot.js';
 import { Verkehr } from './hafen.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { Net, PLAY, cleanName, chef } from './net.js';
 import { wolke } from './wolke.js';
 import { konto } from './konto.js';
@@ -56,7 +57,7 @@ import { bergweg } from './neuschwanstein.js';
 const ICH_ = Math.random(), funk = 'BroadcastChannel' in window ? new BroadcastChannel('salzwind') : null, KEY = 'salzwind1', store = { get(k = KEY) { try { return JSON.parse(localStorage.getItem(konto.platz(k))) || null; } catch { return null; } }, set(o, k = KEY) { try { localStorage.setItem(konto.platz(k), JSON.stringify(o)); return true; } catch { return false; } } }, hat = s => !!(s?.done && (s.done.length || s.mis));
 let S = store.get() || {}; const url = new URLSearchParams(location.search), isTouch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1;
 const W = window.W = { records: S.records || {}, online: S.online !== false, camDir: new THREE.Vector3(0, 0, 1), camYaw: 0, time: 0, cash: S.cash ?? 60, night: 0, control: false, title: true, paused: false, later: null, resp: null, slow: 1, mode: 'story', xp: S.xp || 0, own: S.own || null, items: [], rings: [], markers: [], beam: 0, shops: [], gulls: new Set(S.gulls || []), armed: !!S.armed, glider: !!S.glider, last: 0, timers: [], nick: konto.name || cleanName(S.nick) || ['Möwe', 'Welle', 'Brise', 'Koralle', 'Kiesel', 'Segel'][Math.random() * 6 | 0] + ' ' + (10 + Math.random() * 90 | 0), av: PLAY.some(p => p[0] === S.av) ? S.av : 'juno', touch: () => I.touch };
-const e = W.e = new Engine(document.getElementById('view'), url.get('q') || S.q || (isTouch ? Math.min(screen.width, screen.height) < 560 ? 'low' : 'mid' : 'high')); W.cam = e.cam;
+const e = W.e = new Engine(document.getElementById('view'), stufe.waehle(url.get('q'), S.q, isTouch, QUALITY)); W.cam = e.cam;
 W.audio = new Audio(W); if (S.vol && S.vv === 3) W.audio.vol = S.vol; W.station = S.st ?? 1; W.audio.station = W.station;
 const hud = W.hud = new Hud(W); I.touch = isTouch; hud.touch(isTouch);
 Object.defineProperties(W, { prog: { get: () => { const l = Math.floor(Math.sqrt(W.xp / 90)) + 1; return { level: l, need: Math.ceil(90 * l * l - W.xp) }; } }, q: { get: () => e.q }, pcar: { get: () => W.player?.car || null }, /** mit einem Online-Konto angemeldet? */ echt: { get: () => !!konto.id && wolke.kennt(konto.id) }, /** einer der beiden Chefs, und auch wirklich angemeldet */ chef: { get: () => chef(W.net?.nick) } });
@@ -110,7 +111,7 @@ Object.assign(W, {
   /** beim Geraetewechsel verdraengte Staende; w: diesen wieder nehmen */
   verdraengt(w) { if (!konto.id) return []; if (w && W.title && wolke.zurueck(konto.id, w)) { W.konto(); wolke.merke(konto.name, 1); } return wolke.frueher(konto.id); },
   save(zeigen = 1) { if (W.title || W.stumm) return; const P = W.player, on = W.mode === 'online'; if (P.dead || W.resp) return; const ok = store.set({ ...(on ? {} : store.get() || {}), xp: W.xp, own: W.own, weapon: P.weapon, cash: W.cash, done: [...W.mis.done], gulls: [...W.gulls], ammo: P.ammo, mags: P.mags, records: W.records, armed: W.armed, glider: W.glider, gk: W.glider ? 1 : 0, online: W.online !== false, q: e.qn, vol: W.audio.vol, st: W.audio.station, x: W.raum.an ? W.raum.an.s.vor.x : P.x, z: W.raum.an ? W.raum.an.s.vor.z : P.z, t: e.sky.t, nick: W.nick, av: W.av, mis: on ? null : W.mis.cp || null, ...W.laden.store(), wann: Date.now() }, on ? KEY + 'o' : KEY); if (on) W.keep(); wolke.merke(konto.name, document.hidden); if (!ok) hud.toast('Dein Browser speichert gerade nichts. Schalte das private Surfen aus, dann bleibt dein Spielstand erhalten.', 8); else if (zeigen && !document.hidden) hud.saved(); return ok; },
-  setQuality(n) { e.setQuality(n); if (!W.title) W.save(); else store.set({ ...store.get(), q: n }); }, skip() { if (W.mis.cine) { W.mis.skip = true; } },
+  setQuality(n) { stufe.merke(n); e.setQuality(n); if (!W.title) W.save(); else store.set({ ...store.get(), q: n }); }, skip() { if (W.mis.cine) { W.mis.skip = true; } },
   /** Schliessen klappt immer; oeffnen nur, wenn gerade nichts anderes die Eingabe hat */
   pause(on, page) { W.foto?.zu(0); hud.wahlAn && hud.wahlZu(); if (!on) { W.paused = W.halt = false; hud.pages.close(); W.audio.hold(false); W.last = performance.now(); return; } if (W.title || W.resp || hud.pages.now === 'ende' || !document.getElementById('dlg').classList.contains('hide')) return; if (W.laden.on) W.laden.close(); /* sonst bliebe der Laden unsichtbar offen und die Steuerung aus */ W.paused = W.halt = true; if (page === 'karte') hud.pages.karte(); else hud.pages.pause(); unlock(); W.audio.hold(true); W.last = performance.now(); },
   guide() { const P = W.player, f = W.mode === 'story' && !W.mis.cur && !W.job && !W.side.street.r && !W.act.level && !W.resp; const c = f && W.mis.contacts().filter(c => !c.m.side).map(c => [dist2(c.x, c.z, P.x, P.z), c]).sort((a, b) => a[0] - b[0])[0]; W.next = c ? { x: c[1].x, z: c[1].z, n: c[1].m.name, id: c[1].m.id } : null; if (!W.mis.cur && !W.job && !W.side.street.r) hud.goal(W.next ? `Nächste Mission: <b>${W.next.n}</b>` : '', W.next ? c[0] < 14 ? 'Geh zum leuchtenden Zeichen' : 'Folge der orangen Linie, oder fahr frei herum' : ''); },
@@ -224,4 +225,4 @@ function draw(dt) { const p = W.player, c = W.cam.position; contacts(c); if (!W.
 hud.bake(); e.resize(); W.last = performance.now(); W.fps = 60; hud.title(hat(S)); W.netzda = () => { if (!W.title || !W.netzneu) return; W.netzneu = false; W.konto(); if (hud.menu.on) hud.menu.main(); }; W.netzda();
 const LK = document.querySelectorAll('#lenk i'); W.tick = dt => { const lk = poll(); LK[0].classList.toggle('on', I.sr < 0); LK[1].classList.toggle('on', I.sr > 0); if (W.title) hud.menu.update(dt); if (!W.paused) step(dt, lk); if (W.foto.an) W.foto.bild(dt); draw(W.paused ? 0 : dt); if (!W.title) safe('anzeige', () => hud.update(dt)); W.audio.update(dt); };
 function loop(now) { if (!W.manual) requestAnimationFrame(loop); const raw = (now - W.last) / 1000; if (!document.hidden && !e.frei(raw)) return; W.last = now; if (document.hidden) return; const dt = clamp(raw, .001, .05); W.fps += (1 / Math.max(raw, .001) - W.fps) * .05; if (W.halt) { poll(); return; } e.adapt(raw); W.tick(dt * (W.slow || 1)); e.marke(); }
-try { await e.vorabAlle(() => W.tick(.016)); } catch (x) { console.error(x); } W.tick(.016); safe('vorab', () => e.vorab()); W.tick(.016); W.neu = new Neu(W); W.READY = window.READY = 1; if (url.has('manual')) { window.CarC = Car; window.HumanC = Human; } if (!url.has('manual')) requestAnimationFrame(loop); else W.manual = 1;
+try { await e.vorabAlle(() => W.tick(.016)); } catch (x) { console.error(x); } W.tick(.016); safe('vorab', () => e.vorab()); W.tick(.016); W.neu = new Neu(W); W.READY = window.READY = 1; if (stufe.sturz) hud.toast(stufe.sturz === 1 ? 'Letztes Mal ist die Seite abgestürzt. Die Grafik läuft jetzt eine Stufe sparsamer.' : 'Letztes Mal ist die Seite abgestürzt. Das Spiel läuft jetzt besonders sparsam.', 7); if (url.has('manual')) { window.CarC = Car; window.HumanC = Human; } if (!url.has('manual')) requestAnimationFrame(loop); else W.manual = 1;

@@ -1,6 +1,6 @@
 // Autotueren: schneidet die Vordertueren beim ersten Gebrauch aus der Karosserie, gibt ihnen Rand und Innenseite
 // und zeichnet das Auto mit schwingender Tuer. Geschlossene Autos kosten nichts zusaetzlich.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { Pool } from './props.js';
 // Fugen je Modell: Unterkante, Scharnier (z unten, z oben), Hinterkante (z unten, z oben)

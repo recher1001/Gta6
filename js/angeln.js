@@ -1,5 +1,5 @@
 // Angeln: ueberall, wo man still am Wasser steht. Auswerfen, auf den Biss warten, einholen, ohne dass die Schnur reisst.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import * as M from './world_map.js';
 import { bake, loft, box, tube } from './plane.js';

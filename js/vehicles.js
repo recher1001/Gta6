@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { Pool } from './props.js';
 import { clamp, lerp, damp, wrap, dampA, hex, pick } from './util.js';

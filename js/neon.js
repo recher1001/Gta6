@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { patch } from './materials.js';
 import { rng } from './util.js';
 import * as M from './world_map.js';

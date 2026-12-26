@@ -1,5 +1,5 @@
 // Neue Boote: Rennboot „Rochen“, Motoryacht „Alba“, Superyacht „Aurelia“ und Ausflugsboot „Seeschwalbe“. Modelle, Preise und Liegeplaetze; der Bootshaendler steht in laden.js.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { bake, box, tube } from './plane.js';
 import { haut, kissen } from './boot.js';

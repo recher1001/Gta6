@@ -1,5 +1,5 @@
 // Pizza ausliefern mit dem Roller: am Café laden, vier Kunden beliefern, bevor die Pizza kalt wird. Start mit Q im Stand auf dem Roller "Hummel".
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
 import { A } from './assets.js';
 import { bake } from './plane.js';

@@ -1,6 +1,6 @@
 import { ICH } from './rufe.js';
 import { schwimmen } from './wellen.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, wrap, dist2 } from './util.js';
 import * as M from './world_map.js';
 import { Car, SPEC, fest } from './vehicles.js';

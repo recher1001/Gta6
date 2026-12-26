@@ -1,5 +1,5 @@
 // Oktoberfest am Ostrand von Port Safran, direkt am Meer: Tor, zwei begehbare Festzelte mit Kapelle, Riesenrad und Kettenkarussell zum Mitfahren, Buden, Hau den Lukas, Biergarten.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
 import { A } from './assets.js';
 import { I } from './input.js';

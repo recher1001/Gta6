@@ -1,5 +1,5 @@
 // Haustueren fuer (fast) alle normalen Haeuser: Vordach, Zarge, offene Tuer mit Blick hinein. Laeuft als Letztes beim Stadtbau und wuerfelt fuer sich, damit sonst nichts verrutscht.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { dist2, hex, rng } from './util.js';
 import * as M from './world_map.js';
 import { ORTE } from './eingang.js';

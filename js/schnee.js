@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, dist2, damp, dampA, wrap, rng, noise, smooth } from './util.js';
 import * as M from './world_map.js';
 import { G } from './materials.js';

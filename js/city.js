@@ -3,7 +3,7 @@ import { dinge } from './dinge.js';
 import { loch, offen } from './loch.js';
 import { eingaenge, ORTE } from './eingang.js';
 import { haustueren } from './haustuer.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, rng, pick, hex, fbm, noise, smooth, dist2 } from './util.js';
 import * as M from './world_map.js';
 import { G, buildingMaterial, groundMaterial, terrainMaterial } from './materials.js';

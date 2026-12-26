@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { G, SKY } from './materials.js';
 import { A } from './assets.js';
 import { clamp, lerp, smooth, noise } from './util.js';

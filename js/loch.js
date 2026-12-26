@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 // Fassadenfelder mit echten Oeffnungen: Loch in der Wand, gemauerte Laibung, Scheibe oder Tuer weiter innen.
 // Alle Masse in Feldanteilen (u, v), Tiefe in Metern. o: [u0, v0, u1, v1, Bogenansatz oder 0], bild: senkrechter Ausschnitt des Fassadenbilds fuer die Scheibe
 const OEFF = {

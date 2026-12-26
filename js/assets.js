@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { loadPeople } from './humans.js';
 import { frisch } from './util.js';
 export const A = { geo: {}, meta: {}, tex: {} };

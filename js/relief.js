@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 // Plastische Fassadenteile: Gesimse, Fensterbaenke, Laeden, Balkone. Sie sitzen genau auf den gemalten Fenstern (Feld 4 m breit) und werfen echte Schatten.
 const f = Math.fround, fr = v => f(v - Math.floor(v));

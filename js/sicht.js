@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
 // Sichtbarkeit: Was hinter Haeusern oder Bergen liegt, wird gar nicht erst gezeichnet.
 // Rund um die Kamera entsteht je Bild ein Horizont: fuer jede Himmelsrichtung (Fach) und jeden Entfernungsring die steilste Linie, die sicher verdeckt ist.

@@ -1,5 +1,5 @@
 // Artefakte: zwoelf versteckte Fundstuecke in vier Sammlungen. Eine volle Sammlung schaltet im Autohaus einen exklusiven Wagen frei.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import * as M from './world_map.js';
 import { bake, box, tube } from './plane.js';

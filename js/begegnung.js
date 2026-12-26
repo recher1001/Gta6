@@ -1,5 +1,5 @@
 // Zufaellige Begegnungen beim freien Spiel: Geldtransporter, Panne am Strassenrand, Kopfgeld. Immer nur eine zur Zeit, nie in Missionen.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { bake, tube } from './plane.js';
 import * as M from './world_map.js';

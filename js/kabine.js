@@ -1,6 +1,6 @@
 // Innenraum der Autos: Armaturenbrett, Anzeigen, Mittelkonsole, Lenkrad und Sitze entstehen aus Formeln, nicht aus Dateien.
 // Leder, Stoff, Holz, Carbon und die leuchtenden Anzeigen rechnet das Material selbst aus und braucht dafuer keine eigene Textur.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { patch } from './materials.js';
 import { Pool } from './props.js';

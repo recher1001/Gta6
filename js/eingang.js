@@ -1,5 +1,5 @@
 // Eingaenge: Vorbauten fuer Bank, Juwelier, Cafes, Maerkte und offene Wohnungen. Hinter dem Glas sieht man den echten Innenraum.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { dist2, hex } from './util.js';
 import * as M from './world_map.js';
 import { G } from './materials.js';

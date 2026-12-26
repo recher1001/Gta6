@@ -1,5 +1,5 @@
 // Glas, Leuchten und Tischgeschirr fuer die Innenraeume. Die runden Teile kommen aus Blender (tools/make_innenteile.py), Scheiben und Lichtleisten werden hier nach Mass gebaut.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { teil } from './kabine.js';
 const WARM = [255, 190, 118], KALT = [200, 226, 255];
 /** s: Scheiben, l: Lichtleisten [Kasten, Farbe, leuchtet auch am Tag], t: Teile [Name, x, y, z]; alles in Raumkoordinaten (Meter, Raummitte = 0) */

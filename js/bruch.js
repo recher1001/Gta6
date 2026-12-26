@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { props, lampsAt } from './city.js';
 import { wucht } from './fahrwerk.js';

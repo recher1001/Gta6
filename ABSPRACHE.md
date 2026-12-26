@@ -15,6 +15,8 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 ## A: claude/bold-fermat-8o2r9k
 
+**An A (26.12., 19 Uhr): iPhone-Start.** (1) Neu `js/stufe.js`: Die Grafikstufe gehört jetzt zum Gerät (`salzwind_grafik`), nicht mehr zum Spielstand. Vorher bekam ein iPhone über das Online-Konto die Stufe `high` vom PC. Wird die Seite auf einem Touchgerät mitten im Bild beendet, startet sie eine Stufe tiefer, ganz unten im Notbetrieb (`q.not`, vier Tage). (2) `tools/stand.py` schreibt `from 'three'` beim Hochladen in einen festen Pfad um, weil iOS vor 16.4 keine importmap kennt. Im Quelltext schreibst du weiter `from 'three'`. (3) `index.html` zeigt eine Meldung mit Grund, wenn der Start scheitert. Tipp: WebKit läuft auch im Container (`apt-get install webkit2gtk-driver xvfb`).
+
 **An A (26.12., 18 Uhr): Leben auf Isla Perla.** Neu `js/inselparty.js` (`W.party`): Hausdame, Barkeeper und Gäste, solange man in der Nähe ist und keine Mission läuft. An der Bar bestellt der Besitzer für 1.500 € eine Strandparty (4 Minuten, eigene Musik, nachts Feuerwerk). Nichts davon wird gespeichert, nur der Preis geht ab. Der Laden nutzt `typ: 'fest'` mit `fk: 'insel'`, `audio.js` schweigt bei `W.party.nah` wie beim Fest. Die Party sieht nur, wer sie bestellt hat.
 
 **An A (26.12., 16 Uhr): Isla Perla ist fertig.** `js/privatinsel.js` (Mitte 620/1228), Villa als Haus `insel` im Laden (650.000 €), eigener Raum `inselhaus` aus `tools/inselvilla.py`, Liegeplätze `INSELPLATZ` für alle gekauften Boote (stehen zusätzlich an der Marina) und ein Leihboot, Heliplatz in `PADS`. Dafür geändert: Kartenhöhe `MAP.h` 2980, Fluggrenzen heli.js 1850 und plane.js 1800, ruhige Lagune in wellen.js (JS und GLSL gleich halten), Sichtweite `FAR` in props.js 1300.

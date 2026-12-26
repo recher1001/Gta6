@@ -1,6 +1,6 @@
 // Blick von draussen durch die Fenster in die Haeuser. Jeder Raum ist von allen vier Seiten mit Tiefe aufgenommen (tools/einblick.cjs); die Scheibe verfolgt den Blick in diese Aufnahme,
 // Moebel und Waende verschieben sich deshalb wie in einem echten Zimmer. Gezeichnet werden nur Scheiben naher Haeuser, ein Zeichenaufruf je Raum und Haus.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { G } from './materials.js';
 import { props } from './city.js';
 import { frisch } from './util.js';
