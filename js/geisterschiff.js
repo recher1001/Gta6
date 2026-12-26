@@ -53,7 +53,7 @@ export class Geisterschiff {
   weg() { const u = this.u; if (!u) return; this.u = null; this.t = 420 + R() * 240; if (!u.c.gone) this.W.cars.remove(u.c); }
   nebel(c, n) { for (; n > 0; n--) { const a = R() * 6.28, r = 4 + R() * 13; this.W.fx.emit(c.x + Math.sin(a) * r, .5 + R() * 1.5, c.z + Math.cos(a) * r, (R() - .5) * 1.4, .15 + R() * .3, (R() - .5) * 1.4, 2.6 + R() * 2, 2.5, 1.6, .16, .3, .26, .17, 0); } }
   update(dt) {
-    const W = this.W, P = W.player, u = this.u, b = P.car, meer = b?.boat && !P.dead, stoer = W.title || W.mis.cur || W.geleit?.d || W.act.level || W.act.hetze || W.job || W.resp || W.seenot?.n || W.wracks?.ziel || W.frachter.L.length;
+    const W = this.W, P = W.player, u = this.u, b = P.car, meer = b?.boat && !P.dead, stoer = W.title || W.mis.cur || W.geleit?.d || W.act.level || W.act.hetze || W.job || W.resp || W.seenot?.n || W.wracks?.ziel || W.frachter.L.length || W.schmuggel?.d;
     if (!u) { if (meer && !stoer && W.night > .75 && b.hp > 0 && M.terrainH(P.x, P.z) < -5 && !W.cars.list.some(c => c.kind === 'geister') && (this.t -= dt) <= 0) { this.t = 20; this.neu(); } return; }
     const c = u.c; u.t += dt; const e = dist2(c.x, c.z, P.x, P.z); if (W.title || W.mis.cur || c.gone) return this.weg();
     if (c.hp <= 0) { if (!u.tot) { u.tot = 1; u.t = 0; c.target = 0; c.thr = 0; c.boom = 1; W.boom(c); W.records.geist = (W.records.geist | 0) + 1; W.cash += KOPFGELD; W.earn?.(300); W.audio.coin(); W.audio.good(); W.hud.banner('Der Fluch ist gebrochen', `${euro(KOPFGELD)} · Sein Schatz treibt im Wasser`); W.save(); } if (u.t < 14 && R() < dt * 5) W.fx.flash(c.x, 3, c.z, 50, 0x4cf0b4); if (u.t > 24) this.weg(); return; }
