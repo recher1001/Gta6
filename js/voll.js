@@ -3,12 +3,13 @@ const D = document, R = D.documentElement;
 const an_ = () => D.fullscreenElement || D.webkitFullscreenElement || null, rein = R.requestFullscreen || R.webkitRequestFullscreen, raus = D.exitFullscreen || D.webkitExitFullscreen;
 /** iPad gibt sich als Mac aus, hat aber einen Touchschirm; dort gibt es bewusst kein Vollbild */
 export const IPAD = /iPad/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1, HANDY = !IPAD && (/iPhone|iPod|Android.*Mobile/.test(navigator.userAgent) || matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600);
+export const IPHONE = /iPhone|iPod/.test(navigator.userAgent);
 export const voll = {
   /** laeuft schon als App vom Home-Bildschirm, also ohne jede Leiste */
   get app() { return navigator.standalone === true || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches && !an_(); },
   get kann() { return !!rein && !IPAD && !this.app && (D.fullscreenEnabled ?? D.webkitFullscreenEnabled ?? true); }, get an() { return !!an_(); },
   /** nur auf Knopfdruck, nie von allein; nur waehrend eines Fingertipps erlaubt; ein Nein des Browsers stoert das Spiel nicht */
-  async rein() { if (!this.kann || an_()) return false; try { await rein.call(R, { navigationUI: 'hide' }); screen.orientation?.lock?.('landscape').catch?.(() => { }); return true; } catch { return false; } },
+  async rein() { if (!this.kann || an_()) return false; try { await rein.call(R, { navigationUI: 'hide' }); try { screen.orientation?.lock?.('landscape')?.catch?.(() => { }); } catch { /* Drehen gesperrt: Vollbild gilt trotzdem */ } return true; } catch { return false; } },
   async raus() { if (an_()) try { await raus.call(D); } catch { /* schon draussen */ } },
   um() { return !an_() ? this.rein() : this.raus(); },
   start(f) { const g = () => { D.body.classList.toggle('vollan', !!an_()); D.body.classList.toggle('vollkann', !this.app && !IPAD); D.body.classList.toggle('handy', HANDY); D.body.classList.toggle('kanndrehen', HANDY && this.kann); dispatchEvent(new Event('resize')); f?.(!!an_()); }; for (const e of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(e, g); g(); }

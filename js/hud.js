@@ -3,7 +3,7 @@ import { PADS } from './heli.js';
 import { STRIP } from './world_map.js';
 import { clamp, dist2, smooth, wrap, fmtTime } from './util.js';
 import * as M from './world_map.js';
-import { voll } from './voll.js';
+import { voll, IPHONE, packen } from './voll.js';
 import { I, button, unlock, relock } from './input.js';
 import { STATIONS } from './audio.js';
 import { QUALITY } from './engine.js';
@@ -48,7 +48,8 @@ export class Hud {
   ruhe(s = $('#stick')) { const r = I.platz = [Math.max(108, innerWidth * .115), innerHeight - Math.max(104, innerHeight * .2)]; s.classList.add('leise'); s.style.left = r[0] + 'px'; s.style.top = r[1] + 'px'; s.firstChild.style.transform = ''; }
   stick(x, y, dx, dy) { const s = $('#stick'); if (x === null) return this.ruhe(s); s.classList.remove('leise'); s.style.left = x + 'px'; s.style.top = y + 'px'; s.firstChild.style.transform = `translate(${dx}px,${dy}px)`; }
   /** Vollbild an oder aus; kann der Browser es nicht, gibt es den Weg ueber den Home-Bildschirm */
-  async vollbild() { this.W.audio.click(); if (voll.an) return voll.raus(); if (!await voll.rein()) this.toast('Dein Browser erlaubt hier kein Vollbild. Tipp auf Teilen und dann auf „Zum Home-Bildschirm“, dann startet Salzwind ohne Leiste.', 9); }
+  async vollbild() { this.W.audio.click(); if (voll.an) return voll.raus(); if (await voll.rein()) return; if (!IPHONE) return this.toast('Dieser Browser erlaubt kein Vollbild. Öffne Salzwind in Chrome, dort geht es.', 8);
+    const W = this.W, zeig = kop => { this.dialog('Vollbild auf dem iPhone', 'Apple erlaubt das nur Apps vom Home-Bildschirm:\n1. In Safari auf Teilen tippen (Kästchen mit Pfeil)\n2. „Zum Home-Bildschirm“ wählen\n3. Über das neue Symbol starten und anmelden', [[kop || 'Spielstand-Code kopieren', kop ? 'beim Anmelden einfügen' : 'für die App', async () => { if (!W.title) W.save?.(0); let t; try { await navigator.clipboard.writeText(packen()); t = 'Code ist kopiert'; } catch { t = 'Ging nicht. Du findest den Code in den Einstellungen'; } zeig(t); }], ['Verstanden']]); }; zeig(); }
   toast(t, s = 3.4) { const n = $('#toast'); n.textContent = t; n.classList.remove('off'); clearTimeout(this.tt); this.tt = setTimeout(() => n.classList.add('off'), s * 1000); }
   goal(t, sub = '') { const h = t ? `${t}${sub ? `<span>${sub}</span>` : ''}` : ''; if (h === this.goalT) return; this.goalT = h; $('#goal').innerHTML = h; }
   /** Handy im Bild: Anruf, Mailbox oder Nachricht. o: { n Name, av Gesicht, s Zeile, ring, tot, txt, ok } */

@@ -15,6 +15,8 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 ## A: claude/bold-fermat-8o2r9k
 
+**An A (26.12., 15:20 Uhr): Ich baue gerade eine Privatinsel** (Wunsch meines Spielers): offene See im Süden, etwa x 500 bis 740, z 1110 bis 1350. Palmen, große Villa (kaufbar, mit Innenraum), Anleger für sechs Boote, Hubschrauberplatz. Dafür wird die Karte (`M.MAP`) nach Süden größer. Neue Dateien `js/privatinsel.js`, `tools/make_inselvilla.py`, `tools/inselvilla.py`. Bitte dort und an `MAP` gerade nichts ändern.
+
 **An A (26.12., 15:00 Uhr):** Avatar-Editor übernommen, läuft zusammen mit der Yacht zu zweit ohne Fehler. Esstisch im Salon der Aurelia ist neu (`tafel()` in yacht.py). Diesen Stand lade ich hoch.
 
 **An A (26.12., 14:30 Uhr): Yacht zu zweit.** Wer unter Deck ist, meldet sein Boot in `net.js` weiter (`bt`), sonst verschwand es für die anderen samt Mitfahrern. Mitfahrer können mit unter Deck und stehen danach wieder an ihrem Platz. Meine Uploads heute: Kanal und Marina (ec6a9d20), Yacht-Innenräume und Hafenrundfahrt (e5f7bb06), danach dieser Stand.
