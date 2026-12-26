@@ -128,6 +128,7 @@ export class Schiffe {
   update(dt) {
     const W = this.W, P = W.player; L.length = 0; for (const c of W.cars.list) if (c.g.deck && !c.gone) L.push(c);
     for (const c of L) {
+      if (c.hp > 0 && c.hp < 60 && !(c.tief > 1) && Math.random() < dt * (c.hp < 30 ? 14 : 7) && dist2(c.x, c.z, P.x, P.z) < 420) { /* angeschlagen: Rauchfahne, spaeter Feuer */ const z = Math.sin(c.L * 7) * c.L * .5, [x, y] = welt(c, 0, z), b = c.y + c.g.deck[0][1] + 1; W.fx.smoke(x, b + 1.5, y, 1.6 + c.L * .04, .1); if (c.hp < 30) W.fx.emit(x + Math.random() * 2 - 1, b, y + Math.random() * 2 - 1, 0, 2.4, 0, .6, .6, .9, 5, 1.6, .3, 0); }
       if (c.hp <= 0 && c.tief > c.g.deck[0][1] * .7) for (const o of W.cars.list) if (o.schiff === c && !o.fly && o !== P.car) { /* das Deck ist weg: sie fallen und gehen mit unter */ o.deck = null; o.fall = Math.min(14, (o.fall || 0) + 9 * dt); if (o.y > 0 && o.y - o.fall * dt <= 0) { W.fx.splash(o.x, o.z, 26, 2); W.audio.splash(); } if (o.y < 0) o.fall = 1.6; o.y -= o.fall * dt; o.locked = 1; }
       const a = c.alt; if (a) {
         const dw = wrap(c.yaw - a[2]), dy = c.y - a[3], s = Math.sin(dw), q = Math.cos(dw), fahrt = Math.hypot(c.x - a[0], c.z - a[1]) + Math.abs(dw) > 1e-5, nimm = o => { const x = o.x - a[0], z = o.z - a[1]; o.x = c.x + x * q + z * s; o.z = c.z - x * s + z * q; o.yaw = wrap(o.yaw + dw); };

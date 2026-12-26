@@ -9,6 +9,8 @@ const TAU = Math.PI * 2;
 
 /** Symbole im Raster 24 x 24 */
 export const SYM = {
+  geleit: 'M12 2l8 3v6.500c0 5-3.400 8.600-8 10.500-4.600-1.900-8-5.500-8-10.500V5zM11 7v2H9v2h2v5.500c-1.500-.3-2.600-1.200-3.200-2.500l-1 1.500c1 2 2.900 3 5.200 3s4.200-1 5.200-3l-1-1.500c-.6 1.300-1.700 2.200-3.200 2.500V11h2V9h-2V7z',
+  pirat: 'M12 3c4.400 0 7.500 3 7.500 7 0 2.500-1.200 4.300-3 5.400V19h-9v-3.600c-1.800-1.100-3-2.900-3-5.400 0-4 3.100-7 7.500-7zM9 9a1.800 1.800 0 1 0 0 3.600A1.800 1.800 0 0 0 9 9zm6 0a1.800 1.800 0 1 0 0 3.600A1.800 1.800 0 0 0 15 9z',
   frachter: 'M3 14.500h18l-2.200 5.500H5.200zM5 9h4v4.500H5zM10 9h4v4.500h-4zM10 4h4v4h-4zM15 6h4v7.500h-4z',
   sprung: 'M2 20L15 13V20zM16.500 4.500l5.500 1.500-4 4-.6-2.200c-3.200.4-6 1.600-8.600 3.700l-1.300-1.700c2.900-2.300 6-3.700 9.500-4.100z',
   angel: 'M2 12c3-5 9-6.500 14-2l4.500-3.500-1 5.500 1 5.500-4.500-3.500c-5 4.500-11 3-14-2zM7 10a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z',
@@ -55,6 +57,7 @@ export const ARTEN = {
   sprung: A('sprung', '#d8642a', 'r', 'Stuntrampe'),
   angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),
   basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e'),
+  geleit: A('geleit', '#2f5d8a', 'r', 'Marineauftrag: Geleitschutz'), pirat: A('pirat', '#8a1f1f', 'r', 'Piraten'),
   frachter: A('frachter', '#b4531f', 'r', 'Frachter zum Entern')
 };
 export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
