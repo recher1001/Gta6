@@ -68,5 +68,11 @@ export function kometFeuer(P, c, W, dt, feuer) {
   c.ta = ring ? (c.ta || 0) + dt * 14 : a; if (P.kk > 0) return; P.kk = ring ? .3 : .085; if (ring) for (let i = 0; i < 8; i++) { const b = c.yaw + i * Math.PI / 4; schuss(b, hang(b)); } else schuss(a, dy);
   W.audio.gun(c.x, c.z, KAN); W.shake(.04); if (M.inCity(c.x, c.z) && !W.noShotCrime) W.act.crime(1, 3);
 }
+/** Komet: springt aus dem Stand oder in voller Fahrt, in der Luft geht noch ein zweiter Sprung */
+export function kometSprung(c, W, dt, drueckt) {
+  c.hz = Math.max(0, (c.hz || 0) - dt); const boden = !c.air; if (boden && !c.hz) c.hn_ = 0; if (!boden) { const k = Math.exp(-3 * dt); c.vp *= k; c.vq *= k; }
+  if (!drueckt || c.hz || c.hp <= 0 || c.sunk || c.ov || !boden && c.hn_ !== 1) return; c.hn_ = boden ? 1 : 2; c.hz = .3; c.ruhe = 0; c.vy = Math.max(0, c.vy) + (boden ? 11 : 9); const s = Math.sin(c.yaw), k = Math.cos(c.yaw), v = c.speed > 2 ? 3 : 0; c.vx += s * v; c.vz += k * v;
+  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; W.fx.emit(c.x + Math.sin(a) * 1.2, c.y + .15, c.z + Math.cos(a) * 1.2, Math.sin(a) * 3.5, .5, Math.cos(a) * 3.5, .5, .2, 1.3, .8, .75, .68, .25); } W.audio.noise(.3, 900, 'lowpass', .8, .6); W.audio.tone(170, .28, .16, 'sine', 420); W.shake(.12);
+}
 /** der Drehturm auf dem Dach, aus tools/make_essen.py (komet_turm) */
 export function turm(c, put, m, q, v, e) { const k = c.tur; q.setFromEuler(new THREE.Euler(c.pitch || 0, c.yaw, c.roll || 0, 'YXZ')); v.set(0, .98 + .24 * k, -.35).applyQuaternion(q); q.setFromAxisAngle(OBEN, c.ta ?? c.yaw); m.compose(v.set(c.x + v.x, c.y + v.y, c.z + v.z), q, e.set(1, 1, 1)); put('komet_turm', m); }
