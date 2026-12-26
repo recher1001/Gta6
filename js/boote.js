@@ -4,7 +4,7 @@ import { A } from './assets.js';
 import { bake, box, tube } from './plane.js';
 import { haut, kissen } from './boot.js';
 import { yacht, umriss, ring } from './hafen.js';
-import { clamp, dist2 } from './util.js'; import { LIEGE } from './kanal.js';
+import { clamp, dist2 } from './util.js'; import { LIEGE } from './kanal.js'; import { INSELPLATZ, INSEL } from './privatinsel.js';
 const F = (c, r, m = 0, e = 0, t = 0) => [c >> 16, c >> 8 & 255, c & 255, r, m, e, t], LACK = F(0xffffff, 40, 50, 0, 1), WEISS = F(0xecebe6, 52, 40), UNTEN = F(0x46181a, 120), NACHT = F(0x141d2c, 44, 40), GLAS = F(0x0c1115, 10, 90), TEAK = F(0x96683f, 150), FUGE = F(0x2c2016, 200), CHROM = F(0xd4d8db, 36, 240), CREME = F(0xded2bc, 180), DUNKEL = F(0x16181b, 96, 50), MOTOR = F(0x1e2126, 46, 90), GRAU = F(0x464a50, 110, 20), WASSER = F(0x2fa6b8, 12, 60), ROT = F(0xff281e, 60, 20, 3), GRUEN = F(0x28ff5a, 60, 20, 3), WARM = F(0xffd9a0, 60, 10, 3), SITZ = F(0x1f5f74, 170), ORANGE = F(0xe0762a, 70, 20), PLANE = F(0xf0e7d2, 190);
 const mix = (a, b, t) => a + (b - a) * t;
 /** Rumpf aus Spanten [z, Kiel, Kimm x, y, Bordkante x, y], weich verbunden */
@@ -91,6 +91,8 @@ export class Marina {
   constructor(W, Car) { this.W = W; this.Car = Car; this.t = 0; }
   update(dt) {
     if ((this.t -= dt) > 0) return; this.t = 1; const W = this.W, P = W.player; if (W.mis.cur || W.title || W.laden.on) return;
-    for (const [O, nur] of [[LIEGE, 0], [SAFRAN, 1]]) { const m = O.renner; if (dist2(P.x, P.z, m.x, m.z) > 380) continue; for (const k in BOOTE) { const L = O[k], mein = W.boote[k]; if (nur && !mein || dist2(P.x, P.z, L.x, L.z) < A.meta[k].L * .6 && P.car) continue; const da = W.cars.list.filter(c => c.kind === k && c.free && !c.rp && c.hp > 0 && !c.sunk); if (da.some(c => c === P.car || c.mode === 'player' || dist2(c.x, c.z, L.x, L.z) < 420 || dist2(c.x, c.z, P.x, P.z) < 300)) continue; if (W.cars.list.some(c => c.boat && dist2(c.x, c.z, L.x, L.z) < A.meta[k].L * .7)) continue; for (const c of da) W.cars.remove(c); const c = W.cars.add(new this.Car(k, L.x, L.z, L.yaw, [...(mein?.col || BOOTE[k].col)], 0)); c.free = c.keep = 1; c.klau = mein ? 0 : 1; } }
+    for (const [O, nur] of [[LIEGE, 0], [SAFRAN, 1], [INSELPLATZ, 1]]) { const m = O.renner; if (dist2(P.x, P.z, m.x, m.z) > 380) continue; for (const k in BOOTE) { const L = O[k], mein = W.boote[k]; if (nur && !mein || dist2(P.x, P.z, L.x, L.z) < A.meta[k].L * .6 && P.car) continue; const da = W.cars.list.filter(c => c.kind === k && c.free && !c.gast && !c.rp && c.hp > 0 && !c.sunk); if (da.some(c => c === P.car || c.mode === 'player' || dist2(c.x, c.z, L.x, L.z) < 420 || dist2(c.x, c.z, P.x, P.z) < 300)) continue; if (W.cars.list.some(c => c.boat && dist2(c.x, c.z, L.x, L.z) < A.meta[k].L * .7)) continue; for (const c of da) W.cars.remove(c); const c = W.cars.add(new this.Car(k, L.x, L.z, L.yaw, [...(mein?.col || BOOTE[k].col)], 0)); c.free = c.keep = 1; c.klau = mein ? 0 : 1; } }
+    // Leihboot am Steg der Privatinsel: wer mit dem Hubschrauber kam oder sein Boot verloren hat, kommt damit zurueck
+    const g = INSELPLATZ.gast; if (dist2(P.x, P.z, INSEL.x, INSEL.z) < 380 && !W.cars.list.some(c => c.gast && c.hp > 0 && !c.sunk && (c === P.car || c.rp || dist2(c.x, c.z, INSEL.x, INSEL.z) < 420)) && !W.cars.list.some(c => c.boat && dist2(c.x, c.z, g.x, g.z) < 7)) { const c = W.cars.add(new this.Car('boat', g.x, g.z, g.yaw, [.06, .42, .46], 0)); c.free = c.keep = c.gast = 1; c.klau = 0; }
   }
 }

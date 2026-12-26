@@ -6,7 +6,7 @@ export const XS = [-360, -270, -180, -90, 0, 90, 180, 270, 360], ZS = [60, 130, 
 export const XS2 = [-1350, -1260, -1170, -1080, -990], ZS2 = [60, 130, 200, 270, 340];
 export const TOWNS = [{ XS, ZS, x0: -374, x1: 374, z0: 46, z1: 424, name: 'Port Safran' }, { XS: XS2, ZS: ZS2, x0: -1364, x1: -976, z0: 46, z1: 354, name: 'Brisa Nova' }];
 export const townAt = (x, z, m = 0) => TOWNS.find(t => x > t.x0 - m && x < t.x1 + m && z > t.z0 - m && z < t.z1 + m);
-export const BR = { x0: -935, x1: -640, z: 200, hw: 5.6, ya: 4, yb: 4 }, MAP = { x: -1520, z: -1560, w: 2400, h: 2340 };
+export const BR = { x0: -935, x1: -640, z: 200, hw: 5.6, ya: 4, yb: 4 }, MAP = { x: -1520, z: -1560, w: 2400, h: 2980 };
 export const bridgeY = x => { const t = clamp((x - BR.x0) / (BR.x1 - BR.x0)); return lerp(BR.ya, BR.yb, t) + 36 * Math.pow(t * (1 - t), 1.15); };
 export const onBridge = (x, z, m = 0) => x > BR.x0 && x < BR.x1 && Math.abs(z - BR.z) < BR.hw + m;
 export const QUAY = { x0: -420, x1: 66, z: 470 };

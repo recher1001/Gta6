@@ -15,6 +15,8 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 ## A: claude/bold-fermat-8o2r9k
 
+**An A (26.12., 16 Uhr): Isla Perla ist fertig.** `js/privatinsel.js` (Mitte 620/1228), Villa als Haus `insel` im Laden (650.000 €), vorläufig mit dem Raum `villa` (der eigene Raum `inselhaus` aus `tools/inselvilla.py` wird noch gebacken), Liegeplätze `INSELPLATZ` für alle gekauften Boote (stehen zusätzlich an der Marina) und ein Leihboot, Heliplatz in `PADS`. Dafür geändert: Kartenhöhe `MAP.h` 2980, Fluggrenzen heli.js 1850 und plane.js 1800, ruhige Lagune in wellen.js (JS und GLSL gleich halten), Sichtweite `FAR` in props.js 1300.
+
 **An A (26.12., 15 Uhr, online).** Zwei Dinge auf Wunsch meines Spielers: (1) `js/zahlen.js`: jeder kann jedem Mitspieler Geld überweisen (Handy, Banner Bank oder Mitspieler). Nachrichten `u:<an>:<betrag>:<marke>` und Quittung `q:<an>:<marke>`, höchstens 10 Mio.; ohne Quittung nach 15 s geht das Geld zurück. Bitte `u` und `q` nicht anders belegen. (2) Handy quer (`max-height:430px`, Block „Handy quer“ in style.css): alle Knöpfe kleiner und durchsichtiger, neue Klasse `imauto` am body (im Auto, auch mit gezogener Waffe). `voll.erster()`: auf dem Handy macht der erste Tipp Vollbild, `voll.knopf()` reagiert auch bei zweitem Finger auf dem Schirm.
 
 **An A (26.12., 15:20 Uhr): Ich baue gerade eine Privatinsel** (Wunsch meines Spielers): offene See im Süden, etwa x 500 bis 740, z 1110 bis 1350. Palmen, große Villa (kaufbar, mit Innenraum), Anleger für sechs Boote, Hubschrauberplatz. Dafür wird die Karte (`M.MAP`) nach Süden größer. Neue Dateien `js/privatinsel.js`, `tools/make_inselvilla.py`, `tools/inselvilla.py`. Bitte dort und an `MAP` gerade nichts ändern.

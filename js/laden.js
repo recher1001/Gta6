@@ -5,7 +5,7 @@ import { P as L } from './city.js';
 import { Car, SPEC } from './vehicles.js';
 import { ARMS } from './arms.js';
 import { SCHLOSS } from './schloss.js';
-import { VILLA } from './villa.js';
+import { VILLA } from './villa.js'; import { INSEL } from './privatinsel.js';
 import { NEUSCH } from './neuschwanstein.js';
 import { ORTE } from './eingang.js';
 // Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert.
@@ -41,7 +41,8 @@ export const HAEUSER = [
   { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 50000, nova: 1 },
   { id: 'villa', n: 'Villa Vulkan', t: 'Ganz oben am Berg, mit Pool und Blick übers Meer', p: 120000, x: VILLA.x, z: VILLA.z - 7.4, d: -1, mitte: [VILLA.x + 6, VILLA.z + 30, 34, 13] },
   { id: 'schloss', n: 'Residenz Firnhorn', t: 'Bergschloss auf dem Gipfel: Festhalle, Kino, Hallenbad, Landeplatz', p: 350000, x: SCHLOSS.x, z: SCHLOSS.z + 18, d: -1, mitte: [SCHLOSS.x, SCHLOSS.z + 8, 34, 15, 50] },
-  { id: 'neusch', n: 'Schloss Neuschwanstein', t: 'Märchenschloss auf dem Fels: Thronsaal, Sängersaal, Grotte und königliches Schlafzimmer', p: 500000, x: NEUSCH.tuer[0], z: NEUSCH.tuer[1], d: -1, q: 1, mitte: [NEUSCH.x + 4, NEUSCH.z, 46, 22, 78] }
+  { id: 'neusch', n: 'Schloss Neuschwanstein', t: 'Märchenschloss auf dem Fels: Thronsaal, Sängersaal, Grotte und königliches Schlafzimmer', p: 500000, x: NEUSCH.tuer[0], z: NEUSCH.tuer[1], d: -1, q: 1, mitte: [NEUSCH.x + 4, NEUSCH.z, 46, 22, 78] },
+  { id: 'insel', n: 'Isla Perla', t: 'Deine eigene Insel weit draußen: Villa am Strand, Pool, Steg für sechs Boote, Heliplatz. Nur mit Boot oder Hubschrauber', p: 650000, x: INSEL.tuer[0], z: INSEL.tuer[1], d: -1, mitte: [INSEL.x, INSEL.z - 10, 44, 20, 58] }
 ];
 const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', 'Kleidung', 'N', '#e79be0'], waffe: ['Eisen und Meer', 'Waffen und Schutz', 'E', '#ff8a7a'], haus: ['', 'Haus', 'H', '#9fd86b'], flug: ['Kaldera Air', 'Jets', 'J', '#7fd0ff'], boot: ['Marina Brisa', 'Boote und Yachten', 'B', '#6fe0d0'] };
 export class Laden {

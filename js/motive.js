@@ -5,7 +5,7 @@ import { P as L } from './city.js';
 import { FEST } from './oktoberfest.js';
 import { NEUSCH } from './neuschwanstein.js';
 import { SCHLOSS } from './schloss.js';
-import { VILLA } from './villa.js';
+import { VILLA } from './villa.js'; import { INSEL } from './privatinsel.js';
 import { baum } from './schnee.js';
 const H = (x, z, h) => M.groundH(x, z) + h;
 export const LOHN = 300, ALLE = 5000;
@@ -23,7 +23,8 @@ export const motive = () => liste ||= [
   ['baum', 'Lichterbaum', 'Auf dem Dorfplatz von Hochfirn', baum.x, H(baum.x, baum.z, 6), baum.z, 70, 5],
   ['see', 'Spiegelsee', 'Der See in Firnland', M.FIRN.lake.x, M.FIRN.lake.y + .5, M.FIRN.lake.z, 58, 2],
   ['neusch', 'Schloss Neuschwanstein', 'Auf dem Felsen über Firnland', NEUSCH.x, NEUSCH.y + 22, NEUSCH.z, 260, 48],
-  ['residenz', 'Residenz Firnhorn', 'Ganz oben am Schneeberg', SCHLOSS.x, SCHLOSS.y + 14, SCHLOSS.z, 220, 45]
+  ['residenz', 'Residenz Firnhorn', 'Ganz oben am Schneeberg', SCHLOSS.x, SCHLOSS.y + 14, SCHLOSS.z, 220, 45],
+  ['insel', 'Isla Perla', 'Die Privatinsel weit draußen im Süden', INSEL.haus.x, INSEL.y + 9, INSEL.haus.z, 240, 34]
 ].map(([id, n, t, x, y, z, r, dick]) => ({ id, n, t, x, y, z, r, dick }));
 export const hat = (W, id) => (W.records.motive || []).includes(id);
 /** ist das Motiv auf dem Bild gut zu sehen? Nah genug, nicht am Rand, nichts davor */

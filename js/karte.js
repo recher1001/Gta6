@@ -53,7 +53,7 @@ export const ARTEN = {
   angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),
   basis: A('basis', '#5d6b3a', 'f', 'Militärbasis', 'e')
 };
-export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
+export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
 const P2 = {}, pfad = k => P2[k] ||= new Path2D(SYM[k]), CACHE = new Map();
 /** fertiges Zeichen als kleine Leinwand; r = Halbmesser in Bildpunkten */
 export function zeichen(art, r, o = {}) {
@@ -76,7 +76,7 @@ export function gelaende() {
     if (h < .1) { const nah = clamp(-h / 5), d = lerp(clamp(-h / 26), clamp(tief(i, j) * 1.12 - .06), nah), st = Math.floor(d * F) / F, t = lerp(d, st + (d * F % 1 > .86 ? .035 : .1), .55); q = mix([96, 178, 184], [31, 84, 112], clamp(t * 1.15)); if (h > -.9) q = mix(q, [214, 236, 226], .45 * (1 + h / .9)); }
     else {
       const sh = clamp((e - f) / k * .16 + .5, .1, .98), vul = clamp(1 - Math.hypot(X - 8, Z + 258) / 250) * clamp(h / 70), t = clamp(h / 95); q = mix([188, 200, 146], [150, 158, 112], t); q = mix(q, [126, 108, 96], clamp(vul * 1.35)); const steil = clamp(Math.abs(e - f) / k / 7 - .35); q = mix(q, [142, 128, 112], steil * .8); if (X < -960 && Z < -240 && Z > -790) q = mix(q, [122, 166, 104], .45);
-      if (Z < -790) { const sn = clamp((M.snowAt(X, Z) - .1) * 2.2); q = mix(q, [238, 243, 250], sn); if (Math.hypot(X + 215, (Z + 1160) * 1.12) < 40) q = [168, 208, 230]; } else if (h < 2.2 && (Z < 424 || X < -800)) q = mix([240, 224, 180], q, clamp((h - 1.5) / .7));
+      if (Z < -790) { const sn = clamp((M.snowAt(X, Z) - .1) * 2.2); q = mix(q, [238, 243, 250], sn); if (Math.hypot(X + 215, (Z + 1160) * 1.12) < 40) q = [168, 208, 230]; } else if (h < 2.2 && (Z < 424 || X < -800 || Z > 1000)) q = mix([240, 224, 180], q, clamp((h - 1.5) / .7));
       const l = .66 + sh * .62; q = [q[0] * l, q[1] * l, q[2] * (l * .94 + .05)]; const hl = h > 12 && i < S - 1 && j < SH - 1 ? Math.floor(h / 20) !== Math.floor(H[o + 1] / 20) || Math.floor(h / 20) !== Math.floor(H[o + S] / 20) : 0; if (hl) q = mix(q, [92, 78, 58], .2);
     }
     const w = o * 4; D[w] = q[0]; D[w + 1] = q[1]; D[w + 2] = q[2]; D[w + 3] = 255;

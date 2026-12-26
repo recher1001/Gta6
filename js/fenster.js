@@ -7,7 +7,7 @@ import { SICHT } from './sicht.js';
 import { props } from './city.js';
 import { wandNaehe } from './city.js';
 import { dist2 } from './util.js'; import { DECK } from './raum.js';
-const Y = 600, HEIM = /^(villa|schloss|neuschwansteind?|chalet\d|haus_[a-d])$/;
+const Y = 600, HEIM = /^(villa|inselvilla|schloss|neuschwansteind?|chalet\d|haus_[a-d])$/;
 const ART = { low: [.5, 3, 0], mid: [.7, 2, 4], high: [.85, 2, 4] };      // Bildgroesse, jedes wievielte Bild, Kantenglaettung
 export class Fenster {
   constructor(W, u) { this.W = W; this.u = u; this.q = new THREE.Quaternion(); this.p = new THREE.Vector3(); this.vp = u.uFvp.value; this.fr = new THREE.Frustum(); this.m4 = new THREE.Matrix4(); this.b = new THREE.Box3(); }
@@ -16,10 +16,10 @@ export class Fenster {
     this.aus(); if (!tafeln.length) return; const bo = s.boot; const g = M.groundH(s.x, s.z), nb = [], hoch = (ax, az) => { let h = 0; for (const e of [1.5, 3, 5, 7, 9]) { const X = s.x + ax * e, Z = s.z + az * e; M.near(X, Z, .3, nb); for (const b of nb) if (!b.off && X > b.x0 && X < b.x1 && Z > b.z0 && Z < b.z1 && b.y0 < g + 1.5) h = Math.max(h, b.y1 - g); } return h; };
     const d = s.d === -1 ? -1 : 1, soll = s.q ? [d, 0] : [0, d], alle = [soll, [0, d], [0, -d], [1, 0], [-1, 0]]; let r = soll, h = hoch(...soll); if (h < 1.8) for (const c of alle) { const k = hoch(...c); if (k > 1.8) { r = c; h = k; break; } } // r zeigt ins Haus
     let th = Math.atan2(-r[0], -r[1]), y = g + .3, l = [x, z + j.d / 2]; const nur = tafeln.length === 1 && tafeln[0].min.x > 0 && tafeln[0].max.x - tafeln[0].min.x < .5; // einziges Fenster rechts: dann ist das die Strassenseite
-    if (nur) { th -= Math.PI / 2; l = [x + j.w / 2, z]; } else if (!s.innen && !s.h?.sied && art !== 'huette' && art !== 'villa' && art !== 'schloss' && art !== 'neusch') y = g + (h > 5 ? h + 1.1 : 9);   // Stadtwohnungen liegen ganz oben, ueber den Daechern
+    if (nur) { th -= Math.PI / 2; l = [x + j.w / 2, z]; } else if (!s.innen && !s.h?.sied && art !== 'huette' && art !== 'villa' && art !== 'inselhaus' && art !== 'schloss' && art !== 'neusch') y = g + (h > 5 ? h + 1.1 : 9);   // Stadtwohnungen liegen ganz oben, ueber den Daechern
     let ox = s.x, oz = s.z; if (bo) { const D = DECK[bo.kind], a = Math.sin(bo.yaw), b = Math.cos(bo.yaw); th = Math.atan2(-a, -b); ox += a * D[0]; oz += b * D[0]; y = Math.max(0, bo.y) + D[1]; l = [x, z + j.d / 2]; }
     this.o = { x: ox, z: oz, y, th, lx: l[0], lz: l[1], boden: !bo && y < g + 1, boot: bo }; this.t = tafeln.map(b => b.clone().translate(new THREE.Vector3(x, Y, z))); this.q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), th); this.u.uFm.value.setFromMatrix4(this.m4.makeRotationY(th));
-    this.heim = []; if (this.o.boden) for (const k in props) if (HEIM.test(k)) for (const p of props[k]) if (!p.off && dist2(p.x, p.z, s.x, s.z) < (k === 'schloss' || k.startsWith('neu') ? 40 : 16)) this.heim.push(p); this.n = 0; this.tk = -99; this.v = null;
+    this.heim = []; if (this.o.boden) for (const k in props) if (HEIM.test(k)) for (const p of props[k]) if (!p.off && dist2(p.x, p.z, s.x, s.z) < (k === 'schloss' || k.startsWith('neu') || k === 'inselvilla' ? 40 : 16)) this.heim.push(p); this.n = 0; this.tk = -99; this.v = null;
   }
   aus() { this.o = null; this.u.uF.value = 0; }
   weg() { this.aus(); this.rt?.dispose(); this.rt = null; }

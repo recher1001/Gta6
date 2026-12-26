@@ -42,12 +42,12 @@ void main(){
   gl_FragColor = vec4(c * li * (1. - me * .72) + e * mix(vec3(F * uSp * (1. - r * .55)), c * 1.5 + .04, me), 1.); }`;
 const LEUTE = { m2: 'Der Verkäufer', f3: 'Die Verkäuferin' }; void LEUTE;
 /** fertig gebaute Raeume */
-const FERTIG = new Set(['bank', 'juwel', 'wohnung', 'loft', 'huette', 'villa', 'schloss', 'neusch', 'mode', 'waffen', 'cafe', 'markt', 'bar', 'hotel', 'yacht', 'kajuete']);
+const FERTIG = new Set(['bank', 'juwel', 'wohnung', 'loft', 'huette', 'villa', 'schloss', 'neusch', 'mode', 'waffen', 'cafe', 'markt', 'bar', 'hotel', 'yacht', 'kajuete', 'inselhaus']);
 /** Yachten mit Innenraum: Heck-Tuer laengs, Hoehe des Bodens */
 export const DECK = { mega: [-13.5, 2.9], jacht: [-5, 1.35] };
 const TIPPS = ['Der Geldtransporter fährt gern durch die Stadt. Wer schnell ist, hat danach volle Taschen.', 'Die Bank hat den Tresor hinter dem Schalter. Aber das hast du nicht von mir.', 'Oben im Hochfirn wohnt man schön. Nimm dir eine warme Mütze mit.', 'Im Flughafen steht mehr herum, als jemand bewacht.', 'Mit einem Gleiter bin ich früher vom Leuchtturm gesprungen. Heute springt das Knie nicht mehr mit.', 'Bei drei Sternen kommt der Hubschrauber. Such dir ein Dach über dem Kopf.', 'Die besten Fische beißen da, wo kein Boot liegt.'];
 /** Raumart je Haus */
-const HAUS = { dach: ['wohnung', 'stadt'], loft: ['loft', 'stadt'], meer: ['loft', 'meer'], hof: ['huette', 'hain'], firn: ['huette', 'schnee'], nova: ['loft', 'nova'], villa: ['villa', 'meer'], schloss: ['schloss', 'schnee'], neusch: ['neusch', 'schnee'], strand: ['wohnung', 'meer'], finca: ['huette', 'hain'], mangrove: ['wohnung', 'hain'], scheune: ['loft', 'hain'], klippe: ['loft', 'meer'], mega: ['yacht', 'meer'], jacht: ['kajuete', 'meer'] };
+const HAUS = { dach: ['wohnung', 'stadt'], loft: ['loft', 'stadt'], meer: ['loft', 'meer'], hof: ['huette', 'hain'], firn: ['huette', 'schnee'], nova: ['loft', 'nova'], villa: ['villa', 'meer'], schloss: ['schloss', 'schnee'], neusch: ['neusch', 'schnee'], insel: ['villa', 'meer'], strand: ['wohnung', 'meer'], finca: ['huette', 'hain'], mangrove: ['wohnung', 'hain'], scheune: ['loft', 'hain'], klippe: ['loft', 'meer'], mega: ['yacht', 'meer'], jacht: ['kajuete', 'meer'] };
 export class Raum {
   constructor(W) {
     this.W = W; this.an = null; this.bau = new Map(); this.leer = new Map(); W.raum = this;
