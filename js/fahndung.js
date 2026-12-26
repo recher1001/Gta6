@@ -15,10 +15,10 @@ export const TRUPP = {
   panzer: { kind: () => da('panzer', 'panzerwagen'), lack: [.075, .088, .04], wa: [6], hp: 200, weit: 46, siren: 0, panzer: 1 }
 };
 /** gewuenschte Wagen und Hubschrauber je Stern */
-export const WUNSCH = [{}, { polizei: 1 }, { polizei: 2 }, { polizei: 3 }, { polizei: 1, sek: 3 }, { polizei: 1, sek: 1, militaer: 2, panzer: 1 }, { polizei: 1, sek: 3, militaer: 3, panzer: 3 }], HELIS = [0, 0, 0, 1, 1, 2, 3];
-export const RUF = { 3: 'Drei Sterne! Ein Hubschrauber sucht nach dir.', 4: 'Vier Sterne! Die Spezialeinheit rückt aus.', 5: 'Fünf Sterne! Das Militär greift ein.', 6: 'Sechs Sterne! Alle Einheiten und die ganze Insel sind hinter dir her.' };
+export const WUNSCH = [{}, { polizei: 1 }, { polizei: 2 }, { polizei: 3 }, { polizei: 1, sek: 3 }, { polizei: 1, sek: 1, militaer: 2, panzer: 1 }, { polizei: 1, sek: 4, militaer: 5, panzer: 2 }], HELIS = [0, 0, 0, 1, 1, 2, 4];
+export const RUF = { 3: 'Drei Sterne! Ein Hubschrauber sucht nach dir.', 4: 'Vier Sterne! Die Spezialeinheit rückt aus.', 5: 'Fünf Sterne! Das Militär greift ein.', 6: 'Sechs Sterne! Armee, Kampfjets und Drohnen: Sie stürzen sich auf dich.' };
 /** so viele duerfen gleichzeitig schiessen, sonst ist man sofort hinueber */
-export const FEUER = [0, 0, 1, 2, 4, 6, 12];
+export const FEUER = [0, 0, 1, 2, 4, 6, 20];
 /** zieht einen Mann seines Trupps an */
 export function kleiden(n, t) { if (!t.stoff) return; const h = n.h; h.farbe = [t.stoff[0] + 1, t.stoff[1] + 1]; h.acc = t.acc(); h.kalt = 0; h.wolle = [[.012, .013, .016], [.012, .013, .016]]; }
 /** hoechster Punkt unter und vor dem Hubschrauber */
