@@ -2,7 +2,7 @@
 import { clamp, damp, wrap, dist2 } from './util.js';
 import * as M from './world_map.js';
 /** Haltung: Hueftpunkt [y, z], Mitfahrer z, dann Rumpf, Oberschenkel, Spreizen, Knie, Oberarm, Arme auseinander, Ellbogen */
-export const SITZ = { roller: { h: [.87, -.16], hinten: -.50, r: [.25, -1.38, .10, 1.62, -.89, .26, -.23] }, motorrad: { h: [.905, -.19], hinten: -.54, r: [.30, -1.0, .26, 1.86, -1.23, .27, -.22] } };
+export const SITZ = { jetski: { h: [.62, -.28], hinten: -.72, r: [.3, -1.32, .24, 1.55, -.98, .24, -.2] }, roller: { h: [.87, -.16], hinten: -.50, r: [.25, -1.38, .10, 1.62, -.89, .26, -.23] }, motorrad: { h: [.905, -.19], hinten: -.54, r: [.30, -1.0, .26, 1.86, -1.23, .27, -.22] } };
 /** Drehung um die Laengsachse: Autos wie der Aufbau, Zweiraeder nach Schraeglage */
 export const wank = c => c.s.rad ? c.nei || 0 : c.roll + (c.lr || 0);
 /** Schraeglage aus Tempo und Kurve; abgestellt lehnt es links auf dem Staender, nach einem Sturz liegt es */

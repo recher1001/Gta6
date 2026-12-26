@@ -4,7 +4,7 @@ import * as M from './world_map.js';
 export const KANAL = { x0: -1460, x1: -880, z0: -26, z1: -2, y: M.CITY_Y + .14 }, BECKEN = { x0: -1042, x1: -958, z0: -112, z1: -26 };
 const K = KANAL, Q = BECKEN, BY = K.y, MOLE = { x0: -958, x1: -947, z0: -86, z1: -26 };
 /** Boote der Marina: Mitte und Blickrichtung */
-export const LIEGE = { boat: { x: -1037, z: -48.7, yaw: Math.PI / 2, r: 7 }, renner: { x: -1022, z: -54.2, yaw: Math.PI, r: 10 }, ausflug: { x: -1029, z: -36, yaw: 0, r: 13 }, jacht: { x: -1010, z: -34.6, yaw: 0, r: 15 }, mega: { x: -987.4, z: -77, yaw: Math.PI, r: 31 }, schnellboot: { x: -1009.5, z: -55.2, yaw: Math.PI, r: 12 }, patrouille: { x: -1000.5, z: -34.2, yaw: 0, r: 17 } };
+export const LIEGE = { jetski: { x: -1030.4, z: -49.2, yaw: Math.PI, r: 5 }, boat: { x: -1037, z: -48.7, yaw: Math.PI / 2, r: 7 }, renner: { x: -1022, z: -54.2, yaw: Math.PI, r: 10 }, ausflug: { x: -1029, z: -36, yaw: 0, r: 13 }, jacht: { x: -1010, z: -34.6, yaw: 0, r: 15 }, mega: { x: -987.4, z: -77, yaw: Math.PI, r: 31 }, schnellboot: { x: -1009.5, z: -55.2, yaw: Math.PI, r: 12 }, patrouille: { x: -1000.5, z: -34.2, yaw: 0, r: 17 } };
 export const MARINA = { x: -1050, z: -52, laden: { x: -1052.4, z: -57 } };
 /** Anleger fuer Ausflugsboote am Kanal */
 export const STEGE = [{ x: -1262, z: -2, s: 1 }, { x: -1096, z: -2, s: 1 }, { x: -1222, z: -26, s: -1 }];

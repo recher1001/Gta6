@@ -3,7 +3,7 @@ import { schwimmen } from './wellen.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, wrap, dist2 } from './util.js';
 import * as M from './world_map.js';
-import { Car, SPEC, fest } from './vehicles.js';
+import { Car, SPEC, fest } from './vehicles.js'; import { aufsitzen } from './zweirad.js';
 import { Human, look, who } from './humans.js';
 import { rtcRoom } from './rtc.js';
 import { ARMS } from './arms.js';
@@ -150,7 +150,7 @@ export class Net {
     for (const [r, v] of [[.9, 0], [-.9, 0], [0, 1], [1.8, 0], [-1.8, 0], [.9, 1], [-.9, 1], [0, 2], [.8, 2], [-.8, 2], [0, 3], [.6, -.7], [-.6, -.7]]) { const x = P.x + c * r + s * v, z = P.z - s * r + c * v; if (voll(x, z) || M.pushOut({ x, z }, .35, P.y + .2, P.y + 1.6) || Math.abs(M.groundH(x, z, P.y + .5) - P.y) > .35) continue; P.place(x, z, P.yaw, P.y); return; }
   }
   riders(id) { return this.list.filter(o => o.live && o.ride === id); }
-  seat(c, h, i) { const st = c.g.seat; h.aim = 0; h.speed = 0; if (!st) { h.anim = 'sit'; fest(c, h, i % 2 ? -.38 : .38, .34, -.52 - (i >> 1) * .8); return; } if (c.s.rad) return this.W.cars.seatAt(c, h, 0, i); this.W.cars.seatAt(c, h, i === 0 || i === 3 ? st[0] : i === 2 ? -st[0] : -st[0], i > 1 ? -.85 : 0); if (i) { h.steer = 0; h.anim = 'pass'; } }
+  seat(c, h, i) { const st = c.g.seat; h.aim = 0; h.speed = 0; if (c.s.ritt) { aufsitzen(c, h, fest, i); h.hz = null; return; } if (!st) { h.anim = 'sit'; fest(c, h, i % 2 ? -.38 : .38, .34, -.52 - (i >> 1) * .8); return; } if (c.s.rad) return this.W.cars.seatAt(c, h, 0, i); this.W.cars.seatAt(c, h, i === 0 || i === 3 ? st[0] : i === 2 ? -st[0] : -st[0], i > 1 ? -.85 : 0); if (i) { h.steer = 0; h.anim = 'pass'; } }
   // ---- Gemeinsamer Verkehr: der Spieler mit der kleinsten Kennung in der Naehe rechnet ihn fuer alle
   share(dt, now) {
     const W = this.W, P = W.player, free = !W.mis.cur; let best = free ? this.me : null; if (free) for (const o of this.others) { if (o.f & 7 || o.d === undefined || o.host !== o.id) continue; if (o.d < (this.host === o.id ? SPLIT : JOIN) && o.id < best) best = o.id; }

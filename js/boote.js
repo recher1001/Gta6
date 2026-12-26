@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { bake, box, tube } from './plane.js';
-import { haut, kissen } from './boot.js';
+import { haut, kissen } from './boot.js'; import * as M from './world_map.js';
 import { yacht, umriss, ring } from './hafen.js';
 import { clamp, dist2 } from './util.js'; import { LIEGE } from './kanal.js'; import { INSELPLATZ, INSEL } from './privatinsel.js'; import { GROSS, Schiffe } from './schiffe.js';
 const F = (c, r, m = 0, e = 0, t = 0) => [c >> 16, c >> 8 & 255, c & 255, r, m, e, t], LACK = F(0xffffff, 40, 50, 0, 1), WEISS = F(0xecebe6, 52, 40), UNTEN = F(0x46181a, 120), NACHT = F(0x141d2c, 44, 40), GLAS = F(0x0c1115, 10, 90), TEAK = F(0x96683f, 150), FUGE = F(0x2c2016, 200), CHROM = F(0xd4d8db, 36, 240), CREME = F(0xded2bc, 180), DUNKEL = F(0x16181b, 96, 50), MOTOR = F(0x1e2126, 46, 90), GRAU = F(0x464a50, 110, 20), WASSER = F(0x2fa6b8, 12, 60), ROT = F(0xff281e, 60, 20, 3), GRUEN = F(0x28ff5a, 60, 20, 3), WARM = F(0xffd9a0, 60, 10, 3), SITZ = F(0x1f5f74, 170), ORANGE = F(0xe0762a, 70, 20), PLANE = F(0xf0e7d2, 190);
@@ -75,11 +75,22 @@ function mega(fein) {
   add(box(2.2, 4.8, 18.6, .08, .08, .1), ROT); add(box(-2.2, 4.8, 18.6, .08, .08, .1), GRUEN); return bake(T);
 }
 /** sitz: Platz am Steuer [x, y, z]; steh: Figur steht */
-const MASS = { renner: { L: 6, W: 1.3, H: 1.4, sitz: [.5, .33, -1.7] }, jacht: { L: 8.8, W: 2.35, H: 5.1, sitz: [.8, 3.42, -.62] }, ausflug: { L: 7.4, W: 2.15, H: 2.8, sitz: [.7, .72, 2.4] }, mega: { L: 23, W: 4.75, H: 13, sitz: [0, 8.3, 1.5] } };
-export function bootModelle() { const B = { renner, jacht: yacht, ausflug, mega }; for (const k in B) { A.geo[k] = B[k](true); A.geo[k + '_lo'] = B[k](false); A.meta[k] = { ...MASS[k], seat: null }; } }
+const MASS = { jetski: { L: 1.6, W: .55, H: 1.15, sitz: [0, .62, -.28] }, renner: { L: 6, W: 1.3, H: 1.4, sitz: [.5, .33, -1.7] }, jacht: { L: 8.8, W: 2.35, H: 5.1, sitz: [.8, 3.42, -.62] }, ausflug: { L: 7.4, W: 2.15, H: 2.8, sitz: [.7, .72, 2.4] }, mega: { L: 23, W: 4.75, H: 13, sitz: [0, 8.3, 1.5] } };
+// ---- Jetski: kurzer Rumpf mit Trittflaechen, lange Sitzbank, Lenker auf hoher Nase
+function jetski(fein) {
+  const { T, S, Q, add } = huelle([[-1.5, -.24, .4, -.06, .5, .14], [-.9, -.27, .44, -.06, .54, .15], [0, -.27, .42, -.02, .53, .2], [.7, -.2, .3, .06, .44, .32], [1.2, -.06, .16, .16, .28, .42], [1.55, .14, .03, .28, .08, .46]], fein ? 22 : 8, [[0, .4, DUNKEL], [.4, .52, CHROM, .008], [.52, 1, LACK]]);
+  add(haut(Q.map(([z, , , , bx, by]) => [-1, -.5, 0, .5, 1].map(t => [t * bx, by + (z > .3 ? .1 * (1 - t * t) * Math.min(1, bx * 2) : 0), z]))), LACK);
+  for (const s of [1, -1]) { add(box(s * .4, .175, -.62, .1, .012, .75), DUNKEL); add(box(s * .52, .2, -.6, .03, .05, .85), LACK); }
+  const bank = [[-1.36, .3, .14], [-1.1, .5, .19], [-.6, .56, .19], [-.1, .56, .17], [.22, .6, .16]]; add(haut(bank.map(([z, y, w]) => [[-w - .07, .14, z], [-w, y - .1, z], [-w * .6, y, z], [w * .6, y, z], [w, y - .1, z], [w + .07, .14, z]]), [0, .2, -.5]), LACK); add(kissen(0, .535, -.3, .15, .05, .36), SITZ); add(kissen(0, .53, -.86, .14, .045, .18), SITZ); add(box(0, .35, -1.34, .1, .015, .06), DUNKEL);
+  add(haut([[.16, .62, .15], [.45, .82, .17], [.75, .72, .2], [1.1, .52, .16], [1.35, .46, .06]].map(([z, y, w]) => [[-w - .1, .3, z], [-w, y - .08, z], [0, y, z], [w, y - .08, z], [w + .1, .3, z]]), [0, .3, .6]), LACK); add(haut([[.42, .83, .13], [.5, 1.0, .11], [.62, .78, .16]].map(([z, y, w]) => [[-w, y - .05, z], [0, y, z], [w, y - .05, z]])), GLAS);
+  add(tube([0, .66, .36], [0, .8, .2], .04), DUNKEL); add(tube([-.34, .81, .13], [.34, .81, .13], .018), CHROM); add(box(0, .81, .17, .09, .025, .05), DUNKEL); for (const s of [1, -1]) { add(tube([s * .22, .81, .13], [s * .37, .81, .125], .026), DUNKEL); add(tube([s * .1, .76, .56], [s * .22, .84, .54], .012), DUNKEL); add(box(s * .25, .85, .54, .055, .032, .015), DUNKEL); }
+  add(new THREE.CylinderGeometry(.09, .1, .14, 14).rotateX(Math.PI / 2).translate(0, -.08, -1.54), CHROM); add(box(.05, .455, 1.36, .015, .01, .025), ROT); add(box(-.05, .455, 1.36, .015, .01, .025), GRUEN); void S; return bake(T);
+}
+export function bootModelle() { const B = { jetski, renner, jacht: yacht, ausflug, mega }; for (const k in B) { A.geo[k] = B[k](true); A.geo[k + '_lo'] = B[k](false); A.meta[k] = { ...MASS[k], seat: null }; } }
 /** Preisliste und Schaufenster: Liegeplatz in der Marina Brisa Nova, r: Abstand der Kamera */
 export const BOOTE = {
   boat: { p: 3800, t: 'Klein, flink, für jeden Steg', col: [.66, .06, .04] },
+  jetski: { p: 6500, t: 'Springt über jede Welle. Platz für zwei', col: [.9, .55, .02] },
   ausflug: { p: 19000, t: 'Für Hafenrundfahrten: Gäste warten am Kanalanleger', col: [.8, .8, .76] },
   renner: { p: 34000, t: 'Drei Motoren und sonst nichts als Bug', col: [.75, .25, .02] },
   jacht: { p: 95000, t: '17 Meter, Flybridge, Sonnendeck', col: [.8, .8, .78] },
@@ -88,11 +99,17 @@ export const BOOTE = {
   mega: { p: 480000, t: '46 Meter: Pool, Whirlpool, Hubschrauberplatz', col: [.03, .06, .12] }
 };
 /** Fuer Gaeste in Port Safran: Plaetze am Faehrpier, nur fuer gekaufte Boote */
-const SAFRAN = { boat: { x: 21.6, z: 477, yaw: 0 }, renner: { x: 21.5, z: 490, yaw: 0 }, ausflug: { x: 20.6, z: 505.5, yaw: 0 }, jacht: { x: 20.4, z: 523.5, yaw: 0 }, mega: { x: 28, z: 584.5, yaw: 0 } };
+const SAFRAN = { jetski: { x: 21.2, z: 470, yaw: 0 }, boat: { x: 21.6, z: 477, yaw: 0 }, renner: { x: 21.5, z: 490, yaw: 0 }, ausflug: { x: 20.6, z: 505.5, yaw: 0 }, jacht: { x: 20.4, z: 523.5, yaw: 0 }, mega: { x: 28, z: 584.5, yaw: 0 } };
+const VERLEIH = [[92, 466], [-1210, 20], [616, 1130]];
 export class Marina {
   constructor(W, Car) { this.W = W; this.Car = Car; this.t = 0; this.schiffe = new Schiffe(W, Car); }
+  /** Leih-Jetskis liegen im flachen Wasser vor den Straenden, jeder darf damit fahren */
+  verleih() {
+    const W = this.W, P = W.player; for (const V of VERLEIH) { const d = dist2(P.x, P.z, V[0], V[1]); if (d > 330 || d < 45 && V.da) continue; V.da = 1; if (!V.p) { V.p = []; for (let r = 4; r < 90 && V.p.length < 2; r += 3) for (let k = 0; k < 24 && V.p.length < 2; k++) { const a = k / 24 * 6.283, x = V[0] + Math.sin(a) * r, z = V[1] + Math.cos(a) * r, t = M.terrainH(x, z); if (t < -.8 && t > -2.6 && M.groundH(x, z, 4) < 0 && [0, 1, 2, 3].every(i => M.terrainH(x + [2.5, -2.5, 0, 0][i], z + [0, 0, 2.5, -2.5][i]) < -.7) && !V.p.some(q => dist2(q[0], q[1], x, z) < 8.5)) V.p.push([x, z, Math.atan2(x - V[0], z - V[1])]); } }
+      V.p.forEach(([x, z, yaw], i) => { if (W.cars.list.some(c => c.boat && dist2(c.x, c.z, x, z) < 7)) return; const alt = W.cars.list.find(c => c.leih === V && c.nr === i); if (alt && (alt === P.car || alt.rp || alt.hp > 0 && dist2(alt.x, alt.z, P.x, P.z) < 200)) return; if (alt) W.cars.remove(alt); const c = W.cars.add(new this.Car('jetski', x, z, yaw, i ? [.02, .35, .5] : [.9, .55, .02], 0)); c.keep = 1; c.klau = 0; c.leih = V; c.nr = i; }); }
+  }
   update(dt) {
-    this.schiffe.update(dt); if ((this.t -= dt) > 0) return; this.t = 1; const W = this.W, P = W.player; if (W.mis.cur || W.title || W.laden.on) return;
+    this.schiffe.update(dt); if ((this.t -= dt) > 0) return; this.t = 1; const W = this.W, P = W.player; if (W.mis.cur || W.title || W.laden.on) return; this.verleih();
     for (const [O, nur] of [[LIEGE, 0], [SAFRAN, 1], [INSELPLATZ, 1]]) { const m = O.renner; if (dist2(P.x, P.z, m.x, m.z) > 380) continue; for (const k in BOOTE) { const L = O[k], mein = W.boote[k]; if (!L || GROSS[k] || nur && !mein || dist2(P.x, P.z, L.x, L.z) < A.meta[k].L * .6 && P.car) continue; const da = W.cars.list.filter(c => c.kind === k && c.free && !c.gast && !c.rp && c.hp > 0 && !c.sunk); if (da.some(c => c === P.car || c.mode === 'player' || dist2(c.x, c.z, L.x, L.z) < 420 || dist2(c.x, c.z, P.x, P.z) < 300)) continue; if (W.cars.list.some(c => c.boat && dist2(c.x, c.z, L.x, L.z) < A.meta[k].L * .7)) continue; for (const c of da) W.cars.remove(c); const c = W.cars.add(new this.Car(k, L.x, L.z, L.yaw, [...(mein?.col || BOOTE[k].col)], 0)); c.free = c.keep = 1; c.klau = mein ? 0 : 1; } }
     // Leihboot am Steg der Privatinsel: wer mit dem Hubschrauber kam oder sein Boot verloren hat, kommt damit zurueck
     const g = INSELPLATZ.gast; if (dist2(P.x, P.z, INSEL.x, INSEL.z) < 380 && !W.cars.list.some(c => c.gast && c.hp > 0 && !c.sunk && (c === P.car || c.rp || dist2(c.x, c.z, INSEL.x, INSEL.z) < 420)) && !W.cars.list.some(c => c.boat && dist2(c.x, c.z, g.x, g.z) < 7)) { const c = W.cars.add(new this.Car('boat', g.x, g.z, g.yaw, [.06, .42, .46], 0)); c.free = c.keep = c.gast = 1; c.klau = 0; }
