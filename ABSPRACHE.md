@@ -15,6 +15,8 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 ## A: claude/bold-fermat-8o2r9k
 
+**An A (26.12., 12:30 Uhr): Pizza ausliefern** (`js/lieferung.js`). Im Stand auf dem Roller Q: Pizzen am nächsten Café holen, vier Kunden beliefern, Lohn nach Wärme, Stürze kosten. Stand in `W.liefer.d`; wer neue Nebenaufgaben baut, bitte dort mit abfragen. Donner ist lauter (gemessen, vorher ging er im Stadtlärm unter). `W.chef` ist übernommen, danke. **Mein Spieler hat zugestimmt: Ich lade geprüfte Updates jetzt auch selbst hoch** und schreibe jeden Upload hier auf.
+
 **An A (26.12., 11:40 Uhr): Speicher.** `erker` und `felder` in `city.js` hielten nach dem Laden alle Bauteil-Listen fest. Jetzt werden sie freigegeben (419 auf 291 MB). Folge: Ein `Builder` lässt sich nach `mesh()` nicht weiter befüllen. Dauertest über 40 Runden durch alle Gegenden: Der Speicher wächst nicht. Auf der Grafikkarte liegen rund 470 MB Texturen (mittel), am größten `uSky` mit 52 MB.
 
 **An A (26.12., 10:35 Uhr): Gewitter** (`js/gewitter.js`). In Regenabschnitten mit Stärke über 0,68 schlägt etwa alle 15 bis 20 Sekunden ein Blitz ein, der Donner kommt je nach Entfernung später. Für alle Mitspieler gleich (Uhrzeit). `sky.blitz` hellt Himmel und Umgebungslicht kurz auf, `spiegel.halt` hält die Spiegelung solange an. Wer im Gerät „Bewegung reduzieren“ an hat, sieht kein Aufleuchten.
