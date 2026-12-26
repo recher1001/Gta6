@@ -71,7 +71,7 @@ export function deckStrahl(x, y, z, a, b, c, d) { if (!M.schiffe.length || !M.sc
 const MG = { n: 'Bord-MG', dmg: 16, mann: 4, car: 4, v: 270, auto: 1, no: 1 }, SCHIFFSGESCHUETZ = { n: 'Schiffsgeschütz', dmg: 95, v: 120, rak: 1, no: 1 }, TORPEDO = { n: 'Torpedo', dmg: 200, v: 34, rak: 1, no: 1 }, FLAK = { n: 'Flak', dmg: 24, mann: 4, car: 4, v: 320, auto: 1, no: 1 };
 const STEG = [['schnellboot', -455.2, 494, 0], ['schnellboot', -455.2, 508, 0], ['schnellboot', -455.2, 522, 0], ['patrouille', -454.8, 543, 0]], KLEIN = { patrouille: 1, schnellboot: 1 }, MARINE = [.36, .4, .43], NAH = { schnellboot: -8, patrouille: 4, uboot: 60, kreuzer: 95, traeger: 200 }, AB = { schnellboot: 215, patrouille: 260, uboot: 330, kreuzer: 390, traeger: 520 }, TEMPO = { schnellboot: 46, patrouille: 34, uboot: 20, kreuzer: 26, traeger: 22 };
 export class Frachter {
-  constructor(W) { this.W = W; this.t = 0; this.S = {}; this.L = []; this.sieht = false; this.fall = null; for (const k in FRACHTER) this.S[k] = { k, s: FRACHTER[k], c: null, leute: [] }; const h = W.hud, f = h.icons; h.icons = () => { const o = f.call(h); if (!W.mis.cur && !this.pause) { for (const k in this.S) { const u = this.S[k], [x, z] = u.c && !u.c.gone ? [u.c.x, u.c.z] : this.bahn(u.s, 0); if (u.c || !this.zu(k)) o.push({ x, z, a: 'frachter', n: `${u.s.art} „${u.s.n}“` }); } const b = this.ziel(); if (b) o.push({ x: b.x, z: b.z, a: 'frachter', n: 'Hier wartet der Abnehmer', mein: 1 }); } return o; }; }
+  constructor(W) { this.W = W; this.t = 0; this.S = {}; this.plan = []; this.L = []; this.sieht = false; this.fall = null; for (const k in FRACHTER) this.S[k] = { k, s: FRACHTER[k], c: null, leute: [] }; const h = W.hud, f = h.icons; h.icons = () => { const o = f.call(h); if (!W.mis.cur && !this.pause) { for (const k in this.S) { const u = this.S[k], [x, z] = u.c && !u.c.gone ? [u.c.x, u.c.z] : this.bahn(u.s, 0); if (u.c || !this.zu(k)) o.push({ x, z, a: 'frachter', n: `${u.s.art} „${u.s.n}“` }); } const b = this.ziel(); if (b) o.push({ x: b.x, z: b.z, a: 'frachter', n: 'Hier wartet der Abnehmer', mein: 1 }); } return o; }; }
   /** Ort auf der Runde in dt Sekunden; nach der Weltuhr, damit alle Spieler denselben Frachter sehen */
   bahn(s, dt) { const [x, z, a, b] = s.bahn, w = s.v / ((a + b) / 2), u = (Date.now() / 1000 % (6.283185307 / w) + dt) * w; return [x + Math.cos(u) * a, z + Math.sin(u) * b, Math.atan2(-Math.sin(u) * a, Math.cos(u) * b)]; }
   zu(k) { return (this.W.records.frachter?.[k] || 0) > Date.now(); }
@@ -101,9 +101,19 @@ export class Frachter {
   // ---- Alarm und Flotte
   alarm(c) {
     const W = this.W, H = W.act, u = this.S[c.kind], s = u.s; u.los = 1; c.genutzt = 1; c.klau = 0; W.audio.alert(); W.audio.horn?.(c.x, c.z); for (const n of u.leute) if (n.hp > 0) n.ai = 'fight'; if (W.einsatz?.an) { W.hud.toast(`Du bist auf der „${s.n}“. Die Marine hört gerade auf dich.`, 4); return; }
-    H.crime(s.sterne, s.sterne); if (!H.level) return; this.fall = { u, t: 2.5, trupp: s.trupp }; const klein = W.q.small ? .67 : 1; for (const k in s.flotte) { const n = KLEIN[k] ? Math.max(1, Math.round(s.flotte[k] * klein)) : s.flotte[k]; for (let i = this.L.filter(q => q.k === k && !q.fort).length; i < n; i++) this.neu(k, c, i, n); }
+    H.crime(s.sterne, s.sterne); if (!H.level) return; this.fall = { u, t: 2.5, trupp: s.trupp }; const klein = W.q.small ? .67 : 1; for (const k in s.flotte) { const n = KLEIN[k] ? Math.max(1, Math.round(s.flotte[k] * klein)) : s.flotte[k]; this.rufe(k, n, c); }
     if (!H.hetze || H.hetze.von === 'marine') H.hetze = { von: 'marine', bits: 0, w: {}, m: 0, leute: 0, h: s.h, j: s.j, s: 1, bis: W.time + 40, ab: () => this.start() };
     W.hud.banner(`${s.art} „${s.n}“`, s.flotte.traeger ? 'Die ganze Armada rückt aus!' : s.flotte.kreuzer ? 'Die Marine schickt einen Kreuzer!' : 'Die Marine rückt aus!'); W.hud.toast('Plündere die orangen Kisten oder geh zur Brücke und bring das Schiff zum Abnehmer.', 7);
+  }
+  /** Schiffe nach und nach anfordern: erst Schnellboote, dann Patrouillenboote, zuletzt die grossen. Gibt zurueck, wie viele kommen */
+  rufe(k, n, ziel, see = 0) { const [t, dt] = WANN[k], da = this.L.filter(q => q.k === k && !q.fort && q.c.hp > 0).length + this.plan.filter(q => q.k === k).length; for (let i = da; i < n; i++) this.plan.push({ k, i, n, see, ziel, t: this.W.time + t + (i - da) * dt }); return Math.max(0, n - da); }
+  /** faellige Schiffe laufen ein, hoechstens eins je Sekunde */
+  kommt() { const W = this.W, H = W.act; if (!this.plan.length) return; if (!H.level || W.player.dead || W.mis.cur || W.title || this.pause) { this.plan = []; return; } if (this.plan.some(q => q.see) && !this.fall && !(this.sz > 0)) { this.plan = this.plan.filter(q => !q.see); return; } const j = this.plan.findIndex(q => W.time >= q.t); if (j < 0) return; const q = this.plan.splice(j, 1)[0], z = q.see || q.ziel.gone ? W.player : q.ziel, u = this.neu(q.k, z, q.i, q.n); if (!u) { if ((q.v = (q.v || 0) + 1) < 4) { q.t = W.time + 3; this.plan.push(q); } return; } u.see = q.see; if (q.k === 'kreuzer' && !q.i || q.k === 'traeger') { W.hud.toast(q.k === 'traeger' ? 'Der Flugzeugträger ist da! Seine Jets starten.' : 'Ein Kreuzer kommt in Sicht!', 3); W.audio.alert(); } }
+  /** Wer mit Sternen auf See ist, bekommt es auch ohne Frachter mit der Marine zu tun. Laeuft einmal je Sekunde */
+  kueste() {
+    const W = this.W, P = W.player, H = W.act, l = H.level | 0, see = !W.mis.cur && !W.title && !this.pause && !P.dead && !W.raum?.an && !W.einsatz?.an && l > 1 && (P.car ? P.car.boat : P.state === 'swim') && M.terrainH(P.x, P.z) < -1.6; this.sz = see ? Math.min(12, (this.sz || 0) + 1) : Math.max(0, (this.sz || 0) - .4); if (!see || this.fall) { if (this.sz <= 0 && !this.fall) { this.sl = 0; for (const u of this.L) if (u.see) u.fort = 1; } return; }
+    if (this.sz < 5) return; const F = KUESTE[Math.min(6, l)], neu = l > (this.sl || 0); if (!neu && W.time < (this.sn || 0)) return; this.sn = W.time + 50; let n = 0; const klein = W.q.small ? .67 : 1; for (const k in F) { const m = KLEIN[k] ? Math.max(1, Math.round(F[k] * klein)) : F[k]; n += this.rufe(k, m, P, 1); }
+    if (neu && n) { this.sl = l; W.hud.toast(F.traeger ? 'Die ganze Armada läuft aus und jagt dich!' : F.kreuzer ? 'Die Marine schickt einen Kreuzer hinter dir her!' : 'Die Marine jagt dich mit Schnellbooten!', 4); W.audio.alert(); }
   }
   /** Jets starten vom Traeger, solange einer da ist */
   start() { const t = this.L.find(u => u.k === 'traeger' && u.c.hp > 0 && !u.c.gone)?.c; if (!t) return null; const [x, z] = welt(t, 0, t.L - 4); return { x, z, y: t.y + t.g.deck[0][1] + 5, yaw: t.yaw }; }
@@ -116,7 +126,7 @@ export class Frachter {
   ohne(u) { for (const q of u.hs) this.W.humans.remove(q[0]); u.hs = []; }
   /** alle Frachter von der See nehmen */
   leer() { for (const k in this.S) if (this.S[k].c) this.raeume(this.S[k]); }
-  alle() { for (const u of [...this.L]) this.weg(u); this.fall = null; }
+  alle() { this.plan = []; for (const u of [...this.L]) this.weg(u); this.fall = null; }
   /** Schiff auf einen Punkt zu steuern, um Land und andere Schiffe herum */
   steuer(c, x, z, v, dt) {
     const a = Math.atan2(x - c.x, z - c.z), tg = -(c.s.tg || .6) - 1.2, seh = c.L * 1.25 + Math.max(16, c.v * 3), frei = b => { const s = Math.sin(b), q = Math.cos(b); for (const k of [.55, 1]) { const X = c.x + s * seh * k, Z = c.z + q * seh * k; if (M.terrainH(X, Z) > tg || Math.hypot(X + 350, Z) > 1625) return false; for (const o of this.W.cars.list) if (o !== c && o.boat && !o.gone && (o.L > c.L * .6 || o === this.W.player.car) && Math.abs(o.x - X) < o.L + c.W + 8 && Math.abs(o.z - Z) < o.L + c.W + 8) { const [e, f] = lokal(o, X, Z); if (Math.abs(e) < o.W + c.W + 5 && Math.abs(f) < o.L + c.W + 6) return false; } } return true; };
@@ -162,15 +172,19 @@ export class Frachter {
     const nix = !H.level || P.dead || mis; if (this.fall && nix) this.fall = null; const Z = meins || P; for (const u of [...this.L]) {
       const c = u.c; if (c.gone) { this.weg(u); continue; } if (c === P.car) { this.weg(u); continue; } for (const [h, a, b, z, an, dreht] of u.hs) { fest(c, h, a, b, z); if (dreht) h.yaw = Math.atan2(P.x - c.x, P.z - c.z); h.anim = an; h.speed = 0; }
       const d = dist2(c.x, c.z, P.x, P.z); if (c.hp <= 0) { this.ohne(u); c.thr = 0; u.toter = (u.toter || 0) + dt; if (!c.g.deck && !c.boom) { c.boom = 1; W.boom(c); } if (c.tief > 40 || u.toter > 70 || mis) this.weg(u); continue; }
-      if (nix) u.fort = 1; if (mis || u.fort && d > 420 + c.L * 3 || d > 1300) { this.weg(u); continue; } if (u.fort) { u.bu = 0; if (H.level && !nix && this.fall) u.fort = 0; const a = Math.atan2(-560 - c.x, 760 - c.z); this.steuer(c, c.x + Math.sin(a) * 200, c.z + Math.cos(a) * 200, TEMPO[u.k], dt); continue; }
+      if (nix) u.fort = 1; if (mis || u.fort && d > 420 + c.L * 3 || d > 1300) { this.weg(u); continue; } if (u.fort) { u.bu = 0; if (H.level && !nix && (this.fall || u.see && this.sz > 4)) u.fort = 0; const a = Math.atan2(-560 - c.x, 760 - c.z); this.steuer(c, c.x + Math.sin(a) * 200, c.z + Math.cos(a) * 200, TEMPO[u.k], dt); continue; }
       const r = (meins ? meins.L * .55 : 20) + 24 + NAH[u.k] + (KLEIN[u.k] ? u.i % 3 * 9 : u.i * 45), e = dist2(c.x, c.z, Z.x, Z.z), a = Math.atan2(c.x - Z.x, c.z - Z.z) + u.s * (e < r * 1.6 ? .55 : .12), v = clamp((e - r) * .16 + (u.k === 'schnellboot' ? 18 : KLEIN[u.k] ? 13 : 6) + (P.car?.v || 0) * .8, 4, TEMPO[u.k]); this.steuer(c, Z.x + Math.sin(a) * r, Z.z + Math.cos(a) * r, v, dt); if (d < 260) this.sieht = true; this.feuer(u, d, dt); if (KLEIN[u.k] && meins) this.entert(u, meins);
     }
     // Flieger des Traegers der Flotte gehoeren zur Flotte, die im Hafen liegenden Schiffe sind so lange draussen
-    if ((this.t -= dt) > 0) return; this.t = 1; this.steg(); for (const k of ['traeger', 'kreuzer', 'uboot']) if (this.aus(k)) for (const c of [...M.schiffe]) if (c.kind === k && !c.flotte && !c.genutzt && !c.net && !c.rp && !W.boote[k] && c !== P.car && dist2(c.x, c.z, P.x, P.z) > 300) W.marina.schiffe.weg(c);
+    if ((this.t -= dt) > 0) return; this.t = 1; this.steg(); this.kueste(); this.kommt(); for (const k of ['traeger', 'kreuzer', 'uboot']) if (this.aus(k)) for (const c of [...M.schiffe]) if (c.kind === k && !c.flotte && !c.genutzt && !c.net && !c.rp && !W.boote[k] && c !== P.car && dist2(c.x, c.z, P.x, P.z) > 300) W.marina.schiffe.weg(c);
   }
   /** drei Schnellboote und ein Patrouillenboot liegen am Bootssteg des Marinehafens bereit */
   steg() { const W = this.W, P = W.player, d = dist2(P.x, P.z, STEG[0][1], STEG[0][2]); if (d > 420 || W.mis.cur || W.title || W.laden.on) return; for (const [k, x, z, yaw] of STEG) { if (this.L.length && d > 60 || W.cars.list.some(c => c.boat && dist2(c.x, c.z, x, z) < A.meta[k].L + 3) || W.cars.list.filter(c => c.steg && !c.gone && c.hp > 0).length >= STEG.length) continue; const c = W.cars.add(new Car(k, x, z, yaw, [...MARINE], 0)); c.free = c.keep = c.steg = c.klau = 1; } for (const c of [...W.cars.list]) if (c.steg && c !== P.car && !c.genutzt && dist2(c.x, c.z, P.x, P.z) > 500) W.cars.remove(c); }
   aus(k) { return this.L.some(u => u.k === k); }
 }
+/** Sekunden bis zum ersten Schiff der Art und Abstand der naechsten */
+const WANN = { schnellboot: [3, 3], patrouille: [10, 4], uboot: [22, 6], kreuzer: [26, 9], traeger: [42, 0] };
+/** Marine je Stern, wenn der Spieler auf See ist */
+const KUESTE = [0, 0, { schnellboot: 1 }, { schnellboot: 2, patrouille: 1 }, { schnellboot: 3, patrouille: 2 }, { kreuzer: 1, schnellboot: 4, patrouille: 2 }, { traeger: 1, kreuzer: 2, uboot: 1, schnellboot: 5, patrouille: 4 }];
 export const SEE = { MG, SCHIFFSGESCHUETZ, welt, lokal };
 const W_ = (F_, n) => { F_.W.cash += n; F_.W.hud.money?.(); };

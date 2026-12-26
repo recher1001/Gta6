@@ -98,7 +98,7 @@ const META = {
 };
 export const GROSS = {
   giga: { p: 1250000, t: '92 Meter: vier Decks, Pool, Strandklub und ein eigener Heli an Bord', col: [.86, .86, .83] },
-  uboot: { p: 380000, t: 'Taucht bis 18 Meter tief. Torpedos. Unter Wasser findet dich niemand', col: [.045, .05, .055] },
+  uboot: { p: 380000, t: 'Taucht bis 18 Meter tief. Torpedos. Ab 12 Metern Tiefe findet dich niemand', col: [.045, .05, .055] },
   kreuzer: { p: 620000, t: 'Schwere Geschütze, die deinem Blick folgen, und ein Heli am Heck', col: [.36, .4, .43] },
   traeger: { p: 2400000, t: '124 Meter mit Start- und Landebahn. Drei Jets und ein Kampfheli an Bord', col: [.36, .4, .43] }
 };

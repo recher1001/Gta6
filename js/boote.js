@@ -83,6 +83,8 @@ export const BOOTE = {
   ausflug: { p: 19000, t: 'Für Hafenrundfahrten: Gäste warten am Kanalanleger', col: [.8, .8, .76] },
   renner: { p: 34000, t: 'Drei Motoren und sonst nichts als Bug', col: [.75, .25, .02] },
   jacht: { p: 95000, t: '17 Meter, Flybridge, Sonnendeck', col: [.8, .8, .78] },
+  schnellboot: { p: 58000, t: 'Von der Marine ausgemustert, das Bord-MG ist noch dran', col: [.36, .4, .43] },
+  patrouille: { p: 135000, t: 'Marineboot mit Schnellfeuerkanone am Bug', col: [.36, .4, .43] },
   mega: { p: 480000, t: '46 Meter: Pool, Whirlpool, Hubschrauberplatz', col: [.03, .06, .12] }
 };
 /** Fuer Gaeste in Port Safran: Plaetze am Faehrpier, nur fuer gekaufte Boote */
