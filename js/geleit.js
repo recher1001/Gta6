@@ -6,7 +6,7 @@ import { Human } from './humans.js';
 import { kleiden, TRUPP } from './fahndung.js';
 import { clamp, dist2, wrap } from './util.js';
 import { SEE, FRACHTER } from './frachter.js';
-import { ORT as ORT2, MITTE, SCHLACHT, schlacht, schluss } from './flotte.js';
+import { ORT as ORT2, MITTE, SCHLACHT, schlacht, schluss, jets, jetsWeg } from './flotte.js';
 const R = Math.random, euro = n => n.toLocaleString('de-DE') + ' €', GRAU = [.36, .4, .43], SCHWARZ = [.018, .018, .022], ROT = [.09, .012, .01];
 /** hier wartet die Kommandantin am Bootssteg des Marinehafens */
 export const ORT = { x: -462, z: 556 };
@@ -43,7 +43,7 @@ export class Geleit {
   ohne(u) { for (const q of u.hs) this.W.humans.remove(q[0]); u.hs = []; }
   /** alles abraeumen; das eigene Schiff bleibt, bis der Spieler zurueck am Steg ist */
   weg() {
-    const W = this.W, d = this.d, P = W.player; if (!d) return; this.d = null; W.frachter.pause = 0; if (!W.mis.cur) W.hud.goal(''); if (P.car === d.m) P.leave(true);
+    const W = this.W, d = this.d, P = W.player; if (!d) return; this.d = null; W.frachter.pause = 0; if (!W.mis.cur) W.hud.goal(''); if (P.car === d.m) P.leave(true); jetsWeg(this, d);
     for (const u of [...d.P, ...d.H, ...(d.W || [])]) { this.ohne(u); if (!u.c.gone) W.cars.remove(u.c); } for (const c of [d.f, d.m]) if (!c.gone) { if (c.g.deck) W.marina.schiffe.weg(c); else W.cars.remove(c); }
   }
   ende(gut, t) {
@@ -52,7 +52,7 @@ export class Geleit {
   }
   /** Feuerstoss auf ein Schiff oder den Spieler; gegen Schiffe zaehlt der Treffer gleich, die Leuchtspur ist fuers Auge */
   feuer(u, z, dt, wer) {
-    const W = this.W, c = u.c, d = dist2(c.x, c.z, z.x, z.z), ich = z === W.player.car, weit = u.k === 'traeger' ? 330 : u.k === 'kreuzer' || u.k === 'uboot' ? 260 : u.k === 'kuemo' ? 130 : 95; u.cd -= dt; if (d > weit || z.hp <= 0 || ich && z.tief > 2) { u.bu = 0; return; }
+    const W = this.W, c = u.c, d = dist2(c.x, c.z, z.x, z.z), ich = z === W.player.car, weit = u.k === 'traeger' ? 330 : u.k === 'jet' ? 190 : u.k === 'kreuzer' || u.k === 'uboot' ? 260 : u.k === 'kuemo' ? 130 : 95; u.cd -= dt; if (d > weit || z.hp <= 0 || ich && z.tief > 2) { u.bu = 0; return; }
     if (u.k === 'uboot') { /* Torpedos auf den Frachter, auch getaucht */ const Z = this.d.f, a = Math.atan2(Z.x - c.x, Z.z - c.z), e = dist2(c.x, c.z, Z.x, Z.z); if ((u.w2 -= dt) > 0 || e > 230 || e < 30) return; u.w2 = (this.d.S.flotte ? 13 : 9) + R() * 4; const t = e / SEE.TORPEDO.v, X = Z.x + Z.vx * t - c.x, Q = Z.z + Z.vz * t - c.z, b = Math.atan2(X, Q), l = c.L + 3, ox = c.x + Math.sin(b) * l, oz = c.z + Math.cos(b) * l; void a; W.frachter.schuss(c, ox, .35, oz, SEE.TORPEDO, ox + Math.sin(b) * 100, .35, oz + Math.cos(b) * 100, { t: 9, from: { car: c, t: {} } }); W.fx.splash(ox, oz, 24, 1.6); W.audio.splash(); W.hud.toast(`Torpedo auf den ${this.d.S.flotte ? 'Träger' : 'Frachter'}!`, 2); return; }
     const [x, zz] = SEE.welt(c, 0, c.g.bug?.[2] ?? c.L * .3), y = c.y + (c.g.bug?.[1] ?? (c.g.deck ? c.g.deck[0][1] + 1.6 : 1.4));
     if (u.k === 'kreuzer' || u.k === 'traeger') { const soll = Math.atan2(z.x - c.x, z.z - c.z); c.ty = wrap((c.ty ?? c.yaw) + clamp(wrap(soll - (c.ty ?? c.yaw)), -.8 * dt, .8 * dt)); if ((u.w2 -= dt) <= 0 && Math.abs(wrap(soll - c.ty)) < .2) { u.w2 = 5.5 + R() * 3; const t = d / GRANATE.v, a = R() * 6.28, r = 4 + R() * 14, X = c.x + Math.sin(c.ty) * 26, Z = c.z + Math.cos(c.ty) * 26, Y = c.y + (u.k === 'traeger' ? 14 : 9.5); W.frachter.schuss(c, X, Y, Z, GRANATE, z.x + z.vx * t + Math.sin(a) * r, 1, z.z + z.vz * t + Math.cos(a) * r, { from: { car: c, t: {} } }); W.audio.boom(X, Z); W.fx.burst(X, Y, Z, 6, 2.6, .35); W.fx.flash(X, Y, Z, 100, 0xffb469); } }
@@ -72,6 +72,7 @@ export class Geleit {
       for (const [h, a, b, z, an, dreht] of q.hs) { fest(c, h, a, b, z); if (dreht) h.yaw = Math.atan2(m.x - c.x, m.z - c.z); h.anim = an; h.speed = 0; }
       const z = q.auf === 'ich' && !(m.tief > 2) ? m : f, e = dist2(c.x, c.z, z.x, z.z), r = ABST[q.k] + z.L * .5, a = Math.atan2(c.x - z.x, c.z - z.z) + q.s * (e < r * 1.7 ? .6 : .1); W.frachter.steuer(c, z.x + Math.sin(a) * r, z.z + Math.cos(a) * r, clamp((e - r) * .2 + TEMPO[q.k] * .55, 5, TEMPO[q.k]), dt); if (!d.fertig) this.feuer(q, z, dt, (q.k === 'traeger' ? .7 : q.k === 'kreuzer' ? .5 : .32) * d.hart); if (R() < dt * .05) q.auf = R() < .4 ? 'ich' : 'f';
     }
+    if (S.flotte) jets(this, d, dt);
     for (const q of d.H) { const c = q.c; for (const [h, a, b, z] of q.hs) { fest(c, h, a, b, z); h.yaw = c.yaw; h.anim = 'idle'; h.speed = 0; } const z = d.P.map(o => [dist2(o.c.x, o.c.z, c.x, c.z), o.c]).sort((a, b) => a[0] - b[0])[0]; if (z && z[0] < 240) { const [e, o] = z, a = Math.atan2(c.x - o.x, c.z - o.z) + q.s * .5; W.frachter.steuer(c, o.x + Math.sin(a) * 45, o.z + Math.cos(a) * 45, clamp(e * .25, 8, 26), dt); if (o.tief > 1.5) { if (e < 90 && (q.wb = (q.wb ?? 4) - dt) <= 0) { q.wb = 7 + R() * 3; W.seeschlacht.werf(c, o, 2); } } else this.feuer(q, o, dt, 1.4); } else { const [x, zz] = SEE.welt(f, q.s * (f.W + 26), f.L * .6 + 20); this.steuerNeben(c, x, zz, f, dt); } }
   }
   steuerNeben(c, x, z, f, dt) { const e = dist2(c.x, c.z, x, z); this.W.frachter.steuer(c, x + Math.sin(f.yaw) * 25, z + Math.cos(f.yaw) * 25, clamp(f.v + (e - 20) * .12, 3, 24), dt); }

@@ -9,7 +9,7 @@ const R = Math.random, v = new THREE.Vector3(), LENKRAKETE = { n: 'Lenkrakete', 
 export const SICHER = 12;
 export class Seeschlacht {
   constructor(W) { this.W = W; this.B = []; this.wt = 0; this.t = 0; const n = this.n = document.createElement('div'); n.id = 'feind'; n.className = 'hide'; n.innerHTML = '<b></b><i><u></u></i>'; document.body.append(n); }
-  gegner() { const W = this.W, L = W.frachter.L.map(u => u.c); if (W.geleit.d) for (const u of W.geleit.d.P) L.push(u.c); for (const c of W.cars.list) if (c.net && c.pirat === 1 && !c.rp) L.push(c); return L; }
+  gegner() { const W = this.W, L = W.frachter.L.map(u => u.c); if (W.geleit.d) { for (const u of W.geleit.d.P) L.push(u.c); for (const j of W.geleit.d.J || []) if (j.feind) L.push(j.c); } for (const c of W.cars.list) if (c.net && c.pirat === 1 && !c.rp) L.push(c); return L; }
   schaden(q, d) { const W = this.W; if (q.net) return W.net.treffer(q, d); const s = q.schutz; q.schutz = 0; q.damage(d, W); q.schutz = s; q.onHit?.(); }
   /** Boote eines Mitspielers in der Naehe: Treffer melden, einmal darauf hinweisen */
   freunde(dt) { const W = this.W; if ((this.ft = (this.ft || 0) - dt) > 0) return; this.ft = .5; let p = null; for (const c of W.cars.list) if (c.net && !c.rp && c.pirat === 1) { p = c.net.p; c.onHit ||= () => { if (c.hp > 0) { W.net.treffer(c, 14); W.hud.mark?.(); } }; } if (p && !W.geleit.d && !W.mis.cur && W.time > (this.fz || 0)) { this.fz = W.time + 240; W.hud.toast(`${p.name} kämpft gegen Piraten. Hilf mit und versenk die schwarzen Schiffe!`, 6); } }
@@ -45,6 +45,8 @@ export class Seeschlacht {
     const W = this.W, P = W.player, c = P.car; if (!c || c.hp <= 0 || !this.kann(c)) return; const luft = P.tgt?.r?.fly && P.tgt.r.hp > 0 ? P.tgt.r : null, z = luft || (this.z && this.z.hp > 0 ? this.z : null); { const u = this.tauchziel(c, z); if (u) return this.salve(c, u); if (z?.tief > 1.5) return W.hud.toast(c.kind === 'kreuzer' ? 'Das U-Boot ist getaucht. Fahr näher heran, der Bombenwerfer reicht 150 Meter.' : 'Das U-Boot ist getaucht. Dagegen helfen Kreuzer, Schnellboot oder Patrouillenboot.', 3); } if (!z) return W.hud.toast('Kein Ziel. Schau auf ein feindliches Schiff.', 2); c.rak ??= SALVE; if (c.rak < 1) return W.hud.toast('Die Raketen werden nachgeladen.', 2); c.rak--; const t = c.kind === 'traeger', [x, zz] = SEE.welt(c, t ? -14 : (c.rak % 2 ? .6 : -.6), t ? 50 : 16 + c.rak), y = c.y + (t ? c.g.deck[0][1] + 1 : 6.2), a = Math.atan2(z.x - x, z.z - zz);
     W.act.shots.push({ x, y, z: zz, vx: Math.sin(a) * 14, vy: 100, vz: Math.cos(a) * 14, t: 11, k: 'geschoss', yaw: a, dr: 0, from: 'player', w: LENKRAKETE, ziel: z }); W.net.shoot([x, y - 1, zz, z.x, z.y + 2, z.z, 10]); W.audio.rakete(x, zz); W.fx.flash(x, y, zz, 90, 0xffc27a); for (let i = 0; i < 12; i++) W.fx.smoke(x + (R() - .5) * 2, y, zz + (R() - .5) * 2, 2, .7); W.shake(.15);
   }
+  /** Lenkraketen auf Flieger: nach dem Aufsteigen schneller und genau auf den Treffpunkt zu */
+  luftziel(dt) { for (const s of this.W.act.shots) { const z = s.ziel; if (s.w !== LENKRAKETE || !z?.fly || z.hp <= 0 || z.gone || (s.auf = (s.auf || 0) + dt) < .9) continue; const v = 165, t = Math.hypot(z.x - s.x, z.y - s.y, z.z - s.z) / v, x = z.x + (z.vx || 0) * t - s.x, y = z.y + (z.H || 3) * .4 + (z.vy || 0) * t - s.y, q = z.z + (z.vz || 0) * t - s.z, l = Math.hypot(x, y, q) || 1, k = Math.min(1, dt * 7); s.vx += (x / l * v - s.vx) * k; s.vy += (y / l * v - s.vy) * k; s.vz += (q / l * v - s.vz) * k; s.yaw = Math.atan2(s.vx, s.vz); } }
   kann(c) { return c?.kind === 'kreuzer' || c?.kind === 'traeger'; }
   laden(dt) { const c = this.W.player.car; if (!this.kann(c) || (c.rak ??= SALVE) >= SALVE) return; c.rl = (c.rl || 0) + dt; if (c.rl > 5) { c.rl = 0; c.rak++; } }
   /** versenkte Schiffe lassen Kisten zurueck */
@@ -54,5 +56,5 @@ export class Seeschlacht {
   }
   /** Abstand eines Punktes zum Rumpf */
   abstand(c, k) { const [a, b] = SEE.lokal(c, k.x, k.z); return Math.hypot(Math.max(0, Math.abs(a) - c.W), Math.max(0, Math.abs(b) - c.L)); }
-  update(dt) { this.anzeige(dt); if (this.W.title) { this.B.length = 0; if (this.K?.length) { this.W.items = this.W.items.filter(i => !this.K.includes(i)); this.K = []; } return; } this.laden(dt); this.treibgut(dt); this.uboote(dt); this.freunde(dt); this.echolot(dt); this.bomben(dt); this.werft(dt); }
+  update(dt) { this.anzeige(dt); if (this.W.title) { this.B.length = 0; if (this.K?.length) { this.W.items = this.W.items.filter(i => !this.K.includes(i)); this.K = []; } return; } this.laden(dt); this.luftziel(dt); this.treibgut(dt); this.uboote(dt); this.freunde(dt); this.echolot(dt); this.bomben(dt); this.werft(dt); }
 }
