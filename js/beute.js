@@ -9,6 +9,9 @@ export class Beute {
   dazu(n) { this.W.records.raub = this.n + n; }
   /** Bank bleibt zwanzig Minuten echte Zeit zu, auch nach dem Neuladen */
   zu(s) { (this.W.records.bank ||= {})[`${Math.round(s.x)}_${Math.round(s.z)}`] = Date.now() + PAUSE; }
+  /** laengste noch laufende Pause in Millisekunden; auf() oeffnet alle Banken wieder (Admin-App) */
+  get pause() { return Math.max(0, ...Object.values(this.W.records.bank || {}).map(t => t - Date.now())); }
+  auf() { delete this.W.records.bank; for (const s of this.W.shops) if (s.typ === 'bank') s.shut = 0; this.W.save(0); }
   /** aus der Bank hinaus: sechs Sterne, und vier Minuten lang hilft kein Verstecken */
   los() { if (!this.n) return; this.bis = this.W.time + 240; this.W.act.crime(6, 6); }
   /** entkommen */
