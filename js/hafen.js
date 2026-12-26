@@ -12,9 +12,9 @@ const WEISS = [236, 235, 230, 52, 40, 0, 0], UNTEN = [70, 24, 22, 120, 0, 0, 0],
 const SP = [[-8, -.7, 1.95, -.1, 2.12, 1.3], [-5.5, -.85, 2.1, -.12, 2.3, 1.34], [-2, -.9, 2.1, -.1, 2.38, 1.44], [1.5, -.85, 1.9, 0, 2.3, 1.62], [4.2, -.65, 1.45, .2, 2.0, 1.82], [6.4, -.3, .88, .55, 1.42, 2.0], [8, .25, .4, 1.0, .74, 2.12], [9, .95, .1, 1.5, .24, 2.18], [9.45, 1.6, .012, 1.9, .03, 2.2]];
 const spant = z => { let i = 0; while (i < SP.length - 2 && z > SP[i + 1][0]) i++; const a = SP[Math.max(0, i - 1)], b = SP[i], c = SP[i + 1], d = SP[Math.min(SP.length - 1, i + 2)], u = clamp((z - b[0]) / (c[0] - b[0])); return b.map((_, j) => j ? .5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u) : z); };
 /** Umriss eines Aufbaus von hinten rechts um den Bug nach hinten links: halbe Breite b, Heck z0, Beginn der Rundung z1, Spitze z2 */
-const umriss = (b, z0, z1, z2, n) => { const o = [[b, z0]]; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI, c = Math.cos(a); o.push([b * Math.sign(c) * Math.abs(c) ** .62, z1 + (z2 - z1) * Math.sin(a) ** .8]); } o.push([-b, z0]); return o; };
-const ring = (o, y) => o.map(([x, z]) => [x, y, z]);
-function yacht(fein) {
+export const umriss = (b, z0, z1, z2, n) => { const o = [[b, z0]]; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI, c = Math.cos(a); o.push([b * Math.sign(c) * Math.abs(c) ** .62, z1 + (z2 - z1) * Math.sin(a) ** .8]); } o.push([-b, z0]); return o; };
+export const ring = (o, y) => o.map(([x, z]) => [x, y, z]);
+export function yacht(fein) {
   const T = [], add = (g, m) => { for (const q of Array.isArray(g) ? g : [g]) T.push([q, m]); }, n = fein ? 26 : 9, Z = Array.from({ length: n + 1 }, (_, i) => -8 + 17.45 * (1 - (1 - i / n) ** 1.2)), Q = Z.map(spant), mix = (a, b, t) => a + (b - a) * t, k = fein ? 16 : 7, M = [0, .6, 0];
   for (const s of [1, -1]) {
     const rumpf = (u, v, m, o = 0, zz = Q) => add(haut(zz.map(([z, , cx, cy, bx, by]) => (fein ? [0, .5, 1] : [0, 1]).map(q => { const t = mix(u, v, q); return [s * (mix(cx, bx, t ** .7) + Math.sin(t * Math.PI) * .06 + o), mix(cy, by, t), z]; })), M), m);

@@ -9,7 +9,7 @@ import { relief } from './relief.js';
 import { Props } from './props.js';
 import { Spiegel } from './spiegel.js';
 import { SICHT, EB } from './sicht.js';
-import { hafenModelle } from './hafen.js';
+import { hafenModelle } from './hafen.js'; import { bootModelle } from './boote.js';
 import { Becken } from './pool.js';
 import { NAH } from './materials.js';
 import { Fernlicht } from './fernlicht.js';
@@ -30,7 +30,7 @@ export class Engine {
   get cull() { return SICHT.an; } set cull(v) { SICHT.an = !!v; SICHT.neu(); }
   async load(progress) {
     await loadAssets(this.r, this.q.small, this.q.small ? 1536 : this.qn === 'high' ? 4096 : 2560, p => progress(p * .7)); const step = async (f, p) => { await new Promise(r => setTimeout(r, 16)); f(); progress(p); };
-    await step(() => { hafenModelle(); M.build(); }, .76); await step(() => { this.sky = new Sky(this.scene, this.r, this.q); relief(); this.city = buildCity(this.scene); }, .86); await step(() => { this.terrain = buildTerrain(this.scene); this.water = new Water(this.scene, this.qn !== 'low'); this.becken = new Becken(this.scene); }, .93); await step(() => { this.props = new Props(this.scene, this.q); this.fern = new Fernlicht(this.r, { small: this.q.small }, this.props.sets); this.spiegel = new Spiegel(this.r, this.scene, this.q.cube); const S = this.spiegel; S.every = this.q.cubeE; S.add(this.city.group, this.sky.dome, this.water.m, ...this.terrain.obj()); this.scene.traverse(o => { if (o.isLight || o.name === 'boden') o.layers.enable(1); }); for (const s of this.props.sets) if (/^(palm|plane|lamp)(_l)?$/.test(s.k) && s.pool.s) { s.spiegel = 1; S.add(s.pool.s.m); } for (const m of [...this.city.group.children, ...this.terrain.obj()]) { const g = m.userData.hi || m.geometry; g.computeBoundingBox(); m.userData.kasten = g.boundingBox; m.layers.enable(EB.schatten); } }, .97);
+    await step(() => { hafenModelle(); bootModelle(); M.build(); }, .76); await step(() => { this.sky = new Sky(this.scene, this.r, this.q); relief(); this.city = buildCity(this.scene); }, .86); await step(() => { this.terrain = buildTerrain(this.scene); this.water = new Water(this.scene, this.qn !== 'low'); this.becken = new Becken(this.scene); }, .93); await step(() => { this.props = new Props(this.scene, this.q); this.fern = new Fernlicht(this.r, { small: this.q.small }, this.props.sets); this.spiegel = new Spiegel(this.r, this.scene, this.q.cube); const S = this.spiegel; S.every = this.q.cubeE; S.add(this.city.group, this.sky.dome, this.water.m, ...this.terrain.obj()); this.scene.traverse(o => { if (o.isLight || o.name === 'boden') o.layers.enable(1); }); for (const s of this.props.sets) if (/^(palm|plane|lamp)(_l)?$/.test(s.k) && s.pool.s) { s.spiegel = 1; S.add(s.pool.s.m); } for (const m of [...this.city.group.children, ...this.terrain.obj()]) { const g = m.userData.hi || m.geometry; g.computeBoundingBox(); m.userData.kasten = g.boundingBox; m.layers.enable(EB.schatten); } }, .97);
   }
   setQuality(n) { this.qn = n; this.q = QUALITY[n]; this.sky.setShadow(this.q); this.props.q = this.q; this.props.last.x = 1e9; this.post.set(this.q); this.spiegel.make(this.q.cube); this.spiegel.every = this.q.cubeE; this.scale = 1; this.deckel = 2; }
   /** Hoechstens ein Bild darf noch auf der Grafikkarte warten. Sonst stauen sich fertige Bilder an und jede Eingabe wird erst zwei, drei Bilder spaeter sichtbar */
