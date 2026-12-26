@@ -8,7 +8,7 @@ export class Fangen {
   /** laeuft gerade ein Spiel oder eine Einladung? */
   get an() { return !!(this.S || this.bei); }
   get ich() { return this.W.net.me; }
-  frei() { const W = this.W; return !W.title && !W.mis.cur && !W.side.street.r && !W.job && !W.liefer.d && !W.wett?.an; }
+  frei() { const W = this.W; return !W.title && !W.mis.cur && !W.side.street.r && !W.job && !W.liefer.d && !W.rund?.d && !W.wett?.an; }
   name(id) { return id === this.ich ? 'Du' : this.W.net.map.get(id)?.name || 'Jemand'; }
   // ---- Leiter
   laden() {

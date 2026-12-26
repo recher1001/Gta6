@@ -6,7 +6,7 @@ export class Wettrennen {
   constructor(W) { this.W = W; this.E = this.bei = this.R = null; }
   get an() { return !!(this.E || this.bei || this.R); }
   get ich() { return this.W.net.me; }
-  frei() { const W = this.W; return !(W.title || W.mis.cur || W.side.street.r || W.job || W.fangen.an || W.luft.an() || W.streife.d || W.liefer.d || W.angeln.a || W.raum.lad || W.act.level || W.player.dead || W.resp); }
+  frei() { const W = this.W; return !(W.title || W.mis.cur || W.side.street.r || W.job || W.fangen.an || W.luft.an() || W.streife.d || W.liefer.d || W.rund.d || W.angeln.a || W.raum.lad || W.act.level || W.player.dead || W.resp); }
   name(id) { return id === this.ich ? 'Du' : this.W.net.map.get(id)?.name || 'Jemand'; }
   // ---- Einladen
   laden(i) {

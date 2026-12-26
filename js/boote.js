@@ -80,7 +80,7 @@ export function bootModelle() { const B = { renner, jacht: yacht, ausflug, mega 
 /** Preisliste und Schaufenster: Liegeplatz in der Marina Brisa Nova, r: Abstand der Kamera */
 export const BOOTE = {
   boat: { p: 3800, t: 'Klein, flink, für jeden Steg', col: [.66, .06, .04] },
-  ausflug: { p: 19000, t: 'Platz für viele Gäste, passt unter jede Brücke', col: [.8, .8, .76] },
+  ausflug: { p: 19000, t: 'Für Hafenrundfahrten: Gäste warten am Kanalanleger', col: [.8, .8, .76] },
   renner: { p: 34000, t: 'Drei Motoren und sonst nichts als Bug', col: [.75, .25, .02] },
   jacht: { p: 95000, t: '17 Meter, Flybridge, Sonnendeck', col: [.8, .8, .78] },
   mega: { p: 480000, t: '46 Meter: Pool, Whirlpool, Hubschrauberplatz', col: [.03, .06, .12] }

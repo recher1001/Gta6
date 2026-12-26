@@ -16,7 +16,7 @@ function sack() {
 }
 export class Begegnung {
   constructor(W) { this.W = W; sack(); this.b = null; this.t = 70; this.letzte = ''; }
-  frei() { const W = this.W, P = W.player; return !(W.mis.cur || W.job || W.act.level || W.act.slave || W.side.street.r || W.side.street.th || W.luft.an() || W.streife.d || W.liefer.d || W.angeln.a || W.raum.an || W.title || P.dead || P.car?.fly || P.car?.boat || W.evt?.cur || P.state === 'swim' || P.z < -800); }
+  frei() { const W = this.W, P = W.player; return !(W.mis.cur || W.job || W.act.level || W.act.slave || W.side.street.r || W.side.street.th || W.luft.an() || W.streife.d || W.liefer.d || W.rund.d || W.angeln.a || W.raum.an || W.title || P.dead || P.car?.fly || P.car?.boat || W.evt?.cur || P.state === 'swim' || P.z < -800); }
   /** Stelle auf der Strasse, die man gerade nicht sieht */
   spur(min, max) { const W = this.W, P = W.player, o = {}; for (let k = 0; k < 50; k++) { const l = pick(M.lanes); M.laneAt(l, R() * l.len, o); const d = dist2(o.x, o.z, P.x, P.z); if (d > min && d < max && W.act.hidden(o.x, o.z, 50) && !W.cars.list.some(c => dist2(c.x, c.z, o.x, o.z) < 10)) return { ...o }; } return null; }
   wagen(kind, o, col) { const c = this.W.cars.add(new Car(kind, o.x, o.z, o.yaw, [...col])); c.keep = 1; return c; }

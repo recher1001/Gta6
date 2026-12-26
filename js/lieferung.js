@@ -44,4 +44,4 @@ export class Lieferung {
     const h = d.alt?.h; if (h?.show) { const s = Math.sin(h.yaw), q = Math.cos(h.yaw), e = h.hand?.elements, nah = e && e[13] > h.y + .5, x = nah ? e[12] : h.x + s * .24 - q * .1, y = nah ? e[13] : h.y + 1.1, z = nah ? e[14] : h.z + q * .24 + s * .1; _m.compose(_p.set(x + s * .1 + q * .1, y + .05, z + q * .1 - s * .1), _q.setFromEuler(_e.set(0, h.yaw, 0)), _s); put('pizzakarton', _m); }
   }
 }
-const belegt = W => W.streife?.d || W.luft?.an() || W.angeln?.a;
+const belegt = W => W.streife?.d || W.rund?.d || W.luft?.an() || W.angeln?.a;
