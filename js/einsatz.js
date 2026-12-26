@@ -36,7 +36,7 @@ export class Einsatz {
   }
   antwort(o, k) { const H = this.W.hud; if (k === 0) { this.jagd.set(o.id, performance.now() + dauer(this.zahlen) * 1000); H.toast(`Die Jagd auf ${o.name} läuft.`, 3); } else H.toast([, `${o.name} spielt gerade eine Mission.`, `${o.name} hat selbst die Einsatzleitung.`, `${o.name} ist gerade erst wieder auf den Beinen. Gleich nochmal versuchen.`][k] || '', 4); }
   /** das volle Aufgebot fuer sechs Sterne: dieselben 50 Einheiten wie bei einer Jagd der Einsatzleitung */
-  get sechs() { const W = this.W, i = W.q.small ? 0 : W.e.qn === 'high' ? 2 : 1; if (this.s6?.i !== i) { const z = vorgabe(), p = PLATZ[i]; this.s6 = { i, w: aufgebot({ ...z, panzer: 2, militaer: z.militaer + 4 }, p.w), m: p.m, h: Math.min(z.heli, p.h), j: i ? 7 : 5, leute: i ? 18 : 14, s: .3 }; } return this.s6; }
+  get sechs() { const W = this.W, i = W.q.small ? 0 : W.e.qn === 'high' ? 2 : 1; if (this.s6?.i !== i) { const z = vorgabe(), p = PLATZ[i]; this.s6 = { i, w: aufgebot(z, p.w), m: p.m, h: Math.min(z.heli, p.h), j: z.jets, leute: i ? 18 : 14, s: .3 }; } return this.s6; }
   // ---- Begleitschutz
   weg() { for (const c of this.E) { c.esk = 0; c.siren = 0; if (c !== this.W.player.car && !c.gone) { c.mode = 'loose'; c.lt = -99; c.thr = 0; c.brk = 1; } } this.E = []; this.art = null; }
   zahl(art) { return art === 'panzer' ? 6 : this.W.q.small ? 7 : 10; }
