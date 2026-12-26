@@ -27,8 +27,8 @@ export class Artefakte {
   hat(a) { return this.da().includes(a.id); }
   zahl(s) { return STUECKE.filter(a => a.s === s && this.hat(a)).length; }
   offen(k) { return !exklusiv(k) || !this.fehlt(k).length; }
-  /** was noch fehlt, in Worten. Der Komet verlangt alle vier Sammlungen und einen geglueckten Bankraub; wer ihn schon hat, behaelt ihn */
-  fehlt(k) { const s = exklusiv(k), z = this.zahl(s), n = STUECKE.filter(a => this.hat(a)).length; if (k !== 'komet') return z < s.o.length ? [`noch ${s.o.length - z} Stück aus „${s.n}“`] : []; const L = []; if (n < STUECKE.length) L.push(`noch ${STUECKE.length - n} von allen ${STUECKE.length} Artefakten`); if (!this.W.records.fluchten) L.push('einmal mit der Beute aus der Bank entkommen'); return L; }
+  /** was noch fehlt, in Worten. Der Komet verlangt alle vier Sammlungen einen geglueckten Bankraub und die ganze Geschichte; wer ihn schon hat, behaelt ihn */
+  fehlt(k) { const s = exklusiv(k), z = this.zahl(s), n = STUECKE.filter(a => this.hat(a)).length; if (k !== 'komet') return z < s.o.length ? [`noch ${s.o.length - z} Stück aus „${s.n}“`] : []; const L = []; if (n < STUECKE.length) L.push(`noch ${STUECKE.length - n} von allen ${STUECKE.length} Artefakten`); if (!this.W.records.fluchten) L.push('einmal mit der Beute aus der Bank entkommen'); { const m = this.W.storyRest(); if (m) L.push(`die Geschichte durchspielen (noch ${m} ${m === 1 ? 'Mission' : 'Missionen'})`); } return L; }
   weg(o) { const I = this.W.items, i = I.indexOf(o); if (i >= 0) I.splice(i, 1); }
   update(dt) {
     const W = this.W, P = W.player, c = W.cam.position; if ((this.t = (this.t || 0) - dt) < 0) { this.t = .5; this.nah = null; let nd = 1e9; for (const a of STUECKE) { const o = this.ding.get(a), d = Math.hypot(a.x - c.x, a.z - c.z), zeig = !W.mis.cine && !this.hat(a) && d < 120; if (zeig && !W.items.includes(o)) W.items.push(o); else if (!zeig) this.weg(o); if (!this.hat(a) && !W.mis.cur) { const q = dist2(a.x, a.z, P.x, P.z); if (q < nd) { nd = q; this.nah = q < 45 && Math.abs(P.y - a.y) < 25 ? a : null; } } } }

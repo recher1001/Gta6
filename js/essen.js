@@ -46,7 +46,7 @@ export function westeKaufen(W, a) { const w = WESTEN[a]; if (W.cash < w.p) retur
 /** kaputte Weste gleich ersetzen, wenn das in „Eisen und Meer“ so eingestellt ist */
 export function westeNach(W) {
   const r = W.records, a = (r.westAuto | 0) - 1; if (!WESTEN[a] || W.nachT > W.time) return; W.nachT = W.time + 1.5;
-  W.later(.8, () => { if (W.player.dead || W.player.west > 0) return; if (W.cash - WESTEN[a].p < (r.westRest | 0) || !westeKaufen(W, a)) return W.hud.toast('Weste kaputt. Zum Nachkaufen reicht dein Geld nicht.'); W.audio.coin(); W.hud.toast(`${WESTEN[a].n} nachgekauft, ${WESTEN[a].p.toLocaleString('de-DE')} €.`); });
+  W.later(.8, () => { if (W.player.dead || W.player.west > 0) return; if (W.cash - WESTEN[a].p < (r.westRest | 0) || !westeKaufen(W, a)) { W.nachT = W.time + 90; return W.hud.toast('Weste kaputt. Zum Nachkaufen reicht dein Geld nicht.'); } W.audio.coin(); W.hud.toast(`${WESTEN[a].n} nachgekauft, ${WESTEN[a].p.toLocaleString('de-DE')} €.`); });
 }
 /** Bordkanone im Komet: ein kleiner Drehturm faehrt aus dem Dach und schiesst in jede Richtung. Der Tauschen-Knopf wechselt die Richtung */
 const RICHT = [['Automatik', 'auto'], ['Blickrichtung'], ['Vorne', 0], ['Hinten', Math.PI], ['Links', Math.PI / 2], ['Rechts', -Math.PI / 2], ['Rundum']], KAN = { n: 'Bordkanone', v: 240, dmg: 22, auto: 1, no: 1, sh: .05 };
