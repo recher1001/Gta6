@@ -102,8 +102,8 @@ export const GROSS = {
   kreuzer: { p: 620000, t: 'Schwere Geschütze, die deinem Blick folgen, und ein Heli am Heck', col: [.36, .4, .43] },
   traeger: { p: 2400000, t: '124 Meter mit Start- und Landebahn. Drei Jets und ein Kampfheli an Bord', col: [.36, .4, .43] }
 };
-/** Reede vor dem Hafen: tiefes Wasser, freie Sicht */
-export const REEDE = { giga: { x: -455, z: 640, yaw: Math.PI / 2, r: 50 }, uboot: { x: -600, z: 610, yaw: Math.PI / 2, r: 27 }, kreuzer: { x: -690, z: 720, yaw: Math.PI / 2, r: 50 }, traeger: { x: -640, z: 850, yaw: Math.PI / 2, r: 72 } };
+/** Liegeplaetze im Marinehafen (js/marine.js), die Riesenyacht ankert davor */
+export const REEDE = { giga: { x: -412, z: 622, yaw: Math.PI / 2, r: 50 }, uboot: { x: -520.6, z: 522, yaw: 0, r: 27 }, kreuzer: { x: -543.2, z: 540, yaw: 0, r: 50 }, traeger: { x: -617.4, z: 560, yaw: 0, r: 72 } };
 export function schiffModelle() { const B = { traeger, kreuzer, uboot, giga }; for (const k in B) { A.geo[k] = B[k](true); A.geo[k + '_lo'] = B[k](false); A.meta[k] = { ...META[k], seat: null }; } A.geo.kreuzer_turm = kturm(); Object.assign(LIEGE, REEDE); Object.assign(BOOTE, GROSS); }
 // ---- begehbares Deck
 const L = M.schiffe, innen = (P, x, z) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, e] = P[j]; if (b > z !== e > z && x < (c - a) * (z - b) / (e - b) + a) d = !d; } return d; };
@@ -114,11 +114,11 @@ export const unter = (x, z, y) => L.find(c => { const [a, b] = lokal(c, x, z); r
 /** vom Steuer aufs Deck */
 export function aufsDeck(P, c) { const [x, z] = welt(c, c.g.aus[0], c.g.aus[2]); P.x = x; P.z = z; P.y = c.y + c.g.aus[1]; P.vx = P.vy = P.vz = 0; P.air = 0; P.yaw = c.yaw; P.state = 'foot'; P.sync(); P.W.hud.toast('Du stehst an Deck. Zum Steuern geh zurück zur Brücke.', 4); }
 /** Abstand zum Einstieg an Deck, vom Wasser aus gilt der ganze Rumpf */
-export function zumSteuer(c, P) { if (P.state === 'swim') return null; const [x, z] = welt(c, c.g.aus[0], c.g.aus[2]); return Math.abs(P.y - c.y - c.g.aus[1]) < 1.6 ? dist2(x, z, P.x, P.z) : 99; }
+export function zumSteuer(c, P) { if (P.state === 'swim' || M.deckVon.f(P.x, P.z, P.y) < -90 && !unter(P.x, P.z, P.y)) return null; /* vom Pier aus gilt wie im Wasser der ganze Rumpf */ const [x, z] = welt(c, c.g.aus[0], c.g.aus[2]); return Math.abs(P.y - c.y - c.g.aus[1]) < 1.6 ? dist2(x, z, P.x, P.z) : 99; }
 export class Schiffe {
   constructor(W, Car) { this.W = W; this.Car = Car; this.t = 0; this.d = new Map(); }
   /** was an Bord steht */
-  belade(c, mein) { for (const [k, x, z, r] of c.g.park) { const [X, Z] = welt(c, x, z), J = k in this.W.flug ? this.W.flug[k].col : k === 'hornisse' ? [.06, .072, .035] : k === 'falke' ? [.045, .05, .058] : k === 'manta' ? [.3, .33, .35] : k === 'jet' ? [.2, .25, .29] : c.kind === 'giga' ? [.8, .8, .78] : [.3, .34, .36], q = new this.Car(k, X, Z, wrap(c.yaw + r), [...J], c.y + c.g.deck[0][1]); q.free = q.keep = 1; q.schiff = c; q.klau = mein || q.heli ? 0 : 1; if (mein) q.bord = 1; this.W.cars.add(q); q.y = c.y + c.g.deck[0][1]; } }
+  belade(c, mein) { if (!L.includes(c)) L.push(c); /* damit das Deck beim Aufstellen schon traegt */ for (const [k, x, z, r] of c.g.park) { const [X, Z] = welt(c, x, z), J = k in this.W.flug ? this.W.flug[k].col : k === 'hornisse' ? [.06, .072, .035] : k === 'falke' ? [.045, .05, .058] : k === 'manta' ? [.3, .33, .35] : k === 'jet' ? [.2, .25, .29] : c.kind === 'giga' ? [.8, .8, .78] : [.3, .34, .36], q = new this.Car(k, X, Z, wrap(c.yaw + r), [...J], c.y + c.g.deck[0][1]); q.free = q.keep = 1; q.schiff = q.deck = c; q.klau = mein || q.heli ? 0 : 1; if (mein) q.bord = 1; this.W.cars.add(q); q.y = c.y + c.g.deck[0][1]; q.settle(); } }
   weg(c) { const W = this.W; for (const q of [...W.cars.list]) if (q.schiff === c && q !== W.player.car && !q.fly) W.cars.remove(q); W.cars.remove(c); }
   setz(k, mein, col) { const O = REEDE[k], c = new this.Car(k, O.x, O.z, O.yaw, [...(col || mein?.col || GROSS[k].col)], 0); c.free = c.keep = 1; c.klau = mein ? 0 : 1; this.W.cars.add(c); this.belade(c, !!mein); return c; }
   /** an Bord bringen */
@@ -140,7 +140,7 @@ export class Schiffe {
     if (P.car?.g.deck && !P.car.rp) P.car.genutzt = 1;
     for (const c of [...L]) if (!c.rp && !c.net && !c.genutzt && c !== P.car && L.some(o => (o.rp || o.net) && o.kind === c.kind && dist2(o.x, o.z, c.x, c.z) < c.g.L) && unter(P.x, P.z, P.y) !== c) this.weg(c); /* dort liegt schon das Schiff eines Mitspielers */
     for (const c of [...L]) if (!c.rp && !c.net && (c.hp <= 0 || c.sunk) && c !== P.car && (c.tief > 42 || dist2(c.x, c.z, P.x, P.z) > 400)) this.weg(c);
-    if (W.mis.cur) return; for (const k in REEDE) { const O = REEDE[k], mein = W.boote[k], da = L.find(c => c.kind === k && !c.rp && !c.net && c.hp > 0), d = dist2(P.x, P.z, O.x, O.z); if (da) { if (d > 1500 && dist2(P.x, P.z, da.x, da.z) > 1500 && da !== P.car) this.weg(da); continue; } if (d < 1300 && !L.some(c => dist2(c.x, c.z, O.x, O.z) < A.meta[k].L)) this.setz(k, mein); }
+    if (W.mis.cur) return; for (const k in REEDE) { const O = REEDE[k], mein = W.boote[k], da = L.find(c => c.kind === k && !c.rp && !c.net && c.hp > 0), d = dist2(P.x, P.z, O.x, O.z); if (da) { if (d > 1500 && dist2(P.x, P.z, da.x, da.z) > 1500 && da !== P.car) this.weg(da); continue; } if (d < 1300 && !L.some(c => { /* liegt dort schon eins? */ const [u, v] = lokal(c, O.x, O.z); return Math.abs(u) < c.g.W + A.meta[k].W + 1 && Math.abs(v) < c.g.L + A.meta[k].L; })) this.setz(k, mein); }
   }
   wand(c, o, r) { const [x, z] = lokal(c, o.x, o.z); for (const [x0, z0, x1, z1, y0, y1] of c.g.wand) { if (o.y - c.y < y0 - .5 || o.y - c.y > y1 || x < x0 - r || x > x1 + r || z < z0 - r || z > z1 + r) continue; const e = [x - x0 + r, x1 + r - x, z - z0 + r, z1 + r - z], m = Math.min(...e), i = e.indexOf(m), [X, Z] = welt(c, i === 0 ? x0 - r : i === 1 ? x1 + r : x, i === 2 ? z0 - r : i === 3 ? z1 + r : z); o.x = X; o.z = Z; } }
 }

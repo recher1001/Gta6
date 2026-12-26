@@ -1,4 +1,5 @@
 // Kartenbild und Kartensymbole: Gelaende als Bild, Strassen, Haeuser und Baeume gestochen scharf darueber
+import { MARINE } from './marine.js';
 import * as M from './world_map.js';
 import { lawns, paths, props, haeuser } from './city.js';
 import { zufahrt, VILLA } from './villa.js';
@@ -102,6 +103,7 @@ export const strassennamen = () => (V ||= sammeln()).namen;
 export function gebaut(x, k, x0, z0, x1, z1, fein = 1) {
   V ||= sammeln(); const F = []; for (const f of V.feld.values()) if (f.x < x1 + 40 && f.x + 160 > x0 - 40 && f.z < z1 + 40 && f.z + 160 > z0 - 40) F.push(f); const fl = (a, c) => { x.fillStyle = c; for (const f of F) if (f[a]) x.fill(f[a]); };
   x.fillStyle = '#ddd5c4'; const eck = (a, b, w, h) => { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, 9); else x.rect(a, b, w, h); x.fill(); }; eck(-385, 46, 759, 424); eck(-1364, 46, 388, 308); x.fillStyle = '#ecdcae'; x.fillRect(66, 426, 308, 44);
+  { const h = MARINE; x.fillStyle = '#b9b6ad'; x.fillRect(h.x0, h.z0, h.x1 - h.x0, h.z1 - h.z0); for (const [a, b, c, d] of [...h.piers, h.mole, [h.mole[2], h.z0, h.x0, h.z0 + 9]]) x.fillRect(a, b, c - a, d - b); }
   { const s = M.PISTE2, V = s.vor; x.fillStyle = '#c9c4b6'; x.fillRect(s.x, V[1], V[2] - s.x, V[3] - V[1]); x.fillStyle = '#5b626b'; x.fillRect(s.x - s.hw, s.z0, s.hw * 2, s.z1 - s.z0); x.strokeStyle = '#f7f4ea'; x.lineWidth = Math.max(1, 1.2 * k) / k; x.setLineDash([14, 10]); x.beginPath(); x.moveTo(s.x, s.z0 + 10); x.lineTo(s.x, s.z1 - 10); x.stroke(); x.setLineDash([]); }
   { const s = M.STRIP; x.fillStyle = '#c9c4b6'; x.fillRect(s.x0 - 14, s.z - 48, s.x1 - s.x0 + 28, 74); x.fillStyle = '#5b626b'; x.fillRect(s.x0, s.z - s.hw, s.x1 - s.x0, s.hw * 2); x.strokeStyle = '#f7f4ea'; x.lineWidth = Math.max(1, 1.2 * k) / k; x.setLineDash([14, 10]); x.beginPath(); x.moveTo(s.x0 + 14, s.z); x.lineTo(s.x1 - 14, s.z); x.stroke(); x.setLineDash([]); }
   { const v = VILLA; x.fillStyle = '#a9c488'; x.beginPath(); x.rect(v.x0, v.z0, v.x1 - v.x0, v.z1 - v.z0); x.fill(); }
