@@ -39,7 +39,7 @@ export class Essen {
   }
 }
 /** Schutzwesten: Name, Preis, Haltbarkeit, Anteil des Schadens, den sie abfaengt */
-export const WESTEN = [{ n: 'Schutzweste', p: 400, k: 100, q: .65, t: 'Hält 65 % vom Schaden ab' }, { n: 'Verstärkte Weste', p: 1600, k: 250, q: .8, t: 'Hält 80 % vom Schaden ab und viel länger' }, { n: 'Panzerweste „Leviathan“', p: 9000, k: 700, q: .99, t: 'Hält 99 % vom Schaden ab und am längsten' }];
+export const WESTEN = [{ n: 'Schutzweste', p: 400, k: 100, q: .65, t: 'Hält 65 % vom Schaden ab' }, { n: 'Verstärkte Weste', p: 1600, k: 250, q: .8, t: 'Hält 80 % vom Schaden ab und viel länger' }, { n: 'Panzerweste „Leviathan“', p: 9000, k: 1400, q: .99, t: 'Hält 99 % vom Schaden ab und am längsten' }];
 export function westeKaufen(W, a) { const w = WESTEN[a]; if (W.cash < w.p) return false; W.cash -= w.p; W.records.westA = a; W.player.west = 100; W.save(0); return true; }
 /** kaputte Weste gleich ersetzen, wenn das in „Eisen und Meer“ so eingestellt ist */
 export function westeNach(W) {
@@ -47,16 +47,24 @@ export function westeNach(W) {
   W.later(.8, () => { if (W.player.dead || W.player.west > 0) return; if (W.cash - WESTEN[a].p < (r.westRest | 0) || !westeKaufen(W, a)) return W.hud.toast('Weste kaputt. Zum Nachkaufen reicht dein Geld nicht.'); W.audio.coin(); W.hud.toast(`${WESTEN[a].n} nachgekauft, ${WESTEN[a].p.toLocaleString('de-DE')} €.`); });
 }
 /** Bordkanone im Komet: ein kleiner Drehturm faehrt aus dem Dach und schiesst in jede Richtung. Der Tauschen-Knopf wechselt die Richtung */
-const RICHT = [['Blickrichtung'], ['Vorne', 0], ['Hinten', Math.PI], ['Links', Math.PI / 2], ['Rechts', -Math.PI / 2], ['Rundum']], KAN = { n: 'Bordkanone', v: 240, dmg: 22, auto: 1, no: 1, sh: .05 };
+const RICHT = [['Automatik', 'auto'], ['Blickrichtung'], ['Vorne', 0], ['Hinten', Math.PI], ['Links', Math.PI / 2], ['Rechts', -Math.PI / 2], ['Rundum']], KAN = { n: 'Bordkanone', v: 240, dmg: 22, auto: 1, no: 1, sh: .05 };
 export const richtung = P => RICHT[P.kr || 0][0];
 export function kometRichtung(W) { const P = W.player; P.kr = ((P.kr || 0) + 1) % RICHT.length; W.audio.click(); W.hud.toast(`Bordkanone: ${richtung(P)}`, 1.6); }
+/** Automatik: sucht rundum das naechste Ziel, Gegner zuerst, Mitspieler nur, wenn sonst niemand da ist */
+function autoZiel(P, c, W, dt) {
+  const z = c.az, gut = q => q && !q.gone && !q.sunk && (q.hp === undefined || q.hp > 0); if (z && (c.an_ = (c.an_ || 0) - dt) > 0 && gut(z.r)) return z; c.an_ = .3; let b = null, bs = 1e9;
+  const T = (h, r, y, plus, weit) => { const d = Math.hypot(h.x - c.x, h.z - c.z), s = d + plus - (z?.r === r ? 12 : 0); if (d < weit && d > 1 && s < bs && W.act.los(P, h)) { bs = s; b = { h, r, y }; } };
+  for (const n of W.act.npcs) if (n.hp > 0 && (n.ai || n.cop) && !n.friend) T(n.h, n, 1.15, 0, 80); for (const q of W.cars.list) if (q !== c && gut(q) && !q.rp) { if (q.fly && (q.cop || q.driver || q.target)) T(q, q, (q.H || 2) * .5, 0, 150); else if (q.target || q.cop) T(q, q, .7, 8, 90); }
+  for (const u of W.act.helis?.L || []) { const q = u.c || u; if (q.x !== undefined && gut(q)) T(q, q, (q.H || 2) * .5, 0, 150); } for (const o of W.net?.others || []) if (o.live && o.x_ !== undefined) { const q = o.car || o.h; if (q) T(q, q, o.car ? .7 : 1.15, 400, 80); }
+  return c.az = b;
+}
 export function kometFeuer(P, c, W, dt, feuer) {
   P.kk = (P.kk || 0) - dt; c.tur = Math.max(0, Math.min(1, (c.tur || 0) + (feuer || (c.tz = (c.tz || 0) - dt) > 0 ? dt * 5 : -dt * 2.5))); if (feuer) c.tz = 1.6; if (!feuer || c.hp <= 0 || c.sunk || c.tur < .8) return;
-  const r = RICHT[P.kr || 0], ring = P.kr === 5, y0 = c.y + .95, schuss = (a, dy) => {
+  const r = RICHT[P.kr || 0], ring = P.kr === 6, y0 = c.y + .95, schuss = (a, dy) => {
     const s = Math.sin(a), k = Math.cos(a), x = c.x + s * .8, z = c.z + k * .8, q = () => (Math.random() - .5) * .016, v = KAN.v; W.act.shots.push({ x, y: y0 + .25, z, vx: (s + q()) * v + c.vx, vy: (dy + q() * .6) * v, vz: (k + q()) * v + c.vz, t: .8, from: 'player', w: KAN, age: 0 });
     W.fx.flash(x, y0 + .25, z, 26, 0xffc27a); W.fx.emit(x + s * .3, y0 + .25, z + k * .3, 0, 0, 0, .05, .2, 1, 8, 4.6, 1.8, 0); W.net.shoot([c.x, c.y - .3, c.z, c.x + s * 40, y0 + dy * 40, c.z + k * 40, 6]);
   }, hang = a => { const x = c.x + Math.sin(a) * 26, z = c.z + Math.cos(a) * 26; return Math.max(-.25, Math.min(.35, (M.groundH(x, z, c.y + 2) + 1 - y0 - .25) / 26)); };
-  let a, dy; if (r[1] !== undefined) { a = c.yaw + r[1]; dy = hang(a); } else { const t = P.target(KAN.v), f = W.camDir; P.tgt = t; if (t) { const x = t.x - c.x, z = t.z - c.z; a = Math.atan2(x, z); dy = (t.y - y0 - .25) / Math.max(3, Math.hypot(x, z)); } else { a = Math.atan2(f.x, f.z); dy = Math.max(hang(a), Math.min(1.5, f.y / Math.max(.3, Math.hypot(f.x, f.z)))); } }
+  let a, dy; if (r[1] >= -9) { a = c.yaw + r[1]; dy = hang(a); } else { let t = null; if (r[1]) { const q = autoZiel(P, c, W, dt); if (q) { const h = q.h, w = Math.hypot(h.x - c.x, h.z - c.z) / KAN.v; t = { x: h.x + ((h.vx || 0) - c.vx) * w, y: h.y + q.y + (h.fly ? (h.vy || 0) * w : 0), z: h.z + ((h.vz || 0) - c.vz) * w, r: q.r }; } } t ||= P.target(KAN.v); const f = W.camDir; P.tgt = t; if (t) { const x = t.x - c.x, z = t.z - c.z; a = Math.atan2(x, z); dy = (t.y - y0 - .25) / Math.max(3, Math.hypot(x, z)); } else { a = Math.atan2(f.x, f.z); dy = Math.max(hang(a), Math.min(1.5, f.y / Math.max(.3, Math.hypot(f.x, f.z)))); } }
   c.ta = ring ? (c.ta || 0) + dt * 14 : a; if (P.kk > 0) return; P.kk = ring ? .3 : .085; if (ring) for (let i = 0; i < 8; i++) { const b = c.yaw + i * Math.PI / 4; schuss(b, hang(b)); } else schuss(a, dy);
   W.audio.gun(c.x, c.z, KAN); W.shake(.04); if (M.inCity(c.x, c.z) && !W.noShotCrime) W.act.crime(1, 3);
 }
