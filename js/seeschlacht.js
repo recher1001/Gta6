@@ -58,5 +58,7 @@ export class Seeschlacht {
   }
   /** Abstand eines Punktes zum Rumpf */
   abstand(c, k) { const [a, b] = SEE.lokal(c, k.x, k.z); return Math.hypot(Math.max(0, Math.abs(a) - c.W), Math.max(0, Math.abs(b) - c.L)); }
-  update(dt) { this.anzeige(dt); if (this.W.title) { this.B.length = 0; if (this.K?.length) { this.W.items = this.W.items.filter(i => !this.K.includes(i)); this.K = []; } return; } this.laden(dt); this.luftziel(dt); this.treibgut(dt); this.uboote(dt); this.freunde(dt); this.echolot(dt); this.bomben(dt); this.werft(dt); }
+  /** Ausbau des eigenen Schiffs aus dem Bootsladen: [Panzer, Motor, Geschuetz] */
+  ausbau() { const W = this.W, c = W.player.car; W.ausbau = c?.boat && W.boote?.[c.kind]?.aus || null; }
+  update(dt) { this.ausbau(); this.anzeige(dt); if (this.W.title) { this.B.length = 0; if (this.K?.length) { this.W.items = this.W.items.filter(i => !this.K.includes(i)); this.K = []; } return; } this.laden(dt); this.luftziel(dt); this.treibgut(dt); this.uboote(dt); this.freunde(dt); this.echolot(dt); this.bomben(dt); this.werft(dt); }
 }
