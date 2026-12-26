@@ -4,12 +4,12 @@ import { A } from './assets.js';
 import { bake, box, tube } from './plane.js';
 import { haut, kissen } from './boot.js';
 import { yacht, umriss, ring } from './hafen.js';
-import { clamp, dist2 } from './util.js'; import { LIEGE } from './kanal.js'; import { INSELPLATZ, INSEL } from './privatinsel.js';
+import { clamp, dist2 } from './util.js'; import { LIEGE } from './kanal.js'; import { INSELPLATZ, INSEL } from './privatinsel.js'; import { GROSS, Schiffe } from './schiffe.js';
 const F = (c, r, m = 0, e = 0, t = 0) => [c >> 16, c >> 8 & 255, c & 255, r, m, e, t], LACK = F(0xffffff, 40, 50, 0, 1), WEISS = F(0xecebe6, 52, 40), UNTEN = F(0x46181a, 120), NACHT = F(0x141d2c, 44, 40), GLAS = F(0x0c1115, 10, 90), TEAK = F(0x96683f, 150), FUGE = F(0x2c2016, 200), CHROM = F(0xd4d8db, 36, 240), CREME = F(0xded2bc, 180), DUNKEL = F(0x16181b, 96, 50), MOTOR = F(0x1e2126, 46, 90), GRAU = F(0x464a50, 110, 20), WASSER = F(0x2fa6b8, 12, 60), ROT = F(0xff281e, 60, 20, 3), GRUEN = F(0x28ff5a, 60, 20, 3), WARM = F(0xffd9a0, 60, 10, 3), SITZ = F(0x1f5f74, 170), ORANGE = F(0xe0762a, 70, 20), PLANE = F(0xf0e7d2, 190);
 const mix = (a, b, t) => a + (b - a) * t;
 /** Rumpf aus Spanten [z, Kiel, Kimm x, y, Bordkante x, y], weich verbunden */
 const spanten = SP => z => { let i = 0; while (i < SP.length - 2 && z > SP[i + 1][0]) i++; const a = SP[Math.max(0, i - 1)], b = SP[i], c = SP[i + 1], d = SP[Math.min(SP.length - 1, i + 2)], u = clamp((z - b[0]) / (c[0] - b[0])); return b.map((_, j) => j ? .5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u) : z); };
-function huelle(SP, n, streifen) {
+export function huelle(SP, n, streifen) {
   const T = [], S = spanten(SP), z0 = SP[0][0], z1 = SP[SP.length - 1][0], Q = Array.from({ length: n + 1 }, (_, i) => S(z0 + (z1 - z0) * (1 - (1 - i / n) ** 1.2))), M = [0, .5, 0], add = (g, m) => { for (const q of Array.isArray(g) ? g : [g]) T.push([q, m]); };
   const seite = (s, u, v, m, o = 0, R = Q) => add(haut(R.map(([z, , cx, cy, bx, by]) => [0, .5, 1].map(q => { const t = mix(u, v, q); return [s * (Math.max(.003, mix(cx, bx, t ** .75)) + Math.sin(t * Math.PI) * .03 + o), mix(cy, by, t), z]; })), M), m);
   for (const s of [1, -1]) { add(haut(Q.map(([z, k, cx, cy]) => [[0, k, z], [s * cx * .55, k + (cy - k) * .42, z], [s * cx, cy, z]]), M), UNTEN); for (const [u, v, m, o] of streifen) seite(s, u, v, m, o); }
@@ -17,9 +17,9 @@ function huelle(SP, n, streifen) {
   return { T, S, Q, add, seite };
 }
 /** geschlossener Aufbau: Umriss unten und oben, Wand und Deckel */
-const stock = (add, o0, o1, y0, y1, m, deckel = m) => { add(haut([ring(o0, y0), ring(o1, y1)], [0, (y0 + y1) / 2, 0]), m); const h = o1.length, zu = []; for (let i = 0; i < h / 2; i++) { const a = o1[i], b = o1[h - 1 - i]; zu.push([[a[0], y1, a[1]], [b[0], y1, b[1]]]); } add(haut(zu), deckel); const a = o0[0], b = o1[0]; add(haut([[[a[0], y0, a[1]], [-a[0], y0, a[1]]], [[b[0], y1, b[1]], [-b[0], y1, b[1]]]], [0, y0, 0]), m); };
+export const stock = (add, o0, o1, y0, y1, m, deckel = m) => { add(haut([ring(o0, y0), ring(o1, y1)], [0, (y0 + y1) / 2, 0]), m); const h = o1.length, zu = []; for (let i = 0; i < h / 2; i++) { const a = o1[i], b = o1[h - 1 - i]; zu.push([[a[0], y1, a[1]], [b[0], y1, b[1]]]); } add(haut(zu), deckel); const a = o0[0], b = o1[0]; add(haut([[[a[0], y0, a[1]], [-a[0], y0, a[1]]], [[b[0], y1, b[1]], [-b[0], y1, b[1]]]], [0, y0, 0]), m); };
 const decke = (add, o, y, m) => { const h = o.length, q = []; for (let i = 0; i < h / 2; i++) { const a = o[i], b = o[h - 1 - i]; q.push([[a[0], y, a[1]], [b[0], y, b[1]]]); } add(haut(q), m); };
-const reling = (add, P, h = .9, s = .02) => { for (let i = 0; i < P.length; i++) { const a = P[i], A_ = [a[0], a[1] + h, a[2]]; add(tube(a, A_, s), CHROM); if (i) { const b = P[i - 1]; for (const k of [h, h * .5]) add(tube([b[0], b[1] + k, b[2]], [a[0], a[1] + k, a[2]], k === h ? s * 1.25 : s * .6), CHROM); } } };
+export const reling = (add, P, h = .9, s = .02) => { for (let i = 0; i < P.length; i++) { const a = P[i], A_ = [a[0], a[1] + h, a[2]]; add(tube(a, A_, s), CHROM); if (i) { const b = P[i - 1]; for (const k of [h, h * .5]) add(tube([b[0], b[1] + k, b[2]], [a[0], a[1] + k, a[2]], k === h ? s * 1.25 : s * .6), CHROM); } } };
 // ---- Rennboot: langes Vordeck, zwei Schalensitze, drei Aussenborder, Fluegel
 function renner(fein) {
   const { T, S, Q, add } = huelle([[-5.2, -.42, 1.12, -.08, 1.24, .74], [-3, -.46, 1.16, -.08, 1.32, .8], [-.6, -.46, 1.1, -.04, 1.28, .88], [1.8, -.38, .86, .06, 1.06, .96], [3.8, -.28, .5, .12, .7, 1.02], [5.2, -.1, .2, .26, .34, 1.03], [6, .14, .05, .42, .12, 1.0], [6.4, .45, .004, .62, .02, .96]], fein ? 26 : 9, [[0, .34, WEISS], [.34, .4, CHROM, .006], [.4, .72, LACK], [.72, .82, DUNKEL, .006], [.82, 1, LACK]]);
@@ -88,10 +88,10 @@ export const BOOTE = {
 /** Fuer Gaeste in Port Safran: Plaetze am Faehrpier, nur fuer gekaufte Boote */
 const SAFRAN = { boat: { x: 21.6, z: 477, yaw: 0 }, renner: { x: 21.5, z: 490, yaw: 0 }, ausflug: { x: 20.6, z: 505.5, yaw: 0 }, jacht: { x: 20.4, z: 523.5, yaw: 0 }, mega: { x: 28, z: 584.5, yaw: 0 } };
 export class Marina {
-  constructor(W, Car) { this.W = W; this.Car = Car; this.t = 0; }
+  constructor(W, Car) { this.W = W; this.Car = Car; this.t = 0; this.schiffe = new Schiffe(W, Car); }
   update(dt) {
-    if ((this.t -= dt) > 0) return; this.t = 1; const W = this.W, P = W.player; if (W.mis.cur || W.title || W.laden.on) return;
-    for (const [O, nur] of [[LIEGE, 0], [SAFRAN, 1], [INSELPLATZ, 1]]) { const m = O.renner; if (dist2(P.x, P.z, m.x, m.z) > 380) continue; for (const k in BOOTE) { const L = O[k], mein = W.boote[k]; if (nur && !mein || dist2(P.x, P.z, L.x, L.z) < A.meta[k].L * .6 && P.car) continue; const da = W.cars.list.filter(c => c.kind === k && c.free && !c.gast && !c.rp && c.hp > 0 && !c.sunk); if (da.some(c => c === P.car || c.mode === 'player' || dist2(c.x, c.z, L.x, L.z) < 420 || dist2(c.x, c.z, P.x, P.z) < 300)) continue; if (W.cars.list.some(c => c.boat && dist2(c.x, c.z, L.x, L.z) < A.meta[k].L * .7)) continue; for (const c of da) W.cars.remove(c); const c = W.cars.add(new this.Car(k, L.x, L.z, L.yaw, [...(mein?.col || BOOTE[k].col)], 0)); c.free = c.keep = 1; c.klau = mein ? 0 : 1; } }
+    this.schiffe.update(dt); if ((this.t -= dt) > 0) return; this.t = 1; const W = this.W, P = W.player; if (W.mis.cur || W.title || W.laden.on) return;
+    for (const [O, nur] of [[LIEGE, 0], [SAFRAN, 1], [INSELPLATZ, 1]]) { const m = O.renner; if (dist2(P.x, P.z, m.x, m.z) > 380) continue; for (const k in BOOTE) { const L = O[k], mein = W.boote[k]; if (!L || GROSS[k] || nur && !mein || dist2(P.x, P.z, L.x, L.z) < A.meta[k].L * .6 && P.car) continue; const da = W.cars.list.filter(c => c.kind === k && c.free && !c.gast && !c.rp && c.hp > 0 && !c.sunk); if (da.some(c => c === P.car || c.mode === 'player' || dist2(c.x, c.z, L.x, L.z) < 420 || dist2(c.x, c.z, P.x, P.z) < 300)) continue; if (W.cars.list.some(c => c.boat && dist2(c.x, c.z, L.x, L.z) < A.meta[k].L * .7)) continue; for (const c of da) W.cars.remove(c); const c = W.cars.add(new this.Car(k, L.x, L.z, L.yaw, [...(mein?.col || BOOTE[k].col)], 0)); c.free = c.keep = 1; c.klau = mein ? 0 : 1; } }
     // Leihboot am Steg der Privatinsel: wer mit dem Hubschrauber kam oder sein Boot verloren hat, kommt damit zurueck
     const g = INSELPLATZ.gast; if (dist2(P.x, P.z, INSEL.x, INSEL.z) < 380 && !W.cars.list.some(c => c.gast && c.hp > 0 && !c.sunk && (c === P.car || c.rp || dist2(c.x, c.z, INSEL.x, INSEL.z) < 420)) && !W.cars.list.some(c => c.boat && dist2(c.x, c.z, g.x, g.z) < 7)) { const c = W.cars.add(new this.Car('boat', g.x, g.z, g.yaw, [.06, .42, .46], 0)); c.free = c.keep = c.gast = 1; c.klau = 0; }
   }

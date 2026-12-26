@@ -143,6 +143,7 @@ export function build() {
 /** Flaechen ohne Gras (Pflaster, Haeuser) je 8-m-Feld */
 export const kahl = new Map(), istKahl = (x, z, r = 0) => !!kahl.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8))?.some(l => x > l[0] - r && x < l[2] + r && z > l[1] - r && z < l[3] + r);
 export function addKahl(x0, z0, x1, z1) { for (let i = Math.floor(x0 / 8); i <= x1 / 8; i++) for (let j = Math.floor(z0 / 8); j <= z1 / 8; j++) { const k = i * 4096 + j; (kahl.get(k) || kahl.set(k, []).get(k)).push([x0, z0, x1, z1]); } }
+/** Flugplatz auf Isla Perla: Piste von Nord nach Sued, Vorfeld zur Insel hin */ export const PISTE2 = { x: 478, z0: 1122, z1: 1338, hw: 12, y: 4.4, vor: [491, 1186, 528, 1277] };
 export const roadDist = (x, z) => { const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL); return i < 0 || j < 0 || i >= N || j >= N ? 99 : roadMask[j * N + i]; };
 // ---- begehbare Flaechen ueber dem Gelaende (Stege, Bordstein)
 /** gewoelbte Strassenbruecken: hw halbe Breite, an(z) liefert [Mitte x, Hoehe] */ export const bruecken = [];
@@ -188,7 +189,10 @@ export function addPool(typ, x, z, rot, y) { const p = beckenDaten(typ, x, z, ro
 export function poolAt(x, z, y = 1e9, r = 0) { if (INNEN.y) { const p = INNEN.pool; return p && Math.abs(x - p.x) < p.hx + r && Math.abs(z - p.z) < p.hz + r && (y > 1e6 || y < p.y + 3.6) ? p : null; } const g = pGit.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)); if (g) for (const p of g) if (Math.abs(x - p.x) < p.hx + r && Math.abs(z - p.z) < p.hz + r && (y > 1e6 || y > p.y - 4 && y < p.y + 40)) return p; return null; }
 /** Hoehe des Beckenbodens */
 export function beckenH(p, x, z) { const T = p.T, u = (x - p.x) * p.c - (z - p.z) * p.s + T.L, k = Math.floor(u / T.st); return p.y + (k < 4 ? -.05 - .25 * (Math.max(k, 0) + 1) : -T.a - (T.b - T.a) * (u - 4 * T.st) / (2 * T.L - 4 * T.st)); }
+/** grosse Schiffe mit begehbarem Deck, gefuellt von js/schiffe.js */
+export const schiffe = [], deckVon = { f: null };
 export function groundH(x, z, y = 1e9) {
+  if (schiffe.length && y > -1 && y < 1e6) { const h = deckVon.f(x, z, y); if (h > -90) return h; }
   if (INNEN.y && y > INNEN.y - 3 && y < 1e6) { let h = INNEN.y; { const p = INNEN.pool && y > INNEN.y + .3 - 3 && poolAt(x, z, y, INNEN.pool.T.R); /* Becken und sein Marmorrand */ if (p) { if (Math.abs(x - p.x) < p.hx && Math.abs(z - p.z) < p.hz) return beckenH(p, x, z); if (y > p.y - .2) h = p.y; } } if (INNEN.et) for (const e of INNEN.et) if (x > e[0] && x < e[2] && z > e[1] && z < e[3]) { const q = e[5] === null ? e[4] : e[4] + (e[5] - e[4]) * (e[6] === 'x' ? (x - e[0]) / (e[2] - e[0]) : (z - e[1]) / (e[3] - e[1])); if (q > h && q < y + .15) h = q; } return h; } // Stockwerke und Treppen
   { const p = pGit.size && poolAt(x, z, y, 1.8); if (p) { if (Math.abs(x - p.x) < p.hx && Math.abs(z - p.z) < p.hz) return beckenH(p, x, z); if (Math.abs(x - p.x) < p.hx + p.T.R && Math.abs(z - p.z) < p.hz + p.T.R) return p.y + .055; } }
   for (const d of decks) if (x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 && y > d.y - 1.2) { if (d.rampe) { const r = d.rampe, h = r.y + ((x - r.x) * r.s + (z - r.z) * r.k) / 9 * 2.5; if (y > h - .75) return h; continue; } return y > d.y + 4 && y < 1e6 ? Math.max(d.y, dachH(x, z, y)) : d.y; } // Stuntrampen steigen auf 9 m um 2,5 m

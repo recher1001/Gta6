@@ -22,7 +22,7 @@ vec3 skyTex(vec3 d, float lod){
   return a;
 }
 vec3 skyBase(vec3 d){ return skyTex(d, 2.); }
-vec3 fogColor(vec3 d){ d.y = clamp(d.y, .03, .5); return skyTex(normalize(d), 5.); }
+vec3 fogColor(vec3 d){ if (cameraPosition.y < -.4) return (dot(skyTex(vec3(0., 1., 0.), 5.), vec3(.4)) + .02) * mix(vec3(.02, .16, .22), vec3(.14, .74, .78), smoothstep(-.8, .9, d.y)) * exp(cameraPosition.y * .045); /* unter Wasser */ d.y = clamp(d.y, .03, .5); return skyTex(normalize(d), 5.); }
 vec4 clouds(vec3 d){ return vec4(0.); }`;
 const COMMON_F = /* glsl */`
 varying vec3 vW; uniform sampler2D uLamp; uniform vec4 uLampR; uniform float uFogD, uCityY, uLicht;
