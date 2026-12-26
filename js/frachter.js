@@ -186,5 +186,5 @@ export class Frachter {
 const WANN = { schnellboot: [3, 3], patrouille: [10, 4], uboot: [22, 6], kreuzer: [26, 9], traeger: [42, 0] };
 /** Marine je Stern, wenn der Spieler auf See ist */
 const KUESTE = [0, 0, { schnellboot: 1 }, { schnellboot: 2, patrouille: 1 }, { schnellboot: 3, patrouille: 2 }, { kreuzer: 1, schnellboot: 4, patrouille: 2 }, { traeger: 1, kreuzer: 2, uboot: 1, schnellboot: 5, patrouille: 4 }];
-export const SEE = { MG, SCHIFFSGESCHUETZ, welt, lokal };
+export const SEE = { TORPEDO, MG, SCHIFFSGESCHUETZ, welt, lokal };
 const W_ = (F_, n) => { F_.W.cash += n; F_.W.hud.money?.(); };
