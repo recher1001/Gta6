@@ -41,7 +41,7 @@ export function jetTeile(P, c, e, T) {
 export const KANONE = { n: 'Bordkanone', dmg: 46, v: 330, no: 1, auto: 1 };
 /** Dauerfeuer aus beiden Rohren in Flugrichtung, leicht auf das Fadenkreuz gezogen */
 export function jetFeuer(P, c, W, dt) {
-  P.jk = (P.jk || 0) - dt; if (P.jk > 0) return; P.jk = .07; P.js = -(P.js || 1); const cp = Math.cos(c.pitch), dx = Math.sin(c.yaw) * cp, dy = -Math.sin(c.pitch), dz = Math.cos(c.yaw) * cp, sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), [kx, ky] = c.g.kan, s = P.js * kx, q = () => (Math.random() - .5) * .012, v = KANONE.v + (c.fv || 0);
+  P.jk = (P.jk || 0) - dt; if (P.jk > 0) { if (c.heli) P.tgt = P.target(KANONE.v); return; } P.jk = .07; P.js = -(P.js || 1); const cp = Math.cos(c.pitch), t = c.heli && P.target(KANONE.v), f = c.heli && (t ? new THREE.Vector3(t.x - c.x, t.y - c.y - c.g.kan[1], t.z - c.z).normalize() : W.camDir), dx = f ? f.x : Math.sin(c.yaw) * cp, dy = f ? f.y : -Math.sin(c.pitch), dz = f ? f.z : Math.cos(c.yaw) * cp, sy = Math.sin(c.yaw), cy = Math.cos(c.yaw), [kx, ky] = c.g.kan, s = P.js * kx, q = () => (Math.random() - .5) * .012, v = KANONE.v + (c.fv || 0);
   const x = c.x + cy * s + dx * 3, y = c.y + ky + dy * 3, z = c.z - sy * s + dz * 3; W.act.shots.push({ x, y, z, vx: (dx + q()) * v, vy: (dy + q()) * v, vz: (dz + q()) * v, t: 1.5, from: 'player', w: KANONE, age: 0 }); W.audio.gun(c.x, c.z, KANONE); W.fx.flash(x, y, z, 26, 0xffc27a); W.shake(.05);
   if (!W.noShotCrime && c.y - M.groundH(c.x, c.z) < 90 && M.inCity(c.x + dx * 60, c.z + dz * 60)) W.act.crime(1, 4);
 }
