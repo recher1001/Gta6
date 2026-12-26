@@ -228,3 +228,9 @@ canvas.kurve{display:block;width:100%;height:150px;background:#ffffff0d;border-r
 .fneu{margin:0;padding:8px 18px;border-radius:13px;background:var(--glas);font-size:20px;font-weight:700;color:#ffd08a;text-align:center}
 .hz.tag:disabled{opacity:1}.hz.tag.voll{opacity:.6}
 #handy:not(.hide){display:flex;flex-direction:column;overflow-x:hidden}#handy>*{flex:none}#handy>.hback{align-self:flex-start}#handy>.haus{margin-top:auto;z-index:1}.haus::before{content:'';position:absolute;inset:4px -88px -14px;background:linear-gradient(#0c121800,#0d141bf5 45%);pointer-events:none}.haus::after{position:relative}
+
+/* Avatar-Seite im Kleiderladen */
+.ltab.lauf{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-10px}.ltab.lauf::-webkit-scrollbar{display:none}.ltab.lauf button{flex:0 0 auto;padding:0 14px}
+.lgit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.lgit button{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#ffffff12;border:2px solid transparent;border-radius:12px;padding:0 0 7px;overflow:hidden;min-width:0}.lgit .an{border-color:var(--sonne);background:#ff9d3c26}
+.lgit i{display:block;aspect-ratio:1;background:#2a3138 url(../assets/ui/avatar.webp) 0 0/1000% auto;margin-bottom:5px}.lgit i.fa{aspect-ratio:2.2;box-shadow:inset 0 -8px 14px #0004}.lgit b{font-size:16px;line-height:1.12;padding:0 8px;overflow-wrap:break-word;hyphens:auto}.lgit small{font-size:15px;opacity:.8;padding:1px 8px 0}.lgit .mein small{color:#a9e67a;opacity:1}
+@media(max-height:520px){.ltab.lauf button{min-height:38px;font-size:16px}.lgit b{font-size:14px}.lgit small{font-size:13px}}

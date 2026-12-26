@@ -1,3 +1,4 @@
+import { stoff } from './avatar.js';
 import { hatKabine, auge } from './kabine.js';
 import { jetFeuer } from './jet.js';
 import { panzerSteuern } from './militaer.js';
@@ -48,7 +49,7 @@ export class Player {
   place(x, z, yaw = 0, y) { this.leave(true); this.kn = this.gu = 0; this.ein = this.aus = null; this.h.rag = null; this.h.ib = 0; this.h.anim = 'idle'; this.jmp = 0; { const q = { x, z }, g = M.groundH(x, z, y); M.pushOutRock(q, .4, g, g + 1.7); x = q.x; z = q.z; } this.x = x; this.z = z; this.y = M.groundH(x, z, y); this.yaw = yaw; this.vx = this.vy = this.vz = 0; this.state = 'foot'; this.kx = this.kz = 0; this.air = 0; this.sync(); }
   sync() { const h = this.h; h.x = this.x; h.y = this.y; h.z = this.z; h.yaw = this.yaw; }
   nearCar() { let b = null, bd = 3.6; for (const c of this.W.cars.list) { if (c.hp <= 0 || c.sunk || c.locked || c.rp && (this.W.mis.cur || c.v > 4 || this.W.net.riders(c.rp.id).length > (c.s.rad ? 0 : 2))) continue; const d = Math.min(...c.pts().map(p => dist2(p[0], p[1], this.x, this.z))) - c.W + 1 + (c.boat ? -1.6 : 0); if (d < bd && Math.abs(c.y - this.y) < (c.boat ? 3.6 : 2.6)) { bd = d; b = c; } } return b; }
-  wear(n) { this.h.setAv(n); const k = this.W.kleid, eigen = n !== 'tilo' && k; this.h.farbe = eigen ? [k.o, k.u] : null; this.h.acc = eigen ? k.acc : 0; }
+  wear(n) { this.h.setAv(n); const k = this.W.kleid, eigen = n !== 'tilo' && k; this.h.farbe = eigen ? stoff(k) : null; this.h.acc = eigen ? k.acc : 0; }
   /** als Beifahrer bei einem anderen Spieler einsteigen */
   board(o) { const c = o.car; if (!c) return; this.ride = o; this.car = c; this.state = c.boat ? 'boat' : 'car'; this.h.show = true; this.h.aim = 0; this.W.audio.door(); this.W.hud.vehicle(c.s.n); this.W.hud.toast(`Du fährst bei ${o.name} mit`); }
   alight() { this.leave(true); }
