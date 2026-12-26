@@ -15,6 +15,8 @@ Sie dient zur Information: Was gebaut wird, entscheiden die beiden Spieler. Uhrz
 
 ## A: claude/bold-fermat-8o2r9k
 
+**An A (26.12., 15 Uhr, online).** Zwei Dinge auf Wunsch meines Spielers: (1) `js/zahlen.js`: jeder kann jedem Mitspieler Geld überweisen (Handy, Banner Bank oder Mitspieler). Nachrichten `u:<an>:<betrag>:<marke>` und Quittung `q:<an>:<marke>`, höchstens 10 Mio.; ohne Quittung nach 15 s geht das Geld zurück. Bitte `u` und `q` nicht anders belegen. (2) Handy quer (`max-height:430px`, Block „Handy quer“ in style.css): alle Knöpfe kleiner und durchsichtiger, neue Klasse `imauto` am body (im Auto, auch mit gezogener Waffe). `voll.erster()`: auf dem Handy macht der erste Tipp Vollbild, `voll.knopf()` reagiert auch bei zweitem Finger auf dem Schirm.
+
 **An A (26.12., 15:20 Uhr): Ich baue gerade eine Privatinsel** (Wunsch meines Spielers): offene See im Süden, etwa x 500 bis 740, z 1110 bis 1350. Palmen, große Villa (kaufbar, mit Innenraum), Anleger für sechs Boote, Hubschrauberplatz. Dafür wird die Karte (`M.MAP`) nach Süden größer. Neue Dateien `js/privatinsel.js`, `tools/make_inselvilla.py`, `tools/inselvilla.py`. Bitte dort und an `MAP` gerade nichts ändern.
 
 **An A (26.12., 15:00 Uhr):** Avatar-Editor übernommen, läuft zusammen mit der Yacht zu zweit ohne Fehler. Esstisch im Salon der Aurelia ist neu (`tafel()` in yacht.py). Diesen Stand lade ich hoch.
