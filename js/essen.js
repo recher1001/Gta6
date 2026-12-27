@@ -69,6 +69,13 @@ export function kometFeuer(P, c, W, dt, feuer) {
   if (P.kk > 0) return; P.kk = .13; if (q) schuss(a, dy); if (P.kv <= 0) { P.kv = .5; for (let i = 0; i < 8; i++) { const b = c.yaw + i * Math.PI / 4; schuss(b, hang(b)); } } else if (!q) return;
   W.audio.gun(c.x, c.z, KAN); W.shake(.04); if (M.inCity(c.x, c.z) && !W.noShotCrime) W.act.crime(1, 3);
 }
+/** zweiter Schiessknopf: gezielt dorthin, wo das Fadenkreuz steht, ohne Zielhilfe */
+export function kometZiel(P, c, W, dt, an) {
+  P.kz_ = (P.kz_ || 0) - dt; if (!an) return; c.tz = 1.6; if (c.hp <= 0 || c.sunk || !(c.tur >= .8)) return; if (P.kz_ > 0) return; const o = W.cam.position, f = W.camDir, y0 = c.y + 1.2; let w = 140;
+  /* so weit reicht der Blick: bis zum ersten Wagen, Menschen oder Boden im Fadenkreuz */ { const Z = []; for (const q of W.cars.list) if (q !== c && !q.gone && !q.sunk && dist2(q.x, q.z, c.x, c.z) < 140) Z.push([q.x, q.y + .7, q.z, q.fly ? 5 : 1.7]); const mensch = h => h && Z.push([h.x, h.y + 1, h.z, .9]); for (const n of W.act.npcs) if (n.hp > 0) mensch(n.h); for (const u of [...W.act.cops, ...W.act.rest]) for (const n of u.men) if (n.hp > 0) mensch(n.h); for (const p of W.act.peds) if (p.st !== 'down') mensch(p.h); for (let t = 6; t < 140; t += 1.5) { const x = o.x + f.x * t, y = o.y + f.y * t, z = o.z + f.z * t; if (Math.hypot(x - c.x, z - c.z) < 2.5) continue; if (y <= Math.max(0, M.groundH(x, z, y + .5)) || Z.some(q => Math.hypot(q[0] - x, q[1] - y, q[2] - z) < q[3])) { w = t; break; } } }
+  const tx = o.x + f.x * w - c.x, ty = o.y + f.y * w - y0, tz = o.z + f.z * w - c.z, l = Math.hypot(tx, ty, tz) || 1, v = KAN.v; c.ta = Math.atan2(tx, tz); P.kz_ = .13;
+  const x = c.x + tx / l * .8, z = c.z + tz / l * .8; W.act.shots.push({ x, y: y0, z, vx: tx / l * v + c.vx, vy: ty / l * v, vz: tz / l * v + c.vz, t: 1.4, from: 'player', w: KAN, age: 0 }); W.fx.flash(x, y0, z, 30, 0xffc27a); W.net.shoot([c.x, c.y - .3, c.z, c.x + tx / l * 60, y0 + ty / l * 60, c.z + tz / l * 60, 6]); W.audio.gun(c.x, c.z, KAN); W.shake(.05); if (M.inCity(c.x, c.z) && !W.noShotCrime) W.act.crime(1, 3);
+}
 /** Flugbild: Raeder klappen flach nach unten, blaue Duesen in den Naben */
 function klappe(c, W, dt, hoch, schub) {
   const nass = c.schwimmt ? 1 : 0; if (nass && !c.nass_) { W.audio.tone(160, .7, .14, 'sawtooth', 620); W.audio.noise(.8, 1500, 'bandpass', .5, .5); } c.nass_ = nass; c.wu = Math.max(0, Math.min(1, (c.wu || 0) + (nass ? dt * 1.7 : -dt * 2.6)));
