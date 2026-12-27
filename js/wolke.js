@@ -23,6 +23,11 @@ const genullt = i => { if (!NULL.includes(i)) return false; const L = stand(i), 
   try { localStorage.setItem(`${SLOT[0]}:${i}`, t); localStorage.removeItem(`${SLOT[1]}:${i}`); localStorage.removeItem(`${ALTK}:${i}`); } catch { return false; } return true; };
 /** auf einem weiteren Geraet liegt noch die Geschichte-Sicherung von vor dem Nullen: zu den frueheren Staenden legen */
 const altweg = i => { const s = NULL.includes(i) && pack(stand(i).s), t = s && localStorage.getItem(`${ALTK}:${i}`), a = t && pack(t); if (!s?.vor || !a || a.nulltag) return; if (t !== s.vor.a) sichern(i, { s: t, o: '', w: +a.wann || 1 }); localStorage.removeItem(`${ALTK}:${i}`); };
+/** Einmalig (27.12.2026, Wunsch des Besitzers): diesem Konto beide Kometen wegnehmen und dafuer 500.000 gutschreiben. Die weggenommenen Wagen bleiben unter records.kweg vermerkt */
+const TAUSCH = { kuexy: 500000 };
+const getauscht = i => {
+  const geld = TAUSCH[i]; if (!geld) return false; const L = stand(i), J = [L.s, L.o].map(pack); if (J.some(j => j?.records?.tausch)) return false; const da = J.map(j => Array.isArray(j?.autos) && j.autos.some(a => a?.kind === 'komet')); if (!da.some(Boolean)) return false; const ziel = da[1] ? 1 : 0, neu = J.map((j, n) => { if (!j) return null; const eig = Array.isArray(j.autos) ? j.autos : [], jetzt = eig[j.ownI | 0], autos = eig.filter(a => a?.kind !== 'komet'); return JSON.stringify({ ...j, autos, ownI: Math.max(0, autos.indexOf(jetzt)), cash: Math.max(0, +j.cash || 0) + (n === ziel ? geld : 0), records: { ...j.records, tausch: 1, kweg: eig.filter(a => a?.kind === 'komet') }, wann: Date.now() }); });
+  try { neu.forEach((t, n) => t && localStorage.setItem(`${SLOT[n]}:${i}`, t)); } catch { return false; } return true; };
 const fruehere = i => { const A = lies(SICHER + i), v = pack(stand(i).s)?.vor; return [...(v?.w ? [v] : []), ...(Array.isArray(A) ? A : [])]; };
 let T = null, ut = null, weg = 0, uhr = 0, laeuft = null, nochmal = false, letzte = 0;
 export const wolke = {
@@ -40,7 +45,7 @@ export const wolke = {
   },
   setz(i, d) { SLOT.forEach((k, n) => { const v = n ? d.o : d.s; try { v ? localStorage.setItem(`${k}:${i}`, v) : localStorage.removeItem(`${k}:${i}`); } catch { /* voll */ } }); weg = d.w; schreib(META + i, { ...lies(META + i), w: d.w, offen: [] }); },
   /** gleicht Geraet und Netz ab. Liefert true, wenn der Stand auf diesem Geraet ersetzt wurde. Haben beide Seiten Neues, gilt der aus dem Netz; der andere bleibt als Sicherung auf dem Geraet */
-  async abgleich(name) { const w = await this.vergleich(name); if (!T) return w; if (!genullt(T.i)) { altweg(T.i); return w; } this.geleert = true; await this.lege(name).catch(() => { /* kommt beim naechsten Abgleich */ }); return true; },
+  async abgleich(name) { const w = await this.vergleich(name); if (!T) return w; const n = genullt(T.i), k = getauscht(T.i); if (!n) altweg(T.i); if (!n && !k) return w; if (n) this.geleert = true; if (k) this.getauscht = true; await this.lege(name).catch(() => { /* kommt beim naechsten Abgleich */ }); return true; },
   async vergleich(name) {
     const i = T.i, R = await this.hole(), L = stand(i), alt = eigen(i, R) ? R.w : lies(META + i)?.w; if (!R) { await this.lege(name); return false; }
     if (R.s === L.s && R.o === L.o) { weg = R.w; schreib(META + i, { ...lies(META + i), w: R.w }); return false; }
