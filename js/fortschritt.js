@@ -22,7 +22,7 @@ export function bereiche(W) {
     { n: 'Messingmöwen', hat: Math.min(W.gulls.size, mo.length), von: mo.length, t: 'Route in die Nähe der nächsten Möwe', o: mo.filter(g => !W.gulls.has(g.i)), grob: 1 },
     { n: 'Sehenswürdigkeiten', hat: zaehl(motive(), m => foto(W, m.id)), von: motive().length, t: 'Mach Fotos davon. Liste ansehen', s: 'motive' },
     { n: 'Artefakte', hat: zaehl(STUECKE, a => (R.artefakte || []).includes(a.id)), von: STUECKE.length, t: 'Hinweise ansehen', s: 'art' },
-    { n: 'Häuser', hat: zaehl(HAEUSER, h => W.haus.has(h.id)), von: HAEUSER.length, t: 'Alle Adressen ansehen', s: 'haus' }];
+    { n: 'Eigenes Haus', hat: Math.min(1, zaehl(HAEUSER, h => W.haus.has(h.id))), von: 1, t: 'Alle Adressen ansehen', s: 'haus' }];
 }
 /** Gesamtstand: jeder Bereich zaehlt gleich viel; 100 erst, wenn wirklich nichts mehr fehlt */
 export function gesamt(B) { const v = B.reduce((s, b) => s + b.hat / b.von, 0) / B.length; return B.every(b => b.hat >= b.von) ? 100 : Math.min(99, Math.floor(v * 100)); }
