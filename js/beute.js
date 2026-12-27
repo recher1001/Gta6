@@ -10,7 +10,7 @@ export class Beute {
   /** die Banken haben keine Wartezeit mehr; auf() raeumt alte Sperren aus dem Spielstand */
   get pause() { return 0; }
   auf() { delete this.W.records.bank; }
-  /** aus der Bank hinaus: sechs Sterne, und vier Minuten lang suchen alle; im Versteck (versteck.js) laeuft die Zeit sechsmal so schnell */
+  /** aus der Bank hinaus: sechs Sterne, und vier Minuten lang suchen alle; im Versteck (versteck.js) laeuft die Zeit viel schneller */
   los() { if (!this.n) return; this.bis = this.W.time + 240; this.W.act.crime(6, 6); }
   /** entkommen */
   frei() { const W = this.W, n = this.n; if (!n) return; delete W.records.raub; W.records.fluchten = (W.records.fluchten | 0) + 1; /* zaehlt fuer den Komet im Autohaus */ W.cash += n; W.audio.coin(); W.audio.good(); W.hud.banner('Entkommen!', `${euro(n)} gehören dir`); W.earn(300); this.anzeige(); W.save(); }
@@ -23,6 +23,6 @@ export class Beute {
     if ((this.t -= dt) > 0) return; this.t = .25; const W = this.W, H = W.act;
     const L = !W.mis.cur && !W.title && !W.resp && W.raum.lage?.(); if (L) return this.anzeige(...L);
     if (!this.n || W.mis.cur || W.title || W.resp) { if (!W.mis.cur) this.anzeige(); return; } if (W.raum.an) return this.anzeige(`Beute <b>${euro(this.n)}</b>`, 'Draußen warten sechs Sterne auf dich'); if (H.level < 6) H.crime(6, 6); // auch nach dem Laden oder einer Mission geht die Jagd weiter
-    const r = Math.ceil(this.bis - W.time), v = Math.ceil(H.braucht - H.lost); this.anzeige(`Entkomme mit <b>${euro(this.n)}</b>`, this.komet ? this.tarn ? `Tarnfeld an: noch ${v} s Vollgas` : 'Gib Gas! Bei Tempo schaltet der Komet sein Tarnfeld ein' : W.versteck.an ? `Versteckt: noch etwa ${Math.ceil(Math.max(0, r) / 6 + v / 3)} s` : r > 0 ? `Noch ${r} s suchen dich alle. In einem Versteck (Karte) geht es viel schneller` : H.lost > .5 ? `Sie haben dich verloren: noch ${v} s versteckt bleiben` : 'Sie sehen dich! Raus aus ihrem Blick');
+    const r = Math.ceil(this.bis - W.time), v = Math.ceil(H.braucht - H.lost); this.anzeige(`Entkomme mit <b>${euro(this.n)}</b>`, this.komet ? this.tarn ? `Tarnfeld an: noch ${v} s Vollgas` : 'Gib Gas! Bei Tempo schaltet der Komet sein Tarnfeld ein' : W.versteck.an ? `Versteckt: noch etwa ${Math.ceil(Math.max(0, r) / 40 + v / 6)} s` : r > 0 ? `Noch ${r} s suchen dich alle. In einem Versteck (Karte) geht es viel schneller` : H.lost > .5 ? `Sie haben dich verloren: noch ${v} s versteckt bleiben` : 'Sie sehen dich! Raus aus ihrem Blick');
   }
 }
