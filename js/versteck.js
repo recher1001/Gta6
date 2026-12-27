@@ -30,6 +30,6 @@ export class Versteck {
   /** statt der Figur nachzulaufen, suchen die Verfolger rund um das Versteck */
   ziel(n) { const t = this.W.time, P = this.W.player; if (!(n.suT > t)) { n.suT = t + 2 + Math.random() * 3; const w = Math.random() * 6.28, d = 7 + Math.random() * 16; n.su = [P.x + Math.cos(w) * d, P.z + Math.sin(w) * d]; } return n.su; }
   update(dt) {
-    const W = this.W, P = W.player; if (!this.an) return; if (P.state !== 'versteck' || P.dead || P.car || W.mis.cine) return this.raus(); P.inv = .6; P.h.show = false; if (W.act.level) { W.act.lost += dt * 2; if (W.beute.n) W.beute.bis -= dt * 5; this.war = 1; } else if (this.war) { this.war = 0; this.raus(); }
+    const W = this.W, P = W.player; if (!this.an) return; if (P.state !== 'versteck' || P.dead || P.car || W.mis.cine) return this.raus(); P.inv = .6; P.h.show = false; W.act.free = Math.max(W.act.free, W.time + 5); /* niemand greift an, auch nicht kurz nach dem Herauskommen */ if (W.act.level) { W.act.lost += dt * 2; if (W.beute.n) W.beute.bis -= dt * 5; this.war = 1; } else if (this.war) { this.war = 0; this.raus(); }
   }
 }
