@@ -28,6 +28,6 @@ export class Schiffsbrand {
       if (!c.boat || c.L < 6 || c.gone) continue; const tief = c.tief || 0, an = c.hp < 70 && tief < (c.hp > 0 ? 1.2 : 7); if (!an && !(c.glut > 0)) { c.schlag = 0; continue; } c.glut = clamp((c.glut || 0) + (an ? dt / 6 : -dt / 2.5));
       if (!c.g.deck) c.schlag = clamp((60 - c.hp) / 60) * .1 * (c.sa ||= Math.random() < .5 ? -1 : 1); if (n >= MAX || dist2(c.x, c.z, k.x, k.z) > 1100) continue;
       const m = c.hp < 22 ? 3 : c.hp < 45 ? 2 : 1, g = clamp(c.L / 24, .4, 2), y = c.y + (c.g.deck?.[0][1] ?? Math.min(c.H * .3, 2.6)); for (let i = 0; i < m && n < MAX; i++) { const [x, z] = SEE.welt(c, (i % 2 ? .4 : -.4) * c.W, [-.3, .36, .04][i] * c.L); this.A[n].set(x, y + .2, z, g); this.B[n].set(c.vx, c.vz, c.glut, clamp((52 - c.hp) / 25) * clamp(1 - tief / 2)); n++; }
-    } this.m.visible = n > 0; this.g.instanceCount = n * JE;
+    } for (const f of W.jobs?.feuer || []) if (f.k > 0 && n < MAX) { this.A[n].set(f.x, f.y, f.z, f.g); this.B[n].set(0, 0, .35 + f.k * .65, f.k); n++; } /* Feuerwehr (jobs.js) */ this.m.visible = n > 0; this.g.instanceCount = n * JE;
   }
 }
