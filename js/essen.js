@@ -49,7 +49,7 @@ export function westeNach(W) {
   W.later(.8, () => { if (W.player.dead || W.player.west > 0) return; if (W.cash - WESTEN[a].p < (r.westRest | 0) || !westeKaufen(W, a)) { W.nachT = W.time + 90; return W.hud.toast('Weste kaputt. Zum Nachkaufen reicht dein Geld nicht.'); } W.audio.coin(); W.hud.toast(`${WESTEN[a].n} nachgekauft, ${WESTEN[a].p.toLocaleString('de-DE')} €.`); });
 }
 /** Bordkanone im Komet: ein kleiner Drehturm faehrt aus dem Dach und schiesst immer rundum; zusaetzlich zielt er von selbst auf das naechste Ziel. Die Kamera bleibt dabei ruhig */
-const KAN = { n: 'Bordkanone', v: 240, dmg: 90, pvp: 30, auto: 1, no: 1, sh: .05 };
+const KAN = { n: 'Bordkanone', v: 240, dmg: 40, pvp: 12, auto: 1, no: 1, sh: .05 };
 /** Automatik: sucht rundum das naechste Ziel, Gegner zuerst, Mitspieler nur, wenn sonst niemand da ist */
 function autoZiel(P, c, W, dt) {
   const z = c.az, gut = q => q && !q.gone && !q.sunk && (q.hp === undefined || q.hp > 0); if (z && (c.an_ = (c.an_ || 0) - dt) > 0 && gut(z.r)) return z; c.an_ = .3; let b = null, bs = 1e9;
@@ -66,7 +66,7 @@ export function kometFeuer(P, c, W, dt, feuer) {
   }, hang = a => { const x = c.x + Math.sin(a) * 26, z = c.z + Math.cos(a) * 26; return Math.max(-.25, Math.min(.35, (M.groundH(x, z, c.y + 2) + 1 - y0 - .25) / 26)); };
   const q = autoZiel(P, c, W, dt); let a, dy; P.tgt = null; P.kv = (P.kv || 0) - dt;
   if (q) { const h = q.h, w = Math.hypot(h.x - c.x, h.z - c.z) / KAN.v, t = P.tgt = { x: h.x + ((h.vx || 0) - c.vx) * w, y: h.y + q.y + (h.fly ? (h.vy || 0) * w : 0), z: h.z + ((h.vz || 0) - c.vz) * w, r: q.r }, x = t.x - c.x, z = t.z - c.z; a = Math.atan2(x, z); dy = (t.y - y0 - .25) / Math.max(3, Math.hypot(x, z)); const d = a - (c.ta ?? a); c.ta = (c.ta ?? a) + Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 22); } else c.ta = (c.ta || 0) + dt * 14;
-  if (P.kk > 0) return; P.kk = .085; if (q) schuss(a, dy); if (P.kv <= 0) { P.kv = .3; for (let i = 0; i < 8; i++) { const b = c.yaw + i * Math.PI / 4; schuss(b, hang(b)); } } else if (!q) return;
+  if (P.kk > 0) return; P.kk = .13; if (q) schuss(a, dy); if (P.kv <= 0) { P.kv = .5; for (let i = 0; i < 8; i++) { const b = c.yaw + i * Math.PI / 4; schuss(b, hang(b)); } } else if (!q) return;
   W.audio.gun(c.x, c.z, KAN); W.shake(.04); if (M.inCity(c.x, c.z) && !W.noShotCrime) W.act.crime(1, 3);
 }
 /** Flugbild: Raeder klappen flach nach unten, blaue Duesen in den Naben */
@@ -125,7 +125,7 @@ export function minen(W, dt) {
     if (los) { L.splice(L.indexOf(m), 1); W.net.note(`m:0:${m.id}:${m.x.toFixed(1)}:${m.y.toFixed(1)}:${m.z.toFixed(1)}`); W.explo(m.x, m.y + .2, m.z, 'player', BOMBE); }
   }
 }
-const BOMBE = { n: 'Bombe', rak: 1, dmg: 230 };
+const BOMBE = { n: 'Bombe', rak: 1, dmg: 130 };
 /** Notiz eines Mitspielers */
 export function mineNetz(W, a, o) { const [, an, id, x, y, z, art] = a, q = [x, y, z].map(Number); if (!q.every(Number.isFinite) || !id) return; const L = W.minen ||= [], i = L.findIndex(m => m.id === id && !m.mein); if (an === '1') { if (i < 0 && L.length < 40) L.push({ x: q[0], y: q[1], z: q[2], id, art: art === 'o' ? 'o' : 'b', t: 0, vy: 0, piep: 0 }); } else { if (i >= 0) L.splice(i, 1); if (dist2(q[0], q[2], W.player.x, W.player.z) < 250) W.explo(q[0], q[1] + .2, q[2], { net: 1, name: o.name }, BOMBE); } }
 export function minenBild(W, put, m, q, v, e) {

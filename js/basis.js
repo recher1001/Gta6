@@ -54,7 +54,7 @@ export class Basis {
   update(dt) {
     const W = this.W, P = W.player, d = dist2(P.x, P.z, B.x, B.z); if (W.raum.an || W.mis.cur) { if (this.da) this.aus(); return; }
     if (!this.da && d < 185) this.an(); else if (this.da && d > 215) this.aus(); if (!this.da) return; if (this.leute.length && !W.act.npcs.includes(this.leute[0]) && this.leute[0].hp > 0) { this.leute = this.leute.filter(n => W.act.npcs.includes(n)); if (!this.leute.length) { this.da = 0; return; } }
-    const hoch = P.car?.fly && P.y > B.y + 25, innen = drin(P.x, P.z) && !hoch && !P.dead && !W.resp && !W.einsatz.an;
+    const hoch = P.car?.fly && P.y > B.y + 25, innen = drin(P.x, P.z) && !hoch && !P.dead && !W.resp && !W.einsatz.an && !W.jobs?.d?.J.mil;
     if (W.einsatz.an) { /* unter eigener Leitung gibt es keinen Alarm, und danach faengt alles frisch an */ this.los = this.warn = 0; for (const n of this.leute) n.hm = Math.min(110, n.hp); }
     if (innen) { const v = this.warn; this.warn += dt; if (!v) { W.hud.toast('Militärischer Bereich! Kehr sofort um.', 4); W.audio.alert(); } if (v < 6 && this.warn >= 6 && !this.los) { this.los = 1; W.act.crime(5, 5); W.hud.toast('Die Inselwehr greift ein!', 3); this.alarm(); } } else if (this.warn) { this.warn = Math.max(0, this.warn - dt * .5); if (!this.warn) this.los = 0; }
     if (!this.los && !W.einsatz.an && this.leute.some(n => n.hp < (n.hm ?? 110))) { this.los = 1; this.warn = Math.max(this.warn, 6); W.act.crime(4, 5); this.alarm(); }
