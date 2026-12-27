@@ -4,7 +4,7 @@ export class Beute {
   constructor(W) { this.W = W; this.bis = 0; this.t = 0; this.ziel = 0; }
   get n() { return this.W.records.raub || 0; }
   /** im Komet: keine Wartezeit, und bei Tempo macht ihn sein Tarnfeld fuer die Inselwacht unsichtbar */
-  get komet() { return this.W.player.car?.kind === 'komet'; }
+  get komet() { const c = this.W.player.car; return !!c && (c.kind === 'komet' || !!c.km); }
   get tarn() { return !!this.n && this.komet && this.W.player.car.v > 12; }
   dazu(n) { this.W.records.raub = this.n + n; }
   /** Bank bleibt zwanzig Minuten echte Zeit zu, auch nach dem Neuladen */

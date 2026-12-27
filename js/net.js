@@ -3,7 +3,7 @@ import { schwimmen } from './wellen.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, wrap, dist2 } from './util.js';
 import * as M from './world_map.js';
-import { Car, SPEC, fest } from './vehicles.js'; import { aufsitzen } from './zweirad.js';
+import { tausche, FORMEN } from './wandler.js'; import { Car, SPEC, fest } from './vehicles.js'; import { aufsitzen } from './zweirad.js';
 import { Human, look, who } from './humans.js';
 import { rtcRoom } from './rtc.js';
 import { ARMS } from './arms.js';
@@ -136,7 +136,7 @@ export class Net {
     const W = this.W, P = W.player, now = performance.now(); if (!this.room) { return; }
     for (const o of this.list) {
       if (!o.live) continue; if (now - o.last > 9000) { this.hide(o); continue; } const s = this.at(o, now); if (!s) continue; const { a, b, k, e } = s, d = dist2(b.x, b.z, P.x, P.z); o.x_ = b.x; o.z_ = b.z; o.d = d; if (W.mis.cine) { this.strip(o); continue; }
-      if (b.c) { if (o.car && (o.car.kind !== b.c.k || o.car.gone)) { if (P.ride === o) P.alight(); W.cars.remove(o.car); o.car = null; } if (!o.car) { o.car = W.cars.add(new Car(b.c.k, b.c.x, b.c.z, b.c.yaw, unpack(b.c.col), b.c.y)); o.car.mode = 'net'; o.car.rp = o; o.car.net = { p: o, id: 0 }; o.car.keep = 1; } const c = o.car, A = a.c && a.c.k === b.c.k ? a.c : b.c; this.setCar(c, A, b.c, k, e, dt); c.pitch = lerp(A.p, b.c.p, k); c.roll = lerp(A.r, b.c.r, k); c.lp = c.lr = 0; c.steer = lerp(A.st, b.c.st, k); c.col = unpack(b.c.col); } else if (o.car) { if (P.ride === o) P.alight(); W.cars.remove(o.car); o.car = null; }
+      if (b.c) { if (o.car && !o.car.gone && o.car.kind !== b.c.k && FORMEN.includes(o.car.kind) && FORMEN.includes(b.c.k)) tausche(o.car, b.c.k, SPEC); /* Komet verwandelt sich vor aller Augen */ if (o.car && (o.car.kind !== b.c.k || o.car.gone)) { if (P.ride === o) P.alight(); W.cars.remove(o.car); o.car = null; } if (!o.car) { o.car = W.cars.add(new Car(b.c.k, b.c.x, b.c.z, b.c.yaw, unpack(b.c.col), b.c.y)); o.car.mode = 'net'; o.car.rp = o; o.car.net = { p: o, id: 0 }; o.car.keep = 1; } const c = o.car, A = a.c && a.c.k === b.c.k ? a.c : b.c; this.setCar(c, A, b.c, k, e, dt); c.pitch = lerp(A.p, b.c.p, k); c.roll = lerp(A.r, b.c.r, k); c.lp = c.lr = 0; c.steer = lerp(A.st, b.c.st, k); c.col = unpack(b.c.col); } else if (o.car) { if (P.ride === o) P.alight(); W.cars.remove(o.car); o.car = null; }
       if (d > 230) { if (o.h) { W.humans.remove(o.h); o.h = null; } continue; } if (!o.h) { o.h = W.humans.add(new Human('juno', b.x, b.y, b.z, b.yaw, look(o.av))); o.h.setAv(o.av); o.h.hand = null; } const h = o.h; if (h.av !== o.av) h.setAv(o.av); h.farbe = o.farbe; h.acc = o.acc; h.show = true; o.wp_ = 0;
       if (o.car && !o.raum) { this.seat(o.car, h, 0); } else if (o.ride) { const drv = o.ride === this.me ? P : this.map.get(o.ride), car = drv?.car || drv === P && W.raum?.an?.s.boot; if (car && !drv.ride) this.seat(car, h, 1 + this.riders(o.ride).indexOf(o)); else h.show = false; }
       else { this.mix(a, b, k, e, b.an === 'move' || b.an === 'glide' ? b.sp : 0, h); h.anim = b.an === 'drive' ? 'idle' : b.an; h.fern = 1; h.speed = lerp(a.sp, b.sp, k); h.aim = b.aim; h.aimP = b.ap; h.tilt = b.tilt; h.roll = b.roll; if (h.anim === 'move' || h.anim === 'idle') { const g = M.groundH(h.x, h.z, h.y + .6); if (Math.abs(g - h.y) < .5) h.y = g; } o.wp_ = b.wp; if (b.wp) h.hand ||= new THREE.Matrix4(); else h.hand = null; }
