@@ -87,7 +87,7 @@ export class CarField {
   }
   /** Menschen am Steuer: nur in der Naehe, sonst zu teuer */
   drivers(W, cam, dist) {
-    for (const c of this.list) { const st = c.g.seat; if (!st && c.dh) { W.humans.remove(c.dh); c.dh = null; } if (!st || c.rp) continue; const me = c === W.player.car, d = Math.hypot(c.x - cam.x, c.z - cam.z), on = d < dist && (me || c.driver) && !c.gone, h = c.dh;
+    for (const c of this.list) { const st = c.g.seat; if (!st && c.dh) { W.humans.remove(c.dh); c.dh = null; } if (!st || c.rp) continue; const me = c === W.player.car && !c.chauf, d = Math.hypot(c.x - cam.x, c.z - cam.z), on = d < dist && (me || c.driver) && !c.gone, h = c.dh;
       if (!on) { if (h) { W.humans.remove(h); c.dh = null; } continue; }
       const n = h || (c.dh = W.humans.add(new Human(me ? 'juno' : c.driver.type, 0, 0, 0, 0, me ? look('juno') : c.driver.col))); if (me && n.av !== W.player.h.av) n.setAv(W.player.h.av); if (me) { n.farbe = W.player.h.farbe; n.acc = c.s.rad ? W.player.h.acc & ~265 : 0; } this.seatAt(c, n, st[0]); if (me) n.show = !W.cam3.cockpit; }
   }

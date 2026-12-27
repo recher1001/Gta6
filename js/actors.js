@@ -131,7 +131,7 @@ export class Actors {
   knock(o, vx, vz) { o.st = 'down'; o.t = 4 + R() * 3; { const l = Math.hypot(vx, vz) || 1, q = Math.min(14, l) / l; o.vx = o.vz = 0; o.h.drop([vx * q, 1 + Math.min(5.5, l * .22), vz * q], l > 6 ? .3 : .8); } o.h.still = 0; o.h.talk = 0; this.W.audio.oof(); }
   // ---- Fahndung
   /** Tat melden. Mit Obergrenze gilt sie sofort; ohne geht es bis drei Sterne schnell, danach muss man sich jeden weiteren verdienen. Sechs Sterne gibt es so fast nie, die gehoeren zum Bankraub */
-  crime(n, max) { if (this.W.versteck?.an || this.W.jobs?.deckt()) return; /* im Militaereinsatz (jobs.js) */
+  crime(n, max) { if (this.W.versteck?.an || this.W.limo?.drin || this.W.wache?.still || this.W.jobs?.deckt()) return; /* im Militaereinsatz (jobs.js) */
     if (this.noPolice || !n || this.W.einsatz?.an) return; const alt = this.level; let l; if (max) l = Math.min(max, alt + n); else { l = alt; for (; n > 0 && l < 6; n--) { if (l < 3) { l++; this.wut = 0; } else if (++this.wut >= [0, 0, 0, 4, 10, 160][l]) { l++; this.wut = 0; } } }
     if (l > alt) { this.level = l; this.W.audio.radio(); this.W.hud.alarm(l); if (RUF[l]) this.W.hud.toast(RUF[l], 4); } this.lost = 0; this.seenAt = { x: this.W.player.x, z: this.W.player.z };
   }
