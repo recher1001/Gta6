@@ -28,10 +28,16 @@ export function bomberModell() {
   R.push([new THREE.CylinderGeometry(.09, .09, .06, 12).rotateX(Math.PI / 2).translate(0, 1, 3.45), LICHT]); A.geo.bomber_r = bake(R);
   A.meta.bomber = { L: 4.6, W: 2.4, H: 2.9, wf: .5, wr: .5, track: 0, wheel: 0, wr_: .4, lampe: null, fl: [] };
 }
+/** Tarnung: ab dieser Hoehe wirkt sie, nach jeder Bombe ist man so lange zu sehen */
+const HOCH = 25, OFFEN = 8;
 export class Bomber {
   constructor(W) {
     this.W = W; this.cd = 0; this.B = []; this.v = new THREE.Vector3(); const n = this.ring = document.createElement('div'); n.style.cssText = 'position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border:3px solid #ff8a34;border-radius:50%;box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0009;background:radial-gradient(circle,#ff8a34 0 3px,#0008 3px 4px,transparent 4.5px);pointer-events:none;display:none;z-index:3'; document.body.append(n);
   }
+  /** Mitspieler im getarnten Bomber: nicht auf der Karte und nicht als Raketenziel, ausser er ist ganz nah oder wirft gerade */
+  heimlich(o) { const c = o.car, W = this.W, P = W.player; return !!(c?.s.bomb && c.y - M.groundH(c.x, c.z, c.y) > HOCH && W.time > (o.knall || 0) && Math.hypot(c.x - P.x, c.z - P.z) > 130); }
+  /** Polizei, Marine und Jets verlieren den getarnten Bomber; W.nebel ist dieselbe Tarnung wie beim Nebel des Komet */
+  tarnen(c, an) { const W = this.W, t = an && c.y - M.groundH(c.x, c.z, c.y) > HOCH && W.time > (this.offen || 0); if (t) W.nebel = Math.max(W.nebel || 0, W.time + .3); if (t !== W.tarn) { W.tarn = t; if (an && !this.tipp && t) { this.tipp = 1; W.hud.toast('Tarnung aktiv: Radar, Polizei und Militär sehen dich nicht. Jede Bombe verrät dich für 8 Sekunden.', 6); } else if (an && W.act.level) W.hud.toast(t ? 'Wieder getarnt.' : 'Du bist auf dem Radar!', 2); } }
   /** wo eine jetzt ausgeklinkte Bombe aufschlaegt */
   ziel(c) { let y = 0, x = c.x, z = c.z; for (let i = 0; i < 4; i++) { const h = Math.max(.1, c.y - y), v = c.vy || 0, t = (v + Math.sqrt(v * v + 2 * G * h)) / G; x = c.x + (c.vx || 0) * t; z = c.z + (c.vz || 0) * t; y = Math.max(0, M.groundH(x, z, 400)); } return { x, y, z }; }
   update(dt) {
@@ -39,8 +45,8 @@ export class Bomber {
     for (let i = this.B.length - 1; i >= 0; i--) { const s = this.B[i]; if (W.act.shots.includes(s)) s.vy -= G * dt; else { W.net.shoot([s.x, s.y + 4, s.z, s.x, s.y - 1, s.z, 10]); this.B.splice(i, 1); } }
     if (c?.s.bomb) { c.bo ??= LADUNG; if (c.bo < LADUNG && (c.bl = (c.bl || 0) + dt) > NACH) { c.bl = 0; c.bo++; } }
     { const v = this.v; let z = an && !W.cam3.cine && !W.title && c.y - M.groundH(c.x, c.z, c.y) > 14; if (z) { const q = this.ziel(c); W.cam.updateMatrixWorld(); v.set(q.x, q.y, q.z).project(W.cam); z = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; if (z) this.ring.style.transform = `translate(${((v.x + 1) * innerWidth / 2).toFixed(1)}px,${((1 - v.y) * innerHeight / 2).toFixed(1)}px)`; } if (z !== this.rs) { this.rs = z; this.ring.style.display = z ? 'block' : 'none'; } }
-    if (!an) return;
+    this.tarnen(c, an); if (!an) return;
     this.cd -= dt; if (!(I.fire || I.fireH) || !W.control || this.cd > 0) return; if (c.y - M.groundH(c.x, c.z, c.y) < 14) { this.cd = 1.5; W.hud.toast('Zu tief zum Abwerfen. Steig höher.', 1.5); return; } if (c.bo < 1) { this.cd = 1.5; W.hud.toast('Bombenschacht leer. Neue Bomben werden nachgeladen.', 1.5); return; }
-    this.cd = TAKT; c.bo--; c.bl = 0; const s = { x: c.x, y: c.y + .2, z: c.z, vx: c.vx || 0, vy: (c.vy || 0) - 2, vz: c.vz || 0, t: 20, k: 'geschoss', bombe: 1, yaw: c.yaw, dr: 0, from: 'player', w: BOMBE }; W.act.shots.push(s); this.B.push(s); W.audio.click();
+    this.cd = TAKT; if (W.time > (this.mz || 0)) { this.mz = W.time + 3; W.net.note(`tb:${this.mn = (this.mn || 0) + 1}:${Math.random().toString(36).slice(2, 6)}`); } this.offen = W.time + OFFEN; c.bo--; c.bl = 0; const s = { x: c.x, y: c.y + .2, z: c.z, vx: c.vx || 0, vy: (c.vy || 0) - 2, vz: c.vz || 0, t: 20, k: 'geschoss', bombe: 1, yaw: c.yaw, dr: 0, from: 'player', w: BOMBE }; W.act.shots.push(s); this.B.push(s); W.audio.click();
   }
 }

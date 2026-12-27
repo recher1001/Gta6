@@ -14,7 +14,7 @@ export class Jetraketen {
   /** Ziel vor der Nase: je naeher an der Flugrichtung, desto eher, Verfolger und Feinde zuerst */
   suche(c) {
     const W = this.W, H = new Set(W.seeschlacht.gegner()), f = this.r.set(Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); for (const u of [...W.act.cops, ...W.act.helis.L]) H.add(u.c); let z = null, b = 1;
-    for (const q of W.cars.list) { if (q === c || q.hp <= 0 || q.gone || q.sunk || q.own || q.auto || q.schiff === c.schiff && c.schiff || q.tief > 1.5 || Math.abs(q.x - c.x) > WEIT || Math.abs(q.z - c.z) > WEIT) continue; const x = q.x - c.x, y = q.y - c.y, k = q.z - c.z, d = Math.hypot(x, y, k); if (d > WEIT || d < 25) continue; const w = Math.acos(Math.min(1, (x * f.x + y * f.y + k * f.z) / d)); if (w > .55) continue; const s = w + d / 3000 + (H.has(q) || q.cop ? 0 : q.rp ? .15 : q.mode === 'parked' ? .4 : .28) - (q === this.z ? .06 : 0); if (s < b) { b = s; z = q; } }
+    for (const q of W.cars.list) { if (q === c || q.hp <= 0 || q.gone || q.sunk || q.own || q.auto || q.schiff === c.schiff && c.schiff || q.tief > 1.5 || q.rp && W.bomber.heimlich(q.rp) || Math.abs(q.x - c.x) > WEIT || Math.abs(q.z - c.z) > WEIT) continue; const x = q.x - c.x, y = q.y - c.y, k = q.z - c.z, d = Math.hypot(x, y, k); if (d > WEIT || d < 25) continue; const w = Math.acos(Math.min(1, (x * f.x + y * f.y + k * f.z) / d)); if (w > .55) continue; const s = w + d / 3000 + (H.has(q) || q.cop ? 0 : q.rp ? .15 : q.mode === 'parked' ? .4 : .28) - (q === this.z ? .06 : 0); if (s < b) { b = s; z = q; } }
     return z;
   }
   los() {

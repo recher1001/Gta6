@@ -11,7 +11,7 @@ export const S0 = M.STRIP, JETS = {
   jet: { p: 60000, t: 'Zwei Triebwerke, Bordkanone', x: JETPLATZ.x, z: JETPLATZ.z, yaw: JETPLATZ.yaw, r: 13.5, col: [.2, .25, .29] },
   manta: { p: 90000, t: 'Deltaflügel, Bordkanone, sehr schnell', x: -1048, z: S0.z - 25, yaw: 0, r: 13.5, col: [.3, .33, .35] },
   falke: { p: 150000, t: 'Der schnellste Jet der Insel, Bordkanone', x: -1030, z: S0.z - 25, yaw: 0, r: 14, col: [.045, .05, .058] },
-  bomber: { p: 220000, t: 'Bomber mit zwölf Bomben, ein Ring zeigt den Einschlag', x: -1012, z: S0.z - 25, yaw: 0, r: 19, col: [.028, .031, .036] }
+  bomber: { p: 220000, t: 'Tarnkappenbomber mit zwölf Bomben, unsichtbar fürs Radar', x: -1012, z: S0.z - 25, yaw: 0, r: 19, col: [.028, .031, .036] }
 };
 /** Dreiecke nach Lage aufteilen: Innen liegt, wo f(x, y, z) wahr ist. Die Normalen bleiben, die Haut wirkt durchgehend. */
 function teil(g, f) { const p = g.attributes.position.array, x = g.index.array, a = [], b = []; for (let i = 0; i < x.length; i += 3) { const m = [0, 1, 2].map(k => (p[x[i] * 3 + k] + p[x[i + 1] * 3 + k] + p[x[i + 2] * 3 + k]) / 3); (f(...m) ? a : b).push(x[i], x[i + 1], x[i + 2]); } return [a, b].map(ix => { const q = new THREE.BufferGeometry(), neu = new Map(), P = [], N = [], n = g.attributes.normal.array, I = ix.map(v => { let w = neu.get(v); if (w === undefined) { neu.set(v, w = neu.size); P.push(p[v * 3], p[v * 3 + 1], p[v * 3 + 2]); N.push(n[v * 3], n[v * 3 + 1], n[v * 3 + 2]); } return w; }); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); q.setIndex(I); return q; }); }
