@@ -113,7 +113,7 @@ export class Actors {
       if (s.gr) { if (wand) { if (x0 <= wand.x0 || x0 >= wand.x1) s.vx *= -.38; else if (z0 <= wand.z0 || z0 >= wand.z1) s.vz *= -.38; else s.vy = Math.abs(s.vy) * .3; s.x = x0; s.z = z0; W.audio.tick(s.x, s.z); } if (s.y < g + .04) { s.y = g + .04; if (s.vy < -1.6) W.audio.tick(s.x, s.z); s.vy = Math.abs(s.vy) > 1.4 ? -s.vy * .34 : 0; s.vx *= .62; s.vz *= .62; } continue; }
       if (wand || s.y < g) hit = true; else { const o = p => p !== s.from && dist2(s.x, s.z, p.x, p.z) < .8 && s.y > p.y && s.y < p.y + 2; if (this.npcs.some(n => n.hp > 0 && n !== s.from && o(n.h)) || this.peds.some(p => p.st !== 'down' && o(p.h)) || s.from !== 'player' && !P.dead && !P.car && o(P) || s.from === 'player' && W.net.struckBy(s)) hit = true; else for (const c of W.cars.list) if (c !== (s.from === 'player' ? P.car : s.from?.car) && Math.abs(s.y - c.y - c.H * .5) < c.H * .5 + (c.fly ? 1 : .5) && c.pts().some(p => dist2(s.x, s.z, p[0], p[1]) < c.W + (c.fly ? 1.1 : .3))) { hit = true; break; } }
     }
-    if (hit) { W.explo(s.x, s.y, s.z, s.from, s.w); return false; } if (!s.gr) { W.fx.smoke(s.x - s.vx * .012, s.y, s.z - s.vz * .012, .5, .42); W.fx.flash(s.x, s.y, s.z, 18); } return true;
+    if (hit) { W.explo(s.x, s.y, s.z, s.from, s.w); return false; } if (!s.gr && !s.bombe) { W.fx.smoke(s.x - s.vx * .012, s.y, s.z - s.vz * .012, .5, .42); W.fx.flash(s.x, s.y, s.z, 18); } return true;
   }
   shotStep(s, dt) {
     if (s.k) return this.flug(s, dt);
