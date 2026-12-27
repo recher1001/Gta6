@@ -18,7 +18,7 @@ export class Luft {
   /** Angebot fuer die Q-Taste */
   aktion(c) {
     const W = this.W; if (!c?.plane || W.mis.cur || c.hp <= 0) return null; if (this.f) return { t: 'Ringflug abbrechen', f: () => this.aus('Ringflug abgebrochen.') }; if (this.r) return c.fly ? null : { t: 'Dienst beenden', f: () => this.aus('Danke für deinen Einsatz!') };
-    if (c.fly || c.v > 2 || W.act.level || W.job) return null; const flug = { t: 'Ringflug auf Zeit', f: () => this.wahl(c) }; return c.heli ? { t: 'Aufträge: Ringflug, Luftrettung', f: () => W.hud.dialog('Auftrag in der Luft', 'Was steht an?', [['Luftrettung', 'Verletzte holen', () => this.rettung(c)], ['Ringflug auf Zeit', '', () => W.later(.05, () => this.wahl(c))], ['Schließen', '']]) } : flug;
+    if (W.post?.d?.c === c) return { t: 'Postflug abbrechen', f: () => W.post.weg('Postflug abgebrochen.') }; if (c.fly || c.v > 2 || W.act.level || W.job) return null; const flug = { t: 'Ringflug auf Zeit', f: () => this.wahl(c) }; return c.heli ? { t: 'Aufträge: Ringflug, Luftrettung', f: () => W.hud.dialog('Auftrag in der Luft', 'Was steht an?', [['Luftrettung', 'Verletzte holen', () => this.rettung(c)], ['Ringflug auf Zeit', '', () => W.later(.05, () => this.wahl(c))], ['Schließen', '']]) } : c.s.schwimm ? { t: 'Aufträge: Postflug, Ringflug', f: () => W.hud.dialog('Auftrag in der Luft', 'Was steht an?', [['Postflug', 'Post zu Bojen auf See bringen', () => W.post.los(c)], ['Ringflug auf Zeit', '', () => W.later(.05, () => this.wahl(c))], ['Schließen', '']]) } : flug;
   }
   art(c) { return c.heli ? 'heli' : c.jet ? 'jet' : 'prop'; }
   best(r, c) { return this.W.records['ring_' + r.id + '_' + this.art(c)]; }
