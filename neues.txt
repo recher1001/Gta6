@@ -1,1 +1,1 @@
-Jet-Raketen können jetzt andere Raketen abfangen, auch die von Mitspielern, und der Admin-Knopf ist weg
+Die Konten der beiden Besitzer starten einmal neu bei null, alle anderen Konten bleiben, wie sie sind

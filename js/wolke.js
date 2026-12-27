@@ -16,6 +16,14 @@ const stand = i => { const v = SLOT.map(k => localStorage.getItem(`${k}:${i}`)),
 const sichern = (i, L) => { if (!L.w) return; const A = lies(SICHER + i); schreib(SICHER + i, [L, ...(Array.isArray(A) ? A : []).filter(x => x.w !== L.w)].slice(0, 3)); };
 /** Hochgeladene Staende, deren Antwort nie ankam (Netz weg, Seite zu): liegt so einer im Netz, ist es unser eigener und nicht der eines anderen Geraets */
 const offen = i => { const p = lies(META + i)?.offen; return Array.isArray(p) ? p : []; }, eigen = (i, R) => !!R && offen(i).some(p => p[0] === R.g && p[1] === R.w);
+/** Einmalig auf null (27.12.2026, Wunsch beider Besitzer): nur diese beiden Konten. Die Marke `nulltag` steht im Stand der Geschichte und wandert mit ihm auf jedes Geraet, so passiert es genau einmal.
+ *  Der alte Stand liegt als `vor` mit im Konto und laesst sich in den Einstellungen zurueckholen */
+const NULLTAG = 1, NULL = ['recher1001', 'bayernmaxxer'], ALTK = 'salzwind1alt', pack = x => { try { const o = JSON.parse(x); return o && typeof o === 'object' ? o : null; } catch { return null; } };
+const genullt = i => { if (!NULL.includes(i)) return false; const L = stand(i), s = pack(L.s) || {}; if (s.nulltag >= NULLTAG || !L.s && !L.o) return false; const n = { nulltag: NULLTAG, wann: Date.now(), vor: { w: L.w || 1, s: L.s, o: L.o, a: localStorage.getItem(`${ALTK}:${i}`) || '' } }; for (const k of ['nick', 'av', 'q', 'vol', 'vv', 'st', 'online']) if (s[k] !== undefined) n[k] = s[k]; const t = JSON.stringify(n); if (t.length > 190000) return false;
+  try { localStorage.setItem(`${SLOT[0]}:${i}`, t); localStorage.removeItem(`${SLOT[1]}:${i}`); localStorage.removeItem(`${ALTK}:${i}`); } catch { return false; } return true; };
+/** auf einem weiteren Geraet liegt noch die Geschichte-Sicherung von vor dem Nullen: zu den frueheren Staenden legen */
+const altweg = i => { const s = NULL.includes(i) && pack(stand(i).s), t = s && localStorage.getItem(`${ALTK}:${i}`), a = t && pack(t); if (!s?.vor || !a || a.nulltag) return; if (t !== s.vor.a) sichern(i, { s: t, o: '', w: +a.wann || 1 }); localStorage.removeItem(`${ALTK}:${i}`); };
+const fruehere = i => { const A = lies(SICHER + i), v = pack(stand(i).s)?.vor; return [...(v?.w ? [v] : []), ...(Array.isArray(A) ? A : [])]; };
 let T = null, ut = null, weg = 0, uhr = 0, laeuft = null, nochmal = false, letzte = 0;
 export const wolke = {
   get an() { return !!(CFG.key && CFG.projekt); }, get da() { return !!T; }, /** Ausweis fuer die Realtime Database (js/funk.js) */ async pass() { const tok = await this.tok(); return { uid: T.uid, tok }; }, bereit: Promise.resolve(), /** wird gerufen, wenn das Konto auf einem anderen Geraet weiterspielt */ woanders: null,
@@ -32,7 +40,8 @@ export const wolke = {
   },
   setz(i, d) { SLOT.forEach((k, n) => { const v = n ? d.o : d.s; try { v ? localStorage.setItem(`${k}:${i}`, v) : localStorage.removeItem(`${k}:${i}`); } catch { /* voll */ } }); weg = d.w; schreib(META + i, { ...lies(META + i), w: d.w, offen: [] }); },
   /** gleicht Geraet und Netz ab. Liefert true, wenn der Stand auf diesem Geraet ersetzt wurde. Haben beide Seiten Neues, gilt der aus dem Netz; der andere bleibt als Sicherung auf dem Geraet */
-  async abgleich(name) {
+  async abgleich(name) { const w = await this.vergleich(name); if (!T) return w; if (!genullt(T.i)) { altweg(T.i); return w; } this.geleert = true; await this.lege(name).catch(() => { /* kommt beim naechsten Abgleich */ }); return true; },
+  async vergleich(name) {
     const i = T.i, R = await this.hole(), L = stand(i), alt = eigen(i, R) ? R.w : lies(META + i)?.w; if (!R) { await this.lege(name); return false; }
     if (R.s === L.s && R.o === L.o) { weg = R.w; schreib(META + i, { ...lies(META + i), w: R.w }); return false; }
     if (!L.w || L.w === alt) { this.setz(i, R); return true; } if (R.w === alt || !R.w) { await this.lege(name); return false; }
@@ -52,11 +61,12 @@ export const wolke = {
     catch (e) { if (e.code !== 'VERALTET' || T?.i !== i) return; try { const R = await this.hole(); if (R && R.g !== ICH) { T = null; sichern(i, stand(i)); this.woanders?.(); schreib(META + i, { ...lies(META + i), w: stand(i).w }); } else await this.lege(name); } catch { /* naechstes Mal */ } }
   },
   /** beim Abgleich verdraengte Staende, die noch auf diesem Geraet liegen (hoechstens drei, neueste zuerst) */
-  frueher(i) { const A = lies(SICHER + i), j = stand(i), kurz = x => { try { const o = JSON.parse(x); return o && { geld: Math.max(0, Math.round(+o.cash || 0)), miss: Array.isArray(o.done) ? o.done.length : 0 }; } catch { return null; } }; return (Array.isArray(A) ? A : []).filter(x => x && x.w && (x.s || x.o) && !(x.s === j.s && x.o === j.o)).map(x => ({ w: x.w, s: kurz(x.s), o: kurz(x.o) })).filter(x => x.s || x.o); },
+  frueher(i) { const A = fruehere(i), j = stand(i), kurz = x => { try { const o = JSON.parse(x); return o && { geld: Math.max(0, Math.round(+o.cash || 0)), miss: Array.isArray(o.done) ? o.done.length : 0 }; } catch { return null; } }; return A.filter(x => x && x.w && (x.s || x.o) && !(x.s === j.s && x.o === j.o)).map(x => ({ w: x.w, s: kurz(x.s), o: kurz(x.o) })).filter(x => x.s || x.o); },
   /** so einen Stand wieder zum aktuellen machen. Der bisherige kommt dafuer in die Sicherung, es geht also nichts verloren */
   zurueck(i, w) {
-    const e = (lies(SICHER + i) || []).find(x => x.w === w); if (!e) return false; const L = stand(i), v = [e.s, e.o].map(x => { try { return x ? JSON.stringify({ ...JSON.parse(x), wann: Date.now() }) : ''; } catch { return ''; } }); if (!v[0] && !v[1]) return false;
-    sichern(i, L); if (L.w && !(lies(SICHER + i) || []).some(x => x.w === L.w)) return false; /* Speicher voll: lieber nichts anfassen */ for (let n = 0; n < 2; n++) if (v[n]) try { localStorage.setItem(`${SLOT[n]}:${i}`, v[n]); } catch { return false; } schreib(SICHER + i, lies(SICHER + i).filter(x => x.w !== w)); return true;
+    this.geleert = false;
+    const e = fruehere(i).find(x => x && x.w === w); if (!e) return false; const L = stand(i), J = pack(L.s), v = [e.s, e.o].map((x, n) => { const o = pack(x); return o || !n && J?.nulltag ? JSON.stringify({ ...o, wann: Date.now(), ...(!n && J?.nulltag && { nulltag: J.nulltag, vor: J.vor?.w === w ? undefined : J.vor }) }) : ''; }); if (!e.s && !e.o) return false;
+    sichern(i, L); if (L.w && !(lies(SICHER + i) || []).some(x => x.w === L.w)) return false; /* Speicher voll: lieber nichts anfassen */ for (let n = 0; n < 2; n++) if (v[n]) try { localStorage.setItem(`${SLOT[n]}:${i}`, v[n]); } catch { return false; } if (e.a) try { localStorage.setItem(`${ALTK}:${i}`, e.a); } catch { /* voll */ } schreib(SICHER + i, (lies(SICHER + i) || []).filter(x => x.w !== w)); return true;
   },
   ab() { clearTimeout(uhr); uhr = 0; const i = T?.i; T = null; ut = null; if (i) { const m = lies(META + i); if (m) schreib(META + i, { ...m, ref: null }); } }
 };

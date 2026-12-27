@@ -107,7 +107,7 @@ Object.assign(W, {
   /** nach An- oder Abmelden: Spielstand dieses Kontos laden */
   konto() { S = store.get() || {}; W.nick = konto.name || cleanName(S.nick) || W.nick; W.av = PLAY.some(p => p[0] === S.av) ? S.av : 'juno'; W.player.wear(W.av); W.mis.done = new Set(S.done || []); W.gulls = new Set(S.gulls || []); W.records = S.records || {}; W.cash = S.cash ?? 60; W.xp = S.xp || 0; W.own = S.own || null; W.laden.load(S, !S.done); hud.menu.has = hat(S); if (konto.name) W.keep(); },
   /** Sicherung der Geschichte vor dem Neubeginn; mit zurueck werden beide Staende getauscht */
-  sicherung(zurueck) { const a = store.get(KEY + 'alt'); if (!hat(a)) return null; if (zurueck) { const j = store.get(); if (hat(j)) store.set(j, KEY + 'alt'); else try { localStorage.removeItem(konto.platz(KEY + 'alt')); } catch { } store.set({ ...a, wann: Date.now() }); W.konto(); wolke.merke(konto.name, 1); } return a; },
+  sicherung(zurueck) { const a = store.get(KEY + 'alt'); if (!hat(a)) return null; if (zurueck) { const j = store.get(); if (hat(j)) store.set(j, KEY + 'alt'); else try { localStorage.removeItem(konto.platz(KEY + 'alt')); } catch { } store.set({ ...a, nulltag: j?.nulltag, vor: j?.vor, wann: Date.now() }); W.konto(); wolke.merke(konto.name, 1); } return a; },
   keep() { store.set({ ...(store.get() || {}), nick: W.nick, av: W.av, q: e.qn, vol: W.audio.vol, vv: 3, online: W.online !== false }); },
   sleep(h) { if (W.net.others.length) return hud.toast('Zusammen mit anderen läuft die Zeit für alle gleich.'); hud.fade(1, .6); W.later(.9, () => { e.sky.t = h; e.sky.envT = -99; W.player.hp = 100; hud.fade(0, .8); W.save(); }); },
   /** zeigt an, dass gespeichert wurde; bei gesperrtem Speicher sagt sie das auch */
