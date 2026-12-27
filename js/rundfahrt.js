@@ -6,7 +6,7 @@ import * as M from './world_map.js';
 import { dist2, clamp } from './util.js';
 const R = Math.random, pick = a => a[R() * a.length | 0], _o = {}, TYP = ['m1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3'];
 /** Sitzplaetze im Boot [quer, hoch, laengs] */
-const PLATZ = [[-1.2, .5, -.9], [1.2, .5, -.9], [-1.2, .5, .1], [1.2, .5, .1], [-1.2, .5, 1.1], [1.2, .5, 1.1], [-1.2, .5, -1.9], [1.2, .5, -1.9]];
+export const PLATZ = [[-1.2, .5, -.9], [1.2, .5, -.9], [-1.2, .5, .1], [1.2, .5, .1], [-1.2, .5, 1.1], [1.2, .5, 1.1], [-1.2, .5, -1.9], [1.2, .5, -1.9]];
 const HALT = [
   { x: -1171, z: -14, r: 13, n: 'Sombrabogen', s: '„Und hier fahren wir unter dem Sombrabogen durch. Bitte Köpfe einziehen!“' },
   { x: -1000, z: -22, r: 17, n: 'Marina Brisa', s: '„Links die Marina Brisa. Wer hier ein Boot liegen hat, muss nicht mehr arbeiten.“' },
