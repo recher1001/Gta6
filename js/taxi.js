@@ -14,6 +14,7 @@ export const taxiorte = () => L_ ||= [
   ['Jachthafen', -98, 452],
   ['Marina Brisa', -1040, 0],
   ['Isla Perla', 620, 1196],
+  ['Isla Dorada', 1066, 641],
   ['Schloss Neuschwanstein', -262, -1290],
   ['Residenz Firnhorn', 212, -1340],
   ['Oktoberfest', 376, 340],

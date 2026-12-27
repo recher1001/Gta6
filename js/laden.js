@@ -5,7 +5,7 @@ import { P as L } from './city.js';
 import { Car, SPEC } from './vehicles.js';
 import { ARMS } from './arms.js';
 import { SCHLOSS } from './schloss.js';
-import { VILLA } from './villa.js'; import { INSEL } from './privatinsel.js';
+import { VILLA } from './villa.js'; import { INSEL } from './privatinsel.js'; import { VILLEN } from './villeninsel.js';
 import { NEUSCH } from './neuschwanstein.js';
 import { ORTE } from './eingang.js';
 import { WESTEN } from './essen.js';
@@ -43,7 +43,12 @@ export const HAEUSER = [
   { id: 'villa', n: 'Villa Vulkan', t: 'Ganz oben am Berg, mit Pool und Blick übers Meer', p: 120000, x: VILLA.x, z: VILLA.z - 7.4, d: -1, mitte: [VILLA.x + 6, VILLA.z + 30, 34, 13] },
   { id: 'schloss', n: 'Residenz Firnhorn', t: 'Bergschloss auf dem Gipfel: Festhalle, Kino, Hallenbad, Landeplatz', p: 350000, x: SCHLOSS.x, z: SCHLOSS.z + 18, d: -1, mitte: [SCHLOSS.x, SCHLOSS.z + 8, 34, 15, 50] },
   { id: 'neusch', n: 'Schloss Neuschwanstein', t: 'Märchenschloss auf dem Fels: Thronsaal, Sängersaal, Grotte und königliches Schlafzimmer', p: 500000, x: NEUSCH.tuer[0], z: NEUSCH.tuer[1], d: -1, q: 1, mitte: [NEUSCH.x + 4, NEUSCH.z, 46, 22, 78] },
-  { id: 'insel', n: 'Isla Perla', t: 'Deine eigene Insel weit draußen: Villa am Strand, Pool, Steg für sechs Boote, Heliplatz und eigener Flugplatz. Nur mit Boot, Hubschrauber oder Flugzeug', p: 650000, x: INSEL.tuer[0], z: INSEL.tuer[1], d: -1, mitte: [INSEL.x, INSEL.z - 10, 44, 20, 58] }
+  { id: 'insel', n: 'Isla Perla', t: 'Deine eigene Insel weit draußen: Villa am Strand, Pool, Steg für sechs Boote, Heliplatz und eigener Flugplatz. Nur mit Boot, Hubschrauber oder Flugzeug', p: 650000, x: INSEL.tuer[0], z: INSEL.tuer[1], d: -1, mitte: [INSEL.x, INSEL.z - 10, 44, 20, 58] },
+  ...[
+    ['dor_mar', 'Villa Marlin', 'Isla Dorada: weiße Villa am Nordstrand mit Dachlounge, Pool und eigenem Steg', 800000], ['dor_kap', 'Villa Kap Dorada', 'Isla Dorada: Sandsteinvilla am Kap, nur ein paar Schritte vom Flugplatz', 900000], ['dor_licht', 'Villa Horizont', 'Isla Dorada: Südstrand, viel Glas, Dachterrasse mit Whirlpool', 950000],
+    ['dor_nord', 'Villa Passat', 'Isla Dorada: großes Strandhaus aus Holz und Stein mit zwei Pavillons', 1100000], ['dor_lagune', 'Villa Lagune', 'Isla Dorada: Strandhaus im Südosten mit Pool, Bar und Steg', 1200000], ['dor_rosa', 'Palazzo Rosa', 'Isla Dorada: Palast in Rosé mit Bogengang, Turm und Festhalle', 1500000],
+    ['dor_palazzo', 'Palazzo Dorado', 'Das teuerste Haus im Spiel: oben auf dem Hügel, mit Brunnen, Turm, Festhalle, Kino und Hallenbad', 2500000]
+  ].map(([id, n, t, p]) => { const v = VILLEN.find(v => v.id === id); return { id, n, t, p, x: v.tuer[0], z: v.tuer[1], d: v.d, mitte: [v.x, v.z + v.s * 6, 42, 19, 56] }; })
 ];
 const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', 'Kleidung', 'N', '#e79be0'], waffe: ['Eisen und Meer', 'Waffen und Schutz', 'E', '#ff8a7a'], haus: ['', 'Haus', 'H', '#9fd86b'], flug: ['Kaldera Air', 'Jets und Hubschrauber', 'J', '#7fd0ff'], boot: ['Marina Brisa', 'Boote und Yachten', 'B', '#6fe0d0'] };
 /** alles, was Kaldera Air verkauft */

@@ -114,6 +114,7 @@ export function wucht(c, dvx, dvz) { if (c.boat || c.plane) return; const s = Ma
 /** der Komet schiebt wie ein Schneepflug: normale Wagen fliegen zur Seite, ein Panzer gibt etwa halb so viel nach */
 const gewicht = c => c.s.m * (c.heavy || 1) * (c.kind === 'komet' && (c.v > 3 || c.thr) ? 7 : 1);
 export function autoAuto(a, b, W) {
+  if (a.kind === 'faehre' && !b.boat || b.kind === 'faehre' && !a.boat) return false; // Autos fahren an Bord, die Bordwaende macht schiffe.js
   const D = a.L + b.L; if (Math.abs(a.x - b.x) > D || Math.abs(a.z - b.z) > D || Math.abs(a.y - b.y) > 1.7) return false; const R = (a.W + b.W) * .94, ma = gewicht(a), mb = gewicht(b), ka = a.fz?.kz || a.L * a.L / 2.4, kb = b.fz?.kz || b.L * b.L / 2.4; let hit = false, mx = 0, cx = 0, cz = 0; const A = a.pts(), B = b.pts();
   let bd = 0, bp = null; for (const p of A) for (const q of B) { const dx = p[0] - q[0], dz = p[1] - q[1], d = Math.hypot(dx, dz); if (d < R && d > 1e-4 && R - d > bd) { bd = R - d; bp = [p, q, dx / d, dz / d]; } } if (!bp) return false; // tiefster Kontakt zuerst
   const los = []; los.push(bp); for (const p of A) for (const q of B) { const dx = p[0] - q[0], dz = p[1] - q[1], d = Math.hypot(dx, dz); if (d < R && d > 1e-4 && !(p === bp[0] && q === bp[1])) los.push([p, q, dx / d, dz / d]); }

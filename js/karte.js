@@ -3,12 +3,13 @@ import { MARINE } from './marine.js';
 import * as M from './world_map.js';
 import { lawns, paths, props, haeuser } from './city.js';
 import { zufahrt, VILLA } from './villa.js';
-import { bergstrasse } from './neuschwanstein.js';
+import { bergstrasse } from './neuschwanstein.js'; import { DORADAWEGE } from './villeninsel.js';
 import { clamp, lerp, rng } from './util.js';
 const TAU = Math.PI * 2;
 
 /** Symbole im Raster 24 x 24 */
 export const SYM = {
+  versteck: 'M12 6.500c4.400 0 8 2.500 9.800 5.500-.8 1.300-1.900 2.500-3.200 3.400L16 12.900a4.100 4.100 0 0 0-5-5L9.400 6.800c.8-.2 1.700-.3 2.600-.3zM3.600 2.500l18 18-1.600 1.600-3.700-3.700c-1.300.4-2.800.6-4.300.6-4.400 0-8-2.500-9.800-5.500.9-1.500 2.300-2.900 4-3.900L2 4.100z',
   minen: 'M12 6.200a5.800 5.800 0 1 0 0 11.600 5.800 5.800 0 0 0 0-11.600zM11 2h2v5h-2zM11 17h2v5h-2zM2 11h5v2H2zM17 11h5v2h-5zM4.200 5.600l1.400-1.400 3.600 3.600-1.400 1.400zM14.800 16.200l1.400-1.400 3.600 3.600-1.400 1.400zM18.400 4.200l1.400 1.400-3.600 3.600-1.400-1.400zM7.800 14.800l1.400 1.400-3.600 3.600-1.400-1.400z',
   post: 'M3 5.500h18v13H3zM5.200 7.500L12 12.700l6.800-5.200zM5 9.800v6.700h14V9.800l-7 5.300z', schmuggel: 'M3.500 4h17v3.200h-17zM4.500 8.800h15V20h-15zM8.200 10.900l3.800 2.500 3.800-2.500v2l-2.300 1.500 2.300 1.500v2L12 15.400l-3.800 2.500v-2l2.300-1.500-2.300-1.500z',
   sos: 'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zm0 5.700a3.800 3.800 0 1 1 0 7.600 3.800 3.800 0 0 1 0-7.600zM10.800 3.900v3.100h2.400V3.900zM10.800 17v3.100h2.400V17zM3.900 10.800v2.400H7v-2.400zM17 10.800v2.400h3.100v-2.400z',
@@ -57,7 +58,7 @@ export const ARTEN = {
   haus: A('haus', '#1f9d6b', 'h', 'Haus zu kaufen', 'e'), hochhaus: A('hochhaus', '#1f9d6b', 'h', 'Wohnung zu kaufen', 'e'), villa: A('villa', '#1f9d6b', 'h', 'Villa zu kaufen', 'e'), huette: A('huette', '#1f9d6b', 'h', 'Hütte zu kaufen', 'e'),
   kleid: A('kleid', '#c850b4', 's', 'Kleidung', 'e'), auto: A('auto', '#2f73dd', 's', 'Autohaus', 'e'), waffe: A('waffe', '#c9402f', 's', 'Waffen', 'e'), cafe: A('cafe', '#a8652a', 's', 'Café', 'e'), bar: A('bar', '#b8482f', 's', 'Bar', 'e'), hotel: A('hotel', '#a5812c', 's', 'Hotel', 'e'), stern: A('stern_', '#1f3b66', 's', 'Drei-Sterne-Restaurant', 'e'), markt: A('markt', '#4f9a2f', 's', 'Supermarkt', 'e'), kiosk: A('kiosk', '#16899a', 's', 'Kiosk', 'e'), werkstatt: A('werkstatt', '#5d6b79', 's', 'Werkstatt', 'e'),
   bank: A('bank', '#6f4bc4', 'b', 'Bank', 'e'), juwel: A('juwel', '#6f4bc4', 'b', 'Juwelier', 'e'), wohn: A('einbruch', '#4b3f63', 'b', 'Fremde Wohnung', 'e'),
-  wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Jets und Hubschrauber kaufen', 'e'), boot: A('boot', '#2a93cf', 'f', 'Boote und Yachten kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift'), fest: A('fest', '#2463b4', 'f', 'Oktoberfest'),
+  wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Jets und Hubschrauber kaufen', 'e'), boot: A('boot', '#2a93cf', 'f', 'Boote und Yachten kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift'), faehre: A('boot', '#138a92', 'f', 'Fähre'), versteck: A('versteck', '#2f8f4e', 'f', 'Versteck'), linie: A('jet', '#138a92', 'f', 'Linienflug', 'e'), fest: A('fest', '#2463b4', 'f', 'Oktoberfest'),
   taxi: A('taxi', '#ffd21f', 't', 'Taxi', 'r', 1),
   sprung: A('sprung', '#d8642a', 'r', 'Stuntrampe'),
   angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),
@@ -65,7 +66,7 @@ export const ARTEN = {
   sos: A('sos', '#d4431c', 'r', 'Notruf auf See'), schmuggel: A('schmuggel', '#5b3f22', 'r', 'Schmuggelfahrt'), post: A('post', '#d08a00', 'r', 'Postboje'), minen: A('minen', '#3d4450', 'r', 'Minenfeld auf See'), geleit: A('geleit', '#2f5d8a', 'r', 'Marineauftrag: Geleitschutz'), pirat: A('pirat', '#8a1f1f', 'r', 'Piraten'),
   frachter: A('frachter', '#b4531f', 'r', 'Frachter zum Entern')
 };
-export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
+export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', dor_mar: 'villa', dor_kap: 'villa', dor_licht: 'villa', dor_nord: 'villa', dor_lagune: 'villa', dor_rosa: 'villa', dor_palazzo: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
 const P2 = {}, pfad = k => P2[k] ||= new Path2D(SYM[k]), CACHE = new Map();
 /** fertiges Zeichen als kleine Leinwand; r = Halbmesser in Bildpunkten */
 export function zeichen(art, r, o = {}) {
@@ -77,7 +78,7 @@ export function zeichen(art, r, o = {}) {
 
 /** Gelaende: Meer mit Tiefenstufen, Schummerung, Hoehenlinien, Strand, Schnee */
 export function gelaende() {
-  const Q = M.MAP, S = 1800, SH = Math.round(S * Q.h / Q.w), c = document.createElement('canvas'); c.width = S; c.height = SH; const x = c.getContext('2d'), im = x.createImageData(S, SH), D = im.data, k = Q.w / S, H = new Float32Array(S * SH);
+  const Q = M.MAP, S = Math.round(Q.w * .75), SH = Math.round(S * Q.h / Q.w), c = document.createElement('canvas'); c.width = S; c.height = SH; const x = c.getContext('2d'), im = x.createImageData(S, SH), D = im.data, k = Q.w / S, H = new Float32Array(S * SH);
   for (let j = 0, o = 0; j < SH; j++) for (let i = 0; i < S; i++, o++) H[o] = M.terrainH(i * k + Q.x, j * k + Q.z);
   // Meerestiefe grob gerastert und weichgezeichnet: keine harten Kanten, wo das Gelaende endet
   const g = 10, gw = Math.ceil(S / g) + 1, gh = Math.ceil(SH / g) + 1; let T = new Float32Array(gw * gh); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) T[j * gw + i] = clamp(-H[Math.min(SH - 1, j * g) * S + Math.min(S - 1, i * g)] / 26); for (let n = 0; n < 5; n++) { const U = new Float32Array(gw * gh); for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { let s = 0, c = 0; for (let b = -3; b <= 3; b++) { const q = n % 2 ? i + b : i, w = n % 2 ? j : j + b; if (q < 0 || w < 0 || q >= gw || w >= gh) { s++; c++; continue; } s += T[w * gw + q]; c++; } U[j * gw + i] = s / c; } T = U; }
@@ -88,7 +89,7 @@ export function gelaende() {
     if (h < .1) { const nah = clamp(-h / 5), d = lerp(clamp(-h / 26), clamp(tief(i, j) * 1.12 - .06), nah), st = Math.floor(d * F) / F, t = lerp(d, st + (d * F % 1 > .86 ? .035 : .1), .55); q = mix([96, 178, 184], [31, 84, 112], clamp(t * 1.15)); if (h > -.9) q = mix(q, [214, 236, 226], .45 * (1 + h / .9)); }
     else {
       const sh = clamp((e - f) / k * .16 + .5, .1, .98), vul = clamp(1 - Math.hypot(X - 8, Z + 258) / 250) * clamp(h / 70), t = clamp(h / 95); q = mix([188, 200, 146], [150, 158, 112], t); q = mix(q, [126, 108, 96], clamp(vul * 1.35)); const steil = clamp(Math.abs(e - f) / k / 7 - .35); q = mix(q, [142, 128, 112], steil * .8); if (X < -960 && Z < -240 && Z > -790) q = mix(q, [122, 166, 104], .45);
-      if (Z < -790) { const sn = clamp((M.snowAt(X, Z) - .1) * 2.2); q = mix(q, [238, 243, 250], sn); if (Math.hypot(X + 215, (Z + 1160) * 1.12) < 40) q = [168, 208, 230]; } else if (h < 2.2 && (Z < 424 || X < -800 || Z > 1000)) q = mix([240, 224, 180], q, clamp((h - 1.5) / .7));
+      if (Z < -790) { const sn = clamp((M.snowAt(X, Z) - .1) * 2.2); q = mix(q, [238, 243, 250], sn); if (Math.hypot(X + 215, (Z + 1160) * 1.12) < 40) q = [168, 208, 230]; } else if (h < 2.2 && (Z < 424 || X < -800 || Z > 1000 || X > 950)) q = mix([240, 224, 180], q, clamp((h - 1.5) / .7));
       const l = .66 + sh * .62; q = [q[0] * l, q[1] * l, q[2] * (l * .94 + .05)]; const hl = h > 12 && i < S - 1 && j < SH - 1 ? Math.floor(h / 20) !== Math.floor(H[o + 1] / 20) || Math.floor(h / 20) !== Math.floor(H[o + S] / 20) : 0; if (hl) q = mix(q, [92, 78, 58], .2);
     }
     const w = o * 4; D[w] = q[0]; D[w + 1] = q[1]; D[w + 2] = q[2]; D[w + 3] = 255;
@@ -104,7 +105,7 @@ function sammeln() {
   for (const q of lawns) ins('gruen', ...q.slice(0, 4), q); for (const q of paths) ins('platz', ...q.slice(0, 4), q);
   for (const [n, r] of [['olive', 2.6], ['pine0', 3], ['pine1', 3], ['plane', 3.2], ['cypress', 1.7], ['palm', 2], ['fir0', 2.6], ['fir1', 2.6]]) for (const p of props[n] || []) ins('baum', p.x, p.z, p.x, p.z, [p.x, p.z, r * (typeof p.s === 'number' ? clamp(p.s, .6, 1.5) : 1), n[0] === 'f' ? 1 : 0]);
   for (const f of V.feld.values()) { const pf = (L, d = 0) => { if (!L.length) return null; const p = new Path2D(); for (const q of L) { if (d) { const s = q[4]; p.moveTo(q[0], q[1]); p.lineTo(q[2], q[1]); p.lineTo(q[2] + s, q[1] + s); p.lineTo(q[2] + s, q[3] + s); p.lineTo(q[0] + s, q[3] + s); p.lineTo(q[0], q[3]); p.closePath(); } else p.rect(q[0], q[1], q[2] - q[0], q[3] - q[1]); } return p; }; f.sch = pf([...f.alt, ...f.hell, ...f.hoch, ...f.klein], 1); for (const a of ['alt', 'hell', 'hoch', 'klein', 'gruen', 'platz']) f[a] = pf(f[a]); for (const e of [0, 1]) { const L = f.baum.filter(b => b[3] === e); let p = null, s = null; if (L.length) { p = new Path2D(); s = new Path2D(); for (const [x, z, r] of L) { p.moveTo(x + r, z); p.arc(x, z, r, 0, TAU); s.moveTo(x + r + 1.2, z + 1.2); s.arc(x + 1.2, z + 1.2, r, 0, TAU); } } f['b' + e] = p; f['s' + e] = s; } }
-  const E = [...M.edges, { hw: 3, pts: zufahrt }, { hw: 2.5, pts: bergstrasse }], L = [new Path2D(), new Path2D()]; V.hw = []; const N = new Map(); for (const e of E) { const g = e.hw; if (!N.has(g)) N.set(g, new Path2D()); const p = N.get(g); e.pts.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0], q[2])); } V.str = [...N].sort((a, b) => a[0] - b[0]);
+  const E = [...M.edges, { hw: 3, pts: zufahrt }, { hw: 2.5, pts: bergstrasse }, ...DORADAWEGE], L = [new Path2D(), new Path2D()]; V.hw = []; const N = new Map(); for (const e of E) { const g = e.hw; if (!N.has(g)) N.set(g, new Path2D()); const p = N.get(g); e.pts.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0], q[2])); } V.str = [...N].sort((a, b) => a[0] - b[0]);
   const n = new Map(); for (const e of M.edges) { if (!e.name) continue; let l = n.get(e.name); if (!l) n.set(e.name, l = []); l.push(e); } V.namen = []; for (const [t, L] of n) { const eb = L[0].city ? L.filter((_, i) => i % 3 === 1 || L.length < 3) : L; for (const e of eb) { const P = e.pts; let best = 0, bi = 0; if (P.length === 2) bi = 0; else { const m = Math.floor(P.length / 2); bi = m - 1; } const a = P[bi], b = P[bi + 1]; best = Math.hypot(b[0] - a[0], b[2] - a[2]); let w = Math.atan2(b[2] - a[2], b[0] - a[0]); if (w > Math.PI / 2 + .01) w -= Math.PI; else if (w < -Math.PI / 2 + .01) w += Math.PI; const l = P.reduce((s, q, i) => i ? s + Math.hypot(q[0] - P[i - 1][0], q[2] - P[i - 1][2]) : 0, 0); V.namen.push({ t, x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, w, l, seg: best }); } }
   return V;
 }
@@ -114,7 +115,7 @@ export function gebaut(x, k, x0, z0, x1, z1, fein = 1) {
   V ||= sammeln(); const F = []; for (const f of V.feld.values()) if (f.x < x1 + 40 && f.x + 160 > x0 - 40 && f.z < z1 + 40 && f.z + 160 > z0 - 40) F.push(f); const fl = (a, c) => { x.fillStyle = c; for (const f of F) if (f[a]) x.fill(f[a]); };
   x.fillStyle = '#ddd5c4'; const eck = (a, b, w, h) => { x.beginPath(); if (x.roundRect) x.roundRect(a, b, w, h, 9); else x.rect(a, b, w, h); x.fill(); }; eck(-385, 46, 759, 424); eck(-1364, 46, 388, 308); x.fillStyle = '#ecdcae'; x.fillRect(66, 426, 308, 44);
   { const h = MARINE; x.fillStyle = '#b9b6ad'; x.fillRect(h.x0, h.z0, h.x1 - h.x0, h.z1 - h.z0); for (const [a, b, c, d] of [...h.piers, h.mole, [h.mole[2], h.z0, h.x0, h.z0 + 9]]) x.fillRect(a, b, c - a, d - b); }
-  { const s = M.PISTE2, V = s.vor; x.fillStyle = '#c9c4b6'; x.fillRect(s.x, V[1], V[2] - s.x, V[3] - V[1]); x.fillStyle = '#5b626b'; x.fillRect(s.x - s.hw, s.z0, s.hw * 2, s.z1 - s.z0); x.strokeStyle = '#f7f4ea'; x.lineWidth = Math.max(1, 1.2 * k) / k; x.setLineDash([14, 10]); x.beginPath(); x.moveTo(s.x, s.z0 + 10); x.lineTo(s.x, s.z1 - 10); x.stroke(); x.setLineDash([]); }
+  for (const s of [M.PISTE2, M.PISTE3]) { const V = s.vor; x.fillStyle = '#c9c4b6'; x.fillRect(Math.min(s.x, V[0]), V[1], Math.max(V[2], s.x) - Math.min(s.x, V[0]), V[3] - V[1]); x.fillStyle = '#5b626b'; x.fillRect(s.x - s.hw, s.z0, s.hw * 2, s.z1 - s.z0); x.strokeStyle = '#f7f4ea'; x.lineWidth = Math.max(1, 1.2 * k) / k; x.setLineDash([14, 10]); x.beginPath(); x.moveTo(s.x, s.z0 + 10); x.lineTo(s.x, s.z1 - 10); x.stroke(); x.setLineDash([]); }
   { const s = M.STRIP; x.fillStyle = '#c9c4b6'; x.fillRect(s.x0 - 14, s.z - 48, s.x1 - s.x0 + 28, 74); x.fillStyle = '#5b626b'; x.fillRect(s.x0, s.z - s.hw, s.x1 - s.x0, s.hw * 2); x.strokeStyle = '#f7f4ea'; x.lineWidth = Math.max(1, 1.2 * k) / k; x.setLineDash([14, 10]); x.beginPath(); x.moveTo(s.x0 + 14, s.z); x.lineTo(s.x1 - 14, s.z); x.stroke(); x.setLineDash([]); }
   { const v = VILLA; x.fillStyle = '#a9c488'; x.beginPath(); x.rect(v.x0, v.z0, v.x1 - v.x0, v.z1 - v.z0); x.fill(); }
   fl('gruen', '#a5c882'); if (fein) fl('platz', '#e9dfc9'); x.fillStyle = '#a98a62'; for (const d of M.decks) x.fillRect(d.x0, d.z0, d.x1 - d.x0, d.z1 - d.z0); if (fein && k > .8) { fl('s0', '#2b3a2230'); fl('s1', '#2b3a4a30'); fl('b0', '#7fa365'); fl('b1', '#6f9a86'); }

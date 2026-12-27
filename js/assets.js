@@ -84,6 +84,7 @@ export async function loadAssets(renderer, small, skyW, progress) {
     loadPeople(small, k => progress((done += k * 3) / total, 'Figuren'), renderer, an),
     fetch(frisch('assets/schloss.json')).then(r => { if (!r.ok) throw new Error('Residenz fehlt'); return r.json(); }).then(j => { A.geo.schloss = decode(j.schloss, 'schloss'); tick('Residenz'); }),
     fetch(frisch('assets/inselvilla.json')).then(r => { if (!r.ok) throw new Error('Inselvilla fehlt'); return r.json(); }).then(j => { A.geo.inselvilla = decode(j.inselvilla, 'inselvilla'); tick('Privatinsel'); }),
+    fetch(frisch('assets/villeninsel.json')).then(r => { if (!r.ok) throw new Error('Villeninsel fehlt'); return r.json(); }).then(j => { for (const k in j) A.geo[k] = decode(j[k], k); tick('Villeninsel'); }),
     fetch(frisch('assets/neuschwanstein.json')).then(r => { if (!r.ok) throw new Error('Schloss fehlt'); return r.json(); }).then(j => { for (const k in j) A.geo[k] = decode(j[k], k); tick('Schloss'); }),
     fetch(frisch('assets/fest.json')).then(r => { if (!r.ok) throw new Error('Oktoberfest fehlt'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); j[k].vb = j[k].ib = null; } tick('Oktoberfest'); }),
     fetch(frisch('assets/exklusiv.json')).then(r => { if (!r.ok) throw new Error('Exklusive Autos fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); A.meta[k] = j[k]; j[k].vb = j[k].ib = null; } tick('Autos'); }),

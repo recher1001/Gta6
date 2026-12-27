@@ -7,7 +7,7 @@ import { clamp } from './util.js';
 const W5 = [[.35, -.94, 46, .32], [-.55, -.84, 27, .22], [.86, -.51, 15.5, .145], [-.93, -.37, 9.1, .085], [.12, .99, 5.7, .046]].map(([x, z, l, a]) => { const q = Math.hypot(x, z), k = 6.28319 / l; return { x: x / q, z: z / q, l, a, k, w: Math.sqrt(9.81 * k) }; }), SCH = 1.7;
 const f = v => v.toFixed(5), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 /** Staerke des Seegangs: am Strand fast glatt, im Hafen und in der Lagune der Privatinsel ruhig, draussen hoch */
-export const kraft = (x, z) => { const d = -M.terrainH(x, z), ruhe = .4 + .6 * ss(125, 230, Math.hypot(x - 620, z - 1190)); return ruhe * (.05 + .72 * ss(.8, 7, d) + .72 * Math.max(ss(9.5, 22, d), ss(570, 720, z) * .8)) * (1 + G.uStorm.value * .7); };
+export const kraft = (x, z) => { const d = -M.terrainH(x, z), ruhe = .4 + .6 * ss(125, 230, Math.min(Math.hypot(x - 620, z - 1190), Math.hypot(x - 1190, z - 630) * .7)); return ruhe * (.05 + .72 * ss(.8, 7, d) + .72 * Math.max(ss(9.5, 22, d), ss(570, 720, z) * .8)) * (1 + G.uStorm.value * .7); };
 /** Wasserhoehe an einer Stelle; die Wellen schieben das Wasser auch seitlich, darum zwei Naeherungen */
 export function hoehe(x, z, k) {
   { const p = M.poolAt(x, z); if (p) return p.w; } k ??= kraft(x, z);

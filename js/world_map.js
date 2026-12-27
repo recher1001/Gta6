@@ -6,7 +6,7 @@ export const XS = [-360, -270, -180, -90, 0, 90, 180, 270, 360], ZS = [60, 130, 
 export const XS2 = [-1350, -1260, -1170, -1080, -990], ZS2 = [60, 130, 200, 270, 340];
 export const TOWNS = [{ XS, ZS, x0: -374, x1: 374, z0: 46, z1: 424, name: 'Port Safran' }, { XS: XS2, ZS: ZS2, x0: -1364, x1: -976, z0: 46, z1: 354, name: 'Brisa Nova' }];
 export const townAt = (x, z, m = 0) => TOWNS.find(t => x > t.x0 - m && x < t.x1 + m && z > t.z0 - m && z < t.z1 + m);
-export const BR = { x0: -935, x1: -640, z: 200, hw: 5.6, ya: 4, yb: 4 }, MAP = { x: -1520, z: -1560, w: 2400, h: 2980 };
+export const BR = { x0: -935, x1: -640, z: 200, hw: 5.6, ya: 4, yb: 4 }, MAP = { x: -1520, z: -1560, w: 3110, h: 2980 };
 export const bridgeY = x => { const t = clamp((x - BR.x0) / (BR.x1 - BR.x0)); return lerp(BR.ya, BR.yb, t) + 12.8 * Math.sin(Math.PI * t) ** 2; /* so hoch, dass die Superyacht (14,3 m) darunter durchpasst */ };
 export const onBridge = (x, z, m = 0) => x > BR.x0 && x < BR.x1 && Math.abs(z - BR.z) < BR.hw + m;
 export const QUAY = { x0: -420, x1: 66, z: 470 };
@@ -144,6 +144,8 @@ export function build() {
 export const kahl = new Map(), istKahl = (x, z, r = 0) => !!kahl.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8))?.some(l => x > l[0] - r && x < l[2] + r && z > l[1] - r && z < l[3] + r);
 export function addKahl(x0, z0, x1, z1) { for (let i = Math.floor(x0 / 8); i <= x1 / 8; i++) for (let j = Math.floor(z0 / 8); j <= z1 / 8; j++) { const k = i * 4096 + j; (kahl.get(k) || kahl.set(k, []).get(k)).push([x0, z0, x1, z1]); } }
 /** Flugplatz auf Isla Perla: Piste von Nord nach Sued, Vorfeld zur Insel hin */ export const PISTE2 = { x: 478, z0: 1122, z1: 1338, hw: 12, y: 4.4, vor: [491, 1186, 528, 1277] };
+/** Flugplatz auf Isla Dorada: Vorfeld im Westen der Piste */ export const PISTE3 = { x: 1450, z0: 522, z1: 738, hw: 12, y: 4.4, vor: [1400, 586, 1438, 677] };
+/** Abstand zur Mitte der befahrbaren Welt: ein grosser Kreis um die Hauptinseln und ein zweiter um Isla Dorada, damit auch dort noch offenes Meer ist */ export const weit = (x, z) => Math.min(Math.hypot(x + 350, z), Math.hypot(x - 1080, z - 600) + 1050);
 export const roadDist = (x, z) => { const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL); return i < 0 || j < 0 || i >= N || j >= N ? 99 : roadMask[j * N + i]; };
 // ---- begehbare Flaechen ueber dem Gelaende (Stege, Bordstein)
 /** gewoelbte Strassenbruecken: hw halbe Breite, an(z) liefert [Mitte x, Hoehe] */ export const bruecken = [];

@@ -18,7 +18,7 @@ function heben() {
   const { N, CELL, HALF, H, roadMask } = M, q = v => Math.round((v + HALF) / CELL); for (let j = q(I.z - 250); j <= q(I.z + 250); j++) for (let i = q(I.x - 250); i <= q(I.x + 250); i++) { const x = i * CELL - HALF, z = j * CELL - HALF, d1 = zumUfer(x, z), d2 = zumPlatz(x, z), d = Math.min(d1, d2); if (d > 135) continue; const w = d < -36 ? .35 * Math.sin(x * .07) * Math.sin(z * .09 + 1) * smooth(-36, -50, d) * smooth(30, 46, Math.max(Math.abs(x - H0.x), Math.abs(z - H0.z) + 4)) * smooth(9, 16, dist2(x, z, I.pad.x, I.pad.z)) : 0; H[j * N + i] = lerp(Math.max(hoch(d1) + w * smooth(-4, 6, d2), feld(d2)), H[j * N + i], smooth(72, 135, d)); if (x > F2.x - F2.hw - 1 && x < F2.x + F2.hw + 1 && z > F2.z0 - 1 && z < F2.z1 + 1 || x > F2.x && x < F2.vor[2] + 16 && z > F2.vor[1] && z < F2.vor[3]) roadMask[j * N + i] = 0; }
 }
 export function privatinsel({ boden, put, Builder, group, bm, L, hex, lampsAt }) {
-  heben(); const T = M.terrainH, r = rng(4711), B = new Builder(), y = I.y, X = H0.x, Z = H0.z, ST = [L.STONE, L.STONE, 0, 5], PL = [L.PLAIN, L.PLAIN, 0, 2], hell = hex(0xe9dfca), sand = hex(0xd9ccb0), holz = hex(0x9a7650), holz2 = hex(0x86653f), frei = [];
+  heben(); const T = M.terrainH, r = rng(4711), B = new Builder(), y = I.y, X = H0.x, Z = H0.z, ST = [L.STONE, L.STONE, 0, 5], PL = [L.PLAIN, L.PLAIN, 0, 2], hell = hex(0xe9dfca), sand = hex(0xd9ccb0), holz = hex(0x9a7650), holz2 = hex(0x86653f), frei = [[522.7, 1283, 7]];
   // ---- Villa: Kollision nach dem Modell
   put('inselvilla', X, y, Z, 0); const K = (a, b, c, d, u, o, e) => M.addBox(X + a, Z + b, X + c, Z + d, y + u, y + o, e);
   K(-15.4, -9.5, 15.4, 9, -1, 13); K(-16.2, -9.6, 16.2, 13.2, 3.64, 4.05); K(-17.6, -11.6, 17.6, 13.9, 7.4, 8.4); K(-5, -15.6, 5, -9, 3.9, 5.6);
