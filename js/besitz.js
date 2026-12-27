@@ -1,0 +1,32 @@
+// Grundbuch: jedes Haus gehoert nur einem Spieler. Ohne Server: jeder traegt seine Eintraege im Spielstand mit sich und erzaehlt sie reihum den anderen, so wissen es auch Leute, die den Besitzer nie treffen.
+// Eintrag [v, wer, Name, seit]: hoehere Nummer v gilt; bei gleicher Nummer der fruehere Kauf. Verkaufen schreibt einen leeren Eintrag mit v + 1.
+import { HAEUSER } from './laden.js';
+import { konto } from './konto.js';
+import { cleanName } from './net.js';
+const IDS = HAEUSER.map(h => h.id), euro = v => Math.round(v).toLocaleString('de-DE') + ' €', jetzt = () => Math.floor(Date.now() / 1000);
+/** gilt a mehr als b? */
+export const vor = (a, b) => !b || a[0] !== b[0] ? !b || a[0] > b[0] : a[3] !== b[3] ? a[3] < b[3] : a[1] < b[1];
+export class Besitz {
+  constructor(W) { this.W = W; this.t = 2; this.nr = 0; this.st = 0; this.verlor = []; }
+  get buch() { const R = this.W.records; if (!R.grund || typeof R.grund !== 'object' || Array.isArray(R.grund)) R.grund = {}; return R.grund; }
+  /** Kennung: das Konto; ohne Konto eine Nummer, die im Spielstand bleibt */
+  get ich() { return konto.id || (this.W.records.gast ||= '~' + Math.random().toString(36).slice(2, 10)); }
+  /** wem gehoert das Haus, wenn nicht mir? */
+  anderer(id) { const e = this.buch[id]; return e && e[1] && e[1] !== this.ich ? e[2] || 'einem anderen Spieler' : ''; }
+  /** eigene Haeuser eintragen, verkaufte austragen */
+  abgleich() {
+    const W = this.W, B = this.buch, ich = this.ich, neu = [];
+    for (const id of IDS) { const e = B[id], hab = W.haus.has(id); if (hab && (!e || !e[1] || e[1] === W.records.gast && e[1] !== ich)) { B[id] = [(e?.[0] || 0) + 1, ich, konto.name || W.nick || '', jetzt()]; neu.push(id); } else if (!hab && e && e[1] === ich) { B[id] = [e[0] + 1, '', '', jetzt()]; neu.push(id); } else if (hab && e[1] !== ich) { W.haus.delete(id); if (W.home === id) W.home = [...W.haus][0] || null; const h = HAEUSER.find(q => q.id === id), t = W.haus.size ? 0 : W.safe || 0; W.safe -= t; W.cash += h.p + t; this.verlor.push([h, e[2], t]); neu.push(id); } }
+    if (neu.length) { this.eil = neu; W.save(0); }
+  }
+  /** ein Eintrag je Nachricht, reihum; frische zuerst */
+  pack() { const B = this.buch, n = performance.now(); if (n - this.st > 700) { this.st = n; const L = Object.keys(B).filter(k => IDS.includes(k)); this.k = this.eil?.length ? this.eil.shift() : L.length ? L[this.nr++ % L.length] : ''; } const e = B[this.k]; return e ? [this.k, ...e] : null; }
+  lesen(a) {
+    if (!Array.isArray(a) || !IDS.includes(a[0])) return; const v = a[1] | 0, w = typeof a[2] === 'string' ? a[2].slice(0, 30) : '', t = Math.floor(+a[4]) || 0; if (v < 1 || v > 1e5 || t < 1.7e9 || t > jetzt() + 900) return; const e = [v, w, w ? cleanName(a[3]) : '', t], B = this.buch;
+    if (!vor(e, B[a[0]])) return; B[a[0]] = e; this.t = Math.min(this.t, .1);
+  }
+  update(dt) {
+    const W = this.W; if (W.title) { this.t = 2; return; } if ((this.t -= dt) > 0) return; this.t = 1; if (W.raum.an || W.mis.cur || W.laden.on) return; this.abgleich();
+    if (this.verlor.length && W.control && !W.paused && !W.hud.pages.now && !W.act.level && !W.resp && !(W.player.car?.speed > 2)) { const [h, n, t] = this.verlor.shift(); W.hud.dialog('Das Haus ist schon vergeben', `„${h.n}“ gehört ${n || 'einem anderen Spieler'}, denn jedes Haus kann nur einer besitzen. Du bekommst den vollen Kaufpreis von ${euro(h.p)} zurück${t ? ` und die ${euro(t)} aus dem Tresor` : ''}.`, [['Verstanden', 'Such dir einfach ein anderes aus']]); }
+  }
+}
