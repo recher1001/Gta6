@@ -43,7 +43,7 @@ export class Fenster {
   }
   /** Ampeln und Autos laufen weiter, solange man hinausschaut */
   verkehr(dt) {
-    const W = this.W, A = W.act, C = W.cars.list; if (!dt || A.slave || W.paused) return; M.signal.t += dt; let n = 0; for (let i = C.length - 1; i >= 0; i--) { const c = C[i]; if (c.mode !== 'rail') continue; n++; const w = A.rail(c, dt); if ((dist2(c.x, c.z, this.o.x, this.o.z) > 235 || w > 16) && !c.keep) W.cars.remove(c); }
+    const W = this.W, A = W.act, C = W.cars.list; if (!dt || A.slave || W.steht) return; M.signal.t += dt; let n = 0; for (let i = C.length - 1; i >= 0; i--) { const c = C[i]; if (c.mode !== 'rail') continue; n++; const w = A.rail(c, dt); if ((dist2(c.x, c.z, this.o.x, this.o.z) > 235 || w > 16) && !c.keep) W.cars.remove(c); }
     if ((this.sp = (this.sp || 0) - dt) < 0) { this.sp = .3; if (n < W.q.cars * A.density) A.spawnTraffic(); }
   }
 }

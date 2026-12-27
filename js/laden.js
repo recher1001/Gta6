@@ -75,7 +75,7 @@ export class Laden {
   home() { const h = HAEUSER.find(h => h.id === this.W.home); return h && this.W.shops.find(s => s.h === h); }
   open(typ, s) {
     const W = this.W, P = W.player; if (W.mis.cur || W.side.street.r || W.job || W.resp || W.title || P.dead) return W.hud.toast('Gerade nicht, du hast zu tun.'); if (W.act.level) return W.hud.toast('Erst die Inselwacht abhängen, dann einkaufen.'); if (typ === 'kleid' && P.car) return W.hud.toast('Steig zum Umziehen erst aus.');
-    this.on = typ; this.s = s || null; this.i = 0; this.farbe = LACK[0][0]; this.teil = 'l'; this.vor = {}; W.hud.pages.show('laden'); W.control = false; P.god = true; P.vx = P.vz = 0; W.hud.hint(null); this.t0 = W.time; this.zeig(); this.kamera();
+    this.on = typ; this.s = s || null; this.i = 0; this.farbe = LACK[0][0]; this.teil = 'l'; this.vor = {}; W.hud.pages.show('laden'); W.control = false; P.vx = P.vz = 0; W.hud.hint(null); this.t0 = W.time; this.zeig(); this.kamera();
   }
   /** Autohaus gleich bei diesem Modell aufschlagen */
   zu(k) { const L = this.on === 'auto' ? AUTOS.map(a => a[0]) : this.on === 'flug' ? Object.keys(FLUG) : this.on === 'boot' ? Object.keys(BOOTE) : null; if (!L) return; this.i = Math.max(0, L.indexOf(k)); this.zeig(); this.n.querySelector('.lrow.an')?.scrollIntoView?.({ block: 'center' }); }

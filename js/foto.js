@@ -8,9 +8,9 @@ const WEIT = 16, FARBEN = [['Normal', 0, 1, 1, 1], ['Warm', 0, 1.1, 1, .84], ['K
 const el = (t, c = '', s = '') => { const n = document.createElement(t); if (c) n.className = c; if (s) n.textContent = s; return n; };
 export class Foto {
   constructor(W) { this.W = W; this.an = false; this.f = 0; this.P = new Map(); }
-  frei() { const W = this.W; return !(W.title || W.mis.cine || W.resp || W.player.dead || W.laden.on || W.raum.lad || !W.control); }
+  frei() { const W = this.W; return !(W.title || W.mis.cine || W.resp || W.player.dead || W.act.level || W.laden.on || W.raum.lad || !W.control); }
   auf() {
-    const W = this.W, c = W.cam; if (this.an) return; if (!this.frei()) return W.hud.toast('Gerade geht kein Foto.', 3); W.hud.pages.close(); unlock(); this.an = true; W.paused = true; W.halt = false; W.audio.hold(true);
+    const W = this.W, c = W.cam; if (this.an) return; if (!this.frei()) return W.hud.toast(W.act.level ? 'Mit Sternen geht kein Foto.' : 'Gerade geht kein Foto.', 3); W.hud.pages.close(); unlock(); this.an = true; W.paused = true; W.lauf = W.halt = false; W.audio.hold(true);
     const m = this.mitte(); this.o = [c.position.x - m[0], c.position.y - m[1], c.position.z - m[2]]; /* gewuenschter Platz, von der Figur aus */ const d = W.camDir; c.getWorldDirection(d); this.yaw = Math.atan2(d.x, d.z); this.pitch = Math.asin(clamp(d.y, -1, 1)); this.fov = this.fov0 = c.fov; this.zeig = W.player.h.show; this.gray = W.e.post.u.gray.value; this.farbe(0); this.bau(); document.body.classList.add('seite', 'foto');
   }
   mitte() { const P = this.W.player, o = P.car || P; return [o.x, o.y + (P.car ? 1.1 : P.state === 'swim' ? .4 : 1.35), o.z]; }
