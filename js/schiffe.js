@@ -8,6 +8,7 @@ import { BOOTE, huelle, stock, reling } from './boote.js';
 import * as M from './world_map.js';
 import { clamp, damp, dist2, wrap } from './util.js';
 import { LIEGE } from './kanal.js';
+import { dach, hoehe, zu } from './dach.js';
 const F = (c, r, m = 0, e = 0, t = 0) => [c >> 16, c >> 8 & 255, c & 255, r, m, e, t], LACK = F(0xffffff, 70, 40, 0, 1), GRAU = F(0x7d858b, 120, 40), HELL = F(0x969da2, 120, 40), DECK = F(0x3b3e41, 215), DUNKEL = F(0x1b1d20, 130, 40), ROST = F(0x4a1c1d, 150), GLAS = F(0x0c1115, 10, 90), STAHL = F(0x9aa0a4, 80, 200), LINIE = F(0xe8e6dc, 170), GELB = F(0xd8a520, 160), WEISS = F(0xecebe6, 52, 40), TEAK = F(0x96683f, 150), CREME = F(0xded2bc, 180), WASSER = F(0x2fa6b8, 12, 60), WARM = F(0xffd9a0, 60, 10, 3), /* Scheiben, hinter denen nachts Licht brennt */ STUBE = F(0x3d2e1b, 14, 60, 3), ROT = F(0xff281e, 60, 20, 3), GRUEN = F(0x28ff5a, 60, 20, 3), CHROM = F(0xd4d8db, 36, 240);
 const zyl = (r, R, h, x, y, z, n = 20) => new THREE.CylinderGeometry(r, R, h, n).translate(x, y, z), quer = (r, l, x, y, z, n = 16) => new THREE.CylinderGeometry(r, r, l, n).rotateX(Math.PI / 2).translate(x, y, z);
 /** Platte mit beliebigem Umriss [x, z] zwischen y0 und y1 */
@@ -108,9 +109,16 @@ export function schiffModelle() { const B = { traeger, kreuzer, uboot, giga }; f
 // ---- begehbares Deck
 const L = M.schiffe, innen = (P, x, z) => { let d = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, e] = P[j]; if (b > z !== e > z && x < (c - a) * (z - b) / (e - b) + a) d = !d; } return d; };
 const lokal = (c, x, z) => { const s = Math.sin(c.yaw), q = Math.cos(c.yaw), dx = x - c.x, dz = z - c.z; return [dx * q - dz * s, dx * s + dz * q]; }, welt = (c, x, z) => { const s = Math.sin(c.yaw), q = Math.cos(c.yaw); return [c.x + x * q + z * s, c.z - x * s + z * q]; };
-M.deckVon.f = (x, z, y) => { let h = -99; for (const c of L) { const g = c.g; if (Math.abs(x - c.x) > g.L + 4 || Math.abs(z - c.z) > g.L + 4 || c.sunk || (c.tief || 0) > .6 && c.hp > 0) continue; const [a, b] = lokal(c, x, z), k = neige(c, a, b); for (const [P, H] of g.deck) { const v = c.y + H + k; if (k && v < .1) continue; /* ueberspuelt */ if (y > v - 1.3 && v > h && innen(P, a, b)) h = v; } } return h; };
+M.deckVon.f = (x, z, y) => { let h = -99; for (const c of L) { const g = c.g; if (Math.abs(x - c.x) > g.L + 4 || Math.abs(z - c.z) > g.L + 4 || c.sunk || (c.tief || 0) > .6 && c.hp > 0) continue; const [a, b] = lokal(c, x, z), k = neige(c, a, b); for (const [P, H] of g.deck) { const v = c.y + H + k; if (k && v < .1) continue; /* ueberspuelt */ if (y > v - 1.3 && v > h && innen(P, a, b)) h = v; } if (!g.fracht) { const v = oben(c, a, b, y - c.y - k + .75); if (v !== null && v + c.y + k > h) h = v + c.y + k; } }
+  for (const c of B) { const g = c.g; if (Math.abs(x - c.x) > g.L + 2 || Math.abs(z - c.z) > g.L + 2) continue; const [a, b] = lokal(c, x, z), k = neige(c, a, b), v = hoehe(dach(c.kind), a, b, y - c.y - k + .75); if (v !== null && v + c.y + k > Math.max(h, -.6)) h = v + c.y + k; } return h; };
+/** Boote ohne festes Deck in der Naehe der Figur: ihre Trittflaechen kommen aus js/dach.js, genau wie Aufbauten und Oberdecks der grossen Schiffe */
+const B = [], oben = (c, a, b, y) => { const d = dach(c.kind); return d && hoehe(d, a, b, y, c.g.deck.some(([P]) => innen(P, a, b)) ? c.g.deck[0][1] + 1.9 : -1); };
+/** Boot, auf dem die Figur gerade steht */
+export const boot = P => P.car || P.state !== 'foot' ? null : B.find(c => { const [a, b] = lokal(c, P.x, P.z), v = hoehe(dach(c.kind), a, b, P.y - c.y - neige(c, a, b) + .75); return v !== null && Math.abs(P.y - c.y - v - neige(c, a, b)) < 1.2; }) || null;
+/** Stehplatz neben dem Steuer, wenn beim Aussteigen kein Ufer in der Naehe ist */
+export function stehplatz(c) { const d = c.g.deck || c.sunk || c.hp <= 0 ? null : dach(c.kind); if (!d) return null; const s = c.g.sitz || c.g.seat || [0, .6, 0]; for (let r = .8; r < 5; r += .4) for (let k = 0; k < 12; k++) { const w = k * .5236, a = s[0] + Math.sin(w) * r, b = s[2] - Math.cos(w) * r, v = hoehe(d, a, b, s[1] + .5); if (v === null || v < s[1] - 1.4 || zu(d, a, b, v)) continue; const [x, z] = welt(c, a, b); return { x, z, y: c.y + v + neige(c, a, b) + .05 }; } return null; }
 /** Schraeglage eines sinkenden Schiffs an dieser Stelle */
-export const neige = (c, a, b) => c.unt ? a * Math.sin(c.roll) - b * Math.sin(c.pitch) : 0;
+export const neige = (c, a, b) => c.unt || !c.g.deck ? a * Math.sin(c.roll) - b * Math.sin(c.pitch) : 0;
 /** Schiff unter den Fuessen */
 export const unter = (x, z, y) => L.find(c => { const [a, b] = lokal(c, x, z); return c.g.deck.some(([P, H]) => Math.abs(y - c.y - H - neige(c, a, b)) < 1 && innen(P, a, b)); });
 /** vom Steuer aufs Deck */
@@ -126,16 +134,16 @@ export class Schiffe {
   /** an Bord bringen */
   hin(c) { const W = this.W; W.control = false; W.hud.fade(1, .35); W.later(.5, () => { const P = W.player; P.leave(true); P.enter(c); W.cam3.snap(); W.control = true; W.hud.fade(0, .6); }); }
   update(dt) {
-    const W = this.W, P = W.player; L.length = 0; for (const c of W.cars.list) if (c.g.deck && !c.gone) L.push(c);
-    for (const c of L) {
-      if (c.hp > 0 && c.hp < 60 && !(c.tief > 1) && Math.random() < dt * (c.hp < 30 ? 14 : 7) && dist2(c.x, c.z, P.x, P.z) < 420) { /* angeschlagen: Rauchfahne, spaeter Feuer */ const z = Math.sin(c.L * 7) * c.L * .5, [x, y] = welt(c, 0, z), b = c.y + c.g.deck[0][1] + 1; W.fx.smoke(x, b + 1.5, y, 1.6 + c.L * .04, .1); if (c.hp < 30) W.fx.emit(x + Math.random() * 2 - 1, b, y + Math.random() * 2 - 1, 0, 2.4, 0, .6, .6, .9, 5, 1.6, .3, 0); }
-      if (c.hp <= 0 && c.tief > c.g.deck[0][1] * .7) for (const o of W.cars.list) if (o.schiff === c && !o.fly && o !== P.car) { /* das Deck ist weg: sie fallen und gehen mit unter */ o.deck = null; o.fall = Math.min(14, (o.fall || 0) + 9 * dt); if (o.y > 0 && o.y - o.fall * dt <= 0) { W.fx.splash(o.x, o.z, 26, 2); W.audio.splash(); } if (o.y < 0) o.fall = 1.6; o.y -= o.fall * dt; o.locked = 1; }
-      const a = c.alt; if (a) {
+    const W = this.W, P = W.player; L.length = 0; for (const c of W.cars.list) if (c.g.deck && !c.gone) L.push(c); B.length = 0; for (const c of W.cars.list) if (c.boat && !c.g.deck && !c.gone && !c.sunk && c !== P.car && !((c.tief || 0) > .6) && Math.abs(c.x - P.x) < 90 && Math.abs(c.z - P.z) < 90 && dach(c.kind)) B.push(c); M.deckVon.n = B.length; const lauf = this.lauf = (this.lauf || 0) + 1; P.boot = boot(P);
+    for (const c of [...L, ...B]) { const gd = c.g.deck, tief = gd ? gd[0][1] * .7 : .6;
+      if (gd && c.hp > 0 && c.hp < 60 && !(c.tief > 1) && Math.random() < dt * (c.hp < 30 ? 14 : 7) && dist2(c.x, c.z, P.x, P.z) < 420) { /* angeschlagen: Rauchfahne, spaeter Feuer */ const z = Math.sin(c.L * 7) * c.L * .5, [x, y] = welt(c, 0, z), b = c.y + c.g.deck[0][1] + 1; W.fx.smoke(x, b + 1.5, y, 1.6 + c.L * .04, .1); if (c.hp < 30) W.fx.emit(x + Math.random() * 2 - 1, b, y + Math.random() * 2 - 1, 0, 2.4, 0, .6, .6, .9, 5, 1.6, .3, 0); }
+      if (gd && c.hp <= 0 && c.tief > tief) for (const o of W.cars.list) if (o.schiff === c && !o.fly && o !== P.car) { /* das Deck ist weg: sie fallen und gehen mit unter */ o.deck = null; o.fall = Math.min(14, (o.fall || 0) + 9 * dt); if (o.y > 0 && o.y - o.fall * dt <= 0) { W.fx.splash(o.x, o.z, 26, 2); W.audio.splash(); } if (o.y < 0) o.fall = 1.6; o.y -= o.fall * dt; o.locked = 1; }
+      const a = c.altN === lauf - 1 && c.alt; c.altN = lauf; if (a) {
         const dw = wrap(c.yaw - a[2]), dy = c.y - a[3], s = Math.sin(dw), q = Math.cos(dw), fahrt = Math.hypot(c.x - a[0], c.z - a[1]) + Math.abs(dw) > 1e-5, nimm = o => { const x = o.x - a[0], z = o.z - a[1]; o.x = c.x + x * q + z * s; o.z = c.z - x * s + z * q; o.yaw = wrap(o.yaw + dw); };
-        const auf = (x, z, y) => { const s = Math.sin(a[2]), q = Math.cos(a[2]), dx = x - a[0], dz = z - a[1], u = dx * q - dz * s, v = dx * s + dz * q; const k = neige(c, u, v); for (const [E, H] of c.g.deck) if (Math.abs(y - a[3] - H - k) < (k ? 1.6 : .9) && innen(E, u, v)) return H + k; return null; };
-        if (Math.hypot(c.x - a[0], c.z - a[1]) < 30 && !(c.tief > .6 && c.hp > 0) && !(c.hp <= 0 && c.tief > c.g.deck[0][1] * .7)) {
+        const auf = (x, z, y) => { const s = Math.sin(a[2]), q = Math.cos(a[2]), dx = x - a[0], dz = z - a[1], u = dx * q - dz * s, v = dx * s + dz * q; const k = neige(c, u, v); if (gd) for (const [E, H] of gd) if (Math.abs(y - a[3] - H - k) < (k ? 1.6 : .9) && innen(E, u, v)) return H + k; if (c.g.fracht) return null; const o = gd ? oben(c, u, v, y - a[3] - k + .9) : hoehe(dach(c.kind), u, v, y - a[3] - k + .9); return o !== null && Math.abs(y - a[3] - o - k) < .9 ? o + k : null; };
+        if (Math.hypot(c.x - a[0], c.z - a[1]) < 30 && !(c.tief > .6 && c.hp > 0) && !(c.hp <= 0 && c.tief > tief)) {
           for (const o of W.cars.list) { if (o === c || o.boat || o.net || o.rp || dist2(o.x, o.z, c.x, c.z) > c.g.L + 8) continue; if (o.fly) { o.deck = null; continue; } const H = auf(o.x, o.z, o.y); if (H === null) { /* ueber die Kante: schnelle Flugzeuge heben ab, alles andere faellt */ if (o.deck === c && o.plane && !o.heli && o.hp > 0 && (o.v > 20 || o.fv > 20)) { o.fly = true; o.fv = Math.max(o.v, o.fv || 0); o.vy = 0; o.fp = -.05; } o.deck = null; continue; } o.deck = c; if (fahrt) nimm(o); o.y = c.y + H; if (o.plane && !o.heli && o.v > 6 && !(o.thr > 0)) { const f = Math.exp(-1.1 * dt); o.vx *= f; o.vz *= f; } this.wand(c, o, 1.6); }
-          if (!P.car && P.state === 'foot' && !W.raum.an) { const H = auf(P.x, P.z, P.y); if (H !== null) { if (fahrt) { nimm(P); W.cam3.yaw += dw; if (W.cam3.sm) { W.cam3.sm[0] += c.x - a[0]; W.cam3.sm[2] += c.z - a[1]; } } P.y += dy; } this.wand(c, P, .4); }
+          if (!P.car && P.state === 'foot' && !W.raum.an) { const H = auf(P.x, P.z, P.y); if (H !== null) { if (fahrt) { nimm(P); W.cam3.yaw += dw; if (W.cam3.sm) { W.cam3.sm[0] += c.x - a[0]; W.cam3.sm[2] += c.z - a[1]; } } P.y += dy; } this.wand(c, P, .4); } if (!c.g.fracht) this.halt(c, P);
           if (fahrt) for (const n of W.act.npcs) if (n.schiff === c) { nimm(n.h); if (n.go) { const g = n.go; nimm(g); } }
         }
       } c.alt = [c.x, c.z, c.yaw, c.y];
@@ -146,7 +154,13 @@ export class Schiffe {
     for (const c of [...L]) if (!c.rp && !c.net && !c.flotte && (c.hp <= 0 || c.sunk) && c !== P.car && (c.tief > 42 || dist2(c.x, c.z, P.x, P.z) > 400)) this.weg(c);
     if (W.mis.cur) return; for (const k in REEDE) { const O = REEDE[k], mein = W.boote[k], da = L.find(c => c.kind === k && !c.rp && !c.net && !c.flotte && c.hp > 0), d = dist2(P.x, P.z, O.x, O.z); if (!da && !mein && W.frachter?.aus(k)) continue; /* ist mit der Flotte draussen */ if (da) { if (d > 1500 && dist2(P.x, P.z, da.x, da.z) > 1500 && da !== P.car) this.weg(da); continue; } if (d < 1300 && !L.some(c => { /* liegt dort schon eins? */ const [u, v] = lokal(c, O.x, O.z); return Math.abs(u) < c.g.W + A.meta[k].W + 1 && Math.abs(v) < c.g.L + A.meta[k].L; })) this.setz(k, mein); }
   }
-  wand(c, o, r) { const [x, z] = lokal(c, o.x, o.z); for (const [x0, z0, x1, z1, y0, y1] of c.g.wand) { if (o.y - c.y < y0 - .5 || o.y - c.y > y1 || x < x0 - r || x > x1 + r || z < z0 - r || z > z1 + r) continue; const e = [x - x0 + r, x1 + r - x, z - z0 + r, z1 + r - z], m = Math.min(...e), i = e.indexOf(m), [X, Z] = welt(c, i === 0 ? x0 - r : i === 1 ? x1 + r : x, i === 2 ? z0 - r : i === 3 ? z1 + r : z); o.x = X; o.z = Z; } }
+  /** Kabinen und Bordwaende der kleineren Boote halten die Figur auf, an der Wand entlang gleitet sie */
+  halt(c, P) {
+    const W = this.W, v = P.halt; if (P.car || W.raum.an || P.state !== 'foot' && P.state !== 'swim' || dist2(P.x, P.z, c.x, c.z) > c.g.L + 4) { if (v?.c === c) P.halt = null; return; }
+    const d = dach(c.kind), [a, b] = lokal(c, P.x, P.z), y = P.y - c.y - neige(c, a, b); if (c.g.deck?.some(([E, H]) => y < H + 1.8 && innen(E, a, b)) || !zu(d, a, b, y)) { P.halt = { c, a, b }; return; } if (v?.c !== c || Math.hypot(v.a - a, v.b - b) > 2) return;
+    const [A_, B_] = !zu(d, a, v.b, y) ? [a, v.b] : !zu(d, v.a, b, y) ? [v.a, b] : [v.a, v.b]; [P.x, P.z] = welt(c, A_, B_); v.a = A_; v.b = B_;
+  }
+  wand(c, o, r) { if (!c.g.wand) return; const [x, z] = lokal(c, o.x, o.z); for (const [x0, z0, x1, z1, y0, y1] of c.g.wand) { if (o.y - c.y < y0 - .5 || o.y - c.y > y1 || x < x0 - r || x > x1 + r || z < z0 - r || z > z1 + r) continue; const e = [x - x0 + r, x1 + r - x, z - z0 + r, z1 + r - z], m = Math.min(...e), i = e.indexOf(m), [X, Z] = welt(c, i === 0 ? x0 - r : i === 1 ? x1 + r : x, i === 2 ? z0 - r : i === 3 ? z1 + r : z); o.x = X; o.z = Z; } }
 }
 // ---- Untergang: erst Feuer und Schlagseite, bis das Deck ueberspuelt ist, dann geht das Schiff ueber Bug oder Heck weg
 function versinken(c, dt, W) {
