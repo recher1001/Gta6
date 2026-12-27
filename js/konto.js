@@ -13,7 +13,7 @@ export const konto = {
   /** Speicherplatz: ohne Konto wie frueher, mit Konto getrennt */
   platz: k => ich ? `${k}:${ich.id}` : k,
   /** alle Konten dieses Browsers mit ihrem Stand, das zuletzt benutzte zuerst */
-  get liste() { return Object.entries(alle()).sort((a, b) => (b[1].z || 0) - (a[1].z || 0)).map(([i, k]) => { const s = lies(`${ALT[0]}:${i}`), o = lies(`${ALT[1]}:${i}`), l = Math.max(s?.wann || 0, o?.wann || 0); return { name: k.n, miss: Array.isArray(s?.done) ? s.done.length : 0, geld: Math.max(0, Math.round(+s?.cash || 0)), online: o ? Math.max(0, Math.round(+o.cash || 0)) : null, wann: l || k.z || 0 }; }); },
+  get liste() { return Object.entries(alle()).sort((a, b) => (b[1].z || 0) - (a[1].z || 0)).map(([i, k]) => { const s = lies(`${ALT[0]}:${i}`), o = lies(`${ALT[1]}:${i}`), l = Math.max(s?.wann || 0, o?.wann || 0); return { name: k.n, miss: Array.isArray(s?.done) ? s.done.length : 0, geld: Math.max(0, Math.round((+s?.cash || 0) + (+o?.cash || 0))), wann: l || k.z || 0 }; }); },
   /** das zuletzt abgemeldete Konto: sein Fortschritt darf in ein neues mitgenommen werden */
   get vorher() { const i = lies(VOR), A = alle(); return typeof i === 'string' && Object.hasOwn(A, i) && ALT.some(k => lies(`${k}:${i}`)) ? { id: i, name: A[i].n } : null; },
   get id() { return ich?.id || null; },

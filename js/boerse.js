@@ -26,6 +26,8 @@ export class Boerse {
   jetzt() { return this.W.evt?.now() ?? Date.now() / 1000; }
   depot() { const R = this.W.records; if (!R.depot || typeof R.depot !== 'object') R.depot = {}; return R.depot; }
   hat(f) { const d = this.depot()[f.id]; return d && d[0] > 0 ? d : [0, 0]; }
+  /** nach dem Zusammenlegen zweier Staende: was ueber der Haelfte einer Firma liegt, wird zum Kurs verkauft; liefert das Geld */
+  kappen() { const t = this.jetzt(); let g = 0; for (const f of FIRMEN) { const d = this.hat(f), z = f.zahl / 2, n = d[0] - z; if (n > 0) { g += Math.floor(kurs(f, t) * n); this.depot()[f.id] = [z, Math.round(d[1] * z / d[0] * 100) / 100]; } } return g; }
   wert() { const t = this.jetzt(); return FIRMEN.reduce((s, f) => s + this.hat(f)[0] * kurs(f, t), 0); }
   /** hoechstens die Haelfte einer Firma */
   frei(f) { const k = kurs(f, this.jetzt()) * (1 + GEB); return Math.max(0, Math.min(f.zahl / 2 - this.hat(f)[0], Math.floor(this.W.cash / k + 1e-6))); }

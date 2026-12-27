@@ -17,7 +17,7 @@ export class Neu {
   get an() { const W = this.W; return !!this.v && Date.now() > this.ruhe && !W.hud.frageAn && (W.title || !W.mis.cur && !W.mis.cine && !W.resp); }
   zeigen() { const a = this.an; this.n.classList.toggle('titel', !!this.W.title); if (a === this.war) return; this.war = a; this.n.classList.toggle('hide', !a); if (a && !this.W.title && this.laut !== this.v) { this.laut = this.v; this.W.audio.click(); } }
   async los() {
-    if (this.geht || !this.v) return; this.geht = 1; const W = this.W; this.n.querySelector('.ja').textContent = 'Wird geladen'; W.save(0); /* danach ohne Titelbild gleich weiterspielen */ try { if (!W.title) sessionStorage.salzwind_weiter = W.mode === 'online' ? 'frei' : 'go'; } catch { /* privater Modus */ }
+    if (this.geht || !this.v) return; this.geht = 1; const W = this.W; this.n.querySelector('.ja').textContent = 'Wird geladen'; W.save(0); /* danach ohne Titelbild gleich weiterspielen */ try { if (!W.title) sessionStorage.salzwind_weiter = 'go'; } catch { /* privater Modus */ }
     try { await Promise.race([W.title ? 0 : wolke.merke(konto.name, 1), new Promise(r => setTimeout(r, 2500))]); } catch { /* der Stand liegt auch auf dem Geraet und wird beim naechsten Mal hochgeladen */ }
     const u = new URL(location.href); u.searchParams.set('v', this.v); location.replace(u);
   }

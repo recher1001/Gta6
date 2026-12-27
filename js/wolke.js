@@ -1,3 +1,4 @@
+import { zusammen } from './vereinen.js';
 // Online-Konten: Anmeldung und Spielstand liegen bei Firebase, damit ein Konto auf jedem Geraet gilt und jeder Name nur einmal vergeben wird.
 // Der Schluessel ist kein Geheimnis, er nennt nur das Projekt. Wer was lesen darf, regeln die Firestore-Regeln (tools/firestore.rules). Ohne Eintrag bleibt alles wie bisher im Browser.
 const CFG = window.WOLKE || { key: 'AIzaSyASaQbPHL2nUq0BY0zdj-c7FKtcd7_AFLY', projekt: 'salzwind' };
@@ -28,10 +29,18 @@ const TAUSCH = { kuexy: 500000 };
 const getauscht = i => {
   const geld = TAUSCH[i]; if (!geld) return false; const L = stand(i), J = [L.s, L.o].map(pack); if (J.some(j => j?.records?.tausch)) return false; const da = J.map(j => Array.isArray(j?.autos) && j.autos.some(a => a?.kind === 'komet')); if (!da.some(Boolean)) return false; const ziel = da[1] ? 1 : 0, neu = J.map((j, n) => { if (!j) return null; const eig = Array.isArray(j.autos) ? j.autos : [], jetzt = eig[j.ownI | 0], autos = eig.filter(a => a?.kind !== 'komet'); return JSON.stringify({ ...j, autos, ownI: Math.max(0, autos.indexOf(jetzt)), cash: Math.max(0, +j.cash || 0) + (n === ziel ? geld : 0), records: { ...j.records, tausch: 1, kweg: eig.filter(a => a?.kind === 'komet') }, wann: Date.now() }); });
   try { neu.forEach((t, n) => t && localStorage.setItem(`${SLOT[n]}:${i}`, t)); } catch { return false; } return true; };
-const fruehere = i => { const A = lies(SICHER + i), v = pack(stand(i).s)?.vor; return [...(v?.w ? [v] : []), ...(Array.isArray(A) ? A : [])]; };
+/** Geschichte und Online zu einem Stand zusammenlegen, sobald beide da sind. i ist null, wenn ohne Konto gespielt wird. Vorher muessen genullt und getauscht gelaufen sein.
+ *  `eins` haelt fest, bis zu welchem Zeitpunkt der Online-Stand schon eingerechnet ist: derselbe zaehlt nie zweimal. Die beiden alten Staende bleiben als `vorher` im Konto */
+const vereint = i => {
+  const P = SLOT.map(k => i ? `${k}:${i}` : k), T_ = P.map(k => localStorage.getItem(k) || ''), s = pack(T_[0]), o = pack(T_[1]); if (!o) return false; const L = { s: T_[0], o: T_[1], w: Math.max(+s?.wann || 0, +o.wann || 0) || 1 };
+  if (s?.eins && (+o.wann || 0) <= s.eins) { sichern(i || '_ohne', L); try { localStorage.removeItem(P[1]); } catch { return false; } return true; }
+  const r = zusammen(s, o), { vor, vorher, ...sn } = s || {}; void vor; r.vorher = vorher || { w: L.w, s: s ? JSON.stringify(sn) : '', o: L.o }; let t = JSON.stringify(r); if (t.length > 190000) { sichern(i || '_ohne', L); delete r.vorher; t = JSON.stringify(r); } if (t.length > 195000) return false;
+  try { localStorage.setItem(P[0], t); localStorage.removeItem(P[1]); } catch { return false; } return true; };
+const fruehere = i => { const A = lies(SICHER + i), S = pack(stand(i).s), v = S?.vor, u = S?.vorher; return [...(u?.w ? [u] : []), ...(v?.w ? [v] : []), ...(Array.isArray(A) ? A : [])]; };
 let T = null, ut = null, weg = 0, uhr = 0, laeuft = null, nochmal = false, letzte = 0;
 export const wolke = {
   get an() { return !!(CFG.key && CFG.projekt); }, get da() { return !!T; }, /** Ausweis fuer die Realtime Database (js/funk.js) */ async pass() { const tok = await this.tok(); return { uid: T.uid, tok }; }, bereit: Promise.resolve(), /** wird gerufen, wenn das Konto auf einem anderen Geraet weiterspielt */ woanders: null,
+  /** ohne Konto oder ohne Netz: hier auf dem Geraet zusammenlegen */ einen(i) { const e = !(i && NULL.includes(i) && !(pack(stand(i).s)?.nulltag >= NULLTAG)) && (i && getauscht(i) && (this.getauscht = true), vereint(i)); if (e) this.vereint = true; return !!e; },
   kennt: i => !!lies(META + i)?.ref, kannte: n => !!lies(META + n.toLowerCase()),
   nimm(i, j) { T = { i, uid: j.localId || j.user_id, tok: j.idToken || j.id_token, ref: j.refreshToken || j.refresh_token, bis: Date.now() + (+(j.expiresIn || j.expires_in) || 3600) * 1000 }; schreib(META + i, { ...(lies(META + i) || {}), uid: T.uid, ref: T.ref }); },
   async rein(i, pw, neu) { const j = await ruf(`https://identitytoolkit.googleapis.com/v1/accounts:${neu ? 'signUp' : 'signInWithPassword'}?key=${CFG.key}`, post({ email: mail(i), password: pw.normalize('NFC'), returnSecureToken: true })); ut = null; weg = 0; this.nimm(i, j); },
@@ -45,7 +54,7 @@ export const wolke = {
   },
   setz(i, d) { SLOT.forEach((k, n) => { const v = n ? d.o : d.s; try { v ? localStorage.setItem(`${k}:${i}`, v) : localStorage.removeItem(`${k}:${i}`); } catch { /* voll */ } }); weg = d.w; schreib(META + i, { ...lies(META + i), w: d.w, offen: [] }); },
   /** gleicht Geraet und Netz ab. Liefert true, wenn der Stand auf diesem Geraet ersetzt wurde. Haben beide Seiten Neues, gilt der aus dem Netz; der andere bleibt als Sicherung auf dem Geraet */
-  async abgleich(name) { const w = await this.vergleich(name); if (!T) return w; const n = genullt(T.i), k = getauscht(T.i); if (!n) altweg(T.i); if (!n && !k) return w; if (n) this.geleert = true; if (k) this.getauscht = true; await this.lege(name).catch(() => { /* kommt beim naechsten Abgleich */ }); return true; },
+  async abgleich(name) { const w = await this.vergleich(name); if (!T) return w; const n = genullt(T.i), k = getauscht(T.i), e = vereint(T.i); if (!n) altweg(T.i); if (!n && !k && !e) return w; if (e) this.vereint = true; if (n) this.geleert = true; if (k) this.getauscht = true; await this.lege(name).catch(() => { /* kommt beim naechsten Abgleich */ }); return true; },
   async vergleich(name) {
     const i = T.i, R = await this.hole(), L = stand(i), alt = eigen(i, R) ? R.w : lies(META + i)?.w; if (!R) { await this.lege(name); return false; }
     if (R.s === L.s && R.o === L.o) { weg = R.w; schreib(META + i, { ...lies(META + i), w: R.w }); return false; }
@@ -71,7 +80,7 @@ export const wolke = {
   zurueck(i, w) {
     this.geleert = false;
     const e = fruehere(i).find(x => x && x.w === w); if (!e) return false; const L = stand(i), J = pack(L.s), v = [e.s, e.o].map((x, n) => { const o = pack(x); return o || !n && J?.nulltag ? JSON.stringify({ ...o, wann: Date.now(), ...(!n && J?.nulltag && { nulltag: J.nulltag, vor: J.vor?.w === w ? undefined : J.vor }) }) : ''; }); if (!e.s && !e.o) return false;
-    sichern(i, L); if (L.w && !(lies(SICHER + i) || []).some(x => x.w === L.w)) return false; /* Speicher voll: lieber nichts anfassen */ for (let n = 0; n < 2; n++) if (v[n]) try { localStorage.setItem(`${SLOT[n]}:${i}`, v[n]); } catch { return false; } if (e.a) try { localStorage.setItem(`${ALTK}:${i}`, e.a); } catch { /* voll */ } schreib(SICHER + i, (lies(SICHER + i) || []).filter(x => x.w !== w)); return true;
+    sichern(i, L); if (L.w && !(lies(SICHER + i) || []).some(x => x.w === L.w)) return false; /* Speicher voll: lieber nichts anfassen */ for (let n = 0; n < 2; n++) try { v[n] ? localStorage.setItem(`${SLOT[n]}:${i}`, v[n]) : localStorage.removeItem(`${SLOT[n]}:${i}`); } catch { return false; } vereint(i); /* ein alter Doppelstand wird gleich wieder einer */ if (e.a) try { localStorage.setItem(`${ALTK}:${i}`, e.a); } catch { /* voll */ } schreib(SICHER + i, (lies(SICHER + i) || []).filter(x => x.w !== w)); return true;
   },
   ab() { clearTimeout(uhr); uhr = 0; const i = T?.i; T = null; ut = null; if (i) { const m = lies(META + i); if (m) schreib(META + i, { ...m, ref: null }); } }
 };

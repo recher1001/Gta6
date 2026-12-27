@@ -36,7 +36,7 @@ export class Net {
     setInterval(() => this.send(), 85); addEventListener('visibilitychange', () => this.send(true)); this.send(true);
   }
   /** Auf der Website wird erst beim Spielstart verbunden: mit „Online“ immer, in der Geschichte nur, wenn es in den Einstellungen an ist */
-  join() { this.link = this.W.mode === 'online' || this.W.online !== false; if (!this.link) for (const o of this.list) this.hide(o); if (this.link && this.go) { this.go(); this.go = null; } }
+  join() { this.link = this.W.online !== false; if (!this.link) for (const o of this.list) this.hide(o); if (this.link && this.go) { this.go(); this.go = null; } }
   drop() { for (const p of [...this.list]) this.bye(p); this.list = []; this.map.clear(); this.release(); }
   // ---- Senden
   send(force) {

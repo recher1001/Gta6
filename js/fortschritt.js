@@ -13,7 +13,7 @@ const zaehl = (L, f) => L.filter(f).length;
 export function bereiche(W) {
   const R = W.records, D = W.mis.done, L = W.mis.liste().filter(m => !m.hid), G = L.filter(m => !m.side), Q = L.filter(m => m.side), K = W.mis.contacts(), sp = R.sprung || {}, fi = R.fisch || {}, flug = r => ['heli', 'jet', 'prop'].some(a => R[`ring_${r.id}_${a}`]), mo = W.side.gulls;
   return [
-    ...(W.mode === 'online' ? [] : [{ n: 'Geschichte', hat: zaehl(G, m => D.has(m.id)), von: G.length, t: 'Route zur nächsten Mission', o: K.filter(c => !c.m.side) }]),
+    { n: 'Geschichte', hat: zaehl(G, m => D.has(m.id)), von: G.length, t: 'Route zur nächsten Mission', o: K.filter(c => !c.m.side) },
     { n: 'Quests', hat: zaehl(Q, m => D.has(m.id)), von: Q.length, t: 'Route zur nächsten Quest', leer: 'Neue Quests kommen, wenn du in der Geschichte weiter bist', o: K.filter(c => c.m.side) },
     { n: 'Straßenrennen', hat: zaehl(RACES, r => R[r.id]), von: RACES.length, t: 'Route zum nächsten Rennen, das dir fehlt', o: RACES.filter(r => !R[r.id]).map(r => ({ x: r.sx, z: r.sz })) },
     { n: 'Stuntrampen', hat: zaehl(RAMPEN, r => (sp[r.i] || 0) >= r.ziel), von: RAMPEN.length, t: 'Spring 30 Meter weit. Route zur nächsten Rampe', o: RAMPEN.filter(r => (sp[r.i] || 0) < r.ziel) },

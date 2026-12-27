@@ -26,7 +26,7 @@ export class Events {
   liste() { const W = this.W, p = this.cur, L = [{ n: W.nick, v: p.sc, me: 1 }]; for (const o of W.net.others) if (o.ev && o.ev.s === p.s % 1e6) L.push({ n: o.name, v: o.ev.p, col: o.col }); return L.sort((a, b) => b.v - a.v || (b.me || 0) - (a.me || 0)); }
   pack() { const p = this.cur; return p ? [p.s % 1e6, Math.round(p.sc), p.mask] : null; }
   update(dt) {
-    const W = this.W, P = W.player; if (W.mode !== 'online' || W.title) { if (this.cur) this.stop(); return; } const t = this.now(), s = Math.floor(t / TAKT), [ph, left] = this.phase(t);
+    const W = this.W, P = W.player; if (W.online === false || W.title) { if (this.cur) this.stop(); return; } const t = this.now(), s = Math.floor(t / TAKT), [ph, left] = this.phase(t);
     if (!ph) { if (this.cur) this.stop(); return; } if (this.cur?.s !== s) { if (ph === 'ende') return; this.stop(); this.start(this.plan(s)); this.ph = ''; }
     const p = this.cur, frei = !W.mis.cur && !P.dead && !W.resp; if (this.ph !== ph) { const war = this.ph; this.ph = ph; if (frei) { if (ph === 'vor') { W.hud.toast(`Event in Kürze: ${p.a.n}${p.a.id === 'tempo' ? '' : ', ' + p.o[0]}`, 5); W.audio.click(); } if (ph === 'lauf') { W.hud.toast(war ? `Los! ${p.a.los}` : `${p.a.n} läuft. ${p.a.los}`, 5); W.audio.good(); } } if (ph === 'ende' && war) this.lohn(frei); }
     if (ph === 'lauf' && frei) {

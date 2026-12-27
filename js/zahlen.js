@@ -8,7 +8,7 @@ export class Zahlen {
     const m = Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k = `u:${o.id}:${v}:${m}`; W.cash -= v; this.offen.set(m, { v, k, id: o.id, n: o.name, t: performance.now() }); W.net.note(k); W.audio.click(); W.save(0); W.hud.toast(`Überweise ${euro(v)} an ${o.name} …`, 3); return true;
   }
   /** jemand schickt uns Geld */
-  da(o, v, m) { const W = this.W; v = Math.trunc(+v) || 0; return; /* Ueberweisen ist abgeschaltet; ohne Quittung bekommt der Absender einer alten Fassung sein Geld zurueck */ if (W.title || v < 1 || v > MAX || !m) return; W.cash += v; W.net.note(`q:${o.id}:${m}`); W.hud.toast(`${o.name} hat dir ${euro(v)} überwiesen`, 5); W.audio.good(); W.save(0); }
+  da(o, v, m) { const W = this.W; v = Math.trunc(+v) || 0; if (W.title || v < 1 || v > MAX || !m) return; W.cash += v; W.net.note(`q:${o.id}:${m}`); W.hud.toast(`${o.name} hat dir ${euro(v)} überwiesen`, 5); W.audio.good(); W.save(0); }
   quittung(o, m) { const q = this.offen.get(m); if (!q || q.id !== o.id) return; this.offen.delete(m); this.W.hud.toast(`${euro(q.v)} sind bei ${q.n} angekommen`, 4); this.W.audio.good(); }
   pruef() { const W = this.W, N = W.net; for (const [m, q] of this.offen) if (performance.now() - q.t > FRIST) { this.offen.delete(m); N.tk = N.tk.filter(k => k !== q.k); W.cash += q.v; W.save(0); W.hud.toast(`${q.n} war nicht erreichbar. Du hast deine ${euro(q.v)} zurück.`, 5); } }
   /** Seite im Handy: erst Mitspieler, dann Betrag */
