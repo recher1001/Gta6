@@ -1,1 +1,1 @@
-Feindliche Schiffe siehst du jetzt als rote Punkte auf der kleinen Karte, auch wenn sie hinter dir sind
+Schiffsraketen treffen jetzt auch schnelle Boote, und die Mannschaft flickt dein Kriegsschiff, wenn du eine Weile nicht getroffen wirst
