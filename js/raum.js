@@ -106,7 +106,7 @@ ${PERLE}void main(){
     else if (l == 14 && N.y > .5 && vP.y < .2 && abs(vP.x) < 5.1) koi_(vP, c, n, r);
     else if ((l == 10 || l == 13) && N.y > .5) { c = vec3(.40, .35, .28) * (.82 + .25 * dot(c, vec3(.5))) * (1. + .06 * sin(vP.x * 60.)); r = .95; n = N; } /* ruhiger Naturteppich */
     else if (l == 1 && N.y > .5) { c = mix(c, vec3(dot(c, vec3(.33))), .25) * .80; r = .42; } }
-  else if (uGo > .5 && uGo < 1.5 && l != 16) { if (l == 3 && min(vC.r, vC.b) > .3) { vec4 p = prunk(vP, N, r); go = p.x; c = mix(p.yzw, vec3(.95, .62, .20), go); r = mix(.34, .24, go); }
+  else if (uGo > .5 && uGo < 1.5 && l != 16) { if (l == 3 && min(vC.r, vC.b) > .3) { vec4 p = prunk(vP, N, r); go = p.x; c = mix(p.yzw * .84, vec3(.95, .62, .20), go); r = mix(.34, .24, go); }
     else if (N.y > .5 && vP.y < .1 && abs(vP.x) < 12. && l == 6) { vec4 p = rose(vP); go = p.x; c = mix(p.yzw, vec3(.95, .62, .20), go); r = .10; n = N; }
     else if (l == 6 && abs(vP.x) < 9.1 && vP.y < 5.25) { c = mar_(vec2(vP.x + vP.y, vP.z), CREME, ADER); r = .14; n = N; }
     else if ((l == 4 || l == 6) && N.y > .5) { vec2 z = vP.xz / .8, f = abs(fract(z) - .5) * .8; float o = li_(.4 - max(f.x, f.y), .006); go = o * .8; c = mix(mod(floor(z.x) + floor(z.y), 2.) > .5 ? mar_(vP.xz, CREME, ADER) : mar_(vP.xz + 9., vec3(.42, .50, .42), CREME), vec3(.95, .62, .20), go); r = .12; n = N; }
