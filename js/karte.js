@@ -2,7 +2,7 @@
 import { MARINE } from './marine.js';
 import * as M from './world_map.js';
 import { lawns, paths, props, haeuser } from './city.js';
-import { zufahrt, VILLA } from './villa.js';
+import { zufahrt, VILLA } from './villa.js'; import { kraterweg } from './kraterhaus.js';
 import { bergstrasse } from './neuschwanstein.js'; import { DORADAWEGE } from './villeninsel.js';
 import { clamp, lerp, rng } from './util.js';
 const TAU = Math.PI * 2;
@@ -68,7 +68,7 @@ export const ARTEN = {
   sos: A('sos', '#d4431c', 'r', 'Notruf auf See'), schmuggel: A('schmuggel', '#5b3f22', 'r', 'Schmuggelfahrt'), post: A('post', '#d08a00', 'r', 'Postboje'), minen: A('minen', '#3d4450', 'r', 'Minenfeld auf See'), geleit: A('geleit', '#2f5d8a', 'r', 'Marineauftrag: Geleitschutz'), pirat: A('pirat', '#8a1f1f', 'r', 'Piraten'),
   frachter: A('frachter', '#b4531f', 'r', 'Frachter zum Entern')
 };
-export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', dor_mar: 'villa', dor_kap: 'villa', dor_licht: 'villa', dor_nord: 'villa', dor_lagune: 'villa', dor_rosa: 'villa', dor_palazzo: 'villa', dor_china: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
+export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', dor_mar: 'villa', dor_kap: 'villa', dor_licht: 'villa', dor_nord: 'villa', dor_lagune: 'villa', dor_rosa: 'villa', dor_palazzo: 'villa', dor_china: 'villa', feuer: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
 const P2 = {}, pfad = k => P2[k] ||= new Path2D(SYM[k]), CACHE = new Map();
 /** fertiges Zeichen als kleine Leinwand; r = Halbmesser in Bildpunkten */
 export function zeichen(art, r, o = {}) {
@@ -107,7 +107,7 @@ function sammeln() {
   for (const q of lawns) ins('gruen', ...q.slice(0, 4), q); for (const q of paths) ins('platz', ...q.slice(0, 4), q);
   for (const [n, r] of [['olive', 2.6], ['pine0', 3], ['pine1', 3], ['plane', 3.2], ['cypress', 1.7], ['palm', 2], ['fir0', 2.6], ['fir1', 2.6]]) for (const p of props[n] || []) ins('baum', p.x, p.z, p.x, p.z, [p.x, p.z, r * (typeof p.s === 'number' ? clamp(p.s, .6, 1.5) : 1), n[0] === 'f' ? 1 : 0]);
   for (const f of V.feld.values()) { const pf = (L, d = 0) => { if (!L.length) return null; const p = new Path2D(); for (const q of L) { if (d) { const s = q[4]; p.moveTo(q[0], q[1]); p.lineTo(q[2], q[1]); p.lineTo(q[2] + s, q[1] + s); p.lineTo(q[2] + s, q[3] + s); p.lineTo(q[0] + s, q[3] + s); p.lineTo(q[0], q[3]); p.closePath(); } else p.rect(q[0], q[1], q[2] - q[0], q[3] - q[1]); } return p; }; f.sch = pf([...f.alt, ...f.hell, ...f.hoch, ...f.klein], 1); for (const a of ['alt', 'hell', 'hoch', 'klein', 'gruen', 'platz']) f[a] = pf(f[a]); for (const e of [0, 1]) { const L = f.baum.filter(b => b[3] === e); let p = null, s = null; if (L.length) { p = new Path2D(); s = new Path2D(); for (const [x, z, r] of L) { p.moveTo(x + r, z); p.arc(x, z, r, 0, TAU); s.moveTo(x + r + 1.2, z + 1.2); s.arc(x + 1.2, z + 1.2, r, 0, TAU); } } f['b' + e] = p; f['s' + e] = s; } }
-  const E = [...M.edges, { hw: 3, pts: zufahrt }, { hw: 2.5, pts: bergstrasse }, ...DORADAWEGE], L = [new Path2D(), new Path2D()]; V.hw = []; const N = new Map(); for (const e of E) { const g = e.hw; if (!N.has(g)) N.set(g, new Path2D()); const p = N.get(g); e.pts.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0], q[2])); } V.str = [...N].sort((a, b) => a[0] - b[0]);
+  const E = [...M.edges, { hw: 3, pts: zufahrt }, { hw: 3, pts: kraterweg }, { hw: 2.5, pts: bergstrasse }, ...DORADAWEGE], L = [new Path2D(), new Path2D()]; V.hw = []; const N = new Map(); for (const e of E) { const g = e.hw; if (!N.has(g)) N.set(g, new Path2D()); const p = N.get(g); e.pts.forEach((q, i) => p[i ? 'lineTo' : 'moveTo'](q[0], q[2])); } V.str = [...N].sort((a, b) => a[0] - b[0]);
   const n = new Map(); for (const e of M.edges) { if (!e.name) continue; let l = n.get(e.name); if (!l) n.set(e.name, l = []); l.push(e); } V.namen = []; for (const [t, L] of n) { const eb = L[0].city ? L.filter((_, i) => i % 3 === 1 || L.length < 3) : L; for (const e of eb) { const P = e.pts; let best = 0, bi = 0; if (P.length === 2) bi = 0; else { const m = Math.floor(P.length / 2); bi = m - 1; } const a = P[bi], b = P[bi + 1]; best = Math.hypot(b[0] - a[0], b[2] - a[2]); let w = Math.atan2(b[2] - a[2], b[0] - a[0]); if (w > Math.PI / 2 + .01) w -= Math.PI; else if (w < -Math.PI / 2 + .01) w += Math.PI; const l = P.reduce((s, q, i) => i ? s + Math.hypot(q[0] - P[i - 1][0], q[2] - P[i - 1][2]) : 0, 0); V.namen.push({ t, x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, w, l, seg: best }); } }
   return V;
 }

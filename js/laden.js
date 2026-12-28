@@ -5,7 +5,7 @@ import { P as L } from './city.js';
 import { Car, SPEC } from './vehicles.js';
 import { ARMS } from './arms.js';
 import { SCHLOSS } from './schloss.js';
-import { VILLA } from './villa.js'; import { INSEL } from './privatinsel.js'; import { VILLEN } from './villeninsel.js';
+import { VILLA } from './villa.js'; import { FEUER } from './kraterhaus.js'; import { INSEL } from './privatinsel.js'; import { VILLEN } from './villeninsel.js';
 import { NEUSCH } from './neuschwanstein.js';
 import { ORTE } from './eingang.js';
 import { WESTEN } from './essen.js';
@@ -41,6 +41,7 @@ export const HAEUSER = [
   { id: 'klippe', n: 'Architektenhaus an der Klippe', t: 'Zwei Etagen, Pool und viel Glas', p: 45000, sied: ['a', -590, -134] },
   { id: 'nova', n: 'Penthouse in Brisa Nova', t: 'Die Westinsel liegt dir zu Füßen', p: 50000, nova: 1 },
   { id: 'villa', n: 'Villa Vulkan', t: 'Ganz oben am Berg, mit Pool und Blick übers Meer', p: 120000, x: VILLA.x, z: VILLA.z - 7.4, d: -1, mitte: [VILLA.x + 6, VILLA.z + 30, 34, 13] },
+  { id: 'feuer', n: 'Villa Feuerkrone', t: 'Riesenvilla auf dem Kraterrand des Vulkans: Lavafälle, zwei Pools über dem Abgrund, Dachterrassen und Hubschrauberplatz', p: 5000000, x: FEUER.x, z: FEUER.z + 12.2, d: 1, mitte: [FEUER.x, FEUER.z, 60, 24] },
   { id: 'schloss', n: 'Residenz Firnhorn', t: 'Bergschloss auf dem Gipfel: Festhalle, Kino, Hallenbad, Landeplatz', p: 350000, x: SCHLOSS.x, z: SCHLOSS.z + 18, d: -1, mitte: [SCHLOSS.x, SCHLOSS.z + 8, 34, 15, 50] },
   { id: 'neusch', n: 'Schloss Neuschwanstein', t: 'Märchenschloss auf dem Fels: Thronsaal, Sängersaal, Grotte und königliches Schlafzimmer', p: 500000, x: NEUSCH.tuer[0], z: NEUSCH.tuer[1], d: -1, q: 1, mitte: [NEUSCH.x + 4, NEUSCH.z, 46, 22, 78] },
   { id: 'insel', n: 'Isla Perla', t: 'Deine eigene Insel weit draußen: Villa am Strand, Pool, Steg für sechs Boote, Heliplatz und eigener Flugplatz. Nur mit Boot, Hubschrauber oder Flugzeug', p: 650000, x: INSEL.tuer[0], z: INSEL.tuer[1], d: -1, mitte: [INSEL.x, INSEL.z - 10, 44, 20, 58] },
