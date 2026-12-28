@@ -23,7 +23,7 @@ function modelle() {
   { const T = [], F = [[0, 0, 0, .1, .42], [.09, .05, .12, .055, .24], [-.1, .02, .14, .06, .27], [.05, -.1, -.13, .045, .2], [-.06, -.08, -.16, .035, .15]]; F.forEach(([x, z, n, r, h], i) => T.push([new THREE.ConeGeometry(r, h * .62, 6).translate(0, h * .69, 0).rotateZ(-n * 2.4).translate(x, 0, z), i % 2 ? [70, 140, 255, 24, 60, 1, 0] : [120, 210, 255, 20, 60, 1, 0]], [new THREE.CylinderGeometry(r, r * .7, h * .38, 6).translate(0, h * .19, 0).rotateZ(-n * 2.4).translate(x, 0, z), [46, 92, 190, 30, 80, 0, 0]])); T.push([new THREE.SphereGeometry(.13, 6, 4).scale(1.3, .45, 1.2).translate(0, 0, 0), [38, 34, 40, 200, 60, 0, 0]]); A.geo.art_splitter = bake(T); }
   void tube;
 }
-/** einmalig alle Artefakte geschenkt, Wunsch des Besitzers (27.12.2026). Marke im Stand: records.artg */ const GESCHENK = ['mattiistgoat'];
+/** einmalig alle Artefakte geschenkt, Wunsch des Besitzers (27.12.2026). Marke im Stand: records.artg */ const GESCHENK = ['mattiistgoat']; /** wer fuer den Komet keine Bank ausrauben muss, Wunsch des Besitzers (28.12.2026) */ const OHNEBANK = ['mattiistgoat'], bank = R => (R.fluchten | 0) > 0 || OHNEBANK.includes(konto.id);
 export class Artefakte {
   constructor(W) { this.W = W; modelle(); this.ding = new Map(); this.legen(); }
   /** jedes Konto hat eigene Fundorte: aus dem Namen gewuerfelt, also immer dieselben, aber niemand kann sie einem anderen verraten */
@@ -42,7 +42,7 @@ export class Artefakte {
   get frei() { return STUECKE.every(a => this.hat(a)); }
   offen(k) { return !exklusiv(k) || !this.fehlt(k).length; }
   /** was noch fehlt, in Worten. Der Komet verlangt alle vier Sammlungen einen geglueckten Bankraub und die ganze Geschichte; wer ihn schon hat, behaelt ihn */
-  fehlt(k) { const s = exklusiv(k), z = this.zahl(s), n = STUECKE.filter(a => this.hat(a)).length; if (k !== 'komet') return z < s.o.length ? [`noch ${s.o.length - z} Stück aus „${s.n}“`] : []; const L = []; if (n < STUECKE.length) L.push(`noch ${STUECKE.length - n} von allen ${STUECKE.length} Artefakten`); if (!this.W.records.fluchten) L.push('einmal mit der Beute aus der Bank entkommen'); { const m = this.W.storyRest(); if (m) L.push(`die Geschichte durchspielen (noch ${m} ${m === 1 ? 'Mission' : 'Missionen'})`); } return L; }
+  fehlt(k) { const s = exklusiv(k), z = this.zahl(s), n = STUECKE.filter(a => this.hat(a)).length; if (k !== 'komet') return z < s.o.length ? [`noch ${s.o.length - z} Stück aus „${s.n}“`] : []; const L = []; if (n < STUECKE.length) L.push(`noch ${STUECKE.length - n} von allen ${STUECKE.length} Artefakten`); if (!bank(this.W.records)) L.push('einmal mit der Beute aus der Bank entkommen'); { const m = this.W.storyRest(); if (m) L.push(`die Geschichte durchspielen (noch ${m} ${m === 1 ? 'Mission' : 'Missionen'})`); } return L; }
   weg(o) { const I = this.W.items, i = I.indexOf(o); if (i >= 0) I.splice(i, 1); }
   update(dt) {
     const W = this.W, P = W.player, c = W.cam.position; if ((this.t = (this.t || 0) - dt) < 0) { this.t = .5; this.legen(); this.nah = null; if (!W.title && !W.records.artg && GESCHENK.includes(konto.id)) { W.records.artg = 1; this.alle(); } let nd = 1e9; for (const a of STUECKE) { const o = this.ding.get(a), d = Math.hypot(a.x - c.x, a.z - c.z), zeig = !W.mis.cine && !this.hat(a) && d < 38; if (zeig && !W.items.includes(o)) W.items.push(o); else if (!zeig) this.weg(o); if (!this.hat(a) && !W.mis.cur) { const q = dist2(a.x, a.z, P.x, P.z); if (q < nd) { nd = q; this.nah = q < 17 && Math.abs(P.y - a.y) < 12 ? a : null; } } } }
