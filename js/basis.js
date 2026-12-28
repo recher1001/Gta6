@@ -42,7 +42,7 @@ export function militaerbasis({ put, props, GB, lampsAt }) {
 
 /** Leben auf der Basis: Fahrzeuge und Soldaten erscheinen, wenn man in der Naehe ist; wer unerlaubt hineingeht, wird erst gewarnt */
 export class Basis {
-  constructor(W) { this.W = W; this.leute = []; this.wagen = []; this.da = 0; this.warn = 0; this.t = 0; const h = W.hud, f = h.icons; h.icons = () => { const o = f.call(h); o.push({ x: B.tor[0], z: B.tor[1], a: 'basis', n: 'Militärbasis' }); return o; }; }
+  constructor(W) { this.W = W; this.leute = []; this.wagen = []; this.da = 0; this.warn = 0; this.t = 0; const h = W.hud, f = h.icons; h.icons = () => { const o = f.call(h); o.push({ x: B.tor[0], z: B.tor[1], a: 'basis', n: W.feldzug?.hat('basis') ? 'Militärbasis (gehört dir)' : 'Militärbasis' }); return o; }; }
   soldat(x, z, yaw, o = {}) { const n = this.W.act.npc('guard', B.x + x, B.z + z, yaw, { col: 'watch', armed: 1, hp: 110, sight: 0, basis: 1, ...o }); n.ai = null; n.h.farbe = [0x59613d + 1, 0x4b5335 + 1]; n.h.acc = 0; n.h.helm = 1; this.leute.push(n); return n; }
   an() {
     this.da = 1; for (const [x, z, a] of POSTEN) this.soldat(x, z, a); for (const r of RUNDE) { const n = this.soldat(r[0][0], r[0][1], 0); n.runde = r; n.ri = 0; n.rw = 0; }
@@ -54,10 +54,10 @@ export class Basis {
   update(dt) {
     const W = this.W, P = W.player, d = dist2(P.x, P.z, B.x, B.z); if (W.raum.an || W.mis.cur) { if (this.da) this.aus(); return; }
     if (!this.da && d < 185) this.an(); else if (this.da && d > 215) this.aus(); if (!this.da) return; if (this.leute.length && !W.act.npcs.includes(this.leute[0]) && this.leute[0].hp > 0) { this.leute = this.leute.filter(n => W.act.npcs.includes(n)); if (!this.leute.length) { this.da = 0; return; } }
-    const hoch = P.car?.fly && P.y > B.y + 25, innen = drin(P.x, P.z) && !hoch && !P.dead && !W.resp && !W.einsatz.an && !W.jobs?.d?.J.mil;
+    const hoch = P.car?.fly && P.y > B.y + 25, innen = drin(P.x, P.z) && !hoch && !P.dead && !W.resp && !W.einsatz.an && !W.jobs?.d?.J.mil && !W.feldzug?.hat('basis');
     if (W.einsatz.an) { /* unter eigener Leitung gibt es keinen Alarm, und danach faengt alles frisch an */ this.los = this.warn = 0; for (const n of this.leute) n.hm = Math.min(110, n.hp); }
     if (innen) { const v = this.warn; this.warn += dt; if (!v) { W.hud.toast('Militärischer Bereich! Kehr sofort um.', 4); W.audio.alert(); } if (v < 6 && this.warn >= 6 && !this.los) { this.los = 1; W.act.crime(5, 5); W.hud.toast('Die Inselwehr greift ein!', 3); this.alarm(); } } else if (this.warn) { this.warn = Math.max(0, this.warn - dt * .5); if (!this.warn) this.los = 0; }
-    if (!this.los && !W.einsatz.an && this.leute.some(n => n.hp < (n.hm ?? 110))) { this.los = 1; this.warn = Math.max(this.warn, 6); W.act.crime(4, 5); this.alarm(); }
+    if (!this.los && !W.einsatz.an && !W.feldzug?.hat('basis') && this.leute.some(n => n.hp < (n.hm ?? 110))) { this.los = 1; this.warn = Math.max(this.warn, 6); W.act.crime(4, 5); this.alarm(); }
     const boese = this.los && !W.einsatz.an && (W.act.level > 0 || innen);
     for (const n of this.leute) { if (n.hp <= 0) continue; if (n.ai === 'fight') { if (!boese || dist2(n.h.x, n.h.z, B.x, B.z) > 90) { n.ai = null; n.h.aim = 0; n.go = { x: n.home.x, z: n.home.z, yaw: n.home.yaw, v: 2.4 }; } continue; } if (boese && dist2(n.h.x, n.h.z, P.x, P.z) < 60) { n.ai = 'fight'; n.go = null; continue; } if (n.runde && !n.go) { n.rw -= dt; if (n.rw < 0) { n.ri = (n.ri + 1) % n.runde.length; const q = n.runde[n.ri]; n.go = { x: B.x + q[0], z: B.z + q[1], v: 1.35 }; n.rw = 1.5 + Math.random() * 3; } } else if (!n.runde && !n.go) { n.h.anim = 'idle'; n.h.speed = 0; } }
   }

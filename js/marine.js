@@ -49,13 +49,13 @@ export function marinehafen({ boden, put, props, Builder, group, bm, L, hex, lam
 }
 /** Wachen und Fahrzeuge. Man darf hinein: Hier liegen auch die eigenen Schiffe. Nur wer angreift oder klaut, bekommt Aerger */
 export class Marine {
-  constructor(W) { this.W = W; this.leute = []; this.da = 0; this.los = 0; const h = W.hud, f = h.icons; h.icons = () => { const o = f.call(h); o.push({ x: H.tor[0], z: H.tor[1], a: 'basis', n: 'Marinehafen' }); return o; }; }
+  constructor(W) { this.W = W; this.leute = []; this.da = 0; this.los = 0; const h = W.hud, f = h.icons; h.icons = () => { const o = f.call(h); o.push({ x: H.tor[0], z: H.tor[1], a: 'basis', n: W.feldzug?.hat('marine') ? 'Marinehafen (gehört dir)' : 'Marinehafen' }); return o; }; }
   soldat(x, z, yaw) { const n = this.W.act.npc('guard', x, z, yaw, { col: 'watch', armed: 1, hp: 110, sight: 0, basis: 1 }); n.ai = null; n.h.farbe = [0x2f3f52 + 1, 0x26303d + 1]; n.h.acc = 0; n.h.helm = 1; this.leute.push(n); return n; }
   an() { const W = this.W; this.da = 1; this.los = 0; for (const p of POSTEN) this.soldat(...p); for (const r of RUNDE) { const n = this.soldat(r[0][0], r[0][1], 0); n.runde = r; n.ri = 0; n.rw = 0; } for (const [k, x, z, r] of WAGEN) if (!W.cars.list.some(c => dist2(c.x, c.z, x, z) < 4)) { const c = W.cars.add(new Car(k, x, z, r, [...(k === 'gelaende' ? GRAU : OLIV)])); c.keep = c.free = c.klau = c.mar = 1; } }
   aus() { const W = this.W; this.da = 0; for (const n of this.leute) if (W.act.npcs.includes(n)) W.act.removeNpc(n); this.leute = []; for (const c of [...W.cars.list]) if (c.mar && c !== W.player.car && !c.own && c.klau) W.cars.remove(c); }
   update(dt) {
     const W = this.W, P = W.player, d = Math.hypot(Math.max(H.x0 - P.x, 0, P.x - H.x1), Math.max(H.z0 - P.z, 0, P.z - 640)); if (W.raum.an || W.mis.cur) { if (this.da) this.aus(); return; } if (!this.da && d < 70) this.an(); else if (this.da && d > 110) this.aus(); if (!this.da) return;
-    if (!this.los && !W.einsatz.an && this.leute.some(n => n.hp < (n.hm ?? 110))) { this.los = 1; W.act.crime(4, 5); W.audio.alert(); W.hud.toast('Die Marine schlägt Alarm!', 3); } if (this.los && !W.act.level) { this.los = 0; for (const n of this.leute) n.hm = n.hp; }
+    if (!this.los && !W.einsatz.an && !W.feldzug?.hat('marine') && this.leute.some(n => n.hp < (n.hm ?? 110))) { this.los = 1; W.act.crime(4, 5); W.audio.alert(); W.hud.toast('Die Marine schlägt Alarm!', 3); } if (this.los && !W.act.level) { this.los = 0; for (const n of this.leute) n.hm = n.hp; }
     const boese = this.los && !W.einsatz.an && W.act.level > 0; for (const n of this.leute) { if (n.hp <= 0) continue; const e = dist2(n.h.x, n.h.z, P.x, P.z); if (n.ai === 'fight') { if (!boese || e > 110) { n.ai = null; n.h.aim = 0; n.go = { x: n.home.x, z: n.home.z, yaw: n.home.yaw, v: 2.4 }; } continue; } if (boese && e < 60) { n.ai = 'fight'; n.go = null; continue; } if (n.runde && !n.go) { n.rw -= dt; if (n.rw < 0) { n.ri = (n.ri + 1) % n.runde.length; const [x, z] = n.runde[n.ri]; n.go = { x, z, v: 1.35 }; n.rw = 1.5 + Math.random() * 3; } } else if (!n.runde && !n.go) { n.h.anim = 'idle'; n.h.speed = 0; } }
   }
 }
