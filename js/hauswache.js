@@ -7,7 +7,7 @@ import { ARMS } from './arms.js';
 import { clamp, dist2, dampA } from './util.js';
 const R = Math.random, euro = n => n.toLocaleString('de-DE') + ' €', PAUSE = 180, FRIST = 7, SEH = 130;
 /** so viele Wachen haben auf dem Grundstueck Platz */
-export const platz = h => h.p < 15000 ? 2 : h.p < 5e4 ? 3 : h.p < 2e5 ? 4 : h.p < 8e5 ? 6 : 8;
+export const platz = h => h.p < 15000 ? 4 : h.p < 5e4 ? 6 : h.p < 2e5 ? 10 : h.p < 8e5 ? 16 : 24;
 /** Reichweite des Grundstuecks: an der Strasse nur der Eingang */
 const WEIT = { dach: 5, loft: 5, meer: 5, nova: 5, firn: 13, hof: 16, villa: 30, schloss: 36, neusch: 42, fort_modern: 42, fort_palast: 46, dor_china: 30, feuer: 40 }, weit = h => WEIT[h.id] || (h.sied ? 15 : 29);
 export class Hauswache {
@@ -24,7 +24,7 @@ export class Hauswache {
   setze(name, r) { const D = this.d, k = this.schl(name), x = D.x ||= {}; delete x[k]; if (r !== undefined) { x[k] = { n: String(name).slice(0, 24), r }; const K = Object.keys(x); if (K.length > 40) delete x[K[0]]; } }
   // ---- Netz: [Haus, Stufen, Fremde duerfen nicht rein, wer gerade am Boden liegt, Kennungen mit Erlaubnis, gesperrte Kennungen]
   pack() { const L = this.meine(); return L.length ? [this.haus().id, L.join(''), this.d.m ? 1 : 0, L.reduce((a, s, i) => a | (this.aus[i] > this.W.time ? 1 << i : 0), 0), ...[1, 0].map(r => this.W.net.others.filter(o => o.live && this.regel(o.name) === r).slice(0, 20).map(o => o.id))] : null; }
-  lesen(o, a) { const ich = L => Array.isArray(L) && L.includes(this.W.net.me), h = Array.isArray(a) && HAEUSER.find(h => h.id === a[0]); o.hw = h && typeof a[1] === 'string' && /^[0-3]{1,8}$/.test(a[1]) ? { id: h.id, L: [...a[1]].slice(0, platz(h)).map(Number), m: ich(a[5]) ? 1 : ich(a[4]) ? 0 : a[2] ? 1 : 0, sp: ich(a[5]) ? 1 : 0, aus: a[3] | 0 } : null; }
+  lesen(o, a) { const ich = L => Array.isArray(L) && L.includes(this.W.net.me), h = Array.isArray(a) && HAEUSER.find(h => h.id === a[0]); o.hw = h && typeof a[1] === 'string' && /^[0-3]{1,24}$/.test(a[1]) ? { id: h.id, L: [...a[1]].slice(0, platz(h)).map(Number), m: ich(a[5]) ? 1 : ich(a[4]) ? 0 : a[2] ? 1 : 0, sp: ich(a[5]) ? 1 : 0, aus: a[3] | 0 } : null; }
   netz(o, a) {
     const W = this.W; if (a[1] !== W.net.me) return; const L = this.meine(), h = this.haus(); if (!L.length) return;
     if (a[0] === 'hk') { const i = a[2] | 0; if (!(i >= 0 && i < L.length) || this.aus[i] > W.time) return; this.aus[i] = W.time + PAUSE; const n = this.G.get(h.id)?.L[i]; if (n && n.hp > 0) { n.friend = 0; W.act.hitNpc(n, 1e5, 1, 0); n.friend = 1; } W.hud.toast(`${o.name} hat bei dir zu Hause einen Bodyguard ausgeschaltet. In drei Minuten ist er wieder da.`, 5); }
@@ -42,7 +42,7 @@ export class Hauswache {
     const quer = s.q ? Math.PI / 2 : 0, frei = w => M.ray(s.x, y + 1, s.z, Math.sin(w), 0, Math.cos(w), 14), a = frei(quer) > frei(quer + Math.PI) ? quer : quer + Math.PI; /* wohin die Tuer zeigt */
     for (const u of [1, -1]) for (const v of [2.4, 3, 1.9, 3.8, 4.6]) { const w = [0, .8, -.8, 1.8].find(w => gut(s.x + Math.cos(a) * v * u + Math.sin(a) * w, s.z - Math.sin(a) * v * u + Math.cos(a) * w, 1)); if (w !== undefined) { L.push([s.x + Math.cos(a) * v * u + Math.sin(a) * w, s.z - Math.sin(a) * v * u + Math.cos(a) * w, y + 1]); break; } }
     const w = r < 6 ? 6.5 : r; for (let x = -w; x <= w; x += r > 20 ? 2.5 : 1.5) for (let z = -w; z <= w; z += r > 20 ? 2.5 : 1.5) if (x * x + z * z < w * w && dist2(cx + x, cz + z, s.x, s.z) > 2.5 && gut(cx + x, cz + z)) O.push([cx + x, cz + z]);
-    for (let x = -11; r > 6 && x <= 11; x += 2) for (let z = -11; z <= 11; z += 2) if (x * x + z * z < 121 && x * x + z * z > 9 && gut(s.x + x, s.z + z)) O.push([s.x + x, s.z + z]); while (L.length < 8 && O.length) { let k = 0, m = -1; O.forEach(([x, z], i) => { const e = Math.min(...L.map(q => dist2(q[0], q[1], x, z)), 99) - dist2(x, z, s.x, s.z) * .25; if (e > m) { m = e; k = i; } }); if (m === -1) k = 0; L.push(O.splice(k, 1)[0]); } if (!L.length) L.push([s.x + 1, s.z + 1]);
+    for (let x = -11; r > 6 && x <= 11; x += 2) for (let z = -11; z <= 11; z += 2) if (x * x + z * z < 121 && x * x + z * z > 9 && gut(s.x + x, s.z + z)) O.push([s.x + x, s.z + z]); while (L.length < 24 && O.length) { let k = 0, m = -1; O.forEach(([x, z], i) => { const e = Math.min(...L.map(q => dist2(q[0], q[1], x, z)), 99) - dist2(x, z, s.x, s.z) * .25; if (e > m) { m = e; k = i; } }); if (m === -1) k = 0; L.push(O.splice(k, 1)[0]); } if (!L.length) L.push([s.x + 1, s.z + 1]);
     return this.P[h.id] = { L, x: cx, z: cz, y, r, a };
   }
   weg(id) { const W = this.W, g = this.G.get(id); if (!g) return; for (const n of g.L) if (n && W.act.npcs.includes(n)) { if (n.hp > 0) W.act.removeNpc(n); else n.keep = 0; } this.G.delete(id); }
@@ -52,8 +52,8 @@ export class Hauswache {
     for (const [id, g] of this.G) { const s = S.get(id), o = g.o; if (!s || s.o !== o || s.L.join('') !== g.k || dist2(P.x, P.z, g.p.x, g.p.z) > SEH + 40) this.weg(id); else { if (g.m && !s.m && o) { /* gerade eingeladen: Waffen runter */ g.zorn = g.da = 0; for (const n of g.L) if (n && n.hp > 0) n.hp = n.voll; W.hud.toast(`${o.name} lässt dich jetzt auf das Grundstück.`, 4); } g.m = s.m; } }
     for (const [id, s] of S) {
       const p = this.orte(s.h); if (!p || dist2(P.x, P.z, p.x, p.z) > SEH) continue; let g = this.G.get(id); if (!g) this.G.set(id, g = { id, h: s.h, o: s.o, k: s.L.join(''), m: s.m, p, L: [], da: 0, tot: [], ruf: 0 });
-      s.L.forEach((q, i) => { let n = g.L[i]; if (n && !W.act.npcs.includes(n)) n = g.L[i] = null; const tot = s.o ? s.aus >> i & 1 || g.tot[i] > W.time : this.aus[i] > W.time; if (n && n.hp <= 0) { if (!tot) { n.keep = 0; g.L[i] = null; } return; } if (n || tot) return;
-        const t = STUFEN[q], [x, z, y] = p.L[i % p.L.length], typ = t.typ[i % t.typ.length]; n = g.L[i] = W.act.npc(typ, x, z, i < 2 ? p.a : Math.atan2(x - p.x, z - p.z), { armed: 1, wa: t.wa, hp: t.hp, sight: 0, y, keep: 1, friend: s.o ? 0 : 1, s: q, voll: t.hp }); t.zieh?.(n.h); n.warte = 5 + R() * 15; n.i = i; n.bu = 0; if (s.o) n.onDown = () => { g.tot[i] = W.time + PAUSE; this.melde(`hk:${s.o.id}:${i}`); W.act.crime(1, 3); }; });
+      s.L.forEach((q, i) => { if (!s.o && W.q.small && i > 13) return; /* schwache Geraete stellen vom eigenen Team hoechstens 14 hin */ let n = g.L[i]; if (n && !W.act.npcs.includes(n)) n = g.L[i] = null; const tot = s.o ? s.aus >> i & 1 || g.tot[i] > W.time : this.aus[i] > W.time; if (n && n.hp <= 0) { if (!tot) { n.keep = 0; g.L[i] = null; } return; } if (n || tot) return;
+        const t = STUFEN[q], [x0, z0, y] = p.L[i % p.L.length], neben = i >= p.L.length ? { x: x0 + Math.sin(i * 2.4) * 1.3, z: z0 + Math.cos(i * 2.4) * 1.3 } : { x: x0, z: z0 }, typ = t.typ[i % t.typ.length]; if (i >= p.L.length) M.pushOut(neben, .5, (y ?? p.y) + .1, (y ?? p.y) + 1.8); const { x, z } = neben; n = g.L[i] = W.act.npc(typ, x, z, i < 2 ? p.a : Math.atan2(x - p.x, z - p.z), { armed: 1, wa: t.wa, hp: t.hp, sight: 0, y, keep: 1, friend: s.o ? 0 : 1, s: q, voll: t.hp }); t.zieh?.(n.h); n.warte = 5 + R() * 15; n.i = i; n.bu = 0; if (s.o) n.onDown = () => { g.tot[i] = W.time + PAUSE; this.melde(`hk:${s.o.id}:${i}`); W.act.crime(1, 3); }; });
     }
   }
   /** der Schuss ist nur zu sehen, getroffen wird auf dem Geraet des Einbrechers */
