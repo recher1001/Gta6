@@ -3,7 +3,8 @@
 import { HAEUSER } from './laden.js';
 import { konto } from './konto.js';
 import { cleanName } from './net.js';
-const IDS = HAEUSER.map(h => h.id), euro = v => Math.round(v).toLocaleString('de-DE') + ' €', jetzt = () => Math.floor(Date.now() / 1000);
+import { FIRMEN, fid } from './firmen.js';
+const IDS = [...HAEUSER.map(h => h.id), ...FIRMEN.map(f => 'f_' + f.id)] /* Firmen stehen mit f_ im selben Buch */, euro = v => Math.round(v).toLocaleString('de-DE') + ' €', jetzt = () => Math.floor(Date.now() / 1000);
 /** gilt a mehr als b? */
 export const vor = (a, b) => !b || a[0] !== b[0] ? !b || a[0] > b[0] : a[3] !== b[3] ? a[3] < b[3] : a[1] < b[1];
 export class Besitz {
@@ -16,7 +17,7 @@ export class Besitz {
   /** eigene Haeuser eintragen, verkaufte austragen */
   abgleich() {
     const W = this.W, B = this.buch, ich = this.ich, neu = [];
-    for (const id of IDS) { const e = B[id], hab = W.haus.has(id); if (hab && (!e || !e[1] || e[1] === W.records.gast && e[1] !== ich)) { B[id] = [(e?.[0] || 0) + 1, ich, konto.name || W.nick || '', jetzt()]; neu.push(id); } else if (!hab && e && e[1] === ich) { B[id] = [e[0] + 1, '', '', jetzt()]; neu.push(id); } else if (hab && e[1] !== ich) { W.haus.delete(id); if (W.home === id) W.home = [...W.haus][0] || null; const h = HAEUSER.find(q => q.id === id), t = W.haus.size ? 0 : W.safe || 0; W.safe -= t; W.cash += h.p + t; this.verlor.push([h, e[2], t]); neu.push(id); } }
+    for (const id of IDS) { const e = B[id], fi = fid(id), hab = fi ? W.firmen.hat(fi) : W.haus.has(id); if (hab && (!e || !e[1] || e[1] === W.records.gast && e[1] !== ich)) { B[id] = [(e?.[0] || 0) + 1, ich, konto.name || W.nick || '', jetzt()]; neu.push(id); } else if (!hab && e && e[1] === ich) { B[id] = [e[0] + 1, '', '', jetzt()]; neu.push(id); } else if (hab && e[1] !== ich) { if (fi) { const p = W.firmen.verlieren(fi); W.cash += p; this.verlor.push([{ n: FIRMEN.find(f => f.id === fi).n, p, fi }, e[2], 0]); neu.push(id); continue; } W.haus.delete(id); if (W.home === id) W.home = [...W.haus][0] || null; const h = HAEUSER.find(q => q.id === id), t = W.haus.size ? 0 : W.safe || 0; W.safe -= t; W.cash += h.p + t; this.verlor.push([h, e[2], t]); neu.push(id); } }
     if (neu.length) { this.eil = neu; W.save(0); }
   }
   /** ein Eintrag je Nachricht, reihum; frische zuerst */
@@ -27,6 +28,6 @@ export class Besitz {
   }
   update(dt) {
     const W = this.W; if (W.title) { this.t = 2; return; } if ((this.t -= dt) > 0) return; this.t = 1; if (W.raum.an || W.mis.cur || W.laden.on) return; this.abgleich();
-    if (this.verlor.length && W.control && !W.paused && !W.hud.pages.now && !W.act.level && !W.resp && !(W.player.car?.speed > 2)) { const [h, n, t] = this.verlor.shift(); W.hud.dialog('Das Haus ist schon vergeben', `„${h.n}“ gehört ${n || 'einem anderen Spieler'}, denn jedes Haus kann nur einer besitzen. Du bekommst den vollen Kaufpreis von ${euro(h.p)} zurück${t ? ` und die ${euro(t)} aus dem Tresor` : ''}.`, [['Verstanden', 'Such dir einfach ein anderes aus']]); }
+    if (this.verlor.length && W.control && !W.paused && !W.hud.pages.now && !W.act.level && !W.resp && !(W.player.car?.speed > 2)) { const [h, n, t] = this.verlor.shift(); W.hud.dialog(h.fi ? 'Die Firma ist schon vergeben' : 'Das Haus ist schon vergeben', `„${h.n}“ gehört ${n || 'einem anderen Spieler'}, denn ${h.fi ? 'jede Firma' : 'jedes Haus'} kann nur einer besitzen. Du bekommst ${h.fi ? 'alles, was du bezahlt hast, zurück:' : 'den vollen Kaufpreis von'} ${euro(h.p)}${h.fi ? '' : ' zurück'}${t ? ` und die ${euro(t)} aus dem Tresor` : ''}.`, [['Verstanden', h.fi ? 'Such dir einfach eine andere aus' : 'Such dir einfach ein anderes aus']]); }
   }
 }
