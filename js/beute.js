@@ -1,10 +1,11 @@
 // Beute aus dem Bankraub: Man traegt sie bei sich und hat sie erst sicher, wenn man alle sechs Sterne abgehaengt hat. Wer erwischt wird, verliert alles.
+import { kometVoll } from './util.js';
 const euro = n => n.toLocaleString('de-DE') + ' €';
 export class Beute {
   constructor(W) { this.W = W; this.bis = 0; this.t = 0; this.ziel = 0; }
   get n() { return this.W.records.raub || 0; }
   /** im Komet: keine Wartezeit, und bei Tempo macht ihn sein Tarnfeld fuer die Inselwacht unsichtbar */
-  get komet() { const c = this.W.player.car; return !!c && (c.kind === 'komet' || !!c.km); }
+  get komet() { const c = this.W.player.car; return kometVoll(c); }
   get tarn() { return !!this.n && this.komet && this.W.player.car.v > 12; }
   dazu(n) { this.W.records.raub = this.n + n; }
   /** die Banken haben keine Wartezeit mehr; auf() raeumt alte Sperren aus dem Spielstand */

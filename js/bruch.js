@@ -2,7 +2,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { props, lampsAt } from './city.js';
 import { wucht } from './fahrwerk.js';
-import { clamp, dist2 } from './util.js';
+import { kometVoll, clamp, dist2 } from './util.js';
 import * as M from './world_map.js';
 // Was am Strassenrand steht, gibt nach: Masten kippen um, Kisten und Baenke fliegen als echte Koerper weg, Hydranten sprudeln.
 const MAST = { lamp: [5, 8, .16], tlight: [5.4, 8.5, .14], hwlamp: [8, 10, .2], laterneh: [2.9, 5.5, .14] };              // Laenge, Mindesttempo, Radius
@@ -86,7 +86,7 @@ export class Bruch {
   heil(t) { if (t.an) this.raus(t); const p = t.p, u = t.u; p.e.set(u.e); t.x = u.x; t.y = u.y; t.z = u.z; p.off = 0; p.aus = 0; this.neu(t, p.x, p.cy, p.z); p.dy = 0; p.id = NID.n++; t.u = t.c = t.f = null; t.nass = t.pl = 0; t.an = 1; const bb = A.geo[t.k].boundingBox; t.r = MAST[t.k] ? MAST[t.k][2] : Math.min(1.2, Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * .5 * p.s) * (t.k === 'parasol' ? .1 : .9); this.rein(t); if (t.b) t.b.off = 0; if (p.lp !== undefined) this.W.fx.lampe(p.lp, 0); }
   update(dt) {
     this.T += dt; const W = this.W, P = W.player; for (const c of W.cars.list) if (!c.boat && !c.air && !c.sunk && !c.gone && c.mode !== 'rail' && dist2(c.x, c.z, P.x, P.z) < 140 && c.y - M.groundH(c.x, c.z, c.y + 1) < 1.4) this.auto(c, dt);
-    for (const c of W.cars.list) if (c.kind === 'komet' && !c.sunk && !c.gone && dist2(c.x, c.z, P.x, P.z) < 200) this.maehen(c, dt); if (this.liegt.length) this.baeume(dt);
+    for (const c of W.cars.list) if (kometVoll(c) && !c.sunk && !c.gone && dist2(c.x, c.z, P.x, P.z) < 200) this.maehen(c, dt); if (this.liegt.length) this.baeume(dt);
     for (let i = this.los.length - 1; i >= 0; i--) { const t = this.los[i]; if (t.f && !t.c ? this.fall(t, dt) : this.koerper(t, dt)) { this.los.splice(i, 1); this.still(t); } }
     for (let i = this.spr.length - 1; i >= 0; i--) { const s = this.spr[i]; s.t -= dt; if (s.t < 0) { this.spr.splice(i, 1); continue; } const d = dist2(s.x, s.z, P.x, P.z); if (d > 90) continue; const k = Math.min(1, s.t / 4), R = Math.random; s.a = (s.a || 0) + dt * 90; while (s.a > 1) { s.a--; W.fx.emit(s.x + (R() - .5) * .1, s.y + R() * .15, s.z + (R() - .5) * .1, (R() - .5) * 1.5, (7.2 + R() * 2.6) * k, (R() - .5) * 1.5, 1.35, .06, .24 + R() * .16, .84, .92, 1, .3, 9.5); } if ((s.s = (s.s || 0) - dt) < 0) { s.s = .22; W.audio.noise(.34, 2600, 'bandpass', clamp(1 - d / 45) * .22 * k, .6, 1700); } }
     if (this.weg.length && (this.ht = (this.ht || 0) + dt) > 1) { this.ht = 0; for (let i = this.weg.length - 1; i >= 0; i--) { const t = this.weg[i]; if (this.los.includes(t)) continue; const d = Math.min(dist2(t.u.x, t.u.z, P.x, P.z), dist2(t.x, t.z, P.x, P.z)); if (d > 170 && this.T - t.t0 > 25 || this.weg.length > 160 && i < 20 && d > 60) { this.weg.splice(i, 1); this.heil(t); } } }

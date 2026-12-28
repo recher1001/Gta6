@@ -19,3 +19,5 @@ export const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 export function hex(h) { return [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255].map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); }
 /** haengt an eine Datei ihre Fassung an, damit der Browser nach einem Update nicht die alte nimmt (tools/stand.py) */
 export const frisch = u => { const h = typeof SALZ === 'object' && SALZ.a?.[u]; return h ? u + '?v=' + h : u; };
+/** Kann dieser Komet alles? Seine Funktionen gibt es erst ab Stufe 3; k3 traegt nur, wer ihn nach dieser Regel gekauft hat, aeltere behalten alles */
+export const kometVoll = c => !!c && (!!c.km || c.kind === 'komet' && !(c.auto?.k3 && (c.auto.tune | 0) < 3));

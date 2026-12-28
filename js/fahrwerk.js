@@ -1,4 +1,4 @@
-import { clamp, damp, wrap, noise } from './util.js';
+import { kometVoll, clamp, damp, wrap, noise } from './util.js';
 import * as M from './world_map.js';
 import { hoehe } from './wellen.js';
 // Fahrphysik der Autos: feste Teilschritte, Reifen mit Schraeglauf und Reibungskreis, Achslasten aus vier Federn, Getriebe, Ueberschlag.
@@ -124,6 +124,6 @@ export function autoAuto(a, b, W) {
     a.vx += Jx / ma; a.vz += Jz / ma; b.vx -= Jx / mb; b.vz -= Jz / mb; a.yr = clamp(a.yr + (az * Jx - ax * Jz) / ka / ma, -4.5, 4.5); b.yr = clamp(b.yr - (bz * Jx - bx * Jz) / kb / mb, -4.5, 4.5); wucht(a, Jx / ma, Jz / ma); wucht(b, -Jx / mb, -Jz / mb); a.ruhe = b.ruhe = 0; if (-vn > mx) { mx = -vn; cx = px; cz = pz; } }
   { // wer Gas gibt, schiebt stehende Wagen weg: niemand bleibt zwischen Autos eingekeilt
     const p = a.mode === 'player' ? a : b.mode === 'player' ? b : null; if (p && Math.abs(p.thr || 0) > .1) { const o = p === a ? b : a, s = p === a ? -1 : 1, nx = bp[2] * s, nz = bp[3] * s, d = Math.sign(p.thr), f = (Math.sin(p.yaw) * nx + Math.cos(p.yaw) * nz) * d; if (f > .15 && o.mode !== 'net' && o.vx * nx + o.vz * nz < 2.2) { o.vx += nx * .5; o.vz += nz * .5; o.ruhe = 0; } } }
-  { const p = a.kind === 'komet' ? a : b.kind === 'komet' ? b : null, o = p === a ? b : a; if (p && hit && o.kind !== 'komet' && o.mode !== 'net' && mx > 1.5) { /* aus der Fahrspur druecken */ const v = Math.hypot(p.vx, p.vz) || 1, ux = p.vx / v, uz = p.vz / v, q = (o.x - p.x) * uz - (o.z - p.z) * ux, S = (q < 0 ? -1 : 1) * Math.min(11, 2 + v * .16) * (gewicht(o) > 5 ? .4 : 1), j = (o.vx * uz - o.vz * ux) * Math.sign(S), k = Math.max(0, Math.abs(S) - Math.max(0, j)) * Math.sign(S); o.vx += uz * k; o.vz -= ux * k; o.ruhe = 0; } }
+  { const p = kometVoll(a) ? a : kometVoll(b) ? b : null, o = p === a ? b : a; if (p && hit && o.kind !== 'komet' && o.mode !== 'net' && mx > 1.5) { /* aus der Fahrspur druecken */ const v = Math.hypot(p.vx, p.vz) || 1, ux = p.vx / v, uz = p.vz / v, q = (o.x - p.x) * uz - (o.z - p.z) * ux, S = (q < 0 ? -1 : 1) * Math.min(11, 2 + v * .16) * (gewicht(o) > 5 ? .4 : 1), j = (o.vx * uz - o.vz * ux) * Math.sign(S), k = Math.max(0, Math.abs(S) - Math.max(0, j)) * Math.sign(S); o.vx += uz * k; o.vz -= ux * k; o.ruhe = 0; } }
   if (mx > 2.2) { if (mx > 4) { const D = Math.min(mx - 3.4, a.kind === 'komet' || b.kind === 'komet' ? 30 : 1e3), da = o => o.flotte && a !== W.player.car && b !== W.player.car ? 0 : o.weich || .8; a.damage(D * da(a), W, 1); b.damage(D * da(b), W, 1); } W.crash?.(a, mx, cx, cz, b); } return hit;
 }

@@ -3,7 +3,7 @@
 import { RAMPEN } from './sprung.js';
 import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
-import { dist2 } from './util.js';
+import { kometVoll, dist2 } from './util.js';
 export const SPEISEN = [
   ['Espresso', 5, 15, 'becher', 1], ['Limo', 7, 20, 'becher', 1], ['Croissant', 10, 25, 'e_croissant'], ['Riesenbreze', 12, 30, 'e_brezn'], ['Gebrannte Mandeln', 10, 25, 'e_mandeln'], ['Obst', 6, 15, 'e_apfel'], ['Lebkuchenherz', 14, 30, 'e_herz'],
   ['Fischbrötchen', 16, 35, 'e_fisch'], ['Burger', 28, 55, 'e_burger'], ['Halbes Hendl', 35, 60, 'e_hendl'], ['Frische Maß', 15, 25, 'masskrug', 1], ['Großes Frühstück', 38, 65, 'e_teller'], ['Käsespätzle', 30, 55, 'e_teller'],
@@ -113,7 +113,7 @@ export function kometExtras(P, c, W, dt, los) {
 }
 function lege(c, W, art) { if (art === 'o') { const O = (W.minen || []).filter(m => m.mein && m.art === 'o'); if (O.length >= 24) W.minen.splice(W.minen.indexOf(O[0]), 1); } const x = c.x - Math.sin(c.yaw) * 3.4, z = c.z - Math.cos(c.yaw) * 3.4, y = art === 'o' ? Math.max(0, M.groundH(x, z, c.y + 1)) : c.air ? c.y : Math.max(0, M.groundH(x, z, c.y + 1)), id = `${W.net.me || 0}_${++mnr}`; (W.minen ||= []).push({ x, y, z, id, art, t: 0, mein: 1, vy: 0, piep: 0 }); W.net.note(`m:1:${id}:${x.toFixed(1)}:${y.toFixed(1)}:${z.toFixed(1)}:${art}`); }
 /** wer ueber Oel faehrt, dreht sich; jeder rechnet seinen eigenen Wagen, der Leger dazu die Wagen der Stadt */
-function oel(W, m, dt) { const P = W.player; for (const c of W.cars.list) { if (c.rp || c.fly || c.boat || c.gone || c.air > .3 || c === P.car && (m.mein || c.kind === 'komet') || c !== P.car && !m.mein) continue; if (!(c.oel > 0) && dist2(c.x, c.z, m.x, m.z) < 3.2 && Math.abs(c.y - m.y) < 2 && Math.hypot(c.vx || 0, c.vz || 0, c.v || 0) > 3) { if (c.mode === 'rail') W.act.loosen(c); c.oel = 1.7; c.od = Math.random() < .5 ? 1 : -1; W.audio.noise(.6, 1800, 'bandpass', .5, .5); if (c !== P.car) c.damage(18, W); } } }
+function oel(W, m, dt) { const P = W.player; for (const c of W.cars.list) { if (c.rp || c.fly || c.boat || c.gone || c.air > .3 || c === P.car && (m.mein || kometVoll(c)) || c !== P.car && !m.mein) continue; if (!(c.oel > 0) && dist2(c.x, c.z, m.x, m.z) < 3.2 && Math.abs(c.y - m.y) < 2 && Math.hypot(c.vx || 0, c.vz || 0, c.v || 0) > 3) { if (c.mode === 'rail') W.act.loosen(c); c.oel = 1.7; c.od = Math.random() < .5 ? 1 : -1; W.audio.noise(.6, 1800, 'bandpass', .5, .5); if (c !== P.car) c.damage(18, W); } } }
 export function kometBombe(P, c, W, dt, drueckt) {
   const neu = drueckt && !(c.bh > 0); c.bh = drueckt ? .15 : (c.bh || 0) - dt; c.bz = Math.max(0, (c.bz || 0) - dt); if (!drueckt || c.bz || c.hp <= 0 || c.sunk) return; const L = W.minen ||= []; { /* liegen zwoelf, zuendet der naechste Druck alle nacheinander */ const da = L.filter(m => m.mein && m.art !== 'o'); if (da.length >= 12 || da.some(m => m.zu > 0)) { if (neu && !da.some(m => m.zu > 0)) { da.forEach((m, i) => { m.zu = .05 + i * .12; }); W.audio.tone(1500, .12, .16, 'square', 900); W.hud.toast('Alle Bomben zünden!', 1.6); } return; } }
   c.bz = .3; lege(c, W, 'b'); W.audio.tone(520, .09, .12, 'square', 260); W.audio.thud(.5);
