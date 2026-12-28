@@ -13,13 +13,15 @@ export class Besitz {
   /** Kennung: das Konto; ohne Konto eine Nummer, die im Spielstand bleibt */
   get ich() { return konto.id || (this.W.records.gast ||= '~' + Math.random().toString(36).slice(2, 10)); }
   /** wem gehoert das Haus, wenn nicht mir? */
-  anderer(id) { const e = this.buch[id]; return e && e[1] && e[1] !== this.ich ? e[2] || 'einem anderen Spieler' : ''; }
+  anderer(id) { const e = this.buch[id]; return e && e[1] && e[1] !== this.ich && e[1] !== this.W.records.gast ? e[2] || 'einem anderen Spieler' : ''; }
   /** eigene Haeuser eintragen, verkaufte austragen */
   abgleich() {
     const W = this.W, B = this.buch, ich = this.ich, neu = [];
-    for (const id of IDS) { const e = B[id], fi = fid(id), hab = fi ? W.firmen.hat(fi) : W.haus.has(id); if (hab && (!e || !e[1] || e[1] === W.records.gast && e[1] !== ich)) { B[id] = [(e?.[0] || 0) + 1, ich, konto.name || W.nick || '', jetzt()]; neu.push(id); } else if (!hab && e && e[1] === ich) { B[id] = [e[0] + 1, '', '', jetzt()]; neu.push(id); } else if (hab && e[1] !== ich) { if (fi) { const p = W.firmen.verlieren(fi); W.cash += p; this.verlor.push([{ n: FIRMEN.find(f => f.id === fi).n, p, fi }, e[2], 0]); neu.push(id); continue; } W.haus.delete(id); if (W.home === id) W.home = [...W.haus][0] || null; const h = HAEUSER.find(q => q.id === id), t = W.haus.size ? 0 : W.safe || 0; W.safe -= t; W.cash += h.p + t; this.verlor.push([h, e[2], t]); neu.push(id); } }
+    for (const id of IDS) { const e = B[id], fi = fid(id), hab = fi ? W.firmen.hat(fi) : W.haus.has(id); if (hab && (!e || !e[1] || e[1] === W.records.gast && e[1] !== ich)) { B[id] = [(e?.[0] || 0) + 1, ich, konto.name || W.nick || '', jetzt()]; neu.push(id); } else if (!hab && e && e[1] && (e[1] === ich || e[1] === W.records.gast)) { /* auch, was man vor dem Anmelden als Gast gekauft hatte */ B[id] = [e[0] + 1, '', '', jetzt()]; neu.push(id); } else if (hab && e[1] !== ich) { if (fi) { const p = W.firmen.verlieren(fi); W.cash += p; this.verlor.push([{ n: FIRMEN.find(f => f.id === fi).n, p, fi }, e[2], 0]); neu.push(id); continue; } W.haus.delete(id); if (W.home === id) W.home = [...W.haus][0] || null; const h = HAEUSER.find(q => q.id === id), t = W.haus.size ? 0 : W.safe || 0; W.safe -= t; W.cash += h.p + t; this.verlor.push([h, e[2], t]); neu.push(id); } }
     if (neu.length) { this.eil = neu; W.save(0); }
   }
+  /** gleich nach Kauf oder Verkauf eintragen und sofort weitersagen, auch wenn man danach das Spiel verlaesst */
+  sofort() { this.abgleich(); this.st = 0; }
   /** ein Eintrag je Nachricht, reihum; frische zuerst */
   pack() { const B = this.buch, n = performance.now(); if (n - this.st > 700) { this.st = n; const L = Object.keys(B).filter(k => IDS.includes(k)); this.k = this.eil?.length ? this.eil.shift() : L.length ? L[this.nr++ % L.length] : ''; } const e = B[this.k]; return e ? [this.k, ...e] : null; }
   lesen(a) {
