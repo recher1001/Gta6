@@ -39,7 +39,7 @@ export class Leibwache {
   }
   update(dt) {
     const W = this.W, P = W.player; if (W.title) { if (this.L.length) { this.L.forEach(n => this.weg(n)); this.L = []; } return; } this.stimmt(); if (!this.L.length) return;
-    const frei = !W.mis.cur && !W.mis.cine && !P.dead && !W.resp && !W.raum.an && !W.schatten?.redet, fuss = P.state === 'foot', wagen = P.car && !P.ride && !P.car.boat && !P.car.plane && !P.car.s.rad && P.car.g.seat && !P.car.s.kette ? P.car : null; let sitz = wagen?.chauf ? 2 : 1; this.zt -= dt;
+    const frei = !W.mis.cur && !W.mis.cine && !P.dead && !W.resp && !W.raum.an, fuss = P.state === 'foot', wagen = P.car && !P.ride && !P.car.boat && !P.car.plane && !P.car.s.rad && P.car.g.seat && !P.car.s.kette ? P.car : null; let sitz = wagen?.chauf ? 2 : 1; this.zt -= dt;
     this.L.forEach((n, i) => {
       const t = STUFEN[n.s]; n.ruhe += dt; if (n.hp <= 0) { if (n.lieg > 0 && (n.lieg -= dt) <= 0) this.weg(n); if (n.aus < W.time) { n.hp = t.hp; this.weg(n); } return; } if (n.ruhe > 6) n.hp = Math.min(t.hp, n.hp + t.hp * .04 * dt);
       if (!frei || !fuss && !wagen) { if (n.h) { n.h.show = false; n.armed = 0; n.drin = 1; } return; } const h = n.h || this.holen(n, i); n.cd -= dt;

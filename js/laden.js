@@ -22,8 +22,8 @@ import { kleidung, blickKleid } from './avatar.js';
 export const papiere = c => { const a = !c.own && !c.cop && AUTOS.find(q => q[0] === c.kind); return a ? Math.round(a[1] / 50) * 10 : null; };
 /** Beim Verkauf gibt es drei Fuenftel des Bezahlten zurueck. Bei aelteren Spielstaenden steht der Kaufpreis nicht dabei, dann gilt der Neupreis. */
 const ZURUECK = .6, rund = v => Math.max(10, Math.round(v * ZURUECK / 10) * 10);
-const neu = k => AUTOS.find(a => a[0] === k)?.[1] || 5000, K3 = 3e7 /* Komet Stufe 3: schaltet alle Funktionen frei */, umbau = (k, t, o) => k === 'komet' && t === 3 && o?.k3 ? K3 : Math.round(neu(k) * .3 * t / 100) * 100;
-export const bezahlt = o => { let v = neu(o.kind); for (let t = 1; t <= (o.tune | 0); t++) v += umbau(o.kind, t, o); return Number.isFinite(o.p) ? clamp(o.p, 0, v) : v; };
+const neu = k => AUTOS.find(a => a[0] === k)?.[1] || 5000, K3 = 3e8 /* Komet Stufe 3: schaltet alle Funktionen frei */, umbau = (k, t, o) => k === 'komet' && t === 3 && o?.k3 ? K3 : Math.round(neu(k) * (k === 'komet' ? 3 : .3) * t / 100) * 100; /* Komet: Aufruesten kostet das Zehnfache */
+export const bezahlt = o => { const alt = !Number.isFinite(o.p); let v = neu(o.kind); for (let t = 1; t <= (o.tune | 0); t++) v += alt ? Math.round(neu(o.kind) * .3 * t / 100) * 100 /* vor der Preiserhoehung gekauft */ : umbau(o.kind, t, o); return alt ? v : clamp(o.p, 0, v); };
 /** Garage mit den Lieblingswagen zuerst; j ist der Platz in der gespeicherten Liste */
 export const garage = L => L.map((o, j) => ({ o, j })).sort((a, b) => (b.o.fav | 0) - (a.o.fav | 0) || a.j - b.j);
 /** Knopf mit Stern neben einem Wagen */

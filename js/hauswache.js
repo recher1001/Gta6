@@ -1,4 +1,4 @@
-// Bodyguards fuers Grundstueck: bewachen das eigene Haus, laufen Streife, schiessen auf Angreifer und auf Wunsch auf jeden Fremden. Gespeichert wird nur records.hwache = { L: [Stufe aus leibwache.js], m: 1 = niemand darf rein }.
+// Bodyguards fuers Grundstueck: bewachen das eigene Haus, laufen Streife, schiessen auf Angreifer und auf Wunsch auf jeden Fremden. Gespeichert wird nur records.hwache = { L: [Stufe aus leibwache.js], m: 1 = Fremde duerfen nicht rein, x: { name: 1 darf rein, 0 gesperrt } }.
 // Im Netz erzaehlt der Besitzer, wer steht (Schluessel m); jeder Mitspieler stellt sich die Wachen selbst hin und wird auf seinem eigenen Geraet angegriffen. Wer eine ausschaltet, meldet es mit hk:<Besitzer>:<Nr>.
 import * as M from './world_map.js';
 import { HAEUSER } from './laden.js';
@@ -16,9 +16,15 @@ export class Hauswache {
   /** mein Haus und die Wachen, die dort Platz haben */
   haus() { const W = this.W, id = W.haus.has(W.home) ? W.home : [...W.haus][0]; return HAEUSER.find(h => h.id === id) || null; }
   meine() { const h = this.haus(); return h ? this.d.L.slice(0, platz(h)).map(s => STUFEN[s] ? s : 0) : []; }
-  // ---- Netz: [Haus, Stufen, niemand darf rein, wer gerade am Boden liegt]
-  pack() { const L = this.meine(); return L.length ? [this.haus().id, L.join(''), this.d.m ? 1 : 0, L.reduce((a, s, i) => a | (this.aus[i] > this.W.time ? 1 << i : 0), 0)] : null; }
-  lesen(o, a) { const h = Array.isArray(a) && HAEUSER.find(h => h.id === a[0]); o.hw = h && typeof a[1] === 'string' && /^[0-3]{1,8}$/.test(a[1]) ? { id: h.id, L: [...a[1]].slice(0, platz(h)).map(Number), m: a[2] ? 1 : 0, aus: a[3] | 0 } : null; }
+  // ---- Gaesteliste: wer drinsteht, fuer den gilt sie, fuer alle anderen m
+  schl(name) { return '_' + String(name || '').trim().toLowerCase().slice(0, 24); }
+  /** 1 darf rein, 0 gesperrt, undefined steht nicht auf der Liste */
+  regel(name) { return this.d.x?.[this.schl(name)]?.r; }
+  darf(name) { return this.regel(name) ?? (this.d.m ? 0 : 1); }
+  setze(name, r) { const D = this.d, k = this.schl(name), x = D.x ||= {}; delete x[k]; if (r !== undefined) { x[k] = { n: String(name).slice(0, 24), r }; const K = Object.keys(x); if (K.length > 40) delete x[K[0]]; } }
+  // ---- Netz: [Haus, Stufen, Fremde duerfen nicht rein, wer gerade am Boden liegt, Kennungen mit Erlaubnis, gesperrte Kennungen]
+  pack() { const L = this.meine(); return L.length ? [this.haus().id, L.join(''), this.d.m ? 1 : 0, L.reduce((a, s, i) => a | (this.aus[i] > this.W.time ? 1 << i : 0), 0), ...[1, 0].map(r => this.W.net.others.filter(o => o.live && this.regel(o.name) === r).slice(0, 20).map(o => o.id))] : null; }
+  lesen(o, a) { const ich = L => Array.isArray(L) && L.includes(this.W.net.me), h = Array.isArray(a) && HAEUSER.find(h => h.id === a[0]); o.hw = h && typeof a[1] === 'string' && /^[0-3]{1,8}$/.test(a[1]) ? { id: h.id, L: [...a[1]].slice(0, platz(h)).map(Number), m: ich(a[5]) ? 1 : ich(a[4]) ? 0 : a[2] ? 1 : 0, sp: ich(a[5]) ? 1 : 0, aus: a[3] | 0 } : null; }
   netz(o, a) {
     const W = this.W; if (a[1] !== W.net.me) return; const L = this.meine(), h = this.haus(); if (!L.length) return;
     if (a[0] === 'hk') { const i = a[2] | 0; if (!(i >= 0 && i < L.length) || this.aus[i] > W.time) return; this.aus[i] = W.time + PAUSE; const n = this.G.get(h.id)?.L[i]; if (n && n.hp > 0) { n.friend = 0; W.act.hitNpc(n, 1e5, 1, 0); n.friend = 1; } W.hud.toast(`${o.name} hat bei dir zu Hause einen Bodyguard ausgeschaltet. In drei Minuten ist er wieder da.`, 5); }
@@ -43,7 +49,7 @@ export class Hauswache {
   /** wer soll gerade wo stehen? */
   stimmt() {
     const W = this.W, P = W.player, S = new Map(), los = !W.title && !W.mis.cur && !W.raum.an; if (los) { const h = this.haus(), L = this.meine(); if (L.length) S.set(h.id, { h, o: null, L, m: this.d.m, aus: 0 }); for (const o of W.net.others) if (o.live && o.hw && !S.has(o.hw.id)) S.set(o.hw.id, { h: HAEUSER.find(q => q.id === o.hw.id), o, L: o.hw.L, m: o.hw.m, aus: o.hw.aus }); }
-    for (const [id, g] of this.G) { const s = S.get(id), o = g.o; if (!s || s.o !== o || s.L.join('') !== g.k || dist2(P.x, P.z, g.p.x, g.p.z) > SEH + 40) this.weg(id); else g.m = s.m; }
+    for (const [id, g] of this.G) { const s = S.get(id), o = g.o; if (!s || s.o !== o || s.L.join('') !== g.k || dist2(P.x, P.z, g.p.x, g.p.z) > SEH + 40) this.weg(id); else { if (g.m && !s.m && o) { /* gerade eingeladen: Waffen runter */ g.zorn = g.da = 0; for (const n of g.L) if (n && n.hp > 0) n.hp = n.voll; W.hud.toast(`${o.name} lässt dich jetzt auf das Grundstück.`, 4); } g.m = s.m; } }
     for (const [id, s] of S) {
       const p = this.orte(s.h); if (!p || dist2(P.x, P.z, p.x, p.z) > SEH) continue; let g = this.G.get(id); if (!g) this.G.set(id, g = { id, h: s.h, o: s.o, k: s.L.join(''), m: s.m, p, L: [], da: 0, tot: [], ruf: 0 });
       s.L.forEach((q, i) => { let n = g.L[i]; if (n && !W.act.npcs.includes(n)) n = g.L[i] = null; const tot = s.o ? s.aus >> i & 1 || g.tot[i] > W.time : this.aus[i] > W.time; if (n && n.hp <= 0) { if (!tot) { n.keep = 0; g.L[i] = null; } return; } if (n || tot) return;
@@ -54,7 +60,7 @@ export class Hauswache {
   schein(n, h) { const w = ARMS[n.wa]; this.W.act.shoot(n.h, h.x + (R() - .5) * 1.4, h.y + 1.1, h.z + (R() - .5) * 1.4, { net: 1 }, w); if (w.auto) { n.bu = n.bu > 0 ? n.bu - 1 : 3; n.cd = n.bu > 0 ? w.cd * 1.2 : 1.2 + R(); } else n.cd = 1.2 + R(); }
   /** eigene Bodyguards: Angreifer, dann Einbrecher, sonst Streife */
   hueten(g, n, dt) {
-    const W = this.W, h = n.h, t = STUFEN[n.s]; n.cd -= dt; if ((n.st_ = (n.st_ || 0) - dt) <= 0) { n.st_ = .4 + R() * .3; n.z = W.player.dead ? null : W.wache.suche(n, t.weit); n.e = n.z || !g.m ? null : W.net.others.find(o => o.live && o.h?.show && !(o.hp <= 0) && this.drin(g, o.h) && dist2(o.h.x, o.h.z, W.player.x, W.player.z) > 14 && (this.al[o.id] || 0) > W.time && W.act.los(h, o.h)) || null; }
+    const W = this.W, h = n.h, t = STUFEN[n.s]; n.cd -= dt; if ((n.st_ = (n.st_ || 0) - dt) <= 0) { n.st_ = .4 + R() * .3; n.z = W.player.dead ? null : W.wache.suche(n, t.weit); n.e = n.z ? null : W.net.others.find(o => o.live && o.h?.show && !(o.hp <= 0) && !this.darf(o.name) && this.drin(g, o.h) && (this.regel(o.name) === 0 || dist2(o.h.x, o.h.z, W.player.x, W.player.z) > 14) && (this.al[o.id] || 0) > W.time && W.act.los(h, o.h)) || null; }
     const z = n.z && (n.z.o ? n.z.o.live : n.z.n.hp > 0) ? n.z.h : n.e?.live ? n.e.h : null; if (!z) { const P = W.player; /* Schuesse gehoert: zum Hausherrn laufen */ if (W.time - (W.wache.akut ?? -99) < 5 && !P.dead && this.drin(g, P, 12) && dist2(h.x, h.z, P.x, P.z) > 5) { h.aim = 0; if (!n.go || n.go.v < 5) { const k = n.i * 1.7; n.go = { x: P.x + Math.sin(k) * 2.5, z: P.z + Math.cos(k) * 2.5, v: 5.6 }; n.bis = W.time + 3; } n.warte = 8; } return false; } n.go = null; h.yaw = dampA(h.yaw, Math.atan2(z.x - h.x, z.z - h.z), 12, dt); h.anim = 'idle'; h.speed = h.sv = 0; h.aim = 1; h.aimP = Math.atan2(z.y - h.y, Math.max(2, dist2(z.x, z.z, h.x, h.z))); if (n.cd <= 0) n.z ? W.wache.feuer(n, n.z, null) : this.schein(n, z); return true;
   }
   streife(g, n, dt) {
@@ -65,8 +71,8 @@ export class Hauswache {
   /** fremdes Grundstueck: erst warnen, dann schiessen */
   fremd(g, dt) {
     const W = this.W, P = W.player, o = g.o, L = g.L.filter(n => n && n.hp > 0), hier = this.drin(g, P), frei = P.dead || W.resp || P.god || W.fangen?.mit?.(o) || W.wett?.mit?.(o); if (!L.length) { g.da = 0; g.zorn = 0; return; }
-    if (frei) g.zorn = 0; else if (!g.zorn && L.some(n => n.hp < n.voll)) g.zorn = 1; const gast = o.h?.show && !W.fangen?.an && dist2(o.h.x, o.h.z, P.x, P.z) < 14;
-    if (g.m && hier && !gast && !frei && !g.zorn) { if (!g.da && !(g.ruf > W.time)) { g.ruf = W.time + 12; W.audio.alert(); W.hud.toast(`Privatgrundstück von ${o.name}! Geh weg, sonst schießen die Bodyguards.`, 5); } g.da += dt; if (g.da > FRIST) { g.zorn = 1; if (!(this.al['x' + o.id] > W.time)) { this.al['x' + o.id] = W.time + 45; this.melde(`hi:${o.id}`); } } } else if (!hier) g.da = Math.max(0, g.da - dt);
+    if (frei) g.zorn = 0; else if (!g.zorn && L.some(n => n.hp < n.voll)) g.zorn = 1; const gast = !o.hw?.sp && o.h?.show && !W.fangen?.an && dist2(o.h.x, o.h.z, P.x, P.z) < 14;
+    if (g.m && hier && !gast && !frei && !g.zorn) { if (!g.da && !(g.ruf > W.time)) { g.ruf = W.time + 12; W.audio.alert(); W.hud.toast(`${o.hw?.sp ? `${o.name} hat dich vom Grundstück gesperrt!` : `Privatgrundstück von ${o.name}!`} Geh weg, sonst schießen die Bodyguards.`, 5); } g.da += dt; if (g.da > FRIST) { g.zorn = 1; if (!(this.al['x' + o.id] > W.time)) { this.al['x' + o.id] = W.time + 45; this.melde(`hi:${o.id}`); } } } else if (!hier) g.da = Math.max(0, g.da - dt);
     if (g.zorn && !this.drin(g, P, 28)) { g.zorn = 0; g.da = 0; for (const n of L) n.hp = n.voll; }
     for (const n of L) { if (g.zorn) { if (n.ai !== 'fight') { n.ai = 'fight'; n.go = null; n.cd = .4 + R(); } } else { if (n.ai) { n.ai = null; n.h.aim = 0; n.h.guard = 0; n.warte = 1 + R() * 3; } if (hier && g.m && !gast && !frei) { n.go = null; n.h.anim = 'idle'; n.h.speed = n.h.sv = 0; n.h.aim = g.da > 2.5 && dist2(n.h.x, n.h.z, P.x, P.z) < 30 ? 1 : 0; n.h.yaw = dampA(n.h.yaw, Math.atan2(P.x - n.h.x, P.z - n.h.z), 8, dt); } else this.streife(g, n, dt); } }
   }
@@ -78,7 +84,10 @@ export class Hauswache {
   seite(n, el, row, S) {
     const W = this.W, D = this.d, L = D.L, h = this.haus(), max = h ? platz(h) : 0, neu = () => S.handy('hauswache');
     n.append(el('p', 'text', h ? `Bodyguards für „${h.n}“: Sie bewachen Tür und Garten und schießen auf alle, die dich dort angreifen, auch auf die Polizei. Hier haben ${max} Platz. Du zahlst nur einmal, und beim Umziehen kommen sie mit.` : 'Dafür brauchst du zuerst ein eigenes Haus. Auf der Karte siehst du, welche zu haben sind.')); if (!h && !L.length) return;
-    if (h) row(D.m ? 'Fremde: niemand darf rein' : 'Fremde: jeder darf rein', D.m ? 'Wer nicht mit dir kommt, wird gewarnt und dann beschossen. Antippen zum Ändern' : 'Geschossen wird nur, wenn jemand angreift. Antippen zum Ändern', () => { D.m = D.m ? 0 : 1; W.audio.click(); W.save(0); neu(); });
+    if (h) { n.append(el('h3', '', 'Wer darf rein?')); const da = W.net.others.filter(o => o.live && o.name), namen = new Map(da.map(o => [this.schl(o.name), o.name])); for (const [k, q] of Object.entries(D.x || {})) if (q?.n && !namen.has(k)) namen.set(k, q.n);
+      const fertig = () => { W.audio.click(); W.save(0); neu(); }; row(D.m ? 'Alle anderen: dürfen nicht rein' : 'Alle anderen: dürfen rein', D.m ? 'Wer nicht mit dir kommt, wird gewarnt und dann beschossen. Antippen zum Ändern' : 'Geschossen wird nur, wenn jemand angreift. Antippen zum Ändern', () => { D.m = D.m ? 0 : 1; fertig(); });
+      for (const [k, name] of namen) { const g = this.regel(name), on = da.some(o => this.schl(o.name) === k) ? 'Gerade online. ' : ''; row(`${g === 1 ? '✅' : g === 0 ? '⛔' : '👤'} ${name}: ${g === 1 ? 'darf immer rein' : g === 0 ? 'darf nie rein' : `wie alle anderen (${D.m ? 'nein' : 'ja'})`}`, `${on}Antippen zum Ändern`, () => { this.setze(name, g === undefined ? 1 : g === 1 ? 0 : undefined); fertig(); }); }
+      if (!namen.size) n.append(el('p', 'text', 'Sobald andere Spieler online sind, kannst du hier für jeden einzeln entscheiden.')); }
     if (L.length) n.append(el('h3', '', `Dein Team, ${L.length} von ${Math.max(max, L.length)}`)); L.forEach((s, i) => { const t = STUFEN[s] || STUFEN[0], w = this.aus[i] - W.time; row(t.n, i >= max ? h ? 'Hat bei diesem Haus keinen Platz und wartet' : 'Wartet, bis du wieder ein Haus hast' : w > 0 ? `verletzt, in ${Math.ceil(w)} s zurück` : `${i < 2 ? 'Steht an der Tür' : 'Läuft Streife'}. Antippen zum Entlassen`, () => { S.close(); W.hud.dialog(`${t.n} entlassen?`, 'Das Geld bekommst du nicht zurück.', [['Entlassen', '', () => { L.splice(i, 1); this.aus.splice(i, 1); W.save(0); }], ['Behalten', '']]); }); });
     if (h) { n.append(el('h3', '', 'Anheuern')); STUFEN.forEach((t, s) => { const nein = L.length >= max || W.cash < t.p; row(`${t.n} · ${euro(t.p)}`, L.length >= max ? 'Alle Plätze sind besetzt' : W.cash < t.p ? `${t.t}. Dafür reicht dein Geld nicht` : t.t, () => { if (W.cash < t.p || L.length >= max) return; W.cash -= t.p; L.push(s); W.audio.coin(); W.save(0); W.hud.toast(`${t.n} bewacht ab jetzt dein Haus.`, 4); neu(); }, nein); }); }
   }

@@ -4,7 +4,7 @@ import * as M from './world_map.js';
 import { A } from './assets.js';
 import { bake } from './plane.js';
 import { dist2, rng, clamp } from './util.js';
-import { hoehleBauen } from './schatten.js'; import { kraterweg } from './kraterhaus.js';
+import { kraterweg } from './kraterhaus.js';
 /** a: Richtung des Eingangs, h: Hoehle, px/pz: Platz im Versteck */
 export const VERSTECKE = [];
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -41,7 +41,6 @@ export function versteckeBauen({ put, keep, shops, parking }) {
   // feste Gegenden, dann verstreut auf dem Land, nicht weit von den Strassen
   for (const [x0, z0, k] of [[-190, 452, 1], [-404, 436, 1], [150, 452, 1], [404, 330, 0], [-1150, -500, 0], [-20, -200, 0], [-170, -1120, 0], [130, -1000, 0], [-262, -1240, 0], [212, -1330, 0], [640, 1186, 0], [1060, 652, 0], [1300, 640, 0]]) for (let i = 0; i < 700; i++) { const w = i * 2.4, d = 2 + i * .16, x = x0 + Math.cos(w) * d, z = z0 + Math.sin(w) * d; if (k) { if (ok(x, z, 1.4)) { schacht(x, z); break; } } else { const a = !kraterweg.some(g => dist2(x, z, g[0], g[2]) < 11) && passt(x, z); if (a) { hoehle(x, z, a); break; } } }
   for (let i = 0, n = 0; i < 26000 && n < 30; i++) { const x = (r() - .5) * 2 * 1500, z = (r() - .5) * 2 * 1500, d = M.roadDist(x, z); if (d < 8 || d > 75 || V.some(v => dist2(x, z, v.x, v.z) < 170)) continue; const a = passt(x, z); if (a) { hoehle(x, z, a); n++; } }
-  hoehleBauen(put);
 }
 export class Versteck {
   constructor(W) {

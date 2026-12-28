@@ -1,3 +1,4 @@
+import { tor, einmal } from './speicher.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { patch } from './materials.js';
@@ -35,18 +36,18 @@ const _a = new Float32Array(NC * 4), _d = new Float32Array(64), _l = new Float32
 
 export async function loadPeople(small, tick, renderer, aniso) {
   const img = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Bild fehlt: ' + u)); i.src = frisch(u); });
-  const tex = async (u, srgb, k) => { let i = await img(u); if (k !== 1) { const c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; const x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height); i = c; } const t = new THREE.Texture(i); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.needsUpdate = true; return t; };
+  const tex = async (u, srgb, k) => { let i = await img(u); if (k !== 1) { const c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; const x = c.getContext('2d'); x.drawImage(i, 0, 0, c.width, c.height); i = c; } const t = new THREE.Texture(i); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.needsUpdate = true; return einmal(t); }, t_ = tor(3);
   const get = u => fetch(frisch(u)).then(r => { if (!r.ok) throw new Error('Datei fehlt: ' + u); return r.json(); });
   const cl = await get('assets/people/clips.json');
   for (const n in cl) { const c = cl[n], q = new Int16Array(bytes(c.q).buffer), F = new Float32Array(c.n * NC * 4), P = Float32Array.from(new Int16Array(bytes(c.p).buffer), v => v / 8000); for (let i = 0; i < c.n * NC; i++) { const x = q[i * 3] / 32767, y = q[i * 3 + 1] / 32767, z = q[i * 3 + 2] / 32767; F.set([x, y, z, Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z))], i * 4); } CLIP[n] = { q: F, p: P, c: c.c, n: c.n, fps: c.fps, dur: c.n / c.fps, str: c.s || 0, cy: c.cy || 1, v: c.v || 0 }; }
-  await Promise.all(CAST.map(async n => { const hero = CAST.indexOf(n) < 6; const [j, map, nm] = await Promise.all([get(`assets/people/${n}.json`), tex(`assets/people/${n}_c.webp`, true, small ? .5 : 1), tex(`assets/people/${n}_n.webp`, false, small ? .5 : 1)]);
+  await Promise.all(CAST.map(n => t_(async () => { const hero = CAST.indexOf(n) < 6; const [j, map, nm] = await Promise.all([get(`assets/people/${n}.json`), tex(`assets/people/${n}_c.webp`, true, small ? .5 : 1), tex(`assets/people/${n}_n.webp`, false, small ? .5 : 1)]);
     const p = new Float32Array(j.rest), r = new Float32Array(j.rot), a = { p, r, map, nm, off: new Float32Array(NB * 3), N: new Float32Array(NB * 4), ri: new Float32Array(NB * 4), leg: 0, lod: [], hero };
     for (let b = 0; b < NB; b++) { const i = b * 4; a.ri.set([-r[i], -r[i + 1], -r[i + 2], r[i + 3]], i); if (PAR[b] >= 0) { const o = PAR[b], d = new THREE.Vector3(p[b * 3] - p[o * 3], p[b * 3 + 1] - p[o * 3 + 1], p[b * 3 + 2] - p[o * 3 + 2]).applyQuaternion(new THREE.Quaternion(...a.ri.subarray(o * 4, o * 4 + 4).length ? [-r[o * 4], -r[o * 4 + 1], -r[o * 4 + 2], r[o * 4 + 3]] : [0, 0, 0, 1])); a.off.set([d.x, d.y, d.z], b * 3); } }
     // Neutralhaltung: Arme und Beine senkrecht
     const dn = new THREE.Vector3(0, -1, 0); for (let b = 0; b < NB; b++) { const q = new THREE.Quaternion(r[b * 4], r[b * 4 + 1], r[b * 4 + 2], r[b * 4 + 3]); let c = CHILD[b] ?? -1, s = b; if (c === -2) { s = b - 1; c = b; } if (c > 0) q.premultiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(p[c * 3] - p[s * 3], p[c * 3 + 1] - p[s * 3 + 1], p[c * 3 + 2] - p[s * 3 + 2]).normalize(), dn)); a.N.set([q.x, q.y, q.z, q.w], b * 4); }
     for (const l of j.lod) { const g = new THREE.BufferGeometry(), q = new Uint16Array(bytes(l.p).buffer), P = new Float32Array(l.n * 3), nr = new Int8Array(bytes(l.nr).buffer), N = new Int8Array(l.n * 4); for (let i = 0; i < l.n; i++) for (let k = 0; k < 3; k++) { P[i * 3 + k] = l.lo[k] + q[i * 3 + k] / 65535 * l.ex[k]; N[i * 4 + k] = nr[i * 3 + k]; }
       g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bytes(l.uv).buffer), 2, true)); g.setAttribute('aBi', new THREE.BufferAttribute(bytes(l.bi), 4, false)); g.setAttribute('aBw', new THREE.BufferAttribute(bytes(l.bw), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(l.i).buffer), 1)); a.lod.push(g); }
-    finger(a); masse(a, map.image); AV[n] = a; renderer.initTexture(map); renderer.initTexture(nm); tick(1 / CAST.length); }));
+    finger(a); masse(a, map.image); AV[n] = a; renderer.initTexture(map); renderer.initTexture(nm); tick(1 / CAST.length); })));
 }
 /** Drehachsen der Finger in der Ruhehaltung: quer zur Hand, so dass die Finger zur Handflaeche hin schliessen */
 function finger(a) { const p = i => new THREE.Vector3(a.p[i * 3], a.p[i * 3 + 1], a.p[i * 3 + 2]); a.fg = []; for (const [h, s] of [[32, -1], [38, 1]]) { const u = p(h).sub(p(h + 2)).normalize(), f = p(h + 1).sub(p(h)).normalize(); if (new THREE.Vector3().crossVectors(u, f).x * s < 0) u.negate(); const d = p(h + 5).sub(p(h + 4)).normalize(), t = new THREE.Vector3().crossVectors(d, p(h + 2).sub(p(h + 4))).normalize(); for (let k = 0; k < 6; k++) a.fg.push({ b: h + k, p: p(h + k), u: k < 4 ? u : t }); } }
