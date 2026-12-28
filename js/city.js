@@ -19,7 +19,7 @@ import { neuFels, neuschwanstein } from './neuschwanstein.js';
 import { festplatz, oktoberfest } from './oktoberfest.js';
 import { militaerbasis } from './basis.js'; import { firmenplaetze } from './firmenbau.js'; import { marinehafen } from './marine.js';
 import { kraterhaus } from './kraterhaus.js';
-import { villa } from './villa.js'; import { festung } from './festung.js'; import { villeninsel } from './villeninsel.js'; import { versteckeBauen } from './versteck.js';
+import { villa } from './villa.js'; import { festung } from './festung.js'; import { flughafen } from './flughafen.js'; import { villeninsel } from './villeninsel.js'; import { versteckeBauen } from './versteck.js';
 import { siedlung, TUERORTE } from './siedlung.js';
 import { neon } from './neon.js';
 import { schneiden, loecher } from './pool.js';
@@ -224,7 +224,7 @@ export function buildCity(scene, r = rng(4242)) {
   { const c = {}, ck = x => c[Math.floor(x / 150)] ||= new Builder(); erker.length = felder.length = 0; kanalHaeuser({ building, chunk: ck, hex }); erkerBauen(ck); felderBauen(ck); for (const k in c) group.add(c[k].mesh(bm)); erker.length = felder.length = 0; }
   neon(group, haeuser, glow); globalThis.TUEREN = haustueren({ Builder, group, bm, L, props, lampsAt, keep: KEEP, parking, haeuser, laeden: shopsAt, tuer });
   gm.geometry = schneiden(g, loecher()); // Becken sind echte Loecher im Boden
-  kanalBau({ put, props, Builder, group, bm, L, hex, lampsAt, tree, lamp, AWN }); festung({ boden: gm.material, put, Builder, group, bm, L, hex, lampsAt, parking }); villeninsel({ boden: gm.material, put, Builder, group, bm, L, hex, lampsAt, parking }); marinehafen({ boden: gm.material, put, props, Builder, group, bm, L, hex, lampsAt }); versteckeBauen({ put, keep: KEEP, shops: shopsAt, parking });
+  kanalBau({ put, props, Builder, group, bm, L, hex, lampsAt, tree, lamp, AWN }); festung({ boden: gm.material, put, Builder, group, bm, L, hex, lampsAt, parking }); flughafen({ boden: gm.material, put, Builder, group, bm, L, hex, lampsAt, parking }); villeninsel({ boden: gm.material, put, Builder, group, bm, L, hex, lampsAt, parking }); marinehafen({ boden: gm.material, put, props, Builder, group, bm, L, hex, lampsAt }); versteckeBauen({ put, keep: KEEP, shops: shopsAt, parking });
   const lt = new THREE.CanvasTexture(lampTex); lt.flipY = false; lt.colorSpace = THREE.SRGBColorSpace; lt.generateMipmaps = false; lt.minFilter = THREE.LinearFilter; G.uLamp.value = lt; G.uCityY.value = CITY_Y; return { group };
 }
 /** Parks und Hotelgaerten ausstatten: geschnittene Hecken, Blumenbeete, Baenke, Laternen, Schwimmbecken. Laeuft zuletzt und wuerfelt fuer sich, damit sonst nichts verrutscht. */
