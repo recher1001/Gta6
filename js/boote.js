@@ -4,7 +4,7 @@ import { A } from './assets.js';
 import { bake, box, tube } from './plane.js';
 import { haut, kissen } from './boot.js'; import * as M from './world_map.js';
 import { yacht, umriss, ring } from './hafen.js';
-import { clamp, dist2 } from './util.js'; import { LIEGE } from './kanal.js'; import { INSELPLATZ, INSEL } from './privatinsel.js'; import { DORADAPLATZ, DORADA } from './villeninsel.js'; import { GROSS, Schiffe } from './schiffe.js';
+import { clamp, dist2 } from './util.js'; import { LIEGE } from './kanal.js'; import { INSELPLATZ, INSEL } from './festung.js'; import { DORADAPLATZ, DORADA } from './villeninsel.js'; import { GROSS, Schiffe } from './schiffe.js';
 const F = (c, r, m = 0, e = 0, t = 0) => [c >> 16, c >> 8 & 255, c & 255, r, m, e, t], LACK = F(0xffffff, 40, 50, 0, 1), WEISS = F(0xecebe6, 52, 40), UNTEN = F(0x46181a, 120), NACHT = F(0x141d2c, 44, 40), GLAS = F(0x0c1115, 10, 90), TEAK = F(0x96683f, 150), FUGE = F(0x2c2016, 200), CHROM = F(0xd4d8db, 36, 240), CREME = F(0xded2bc, 180), DUNKEL = F(0x16181b, 96, 50), MOTOR = F(0x1e2126, 46, 90), GRAU = F(0x464a50, 110, 20), WASSER = F(0x2fa6b8, 12, 60), ROT = F(0xff281e, 60, 20, 3), GRUEN = F(0x30ff34, 60, 20, 3), WARM = F(0xffd9a0, 60, 10, 3), SITZ = F(0x1f5f74, 170), ORANGE = F(0xe0762a, 70, 20), PLANE = F(0xf0e7d2, 190);
 const mix = (a, b, t) => a + (b - a) * t;
 /** Rumpf aus Spanten [z, Kiel, Kimm x, y, Bordkante x, y], weich verbunden */

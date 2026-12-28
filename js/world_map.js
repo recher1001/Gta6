@@ -59,7 +59,7 @@ export const PISTE = [[262, -1322], [330, -1262], [302, -1180], [215, -1148], [1
   RURAL.push(edge(nNorth, nK, spline([[0, -640], [16, -720], [26, -800], [4, -880], [-90, -930], [-160, -962], [-178, -1000]]), { name: 'Eisdamm' }), edge(nK, nV, spline([[-178, -1000], [-168, -1046], [-120, -1066], [-70, -1062], [-40, -1090]]), { hw: 4, name: 'Schneepass' }),
     edge(nV, nV2, spline([[-40, -1090], [-40, -1125], [-40, -1158]]), { hw: 4, name: 'Dorfstraße' }), edge(nV2, nK, spline([[-40, -1158], [-72, -1200], [-140, -1232], [-220, -1240], [-292, -1205], [-306, -1135], [-270, -1060], [-215, -1022], [-178, -1000]]), { hw: 3.8, name: 'Seeweg' })); }
 /** wie viel Schnee an einem Ort liegt, 0 bis 1 */
-export const snowAt = (x, z) => z > -800 ? 0 : smooth(-815, -900, z) * smooth(5, 13, terrainH(x, z));
+export const snowAt = (x, z) => z > -800 || x > 900 ? 0 : smooth(-815, -900, z) * smooth(5, 13, terrainH(x, z));
 const pisteN = (() => { const s = spline(PISTE, 8); let c = [0]; for (let i = 1; i < s.length; i++) c.push(c[i - 1] + dist2(s[i][0], s[i][2], s[i - 1][0], s[i - 1][2])); const L = c[c.length - 1]; return s.map((p, i) => { const t = c[i] / L; return [p[0], lerp(FIRN.top.y, FIRN.y + .6, t < .06 ? t * t / .12 : t > .9 ? 1 - (1 - t) ** 2 / .2 * .943 : .03 + (t - .06) / .84 * .8757), p[2], c[i]]; }); })();
 export const piste = pisteN;
 /** naechster Punkt auf der Piste: Abstand zur Mitte, Hoehe, Strecke */
@@ -143,9 +143,9 @@ export function build() {
 /** Flaechen ohne Gras (Pflaster, Haeuser) je 8-m-Feld */
 export const kahl = new Map(), istKahl = (x, z, r = 0) => !!kahl.get(Math.floor(x / 8) * 4096 + Math.floor(z / 8))?.some(l => x > l[0] - r && x < l[2] + r && z > l[1] - r && z < l[3] + r);
 export function addKahl(x0, z0, x1, z1) { for (let i = Math.floor(x0 / 8); i <= x1 / 8; i++) for (let j = Math.floor(z0 / 8); j <= z1 / 8; j++) { const k = i * 4096 + j; (kahl.get(k) || kahl.set(k, []).get(k)).push([x0, z0, x1, z1]); } }
-/** Flugplatz auf Isla Perla: Piste von Nord nach Sued, Vorfeld zur Insel hin */ export const PISTE2 = { x: 478, z0: 1122, z1: 1338, hw: 12, y: 4.4, vor: [491, 1186, 528, 1277] };
+/** Flugplatz auf Isla Fortaleza: Piste von Nord nach Sued, Vorfeld im Westen */ export const PISTE2 = { x: 1420, z0: -1378, z1: -1162, hw: 12, y: 4.4, vor: [1366, -1320, 1408, -1224] };
 /** Flugplatz auf Isla Dorada: Vorfeld im Westen der Piste */ export const PISTE3 = { x: 1450, z0: 522, z1: 738, hw: 12, y: 4.4, vor: [1400, 586, 1438, 677] };
-/** Abstand zur Mitte der befahrbaren Welt: ein grosser Kreis um die Hauptinseln und ein zweiter um Isla Dorada, damit auch dort noch offenes Meer ist */ export const weit = (x, z) => Math.min(Math.hypot(x + 350, z), Math.hypot(x - 1080, z - 600) + 1050);
+/** Abstand zur Mitte der befahrbaren Welt: ein grosser Kreis um die Hauptinseln und ein zweiter um Isla Dorada, damit auch dort noch offenes Meer ist */ export const weit = (x, z) => Math.min(Math.hypot(x + 350, z), Math.hypot(x - 1080, z - 600) + 1050, Math.hypot(x - 1150, z + 1130) + 1000 /* Isla Fortaleza */);
 export const roadDist = (x, z) => { const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL); return i < 0 || j < 0 || i >= N || j >= N ? 99 : roadMask[j * N + i]; };
 // ---- begehbare Flaechen ueber dem Gelaende (Stege, Bordstein)
 /** gewoelbte Strassenbruecken: hw halbe Breite, an(z) liefert [Mitte x, Hoehe] */ export const bruecken = [];

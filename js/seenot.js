@@ -7,7 +7,7 @@ import { Human, randomLook } from './humans.js';
 import { hoehe } from './wellen.js';
 import { clamp, dist2, wrap } from './util.js';
 const R = Math.random, euro = n => n.toLocaleString('de-DE') + ' €', FRIST = 240;
-const HAEFEN = [[21.5, 490, 'Port Safran'], [-1022, -52, 'Marina'], [-455, 520, 'Marinehafen'], [616, 1098, 'Isla Perla']];
+const HAEFEN = [[21.5, 490, 'Port Safran'], [-1022, -52, 'Marina'], [-455, 520, 'Marinehafen'], [1204, -960, 'Isla Fortaleza']];
 const FUNK = ['Mayday, Mayday! Unser Segler ist gekentert', 'Notruf: Fischerboot gesunken, Leute in der Rettungsinsel', 'Mayday! Motorbrand, wir mussten von Bord', 'Notruf: Ausflugsboot leckgeschlagen'];
 export function inselModell() {
   const O = [255, 96, 16, 150, 0, 0, 0], D = [40, 44, 48, 190, 0, 0, 0], W = [240, 240, 236, 120, 0, 0, 0], ring = (r, y, d) => new THREE.TorusGeometry(r, d, 12, 32).rotateX(Math.PI / 2).translate(0, y, 0);

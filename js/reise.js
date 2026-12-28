@@ -1,4 +1,4 @@
-// Reisen nach Isla Dorada: Autofaehre „Dorada Star“ zwischen Port Safran und der Villeninsel nach Fahrplan (nach der Uhr, bei allen Mitspielern gleich) und Linienfluege mit Dorada Air ab Isla Perla.
+// Reisen nach Isla Dorada: Autofaehre „Dorada Star“ zwischen Port Safran und der Villeninsel nach Fahrplan (nach der Uhr, bei allen Mitspielern gleich) und Linienfluege mit Dorada Air ab Isla Fortaleza.
 import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import { bake, box, tube } from './plane.js';
@@ -6,7 +6,7 @@ import { platte } from './schiffe.js';
 import { hoehe } from './wellen.js';
 import * as M from './world_map.js';
 import { Car } from './vehicles.js';
-import { DORADA, SAFRANKAI, PERLAFLUG } from './villeninsel.js';
+import { DORADA, SAFRANKAI } from './villeninsel.js'; import { INSEL } from './festung.js';
 import { clamp, dist2, smooth, wrap } from './util.js';
 const F = (c, r, m = 0, e = 0, t = 0) => [c >> 16, c >> 8 & 255, c & 255, r, m, e, t], WEISS = F(0xecebe6, 60, 30), UNTEN = F(0x123a4c, 110, 20), TUERKIS = F(0x138a92, 80, 30), GOLD = F(0xd9a441, 70, 90), DECK = F(0x3f464b, 215), DUNKEL = F(0x1b1d20, 130, 40), GELB = F(0xe0ae22, 150), GLAS = F(0x0c1115, 10, 90), STUBE = F(0x3d2e1b, 14, 60, 3), WARM = F(0xffd9a0, 60, 10, 3), CHROM = F(0xd4d8db, 60, 200), ORANGE = F(0xe0661c, 110, 20), ROT = F(0xff281e, 60, 20, 3), GRUEN = F(0x28ff5a, 60, 20, 3);
 const D = 1.6, L = 21, B = 6.4, RAND = [[-4.7, -L], [4.7, -L], [B, -16], [B, 16], [4.7, L], [-4.7, L], [-B, 16], [-B, -16]], S0 = 5.05;
@@ -52,14 +52,14 @@ const dauer = s => s < 60 ? `${Math.max(1, Math.round(s / 5) * 5)} Sekunden` : `
 const P2 = M.PISTE2, P3 = M.PISTE3, FLUGPREIS = 400, BOOTPREIS = 250;
 /** Flugweg durch Stuetzpunkte [x, y, z], Abstand 3 m, dazu die Laenge */
 function weg(Q) { const P = []; let l = 0; for (let i = 0; i < Q.length - 1; i++) { const a = Q[Math.max(0, i - 1)], b = Q[i], c = Q[i + 1], d = Q[Math.min(Q.length - 1, i + 2)], n = Math.max(2, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]) / 3)); for (let k = i ? 1 : 0; k <= n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t, p = [0, 1, 2].map(m => .5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t2 + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t3)); p[1] = Math.max(4.4, p[1]); if (P.length) { const q = P[P.length - 1]; l += Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); } P.push([...p, l]); } } return P; }
-const Y = P2.y, LINIEN = {
-  dorada: { n: 'Isla Dorada', von: PERLAFLUG, nach: [DORADA.flug.x, DORADA.flug.z], W: weg([[P2.x, Y, P2.z1 - 14], [P2.x, Y, 1260], [P2.x, Y, 1205], [P2.x, Y, 1172], [P2.x + 3, 14, 1105], [500, 38, 1010], [590, 70, 905], [760, 104, 850], [960, 118, 890], [1160, 104, 985], [1330, 78, 1040], [1430, 50, 985], [P3.x, 27, 880], [P3.x, 12, 800], [P3.x, Y, P3.z1 - 12], [P3.x, Y, 690], [P3.x, Y, 640], [P3.x, Y, 600]]) },
-  perla: { n: 'Isla Perla', von: DORADA.flug, nach: [PERLAFLUG.x, PERLAFLUG.z], W: weg([[P3.x, Y, P3.z1 - 10], [P3.x, Y, 680], [P3.x, Y, 630], [P3.x, Y, 592], [P3.x - 3, 14, 525], [1420, 38, 430], [1320, 68, 330], [1150, 96, 300], [960, 112, 390], [780, 112, 560], [620, 98, 740], [515, 68, 880], [P2.x, 38, 990], [P2.x, 18, 1065], [P2.x, Y, P2.z0 + 14], [P2.x, Y, 1170], [P2.x, Y, 1220], [P2.x, Y, 1262]]) }
+const Y = P2.y, FORTFLUG = INSEL.flug, LINIEN = {
+  dorada: { n: 'Isla Dorada', von: FORTFLUG, nach: [DORADA.flug.x, DORADA.flug.z], W: weg([[P2.x, Y, P2.z0 + 14], [P2.x, Y, -1310], [P2.x, Y, -1255], [P2.x, Y, -1222], [P2.x - 2, 15, -1150], [1395, 42, -1040], [1330, 78, -880], [1240, 112, -640], [1180, 126, -380], [1180, 120, -120], [1250, 98, 120], [1360, 66, 280], [P3.x - 8, 36, 390], [P3.x, 16, 468], [P3.x, Y, P3.z0 + 14], [P3.x, Y, 580], [P3.x, Y, 630], [P3.x, Y, 668]]) },
+  forta: { n: 'Isla Fortaleza', von: DORADA.flug, nach: [FORTFLUG.x, FORTFLUG.z], W: weg([[P3.x, Y, P3.z1 - 10], [P3.x, Y, 680], [P3.x, Y, 630], [P3.x, Y, 592], [P3.x - 3, 14, 525], [1420, 40, 420], [1330, 76, 260], [1210, 108, 20], [1130, 124, -260], [1130, 118, -520], [1210, 94, -760], [1330, 62, -920], [P2.x - 10, 36, -1010], [P2.x, 17, -1092], [P2.x, Y, P2.z1 - 14], [P2.x, Y, -1220], [P2.x, Y, -1270], [P2.x, Y, -1308]]) }
 };
 export class Reise {
   constructor(W) {
     this.W = W; this.c = null; this.f = null; this.t = 0; const s = (p, o) => W.shops.push({ x: p.x, z: p.z, k: 'R', typ: 'reise', d: 1, c: '#7fd0ff', ...o });
-    s(SAFRANKAI.schalter, { fahrt: 0, n: 'nach Isla Dorada', u: 'Fähre' }); s(DORADA.schalter, { fahrt: 1, n: 'nach Port Safran', u: 'Fähre' }); s(PERLAFLUG, { linie: 'dorada', n: 'nach Isla Dorada', u: 'Dorada Air' }); s(DORADA.flug, { linie: 'perla', n: 'nach Isla Perla', u: 'Dorada Air' });
+    s(SAFRANKAI.schalter, { fahrt: 0, n: 'nach Isla Dorada', u: 'Fähre' }); s(DORADA.schalter, { fahrt: 1, n: 'nach Port Safran', u: 'Fähre' }); s(FORTFLUG, { linie: 'dorada', n: 'nach Isla Dorada', u: 'Dorada Air' }); s(DORADA.flug, { linie: 'forta', n: 'nach Isla Fortaleza', u: 'Dorada Air' });
     const h = W.hud, f = h.bewegt; h.bewegt = () => { const o = f.call(h); if (!W.mis.cur && W.player.z > 200 && W.player.x > 300) { const p = plan(); o.push({ x: p.x, z: p.z, a: 'faehre', n: 'Autofähre Dorada Star', i: p.ort === null ? `unterwegs nach ${p.zu ? 'Isla Dorada' : 'Port Safran'}` : `legt in ${dauer(p.rest)} ab` }); } return o; };
   }
   /** Schalter: Fahrplan oder Flugschein */
@@ -98,6 +98,6 @@ export class Reise {
     if (P.car !== c) { /* abgesprungen: die Maschine fliegt allein weiter */ if (f.s >= f.g - 1 || dist2(c.x, c.z, P.x, P.z) > 400) { W.cars.remove(c); this.f = null; } return; }
     if (f.s >= f.g - 1.2) this.ende();
   }
-  ende(kurz) { const f = this.f, W = this.W, P = W.player; if (!f || f.zu) return; f.zu = 1; const [x, z] = f.l.nach; W.control = false; W.hud.fade(1, .45); W.later(.75, () => { this.f = null; if (P.car === f.c) P.leave(true); f.c.bahn = null; W.cars.remove(f.c); P.place(x, z, f.k === 'dorada' ? Math.PI / 2 : -Math.PI / 2); W.cam3.snap(); W.control = true; W.hud.fade(0, .7); W.hud.toast(`Willkommen auf ${f.l.n}!`, 4); W.save(0); }); void kurz; }
+  ende(kurz) { const f = this.f, W = this.W, P = W.player; if (!f || f.zu) return; f.zu = 1; const [x, z] = f.l.nach; W.control = false; W.hud.fade(1, .45); W.later(.75, () => { this.f = null; if (P.car === f.c) P.leave(true); f.c.bahn = null; W.cars.remove(f.c); P.place(x, z, Math.PI / 2); W.cam3.snap(); W.control = true; W.hud.fade(0, .7); W.hud.toast(`Willkommen auf ${f.l.n}!`, 4); W.save(0); }); void kurz; }
 }
 const e_ = new THREE.Euler(), q_ = new THREE.Quaternion(), m_ = new THREE.Matrix4(), v_ = new THREE.Vector3(), u_ = new THREE.Vector3();

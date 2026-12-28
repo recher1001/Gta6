@@ -77,7 +77,7 @@ async function skyTex(w) {
   const t = new THREE.DataArrayTexture(data, w, h, SKIES.length); t.format = THREE.RGBAFormat; t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; t.needsUpdate = true; c.width = 1; return t;
 }
 export async function loadAssets(renderer, small, skyW, progress) {
-  let done = 0; const total = 30, tick = l => progress((done += 1) / total, l), an = Math.min(small ? 4 : 8, renderer.capabilities.getMaxAnisotropy()), size = small ? 256 : 512;
+  let done = 0; const total = 31, tick = l => progress((done += 1) / total, l), an = Math.min(small ? 4 : 8, renderer.capabilities.getMaxAnisotropy()), size = small ? 256 : 512;
   const bildTex = (u, farbe) => loadImg(u).then(i => { const t = new THREE.Texture(i); if (farbe) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = an; t.needsUpdate = true; return einmal(t); }), t_ = tor(3 /* sonst liegen ueber hundert Megabyte Text zugleich im Speicher */);
   const jobs = [
     t_(() => fetch(frisch('assets/draussen/dinge.json')).then(r => { if (!r.ok) throw new Error('Dinge fehlen'); return r.json(); }).then(j => { for (const k in j) { if (!NEU[k]) A.geo[k] = decode(j[k], k); j[k].vb = j[k].ib = null; } for (const k of ['pkiste_t', 'pkisteb_t']) A.geo[k] = kasten(A.geo[k]); tick('Kleinkram'); })),
@@ -89,6 +89,7 @@ export async function loadAssets(renderer, small, skyW, progress) {
     t_(() => fetch(frisch('assets/dorado.json')).then(r => { if (!r.ok) throw new Error('Palazzo Dorado fehlt'); return r.json(); }).then(j => { for (const k in j) A.geo[k] = decode(j[k], k); tick('Villeninsel'); })),
     t_(() => fetch(frisch('assets/krater.json')).then(r => { if (!r.ok) throw new Error('Villa am Krater fehlt'); return r.json(); }).then(j => { for (const k in j) A.geo[k] = decode(j[k], k); tick('Vulkan'); })),
     t_(() => fetch(frisch('assets/china.json')).then(r => { if (!r.ok) throw new Error('Chinesische Villa fehlt'); return r.json(); }).then(j => { for (const k in j) A.geo[k] = decode(j[k], k); tick('Villeninsel'); })),
+    t_(() => fetch(frisch('assets/festung.json')).then(r => { if (!r.ok) throw new Error('Festungsinsel fehlt'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); j[k].vb = j[k].ib = null; } tick('Festungsinsel'); })),
     t_(() => fetch(frisch('assets/palast.json')).then(r => { if (!r.ok) throw new Error('Palazzo Dorado fehlt'); return r.json(); }).then(j => { for (const k in j) A.geo[k] = decode(j[k], k); tick('Villeninsel'); })),
     t_(() => fetch(frisch('assets/firmen.json')).then(r => { if (!r.ok) throw new Error('Firmen fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); j[k].vb = j[k].ib = null; } tick('Firmen'); })),
     t_(() => fetch(frisch('assets/firmen2.json')).then(r => { if (!r.ok) throw new Error('Firmen fehlen'); return r.json(); }).then(j => { for (const k in j) { A.geo[k] = decode(j[k], k); j[k].vb = j[k].ib = null; } tick('Firmen'); })),

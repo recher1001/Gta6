@@ -6,7 +6,7 @@ import { clamp, dist2 } from './util.js';
 const R = Math.random, euro = n => n.toLocaleString('de-DE') + '\u00a0€', LOHN = 1200, SPAET = 500, BONUS = 25, HALTE = 5, NAH = 28;
 const bx = (x, y, z, a, b, c) => box(x, y, z, a / 2, b / 2, c / 2);
 /** ungefaehre Lage; der genaue Platz ist das naechste tiefe, freie Wasser */
-const ORTE = [[860, -60, 'Leuchtturm'], [760, 1010, 'Isla Perla'], [-1190, 470, 'Brisa Nova'], [520, -620, 'Nordküste'], [-640, 960, 'Militärhafen'], [330, 640, 'Safranstrand'], [-250, 1180, 'Hohe See'], [-1080, -260, 'Marina Brisa'], [900, 420, 'Ostkap']];
+const ORTE = [[860, -60, 'Leuchtturm'], [1090, -950, 'Isla Fortaleza'], [-1190, 470, 'Brisa Nova'], [520, -620, 'Nordküste'], [-640, 960, 'Militärhafen'], [330, 640, 'Safranstrand'], [-250, 1180, 'Hohe See'], [-1080, -260, 'Marina Brisa'], [900, 420, 'Ostkap']];
 export function postModell() {
   const O = [255, 176, 18, 110, 0, 0, 0], W = [240, 238, 230, 110, 0, 0, 0], D = [40, 44, 50, 140, 60, 0, 0], B = [24, 74, 140, 90, 0, 0, 0], L = [255, 170, 40, 60, 0, 9, 0], ring = (y, r, h) => [bx(0, y, 0, r, h, r * .42), bx(0, y, 0, r * .42, h, r), bx(0, y, 0, r * .8, h, r * .8)];
   A.geo.postboje = bake([...ring(.1, 2.6, .5).map(g => [g, O]), ...ring(.42, 2.2, .16).map(g => [g, W]), ...[0, 1, 2, 3].map(i => [tube([Math.sin(i * 1.571 + .785) * .8, .4, Math.cos(i * 1.571 + .785) * .8], [Math.sin(i * 1.571 + .785) * .16, 2.7, Math.cos(i * 1.571 + .785) * .16], .06), D]), [bx(0, 1.25, 0, 1, .62, .74), B], [bx(0, 1.3, .38, .66, .07, .03), W], [bx(0, 1.6, 0, 1.08, .09, .82), W], [tube([0, 2.6, 0], [0, 4.1, 0], .045), D], [bx(.42, 3.72, 0, .8, .52, .03), O], [bx(0, 2.78, 0, .22, .24, .22), L]]);

@@ -4,7 +4,7 @@ import * as M from './world_map.js';
 import { A } from './assets.js';
 import { bake } from './plane.js';
 import { dist2, rng, clamp } from './util.js';
-import { kraterweg } from './kraterhaus.js';
+import { kraterweg } from './kraterhaus.js'; import { INSEL } from './festung.js';
 /** a: Richtung des Eingangs, h: Hoehle, px/pz: Platz im Versteck */
 export const VERSTECKE = [];
 const DIR = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -39,7 +39,8 @@ export function versteckeBauen({ put, keep, shops, parking }) {
   const strasse = (x, z, a, b, c, d) => { const y = M.groundH(x, z) + .9; return [b - z, c - x, d - z, x - a].some((l, i) => (l = Math.abs(l)) < 34 && M.ray(x, y, z, DIR[i][0], 0, DIR[i][1], l) > l - .2); };
   for (const [X, Z, o] of [[M.XS, M.ZS, 0], [M.XS2, M.ZS2, 1]]) for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++) { if ((i + j + o) % 2) continue; for (let k = 0; k < 260; k++) { const x = X[i] + 9 + r() * (X[i + 1] - X[i] - 18), z = Z[j] + 9 + r() * (Z[j + 1] - Z[j] - 18); if (!ok(x, z, 1.6)) continue; const y = M.groundH(x, z) + .8; if (!DIR.some(([a, b]) => M.ray(x, y, z, a, 0, b, 3.4) < 3.3) || !strasse(x, z, X[i], Z[j], X[i + 1], Z[j + 1])) continue; schacht(x, z); break; } }
   // feste Gegenden, dann verstreut auf dem Land, nicht weit von den Strassen
-  for (const [x0, z0, k] of [[-190, 452, 1], [-404, 436, 1], [150, 452, 1], [404, 330, 0], [-1150, -500, 0], [-20, -200, 0], [-170, -1120, 0], [130, -1000, 0], [-262, -1240, 0], [212, -1330, 0], [640, 1186, 0], [1060, 652, 0], [1300, 640, 0]]) for (let i = 0; i < 700; i++) { const w = i * 2.4, d = 2 + i * .16, x = x0 + Math.cos(w) * d, z = z0 + Math.sin(w) * d; if (k) { if (ok(x, z, 1.4)) { schacht(x, z); break; } } else { const a = !kraterweg.some(g => dist2(x, z, g[0], g[2]) < 11) && passt(x, z); if (a) { hoehle(x, z, a); break; } } }
+  { const b = INSEL.bunker; V.push({ x: b.x - 4, z: b.z, y: INSEL.y + .05, n: 'Bunker', h: 1, bunker: 1, a: [-1, 0], px: b.x - .6, pz: b.z }); }
+  for (const [x0, z0, k] of [[-190, 452, 1], [-404, 436, 1], [150, 452, 1], [404, 330, 0], [-1150, -500, 0], [-20, -200, 0], [-170, -1120, 0], [130, -1000, 0], [-262, -1240, 0], [212, -1330, 0], [1060, 652, 0], [1300, 640, 0]]) for (let i = 0; i < 700; i++) { const w = i * 2.4, d = 2 + i * .16, x = x0 + Math.cos(w) * d, z = z0 + Math.sin(w) * d; if (k) { if (ok(x, z, 1.4)) { schacht(x, z); break; } } else { const a = !kraterweg.some(g => dist2(x, z, g[0], g[2]) < 11) && passt(x, z); if (a) { hoehle(x, z, a); break; } } }
   for (let i = 0, n = 0; i < 26000 && n < 30; i++) { const x = (r() - .5) * 2 * 1500, z = (r() - .5) * 2 * 1500, d = M.roadDist(x, z); if (d < 8 || d > 75 || V.some(v => dist2(x, z, v.x, v.z) < 170)) continue; const a = passt(x, z); if (a) { hoehle(x, z, a); n++; } }
 }
 export class Versteck {
@@ -48,7 +49,7 @@ export class Versteck {
   }
   /** wird man gerade von jemandem am Boden gesehen? */
   gesehen() { const A = this.W.act, P = this.W.player; return !!A.level && [...A.cops, ...A.rest].some(u => u.men.some(n => n.hp > 0 && dist2(n.h.x, n.h.z, P.x, P.z) < 32 && A.los(n.h, P)) || u.c && u.c.hp > 0 && u.c.v > 1 && dist2(u.c.x, u.c.z, P.x, P.z) < 28 && A.los({ x: u.c.x, y: u.c.y, z: u.c.z }, P)); }
-  nahe(P) { const v = VERSTECKE.find(v => Math.abs(v.x - P.x) < 7 && Math.abs(v.z - P.z) < 7 && Math.abs(v.y - P.y) < 2.2 && (v.h ? dist2(v.x + v.a[0] * 1.2, v.z + v.a[1] * 1.2, P.x, P.z) < 3.4 : dist2(v.x, v.z, P.x, P.z) < 2.3)); return v ? { t: v.h ? 'In der Höhle verstecken' : 'In den Schacht klettern', f: () => this.rein(v) } : null; }
+  nahe(P) { const v = VERSTECKE.find(v => Math.abs(v.x - P.x) < 7 && Math.abs(v.z - P.z) < 7 && Math.abs(v.y - P.y) < 2.2 && (v.h ? dist2(v.x + v.a[0] * 1.2, v.z + v.a[1] * 1.2, P.x, P.z) < 3.4 : dist2(v.x, v.z, P.x, P.z) < 2.3)); return v ? { t: v.bunker ? 'Im Bunker verstecken' : v.h ? 'In der Höhle verstecken' : 'In den Schacht klettern', f: () => this.rein(v) } : null; }
   rein(v) {
     const W = this.W, P = W.player, [a, b] = v.a; if (this.an || P.car || P.dead || P.state !== 'foot') return; if (this.gesehen()) return W.hud.toast('Sie sehen dich gerade! Häng sie erst ab, dann ins Versteck.');
     this.an = v; P.state = 'versteck'; P.hidden = 1; P.vx = P.vy = P.vz = 0; P.x = v.px; P.z = v.pz; P.y = v.y + (v.h ? .05 : 0); P.yaw = Math.atan2(a, b); P.h.x = P.x; P.h.y = P.y; P.h.z = P.z; P.h.yaw = P.yaw; P.h.anim = 'cower'; P.h.speed = 0; P.h.show = !!v.h; W.audio.thud(.4);

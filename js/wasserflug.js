@@ -6,7 +6,7 @@ import { hoehe } from './wellen.js';
 import { clamp, damp, dist2 } from './util.js';
 import { bake, box, loft, tube } from './plane.js';
 /** x, z, Richtung */
-export const PLAETZE = [[-98.5, 544.2, 0, 'Port Safran'], [625.8, 1087, Math.PI / 2, 'Isla Perla'], [-999.7, -95.8, -Math.PI / 2 - .6, 'Marina']];
+export const PLAETZE = [[-98.5, 544.2, 0, 'Port Safran'], [1112, -1049.5, -Math.PI / 2, 'Isla Fortaleza'], [-999.7, -95.8, -Math.PI / 2 - .6, 'Marina']];
 const KIEL = .32;
 export const aufWasser = c => M.groundH(c.x, c.z, c.y + 1.5) < hoehe(c.x, c.z) - .1;
 /** Hoehe des Nullpunkts: Wasserlinie der Schwimmer oder Boden plus Kiel */

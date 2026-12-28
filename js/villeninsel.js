@@ -21,7 +21,7 @@ const hoch = d => d < 0 ? 2.1 * smooth(0, 17, -d) + 2.3 * smooth(13, 34, -d) : -
 /** der Platz am Anleger liegt eben auf dem Boden, davor faellt eine flache Rampe zum Kai ab */ const platz = (x, z) => D.y - .165 * Math.max(0, kasten(x, z, 1027, Z0 - 23, 1066, Z0 + 23, 5));
 const RX = 105, RZ = 75, RH = 3.7, zumRing = (x, z) => Math.abs(kasten(x, z, X0 - RX, Z0 - RZ, X0 + RX, Z0 + RZ, 30));
 /** Kollision und Licht fuer den Ausbau des Palazzo (Masse wie in tools/make_palast.py) */
-function palastbau(K, P, deck, l) {
+export function palastbau(K, P, deck, l) {
   K(-7.1, -7, 7.1, 6, 8, 13.2); K(-5.3, -5.8, 5.3, 4.8, 13, 24); deck(-10, -15, 10, -8, .33); deck(-10.5, -15.5, 10.5, -15, .22); K(-10, -15, 10, -7, 9.3, 11.2); K(-6, -15, 6, -7, 11.1, 13); K(-1.4, -12.8, 1.4, -10, 7.2, 9.3); for (const x of [-9.1, -6.3, -3.4, 3.4, 6.3, 9.1]) P(x, -13.9, .66, 0, 9.3);
   for (const q of [-1, 1]) {
     P(q * 9.1, -10.6, .66, 0, 9.3); K(q * 8.45, -6.35, q * 14.75, 1.15, 7, 15.25); K(q * 9.4, -4.8, q * 13.8, -.4, 15, 21.5); K(q * 17.15, -9.1, q * 33, 7.1, -1, 12.45); K(q * 17.15, -9.1, q * 33, -8.7, 12.4, 13.4); K(q * 17.15, 6.7, q * 33, 7.1, 12.4, 13.4); K(q * 32.7, -9, q * 33, 7, 12.4, 13.4); K(q * 20.7, -5.4, q * 29.5, 3.4, 12.4, 14.4); K(q * 22, -4, q * 28.2, 2, 14.4, 22); K(q * 10.5, -16.4, q * 12.7, -12.3, 0, 3.6);
@@ -125,12 +125,9 @@ export function villeninsel({ boden, put, Builder, group, bm, L, hex, lampsAt, p
   for (const [u, v] of [[-168, -132], [-172, 128], [150, -150], [140, 158], [-40, -178], [46, 178]]) steine(X0 + u - 7, Z0 + v - 5, X0 + u + 7, Z0 + v + 5);
   // ---- Faehrkai in Port Safran, am Strand hinter dem Osttor, mit Zufahrt
   { const S = SAFRANKAI, e0 = (() => { let x = S.x0 + 20; while (T(x, S.z) < S.y - .02 && x > 380) x -= .25; return x; })(); B.box(e0 - 2, S.y - .5, S.z - 5, S.x1, S.y, S.z + 5, ST, sand); flach(e0 - 1, S.z - 5, S.x1, S.z + 5, S.y + .03); M.addDeck(e0, S.z - 5, S.x1, S.z + 5, S.y); for (const q of [-1, 1]) { for (let k = 0; k < 6; k++) { const x = S.x1 - 1.4 - k * 9.4; if (x < e0 + 3) break; put('pfahl', x, S.y - 1, S.z + q * 5.2, 0, 1.2); put('bollard', x - 4, S.y, S.z + q * 4.5, 0, .7); } later(S.x1 - 6, S.z + q * 4.7, q > 0 ? Math.PI : 0, S.y); later(S.x1 - 30, S.z + q * 4.7, q > 0 ? Math.PI : 0, S.y); } const P = []; for (let i = 0; i <= 30; i++) { const t = i / 30; P.push([lerp(367, e0 + .6, t), lerp(409.5, S.z, smooth(0, .8, t))]); } band(P, 3.4, 1); const g = T(S.schalter.x + 3.2, S.z + 10.6); kiosk(S.schalter.x + 3.2, S.z + 10.6, g); }
-  kiosk(PERLAFLUG.x + 3.2, PERLAFLUG.z + 3.1, M.PISTE2.y);
   const m = B.mesh(bm); m.name = 'villeninsel'; group.add(m);
   const g = new THREE.BufferGeometry(); for (const [k, a, c] of [['position', GP.p, 3], ['normal', GP.n, 3], ['aG', GP.g, 4], ['aUV', GP.u, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, c)); g.setIndex(GP.i); g.computeBoundingSphere(); const w = new THREE.Mesh(g, boden); w.name = 'doradawege'; w.receiveShadow = true; w.renderOrder = 1; group.add(w);
 }
 /** Faehrkai auf der Hauptinsel */
-/** Schalter von Dorada Air am Vorfeld von Isla Perla */
-export const PERLAFLUG = { x: 519.5, z: 1280 };
 /** Strassen der Insel fuer die Karte */ export const DORADAWEGE = [];
 export const SAFRANKAI = { x0: 440, x1: 512, z: 424, y: 1.6, schalter: { x: 424, z: 431.4 } };
