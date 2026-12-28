@@ -1,4 +1,4 @@
-// Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. Fliegt eine fremde Rakete heran, geht das Viereck zuerst auf sie: so faengt man sie ab.
+// Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. Wer nach hinten schaut oder nur einen Verfolger im Nacken hat, schiesst nach hinten. Fliegt eine fremde Rakete heran, geht das Viereck zuerst auf sie: so faengt man sie ab.
 import * as THREE from '../vendor/three.module.min.js';
 import { button } from './input.js';
 import { dist2 } from './util.js';
@@ -35,24 +35,36 @@ export class Jetraketen {
   }
   /** ein Mitspieler hat unsere Rakete abgefangen */
   verloren(o) { const W = this.W, s = this.L.find(s => s.zi && (s.zi === o.car || s.zi.rp === o)); if (!s) return; this.knall(s.x, s.y, s.z); this.L.splice(this.L.indexOf(s), 1); W.act.shots = W.act.shots.filter(q => q !== s); W.hud.toast(`${o.name} hat deine Rakete abgefangen!`, 3); }
+  /** Verfolger hinter dem Heck: nur wer wirklich jagt oder ein Mitspieler im Flugzeug ist */
+  hinten(c) {
+    const W = this.W, H = new Set(W.seeschlacht.gegner()), f = this.r.set(Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); for (const u of [...W.act.cops, ...W.act.helis.L]) H.add(u.c); let z = null, b = 1e9;
+    for (const q of W.cars.list) { if (q === c || q.hp <= 0 || q.gone || q.sunk || q.own || q.auto || q.tief > 1.5 || !(H.has(q) || q.cop || q.rp && q.fly) || q.rp && W.bomber.heimlich(q.rp)) continue; const x = q.x - c.x, y = q.y - c.y, k = q.z - c.z, d = Math.hypot(x, y, k); if (d > WEIT || d < 15) continue; const w = Math.PI - Math.acos(Math.max(-1, Math.min(1, (x * f.x + y * f.y + k * f.z) / d))); if (w > .8) continue; const s = d * (1 + w) - (q === this.z ? 60 : 0); if (s < b) { b = s; z = q; } }
+    return z;
+  }
+  /** liegt das Ziel hinter dem Fluegel? */
+  heck(c, z) { return !!z && (z.x - c.x) * Math.sin(c.yaw) + (z.z - c.z) * Math.cos(c.yaw) < 0; }
   /** Ziel vor der Nase: je naeher an der Flugrichtung, desto eher, Verfolger und Feinde zuerst */
   suche(c) {
     const W = this.W, H = new Set(W.seeschlacht.gegner()), f = this.r.set(Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); for (const u of [...W.act.cops, ...W.act.helis.L]) H.add(u.c); let z = null, b = 1;
     for (const q of W.cars.list) { if (q === c || q.hp <= 0 || q.gone || q.sunk || q.own || q.auto || q.schiff === c.schiff && c.schiff || q.tief > 1.5 || q.rp && W.bomber.heimlich(q.rp) || Math.abs(q.x - c.x) > WEIT || Math.abs(q.z - c.z) > WEIT) continue; const x = q.x - c.x, y = q.y - c.y, k = q.z - c.z, d = Math.hypot(x, y, k); if (d > WEIT || d < 25) continue; const w = Math.acos(Math.min(1, (x * f.x + y * f.y + k * f.z) / d)); if (w > .55) continue; const s = w + d / 3000 + (H.has(q) || q.cop ? 0 : q.rp ? .15 : q.mode === 'parked' ? .4 : .28) - (q === this.z ? .06 : 0); if (s < b) { b = s; z = q; } }
     return z;
   }
+  /** anfliegende Rakete, sonst wohin man schaut; ist vorne niemand, der Verfolger im Nacken */
+  ziel(c) { return this.anflug(c) || (this.blick() ? this.hinten(c) : this.suche(c) || this.hinten(c)); }
+  /** schaut die Kamera gerade nach hinten? Dann fliegen die Raketen auch nach hinten */
+  blick() { const c = this.W.player.car, e = this.W.cam.matrixWorld.elements; return !!c && !this.W.cam3.cine && -(e[8] * Math.sin(c.yaw) + e[10] * Math.cos(c.yaw)) < -.35; }
   los() {
     const W = this.W, P = W.player, c = P.car; if (!c || c.hp <= 0 || !this.kann(c) || this.cd > 0) return; if (P.ride) return W.hud.toast('Die Raketen feuert der Pilot ab.', 2); if (!c.fly) return W.hud.toast('Raketen gehen erst in der Luft.', 2); if (c.jr < 1) return W.hud.toast('Die Raketen werden nachgeladen.', 2);
-    c.jr--; c.jl = 0; this.cd = c.km ? .2 : .35; this.s = -(this.s || 1); const v = Math.max(230, (c.fv || c.v || 0) + 110), k = Math.cos(c.pitch), a = this.s * 2.6, s = { x: c.x + Math.cos(c.yaw) * a, y: c.y + 1.1, z: c.z - Math.sin(c.yaw) * a, vx: Math.sin(c.yaw) * k * v, vy: -Math.sin(c.pitch) * v, vz: Math.cos(c.yaw) * k * v, t: 6, k: 'geschoss', yaw: c.yaw, dr: 0, from: 'player', w: RAKETE, zi: this.z, sp: v }, z = this.z;
+    c.jr--; c.jl = 0; this.cd = c.km ? .2 : .35; this.s = -(this.s || 1); const zur = this.blick() || this.heck(c, this.z), r = zur ? -1 : 1, v = Math.max(230, (c.fv || c.v || 0) + 110), k = Math.cos(c.pitch) * r, a = this.s * 2.6, s = { x: c.x + Math.cos(c.yaw) * a, y: c.y + 1.1, z: c.z - Math.sin(c.yaw) * a, vx: Math.sin(c.yaw) * k * v, vy: -Math.sin(c.pitch) * v * r, vz: Math.cos(c.yaw) * k * v, t: 6, k: 'geschoss', yaw: c.yaw + (zur ? Math.PI : 0), dr: 0, from: 'player', w: RAKETE, zi: this.z, sp: v }, z = this.z;
     W.act.shots.push(s); this.L.push(s); if (!z?.k) /* Abwehrraketen melden sich erst beim Treffer, sonst bekommt der Schuetze falschen Alarm */ W.net.shoot(z ? [s.x, s.y, s.z, z.x, z.y + 1, z.z, 10] : [s.x, s.y, s.z, s.x + s.vx, s.y + s.vy, s.z + s.vz, 10]); W.audio.rakete(c.x, c.z); W.fx.flash(s.x, s.y, s.z, 60, 0xffc27a); W.shake(.08);
   }
   update(dt) {
     const W = this.W, P = W.player, c = P.car, da = this.kann(c) && c.hp > 0, an = da && c.fly && !P.ride; this.cd -= dt;
     this.netz(dt, c); this.abfang(dt); for (let i = this.L.length - 1; i >= 0; i--) { const s = this.L[i], z = s.zi; if (!W.act.shots.includes(s)) { this.L.splice(i, 1); continue; } if (!z || z.hp <= 0 || z.gone || z.k && !W.act.shots.includes(z)) continue; if (this.lenk(s, z, dt, z.k ? 9 : 6) < (z.fly ? 6 : 3) && !z.k) s.t = 0; }
     if (da) { /* der verwandelte Komet hat 16 und laedt jede halbe Sekunde eine nach */ const voll = c.km ? 16 : SATZ; c.jr ??= voll; if (c.jr < voll && (c.jl = (c.jl || 0) + dt) > (c.km ? .5 : NACH)) { c.jl = 0; c.jr++; } }
-    if (an && !this.tipp) { this.tipp = 1; W.hud.toast(W.touch() ? 'Neu: Lenkraketen. Nimm ein Ziel ins rote Viereck und tipp auf „Rakete“.' : 'Neu: Lenkraketen. Nimm ein Ziel ins rote Viereck und drück X.', 5); }
+    if (an && !this.tipp) { this.tipp = 1; W.hud.toast(W.touch() ? 'Lenkraketen: Nimm ein Ziel ins rote Viereck und tipp auf „Rakete“. Schau nach hinten, dann fliegen sie auch nach hinten.' : 'Lenkraketen: Nimm ein Ziel ins rote Viereck und drück X. Schau nach hinten, dann fliegen sie auch nach hinten.', 5); }
     const kn = an && W.touch() ? c.jr : -1; if (kn !== this.kn) { this.kn = kn; this.q.classList.toggle('hide', kn < 0); this.q.lastChild.textContent = kn > 6 ? `● ${kn}` : kn > 0 ? '●'.repeat(kn) : 'lädt'; }
-    if (!an) this.z = null; else if ((this.t -= dt) <= 0) { this.t = .15; this.z = this.anflug(c) || this.suche(c); if (this.z?.k && !this.tippr) { this.tippr = 1; W.hud.toast('Neu: Deine Raketen können andere Raketen abfangen. Feuer, wenn das Viereck auf der Rakete liegt!', 4); } } else if (this.z?.k && !W.act.shots.includes(this.z)) this.z = this.anflug(c) || this.suche(c);
-    let o = false; const z = this.z; if (z && !W.cam3.cine && !W.title) { W.cam.updateMatrixWorld(); const v = this.v.set(z.x, z.y + (z.H || 2) * .5, z.z).project(W.cam); o = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; if (z.k && !o) { /* Rakete von hinten oder der Seite: Viereck am Bildrand */ o = true; v.set(v.z < 1 ? Math.max(-.85, Math.min(.85, v.x)) : 0, v.z < 1 ? Math.max(-.6, Math.min(.7, v.y)) : -.6, 0); } if (o) { this.n.style.transform = `translate(${((v.x + 1) * innerWidth / 2).toFixed(1)}px,${((1 - v.y) * innerHeight / 2).toFixed(1)}px)${z.k ? ' scale(.8)' : ''}`; const m = Math.round(dist2(z.x, z.z, c.x, c.z) / 10) * 10, tx = (z.k ? 'Rakete ' : '') + m + ' m'; if (tx !== this.m) { this.m = tx; this.n.textContent = tx; } } } if (o !== this.o) { this.o = o; this.n.style.display = o ? 'block' : 'none'; }
+    if (!an) this.z = null; else if ((this.t -= dt) <= 0) { this.t = .15; this.z = this.ziel(c); if (this.z?.k && !this.tippr) { this.tippr = 1; W.hud.toast('Neu: Deine Raketen können andere Raketen abfangen. Feuer, wenn das Viereck auf der Rakete liegt!', 4); } } else if (this.z?.k && !W.act.shots.includes(this.z)) this.z = this.ziel(c);
+    let o = false; const z = this.z; if (z && !W.cam3.cine && !W.title) { W.cam.updateMatrixWorld(); const v = this.v.set(z.x, z.y + (z.H || 2) * .5, z.z).project(W.cam); o = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; if (!o && (z.k || this.heck(c, z))) { /* Rakete oder Verfolger von hinten oder der Seite: Viereck am Bildrand */ o = true; v.set(v.z < 1 ? Math.max(-.85, Math.min(.85, v.x)) : 0, v.z < 1 ? Math.max(-.6, Math.min(.7, v.y)) : -.6, 0); } if (o) { this.n.style.transform = `translate(${((v.x + 1) * innerWidth / 2).toFixed(1)}px,${((1 - v.y) * innerHeight / 2).toFixed(1)}px)${z.k ? ' scale(.8)' : ''}`; const m = Math.round(dist2(z.x, z.z, c.x, c.z) / 10) * 10, tx = (z.k ? 'Rakete ' : this.heck(c, z) ? 'hinten ' : '') + m + ' m'; if (tx !== this.m) { this.m = tx; this.n.textContent = tx; } } } if (o !== this.o) { this.o = o; this.n.style.display = o ? 'block' : 'none'; }
   }
 }

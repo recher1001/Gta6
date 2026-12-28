@@ -1,0 +1,82 @@
+// Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler.
+// Gespeichert wird nur records.armee = { s, j, p, h, k } (Anzahl je Art). Beim Angriff rechnet der Gejagte die Einheiten selbst, genau wie bei der Einsatzleitung (einsatz.js):
+// Nachricht pa:<Ziel>:<fuenf Ziffern zur Basis 36>, Antwort pb:<Absender>:<Kennzahl>; nur Nullen ruft zurueck.
+import * as M from './world_map.js';
+import { Car } from './vehicles.js';
+import { Human } from './humans.js';
+import { RouteAI } from './actors.js';
+import { TRUPP, kleiden } from './fahndung.js';
+import { dist2, dampA, wrap } from './util.js';
+const R = Math.random, euro = n => Math.round(n).toLocaleString('de-DE') + ' €', PAUSE = 180, RUHE = 480, tmp = {};
+/** Kennung, Mehrzahl, Text, Preis, Hoechstzahl; begleiten: so viele auf schwachen und starken Geraeten */
+export const ARTEN = [['s', 'Soldaten', 'Sturmgewehr und Schutzweste', 60000, 20, [6, 10]], ['j', 'Truppentransporter', 'Gepanzert, mit Schütze', 400000, 8, [2, 4]], ['p', 'Panzer', 'Dicke Panzerung, schweres Maschinengewehr', 3000000, 6, [1, 3]], ['h', 'Kampfhubschrauber', 'Kreist über dir und schießt von oben', 5000000, 4, [1, 2]], ['k', 'Kampfjets', 'Fliegen über dir Patrouille', 8000000, 6, [1, 2]]];
+const KOSTEN = .01; // ein Angriff kostet ein Hundertstel vom Wert fuer Sprit und Munition
+const SOLDAT = { s: 2, hp: 300, weit: 42 }, FARBE = [.03, .032, .036];
+export class Armee {
+  constructor(W) { this.W = W; this.an = 0; this.S = []; this.V = []; this.aus = {}; this.t = 0; this.nr = 0; this.ruhe = 0; this.jagd = null; this.von = new Map(); }
+  get d() { const q = this.W.records; if (!q.armee || typeof q.armee !== 'object' || Array.isArray(q.armee)) q.armee = {}; for (const [k, , , , max] of ARTEN) q.armee[k] = Math.max(0, Math.min(max, Math.floor(+q.armee[k]) || 0)); return q.armee; }
+  get zahl() { const d = this.d; return ARTEN.reduce((n, [k]) => n + d[k], 0); }
+  get wert() { const d = this.d; return ARTEN.reduce((n, [k, , , p]) => n + d[k] * p, 0); }
+  /** so viele einer Art kommen mit; Verlorene fehlen drei Minuten lang */
+  mit(a) { const T = this.aus[a[0]] ||= []; while (T.length && T[0] < this.W.time) T.shift(); return Math.min(a[5][this.W.q.small ? 0 : 1], this.d[a[0]] - T.length); }
+  verlust(k, n) { (this.aus[k] ||= []).push(this.W.time + PAUSE); this.W.hud.toast(`${n} deiner Privatarmee verloren. In drei Minuten steht Ersatz bereit.`, 4); }
+  // ---- Begleitung
+  weg() { const W = this.W; for (const n of this.S) if (n.h) W.humans.remove(n.h); for (const u of this.V) if (u.c !== W.player.car && !u.c.gone) W.cars.remove(u.c); this.S = []; this.V = []; }
+  ruf(an) { const W = this.W; this.an = an ? 1 : 0; this.t = 0; W.audio.radio(); if (!an) this.weg(); W.hud.toast(an ? 'Deine Privatarmee rückt an.' : 'Deine Privatarmee zieht ab.', 3); }
+  /** Platz im Halbkreis hinter dem Spieler */
+  ort(i) { const P = this.W.player, w = P.yaw + Math.PI + ((i % 5) - 2) * .5, d = 4.2 + (i / 5 | 0) * 2.2, q = { x: P.x + Math.sin(w) * d, z: P.z + Math.cos(w) * d }; M.pushOut(q, .4, P.y + .1, P.y + 1.7); return Math.abs(M.groundH(q.x, q.z, P.y + 1) - P.y) < 1.5 ? q : { x: P.x - Math.sin(P.yaw) * 1.4, z: P.z - Math.cos(P.yaw) * 1.4 }; }
+  /** faengt ein Soldat den Schuss ab? */
+  fang(d) { const W = this.W, P = W.player; if (P.car) return false; const N = this.S.filter(n => n.h?.show && dist2(n.h.x, n.h.z, P.x, P.z) < 9); if (!N.length || R() > Math.min(.6, N.length * .1)) return false; const n = N[R() * N.length | 0]; n.hp -= d; n.h.flinch?.(1, 0); if (n.hp <= 0) this.tot(n); return true; }
+  tot(n) { n.lieg = 10; n.h.aim = 0; n.h.drop?.([0, 1.4, 0], .8); n.h.anim = 'down'; this.verlust('s', 'Einen Soldaten'); }
+  soldaten(dt, frei) {
+    const W = this.W, P = W.player, L = this.S, soll = frei ? this.mit(ARTEN[0]) : 0; for (let i = L.length - 1; i >= 0; i--) { const n = L[i]; if (n.hp <= 0 && (n.lieg -= dt) <= 0) { W.humans.remove(n.h); L.splice(i, 1); } }
+    let da = L.filter(n => n.hp > 0); while (da.length > soll) { const n = da.pop(); W.humans.remove(n.h); L.splice(L.indexOf(n), 1); }
+    if (P.car || W.raum.an || P.hidden) { for (const n of da) { n.h.show = false; n.weg = 1; } return; }
+    if (da.length < soll && this.t <= 0) { const q = this.ort(da.length), typ = ['m2', 'm4', 'm1'][da.length % 3], h = W.humans.add(new Human(typ, q.x, P.y, q.z, P.yaw, { av: typ, seed: .1 + da.length * .083 })); kleiden({ h }, TRUPP.militaer); h.anim = 'idle'; h.sv = 0; const n = { h, hp: SOLDAT.hp, s: SOLDAT.s, wa: 6, cd: 1, bu: 0, zt: 0, weg: 1 }; L.push(n); da.push(n); }
+    da.forEach((n, i) => {
+      const h = n.h, q = this.ort(i), e = dist2(h.x, h.z, q.x, q.z); n.cd -= dt; if (n.weg || e > 45 || Math.abs(h.y - P.y) > 12) { n.weg = 0; h.show = true; h.x = q.x; h.z = q.z; h.y = M.groundH(q.x, q.z, P.y + 1); h.yaw = P.yaw; h.sv = h.speed = 0; h.tilt = h.roll = h.off = 0; return; }
+      if ((n.zt -= dt) <= 0) { n.zt = .4 + R() * .3; n.z = W.wache.suche(n, SOLDAT.weit); } const z = n.z && (n.z.o ? n.z.o.live : n.z.n.hp > 0) ? n.z : null;
+      if (z && e < 14) { h.yaw = dampA(h.yaw, Math.atan2(z.h.x - h.x, z.h.z - h.z), 12, dt); h.anim = 'idle'; h.speed = h.sv = 0; h.aim = 1; h.aimP = Math.atan2(z.h.y - h.y, Math.max(2, dist2(z.h.x, z.h.z, h.x, h.z))); if (n.cd <= 0) W.wache.feuer(n, z, null); return; }
+      h.aim = 0; if (e > (h.sv > .2 ? .9 : 2)) W.act.moveTo(h, q.x, q.z, e > 8 ? 7 : e > 3 ? 5.2 : Math.max(1.7, (P.h.speed || 0) * 1.05), dt, .6); else { h.speed = h.sv = 0; h.anim = 'idle'; h.y = M.walkH(h.x, h.z, h.y + 1); h.yaw = dampA(h.yaw, P.yaw + (i % 2 ? .6 : -.6), 3, dt); }
+    });
+  }
+  /** Schuetze im Wagen oder Flieger */
+  schuss(u, dt, weit, y) { const W = this.W, c = u.c, n = u.n; n.cd -= dt; Object.assign(n.h, { x: c.x, y: c.y + y, z: c.z }); if ((n.zt -= dt) <= 0) { n.zt = .5; if (c.fly) n.h.y = W.player.y + 8; /* gesucht wird von knapp ueber den Koepfen */ n.z = W.wache.suche(n, weit); n.h.y = c.y + y; } const z = n.z && (n.z.o ? n.z.o.live : n.z.n.hp > 0) ? n.z : null; if (!z) return; n.h.yaw = Math.atan2(z.h.x - c.x, z.h.z - c.z); if (n.cd <= 0) W.wache.feuer(n, z, c); }
+  neu(k, x, z, yaw, y) { const W = this.W, c = W.cars.add(new Car(k === 'j' ? TRUPP.militaer.kind() : k === 'p' ? TRUPP.panzer.kind() : k === 'h' ? 'hornisse' : 'jet', x, z, yaw, [...FARBE], y)); c.keep = c.lights = 1; const u = { k, c, w: R() * 6.28, n: { s: k === 'j' ? 2 : 3, cd: 1, bu: 0, zt: 0, h: { x, y: y || 0, z, yaw } } }; if (y) { c.mode = 'net'; c.fly = true; c.thr = 1; c.keep = 1; } else { c.mode = 'ai'; c.esk = c.dienst = 1; c.wege = new RouteAI(); } this.V.push(u); return u; }
+  fahrzeuge(dt, frei) {
+    const W = this.W, P = W.player, boden = frei && !P.boat && !P.car?.boat && !P.car?.fly && !W.raum.an, luft = frei && !W.raum.an;
+    for (const u of [...this.V]) { const c = u.c, d = dist2(c.x, c.z, P.x, P.z), ab = () => this.V.splice(this.V.indexOf(u), 1); if (c === P.car) { c.esk = 0; ab(); this.verlust(u.k, 'Ein Fahrzeug'); continue; } if (c.gone) { ab(); continue; } if (c.hp <= 0 || c.sunk) { c.esk = c.keep = 0; c.mode = 'loose'; c.lt = 0; c.fly = false; ab(); this.verlust(u.k, u.k === 'p' ? 'Einen Panzer' : u.k === 'j' ? 'Einen Transporter' : u.k === 'h' ? 'Einen Hubschrauber' : 'Einen Jet'); continue; } if (d > (c.fly ? 1200 : 320) || !luft) { W.cars.remove(c); ab(); } }
+    if (this.t <= 0) for (const a of ARTEN.slice(1)) { const k = a[0], fl = k === 'h' || k === 'k'; if (!(fl ? luft : boden) || this.V.filter(u => u.k === k).length >= this.mit(a)) continue;
+      if (fl) { const w = R() * 6.28, d = k === 'h' ? 150 : 420; this.neu(k, P.x + Math.sin(w) * d, P.z + Math.cos(w) * d, w + Math.PI, Math.max(P.y, M.groundH(P.x, P.z)) + (k === 'h' ? 60 : 130)); break; }
+      let da = 0; for (let i = 0; i < 40; i++) { const l = M.lanes[R() * M.lanes.length | 0]; M.laneAt(l, R() * l.len, tmp); const d = dist2(tmp.x, tmp.z, P.x, P.z); if (d < 40 || d > 190 || !W.act.hidden(tmp.x, tmp.z, 55) || W.cars.list.some(c => dist2(c.x, c.z, tmp.x, tmp.z) < 10)) continue; this.neu(k, tmp.x, tmp.z, tmp.yaw); da = 1; break; } if (da) break; }
+    let i = 0, f = 0; const v = P.car ? P.car.v : 0; for (const u of this.V) { const c = u.c;
+      if (!c.fly) { const d = dist2(c.x, c.z, P.x, P.z), halt = 13 + i++ * 8; if (d < halt && v < 6 || d < 9) { c.thr = 0; c.brk = 1; c.steer = 0; c.stuck = 0; } else c.wege.step(c, P.x, P.z, Math.min(u.k === 'p' ? 18 : 46, v + 3 + (d - halt) * .7), dt, 28); this.schuss(u, dt, 60, 2.2); continue; }
+      /* Flieger ziehen ihren Kreis um den Spieler; schnell unterwegs wandert der Kreis mit */
+      const heli = u.k === 'h', r = heli ? 26 + f * 9 : 190 + f * 50, tempo = heli ? 13 : 85; f++; u.w += tempo / r * dt; const x = P.x + Math.sin(u.w) * r, z = P.z + Math.cos(u.w) * r, dx = x - c.x, dz = z - c.z, l = Math.hypot(dx, dz) || 1, s = Math.min(l * 1.6, (heli ? 42 : 120) + v), ty = Math.max(P.y + (heli ? 24 : 85), M.groundH(c.x, c.z) + (heli ? 14 : 45)) + f * 5, alt = c.yaw;
+      c.vx = dx / l * s; c.vz = dz / l * s; c.vy = Math.max(-18, Math.min(18, ty - c.y)); c.x += c.vx * dt; c.z += c.vz * dt; c.y += c.vy * dt; const ziel = heli && u.n.z ? u.n.h.yaw : Math.atan2(c.vx, c.vz); c.yaw = dampA(c.yaw, ziel, heli ? 3 : 5, dt); c.roll = heli ? 0 : Math.max(-.9, Math.min(.9, -wrap(c.yaw - alt) / Math.max(dt, .001) * .8)); c.pitch = heli ? .06 : 0; c.fv = s; if (heli) { c.prop = (c.prop || 0) + 32 * dt; c.rot = 1; } this.schuss(u, dt, heli ? 80 : 280, heli ? -.6 : -.4); }
+  }
+  update(dt) {
+    const W = this.W; if (W.title) { if (this.S.length || this.V.length) this.weg(); this.an = 0; return; } if (!this.an) return; if (!this.zahl) return this.ruf(0); const frei = !W.mis.cur && !W.mis.cine && !W.player.dead && !W.resp && !W.wett?.an && !W.fangen?.an; this.t -= dt; this.soldaten(dt, frei); this.fahrzeuge(dt, frei); if (this.t <= 0) this.t = .45;
+  }
+  // ---- Angriff auf Mitspieler
+  packe() { const d = this.d; return ARTEN.map(([k]) => d[k].toString(36)).join(''); }
+  greif(o) {
+    const W = this.W, H = W.hud, k = Math.max(5000, Math.round(this.wert * KOSTEN)); if (!this.zahl) return H.toast('Du hast noch keine Armee.', 3); if (!o.live) return H.toast(`${o.name} ist gerade nicht auf der Insel.`, 3); if (this.ruhe > W.time) return H.toast(`Deine Armee sammelt sich noch ${Math.ceil((this.ruhe - W.time) / 60)} Min.`, 3); if (W.cash < k) return H.toast(`Ein Angriff kostet ${euro(k)}.`, 3);
+    W.cash -= k; this.ruhe = W.time + RUHE; this.jagd = { o: o.id, n: o.name, k }; W.net.note(`pa:${o.id}:${this.packe()}:${++this.nr}${R().toString(36).slice(2, 5)}`); W.net.send(true); W.audio.radio(); W.save(0);
+  }
+  rueck() { const W = this.W, J = this.jagd; if (!J) return; W.net.note(`pa:${J.o}:00000:${++this.nr}${R().toString(36).slice(2, 5)}`); this.jagd = null; W.audio.radio(); W.hud.toast('Deine Armee kehrt um.', 3); }
+  netz(o, a) {
+    const W = this.W, H = W.act, P = W.player; if (a[1] !== W.net.me) return; if (a[0] === 'pb') { const J = this.jagd; if (!J || J.o !== o.id) return; const k = a[2] | 0; if (!k) return W.hud.toast(`Deine Privatarmee greift ${o.name} an!`, 4); W.cash += J.k; this.ruhe = 0; this.jagd = null; W.save(0); return W.hud.toast([, `${o.name} spielt gerade eine Mission.`, `${o.name} hat gerade schon Verfolger.`, `${o.name} ist gerade erst wieder auf den Beinen.`, `${o.name} wurde eben erst von dir angegriffen.`][k] + ' Du bekommst dein Geld zurück.', 5); }
+    const z = Object.fromEntries(ARTEN.map(([k, , , , max], i) => [k, Math.min(max, parseInt(String(a[2] || '')[i] || '0', 36) || 0)])), n = ARTEN.reduce((q, [k]) => q + z[k], 0), ant = k => W.net.note(`pb:${o.id}:${k}:${++this.nr}${R().toString(36).slice(2, 5)}`);
+    if (!n) { if (H.hetze?.von === o.id && H.hetze.armee) { H.setLevel(0); W.audio.good(); W.hud.toast(`${o.name} ruft die Armee zurück.`, 4); } return; }
+    if (W.title || W.mis.cur || W.wett?.an || W.fangen?.an) return ant(1); if (H.hetze || H.level > 2 || W.einsatz?.an) return ant(2); if (P.dead || W.resp || W.time < (H.ruhe || 0)) return ant(3); if ((this.von.get(o.id) || 0) > W.time) return ant(4); this.von.set(o.id, W.time + RUHE * .8);
+    const klein = W.q.small, w = {}; if (z.j + z.s) w.militaer = Math.min(klein ? 6 : 12, z.j + Math.ceil(z.s / 4)); if (z.p) w.panzer = Math.min(klein ? 3 : 6, z.p); H.setLevel(5); H.hetze = { von: o.id, armee: 1, bits: 0, w, m: Math.min(klein ? 14 : 30, z.s + z.j * 2 + z.p), h: Math.min(klein ? 2 : 4, z.h), j: Math.min(6, z.k), leute: 0, s: .4, bis: W.time + 90 + n * 2 }; H.ct = 0; W.audio.radio(); W.audio.alert(); W.hud.toast(`${o.name} schickt dir eine Privatarmee auf den Hals: ${n} Einheiten! Lauf!`, 6); ant(0);
+  }
+  // ---- Handy
+  seite(n, el, row, S) {
+    const W = this.W, d = this.d, neu = () => S.handy('armee'); n.append(el('p', 'text', this.zahl ? `Deine Armee hat ${this.zahl} Einheiten und ist ${euro(this.wert)} wert. Verlorene Einheiten ersetzt sie nach drei Minuten kostenlos.` : 'Kauf dir Soldaten, Panzer und Jets. Du zahlst nur einmal. Sie begleiten dich oder greifen andere Spieler an.'));
+    if (this.zahl) { row(this.an ? 'Armee wegschicken' : 'Armee zu dir rufen', this.an ? 'Sie begleitet dich gerade' : 'Sie begleitet dich und schießt auf Angreifer', () => { this.ruf(!this.an); S.close(); });
+      n.append(el('h3', '', 'Angreifen')); const O = W.net.others.filter(o => o.live), r = Math.ceil((this.ruhe - W.time) / 60); if (this.jagd) row(`Angriff auf ${this.jagd.n} abbrechen`, 'Die Armee kehrt um', () => { this.rueck(); neu(); }); if (!O.length) n.append(el('p', 'text', 'Gerade ist kein anderer Spieler online.')); for (const o of O) row(`${o.name} angreifen`, r > 0 ? `Deine Armee sammelt sich noch ${r} Min.` : o.f & 1 ? 'spielt gerade eine Mission' : `Alle Einheiten, Kosten ${euro(Math.max(5000, this.wert * KOSTEN))}`, () => { this.greif(o); S.close(); }, r > 0 || !!(o.f & 1)); }
+    n.append(el('h3', '', 'Aufrüsten')); for (const [k, t, x, p, max] of ARTEN) { const voll = d[k] >= max; row(`${t}: ${d[k]} von ${max}`, voll ? 'Mehr geht nicht' : `${x}. Noch einer für ${euro(p)}`, () => { if (W.cash < p || this.d[k] >= max) return; W.cash -= p; this.d[k]++; this.t = 0; W.audio.coin(); W.save(0); neu(); }, voll || W.cash < p); }
+  }
+}

@@ -26,7 +26,7 @@ export class Leibwache {
   /** ein Mitspieler hat mich getroffen */
   feind(o) { this.f = { o, bis: this.W.time + 14 }; }
   /** faengt einer den Schuss ab? */
-  fang(d) { const W = this.W, P = W.player; this.akut = W.time; if (P.car) return false; const N = this.L.filter(n => n.hp > 0 && n.h?.show && dist2(n.h.x, n.h.z, P.x, P.z) < 5); if (!N.length || R() > Math.min(.7, N.reduce((a, n) => a + STUFEN[n.s].sch, 0))) return false; const n = N[R() * N.length | 0]; n.ruhe = 0; n.hp -= d; n.h.flinch?.(1, 0); if (n.hp <= 0) this.faellt(n); return true; }
+  fang(d) { const W = this.W, P = W.player; this.akut = W.time; if (W.armee?.fang(d)) return true; if (P.car) return false; const N = this.L.filter(n => n.hp > 0 && n.h?.show && dist2(n.h.x, n.h.z, P.x, P.z) < 5); if (!N.length || R() > Math.min(.7, N.reduce((a, n) => a + STUFEN[n.s].sch, 0))) return false; const n = N[R() * N.length | 0]; n.ruhe = 0; n.hp -= d; n.h.flinch?.(1, 0); if (n.hp <= 0) this.faellt(n); return true; }
   faellt(n) { const W = this.W; n.hp = 0; n.aus = W.time + PAUSE; n.lieg = 12; n.armed = 0; n.h.aim = 0; n.h.drop?.([0, 1.4, 0], .8); n.h.anim = 'down'; W.hud.toast(`Dein ${STUFEN[n.s].n} ist zu Boden gegangen. In zwei Minuten ist er wieder da.`, 4); }
   /** wen nehmen sie aufs Korn? */
   suche(n, weit) {

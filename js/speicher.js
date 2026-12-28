@@ -14,3 +14,10 @@ export function einmal(t) { t.onUpdate = () => { t.onUpdate = null; const i = t.
 const weg = function () { this.array = null; };
 /** Eckpunkte nach dem Hochladen vergessen: nur fuer Netze, die danach niemand mehr liest oder aendert */
 export function nurKarte(g, index = true) { if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); /* spaeter ist nichts mehr zum Rechnen da */ for (const k in g.attributes) { const a = g.attributes[k]; if (!a.isInterleavedBufferAttribute) a.onUpload(weg); } if (index) g.index?.onUpload(weg); return g; }
+/** Zahlenliste, die mitwaechst, aber nur ein Viertel von dem belegt, was eine gewoehnliche Liste braucht */
+export class Liste {
+  constructor(T = Float32Array, n = 1024) { this.d = new T(n); this.length = 0; }
+  push(...v) { const n = this.length, m = n + v.length; if (m > this.d.length) { const g = new this.d.constructor(Math.max(m, Math.ceil(this.d.length * 1.6))); g.set(this.d); this.d = g; } for (let i = 0; i < v.length; i++) this.d[n + i] = v[i]; return this.length = m; }
+  /** nur der gefuellte Teil: k = 1 als eigene Kopie in passender Groesse */
+  feld(k) { return k ? this.d.slice(0, this.length) : this.d.subarray(0, this.length); }
+}

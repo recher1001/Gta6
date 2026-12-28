@@ -1,4 +1,4 @@
-import { nurKarte } from './speicher.js';
+import { nurKarte, Liste } from './speicher.js';
 import { kanalHaeuser, kanalRampe, kanalWarten, kanalBoden, kanalBau } from './kanal.js';
 import { dinge } from './dinge.js';
 import { loch, offen } from './loch.js';
@@ -37,8 +37,8 @@ const erker = [];                                                      // Erker,
 export const parking = [], cafes = [], lampsAt = [], P = {};           // P: benannte Orte
 
 class Builder {   // Fassadengeometrie eines Stadtteils
-  constructor() { this.p = []; this.n = []; this.u = []; this.l = []; this.t = []; this.s = []; this.a = []; this.i = []; this.sl = []; this.zi = this.i; this.c = 0; } // i: immer; sl: Hausseiten mit glatter Wand (F, fern) und Wand mit echten Oeffnungen (T, nah)
-  seite(x0, z0, x1, z1, nx, nz) { const s = { x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), nx, nz, F: [], T: [], an: false }; this.sl.push(s); return s; }
+  constructor() { for (const k of 'pnultsa') this[k] = new Liste(); this.i = new Liste(Uint32Array); this.sl = []; this.zi = this.i; this.c = 0; } // i: immer; sl: Hausseiten mit glatter Wand (F, fern) und Wand mit echten Oeffnungen (T, nah)
+  seite(x0, z0, x1, z1, nx, nz) { const s = { x0: Math.min(x0, x1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), z1: Math.max(z0, z1), nx, nz, F: new Liste(Uint32Array, 64), T: new Liste(Uint32Array, 64), an: false }; this.sl.push(s); return s; }
   quad(a, b, c, d, n, uv, lay, tint, sh = [1, 1, 1, 1]) { this.p.push(...a, ...b, ...c, ...d); for (let k = 0; k < 4; k++) { this.n.push(...n); this.l.push(...lay); this.t.push(...tint); } this.u.push(...uv); this.s.push(...sh); this.a.push(1, 1, 1, 1); const o = this.c; this.zi.push(o, o + 1, o + 2, o, o + 2, o + 3); this.c += 4; }
   /** Wand von (x0,z0) nach (x1,z1); Aussenseite rechts der Laufrichtung */
   wall(x0, z0, x1, z1, y0, y1, nu, v0, v1, lay, tint, sh0 = 1, sh1 = 1) { const l = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l, nz = (x1 - x0) / l; this.quad([x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], [nx, 0, nz], [0, v0, nu, v0, nu, v1, 0, v1], lay, tint, [sh0, sh0, sh1, sh1]); }
@@ -48,9 +48,9 @@ class Builder {   // Fassadengeometrie eines Stadtteils
     const tl = o.top ?? lay; this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], [x0 / 4, -z1 / 4, x1 / 4, -z1 / 4, x1 / 4, -z0 / 4, x0 / 4, -z0 / 4], tl, tint); if (o.under) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], [0, 0, w, 0, w, d, 0, d], lay, tint, [.5, .5, .5, .5]);
   }
   mesh(mat) {
-    const g = new THREE.BufferGeometry(), n = this.c, N = new Int8Array(n * 4), T = new Uint8Array(n * 4), l = new Uint16Array(n * 4), E = v => Math.max(0, Math.min(255, Math.round(v * 255))); for (let k = 0; k < n; k++) { for (let q = 0; q < 3; q++) { N[k * 4 + q] = Math.round(this.n[k * 3 + q] / Math.hypot(this.n[k * 3], this.n[k * 3 + 1], this.n[k * 3 + 2]) * 127); T[k * 4 + q] = E(this.t[k * 3 + q]); } T[k * 4 + 3] = E(this.a[k]); l[k * 4] = this.l[k * 4]; l[k * 4 + 1] = this.l[k * 4 + 1]; l[k * 4 + 2] = Math.round(this.l[k * 4 + 2] * 1000); l[k * 4 + 3] = this.l[k * 4 + 3]; }
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('aLay', new THREE.BufferAttribute(l, 4)); g.setAttribute('aTint', new THREE.BufferAttribute(T, 4, true)); g.setAttribute('aSh', new THREE.Float32BufferAttribute(this.s, 1));
-    let o = this.i.length, nt = 0; for (const s of this.sl) { s.o = o; o += s.F.length; nt += s.T.length; s.F = Uint32Array.from(s.F); s.T = Uint32Array.from(s.T); } const ix = new Uint32Array(o + nt); ix.set(this.i); for (const s of this.sl) ix.set(s.F, s.o); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); if (this.sl.length) { g.userData.seiten = this.sl; g.userData.ende = o; g.setDrawRange(0, o); }
+    const g = new THREE.BufferGeometry(), n = this.c, _n = this.n.d, _t = this.t.d, _a = this.a.d, _l = this.l.d, N = new Int8Array(n * 4), T = new Uint8Array(n * 4), l = new Uint16Array(n * 4), E = v => Math.max(0, Math.min(255, Math.round(v * 255))); for (let k = 0; k < n; k++) { for (let q = 0; q < 3; q++) { N[k * 4 + q] = Math.round(_n[k * 3 + q] / Math.hypot(_n[k * 3], _n[k * 3 + 1], _n[k * 3 + 2]) * 127); T[k * 4 + q] = E(_t[k * 3 + q]); } T[k * 4 + 3] = E(_a[k]); l[k * 4] = _l[k * 4]; l[k * 4 + 1] = _l[k * 4 + 1]; l[k * 4 + 2] = Math.round(_l[k * 4 + 2] * 1000); l[k * 4 + 3] = _l[k * 4 + 3]; }
+    g.setAttribute('position', new THREE.BufferAttribute(this.p.feld(1), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(this.u.feld(1), 2)); g.setAttribute('aLay', new THREE.BufferAttribute(l, 4)); g.setAttribute('aTint', new THREE.BufferAttribute(T, 4, true)); g.setAttribute('aSh', new THREE.BufferAttribute(this.s.feld(1), 1));
+    let o = this.i.length, nt = 0; for (const s of this.sl) { s.o = o; o += s.F.length; nt += s.T.length; s.F = s.F.feld(1); s.T = s.T.feld(1); } const ix = new Uint32Array(o + nt); ix.set(this.i.feld()); for (const s of this.sl) ix.set(s.F, s.o); g.setIndex(new THREE.BufferAttribute(ix, 1)); g.computeBoundingSphere(); if (this.sl.length) { g.userData.seiten = this.sl; g.userData.ende = o; g.setDrawRange(0, o); }
     const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; nurKarte(g, !this.sl.length); this.p = this.n = this.u = this.l = this.t = this.s = this.a = this.i = this.zi = null; /* die Listen sind riesig und werden nicht mehr gebraucht */ return m;
   }
 }
