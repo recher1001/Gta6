@@ -26,8 +26,8 @@ export class Feldzug {
     this.d = { k, vor: 1, t: 0 }; if (W.act.level) W.act.setLevel(0); const [x, z, yaw] = O.an; W.audio.radio(); if (dist2(P.x, P.z, x, z) < 90 && P.y < 30) return this.los(); W.control = false; H.fade(1, .4); W.later(.7, () => { P.leave(true); P.place(x, z, yaw); W.camYaw = yaw; W.cam3.snap(); W.control = true; H.fade(0, .7); this.los(); });
   }
   los() {
-    const W = this.W, H = W.act, k = this.d.k, O = ORTE[k], a = W.armee, klein = W.q.small, n = a.zahl; this.d = { k, t: 0, p: 0, soll: Math.round(clamp(22 + n, 25, 50) * (klein ? .7 : 1)), K: new Map(), weg: 0, gt: 0, st: 0, bt: 1.5 }; a.ruf(1); H.setLevel(5); H.free = W.time + 5; const f = n > 25 ? 1.5 : 1, w = {}; for (const q in O.w) w[q] = Math.max(1, Math.round(O.w[q] * f * (klein ? .6 : 1)));
-    H.hetze = { von: 'feld', bits: 0, w, m: klein ? 9 : 20, h: klein ? 1 : O.h, j: O.j, leute: 0, s: 1.1, bis: W.time + 1e6 }; W[k].los = 1; if (k === 'basis') W.basis.warn = 9; W.audio.alert(); W.hud.banner(`Angriff: ${O.n}`, 'Deine Privatarmee gegen die Armee der Stadt'); W.hud.toast('Besiegt Soldaten, Panzer und Flieger, bis die Stadtarmee aufgibt. Lauf nicht zu weit weg!', 6);
+    const W = this.W, H = W.act, k = this.d.k, O = ORTE[k], a = W.armee, klein = W.q.small, n = a.zahl; this.d = { k, t: 0, p: 0, soll: Math.round(clamp(22 + n * .8, 25, 80) * (klein ? .7 : 1)), K: new Map(), weg: 0, gt: 0, st: 0, bt: 1.5 }; a.ruf(1); H.setLevel(5); H.free = W.time + 5; const f = n > 50 ? 1.9 : n > 25 ? 1.5 : 1, w = {}; for (const q in O.w) w[q] = Math.max(1, Math.round(O.w[q] * f * (klein ? .6 : 1)));
+    H.hetze = { von: 'feld', bits: 0, w, m: klein ? 10 : 26, h: klein ? 1 : O.h, j: O.j, leute: 0, s: 1.1, bis: W.time + 1e6 }; W[k].los = 1; if (k === 'basis') W.basis.warn = 9; W.audio.alert(); W.hud.banner(`Angriff: ${O.n}`, 'Deine Privatarmee gegen die Armee der Stadt'); W.hud.toast('Besiegt Soldaten, Panzer und Flieger, bis die Stadtarmee aufgibt. Lauf nicht zu weit weg!', 6);
   }
   /** Gegner merken und Verluste zaehlen */
   zaehl() {
@@ -44,7 +44,7 @@ export class Feldzug {
   ende(sieg, text) {
     const W = this.W, H = W.act, D = this.d, O = ORTE[D.k]; this.d = null; W.hud.goal(''); W.frachter.plan = W.frachter.plan.filter(q => !q.see); W.frachter.sz = 0; for (const u of W.frachter.L) if (u.see) u.fort = 1; this.zeit[D.k] = Date.now() + (sieg ? PAUSE : FLUCHT); if (H.hetze?.von === 'feld') { if (sieg || W.player.dead) H.setLevel(0); else { H.hetze = null; H.setLevel(Math.min(H.level, 4)); } }
     if (!sieg) { W.audio.radio(); W.hud.toast(text, 5); W.save(0); return; }
-    this.mein[D.k] = W.time + BESETZT; const B = W[D.k]; B.los = 0; if (D.k === 'basis') B.warn = 0; for (const n of B.leute) { n.hm = n.hp; if (n.hp > 0) this.ueber(n); } W.cash += O.beute; W.earn?.(400); W.records.siege = (W.records.siege | 0) + 1; W.audio.coin(); W.audio.good(); W.hud.banner('Sieg!', `${O.n} gehört dir. Kriegskasse: ${euro(O.beute)}`); W.hud.toast('Die Stadtarmee gibt auf! Eine Viertelstunde lang hält deine Armee den Ort besetzt, niemand greift dich dort an.', 7); W.save();
+    this.mein[D.k] = W.time + BESETZT; const B = W[D.k]; B.los = 0; if (D.k === 'basis') B.warn = 0; for (const n of B.leute) { n.hm = n.hp; if (n.hp > 0) this.ueber(n); } W.cash += O.beute; W.earn?.(400); W.armee.d.e = Math.min(3, W.armee.d.e + 1); W.records.siege = (W.records.siege | 0) + 1; W.audio.coin(); W.audio.good(); W.hud.banner('Sieg!', `${O.n} gehört dir. Kriegskasse: ${euro(O.beute)}`); W.hud.toast('Die Stadtarmee gibt auf! Eine Viertelstunde lang hält deine Armee den Ort besetzt, niemand greift dich dort an.', 7); W.save();
   }
   /** ein Posten gehoert jetzt zur eigenen Armee: schwarz gekleidet und freundlich */
   ueber(n) { n.friend = 1; n.ai = null; n.h.aim = 0; n.go = null; n.sight = 0; kleiden(n, TRUPP.sek); }
