@@ -68,7 +68,7 @@ export const ARTEN = {
   sos: A('sos', '#d4431c', 'r', 'Notruf auf See'), schmuggel: A('schmuggel', '#5b3f22', 'r', 'Schmuggelfahrt'), post: A('post', '#d08a00', 'r', 'Postboje'), minen: A('minen', '#3d4450', 'r', 'Minenfeld auf See'), geleit: A('geleit', '#2f5d8a', 'r', 'Marineauftrag: Geleitschutz'), pirat: A('pirat', '#8a1f1f', 'r', 'Piraten'),
   frachter: A('frachter', '#b4531f', 'r', 'Frachter zum Entern')
 };
-export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', dor_mar: 'villa', dor_kap: 'villa', dor_licht: 'villa', dor_nord: 'villa', dor_lagune: 'villa', dor_rosa: 'villa', dor_palazzo: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
+export const HAUSART = { dach: 'haus', loft: 'hochhaus', meer: 'hochhaus', nova: 'hochhaus', hof: 'haus', firn: 'huette', villa: 'villa', schloss: 'villa', neusch: 'villa', insel: 'villa', dor_mar: 'villa', dor_kap: 'villa', dor_licht: 'villa', dor_nord: 'villa', dor_lagune: 'villa', dor_rosa: 'villa', dor_palazzo: 'villa', dor_china: 'villa', strand: 'haus', finca: 'haus', mangrove: 'haus', scheune: 'haus', klippe: 'haus' };
 const P2 = {}, pfad = k => P2[k] ||= new Path2D(SYM[k]), CACHE = new Map();
 /** fertiges Zeichen als kleine Leinwand; r = Halbmesser in Bildpunkten */
 export function zeichen(art, r, o = {}) {

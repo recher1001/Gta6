@@ -47,7 +47,7 @@ export const HAEUSER = [
   ...[
     ['dor_mar', 'Villa Marlin', 'Isla Dorada: weiße Villa am Nordstrand mit Dachlounge, Pool und eigenem Steg', 800000], ['dor_kap', 'Villa Kap Dorada', 'Isla Dorada: Sandsteinvilla am Kap, nur ein paar Schritte vom Flugplatz', 900000], ['dor_licht', 'Villa Horizont', 'Isla Dorada: Südstrand, viel Glas, Dachterrasse mit Whirlpool', 950000],
     ['dor_nord', 'Villa Passat', 'Isla Dorada: großes Strandhaus aus Holz und Stein mit zwei Pavillons', 1100000], ['dor_lagune', 'Villa Lagune', 'Isla Dorada: Strandhaus im Südosten mit Pool, Bar und Steg', 1200000], ['dor_rosa', 'Palazzo Rosa', 'Isla Dorada: Palast in Rosé mit Bogengang, Turm und Festhalle', 1500000],
-    ['dor_palazzo', 'Palazzo Dorado', 'Das teuerste Haus im Spiel: oben auf dem Hügel, mit Brunnen, Turm, Festhalle, Kino und Hallenbad', 2500000]
+    ['dor_palazzo', 'Palazzo Dorado', 'Goldpalast oben auf dem Hügel: Säulenhof, Triumphbogen, Wasserbecken, Festhalle, Kino und Hallenbad', 2500000], ['dor_china', 'Villa Goldener Drache', 'Gleich neben dem Palazzo: chinesischer Palast mit Ehrentor, siebenstöckiger Pagode, Teichgarten und Bogenbrücke', 2500000]
   ].map(([id, n, t, p]) => { const v = VILLEN.find(v => v.id === id); return { id, n, t, p, x: v.tuer[0], z: v.tuer[1], d: v.d, mitte: [v.x, v.z + v.s * 6, 42, 19, 56] }; })
 ];
 const T = { auto: ['Riva Motors', 'Autohaus', 'A', '#ffb35c'], kleid: ['Nodo', 'Kleidung', 'N', '#e79be0'], waffe: ['Eisen und Meer', 'Waffen und Schutz', 'E', '#ff8a7a'], haus: ['', 'Haus', 'H', '#9fd86b'], flug: ['Kaldera Air', 'Jets und Hubschrauber', 'J', '#7fd0ff'], boot: ['Marina Brisa', 'Boote und Yachten', 'B', '#6fe0d0'] };

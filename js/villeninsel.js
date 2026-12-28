@@ -10,8 +10,9 @@ export const DORADAPLATZ = { boat: { x: 981, z: 700.1, yaw: -Math.PI / 2 }, renn
 export const VILLEN = [
   { id: 'dor_mar', k: 'meervilla', u: -85, v: -108, s: -1 }, { id: 'dor_nord', k: 'inselvilla', u: 0, v: -108, s: -1 }, { id: 'dor_kap', k: 'meervilla', u: 88, v: -108, s: -1, c: [.95, .84, .7] },
   { id: 'dor_rosa', k: 'palazzo', u: -85, v: 108, s: 1, c: [1, .84, .78] }, { id: 'dor_licht', k: 'meervilla', u: 4, v: 108, s: 1, c: [.86, .87, .88] }, { id: 'dor_lagune', k: 'inselvilla', u: 86, v: 108, s: 1, c: [1, .95, .86] },
-  { id: 'dor_palazzo', k: 'palazzo', u: 0, v: -4, s: 1, hoch: 1, c: [1.34, 1.27, 1.12] }
-].map(v => { const t = { meervilla: 8.4, inselvilla: 10.8, palazzo: 9.6 }[v.k]; return { ...v, x: X0 + v.u, z: Z0 + v.v, y: v.hoch ? D.huegel : D.y, tuer: [X0 + v.u, Z0 + v.v - v.s * t], d: -v.s }; });
+  { id: 'dor_palazzo', k: 'palazzo', u: 0, v: -4, s: 1, hoch: 1, c: [1.34, 1.27, 1.12] },
+  { id: 'dor_china', k: 'china', u: -79.6, v: -6, s: 1, eigen: 1 }
+].map(v => { const t = { meervilla: 8.4, inselvilla: 10.8, palazzo: 9.6, china: 7.2 }[v.k]; return { ...v, x: X0 + v.u, z: Z0 + v.v, y: v.hoch ? D.huegel : D.y, tuer: [X0 + v.u, Z0 + v.v - v.s * t], d: -v.s }; });
 /** Abstand zu einem Kasten mit runden Ecken, innen negativ */
 const kasten = (x, z, a, b, c, d, r) => { const u = Math.max(a + r - x, x - c + r), v = Math.max(b + r - z, z - d + r); return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) - r; };
 export const zumUfer = (x, z) => { const a = Math.atan2(z - Z0, x - X0); return kasten(x, z, X0 - 200, Z0 - 174, X0 + 200, Z0 + 174, 112) + 4 * Math.sin(3 * a + .4) + 2.5 * Math.sin(7 * a + 2) + 1.5 * Math.sin(x * .05 + z * .03); };
@@ -30,6 +31,30 @@ function palastbau(K, P, deck, l) {
     l(q * 6, 8.4, -11.2); l(q * 22.8, 2.6, -31.4); l(q * 22.8, 2.6, -19.2); l(q * 30.1, 5.2, -40); l(q * 30.1, 5.4, -24); l(q * 25, 5, -10.4);
   }
   K(-8.2, -44, 8.2, -40.2, 8.4, 12.6); l(0, 7.4, -42); l(0, 5, 41); for (let i = 0; i < 15; i++) { const w = Math.PI * (.04 + .92 * i / 14); for (const R of [14.5, 17.1]) P(Math.cos(w) * R, 31.5 + Math.sin(w) * R, .4, 0, 6.6); if (i < 14 && i % 2 === 0) { const v = Math.PI * (.04 + .92 * (i + .5) / 14); P(Math.cos(v) * 15.8, 31.5 + Math.sin(v) * 15.8, .65, 0, 4); } } K(-1.4, 35, 1.4, 38, 0, 5); P(0, 36.5, 3.5, -.5, 1);
+}
+/** Villa Goldener Drache neben dem Palazzo: Modelle, Kollision, Wege und Licht (Masse wie in tools/make_china.py) */
+function chinabau({ put, lampsAt, band, linie, flach, frei, parking, T }) {
+  const V = VILLEN.find(v => v.id === 'dor_china'), X = V.x, Z = V.z, y = V.y, K = (a, b, c, d, u, o) => M.addBox(X + Math.min(a, c), Z + Math.min(b, d), X + Math.max(a, c), Z + Math.max(b, d), y + u, y + o), P = (a, b, w, u, h) => M.addPost(X + a, Z + b, w, y + u, h, { thin: 1 }), deck = (a, b, c, d, h) => M.addDeck(X + Math.min(a, c), Z + b, X + Math.max(a, c), Z + d, y + h), l = (a, h, b) => lampsAt.push([X + a, y + h, Z + b, 0, 1]);
+  for (const k of ['china', 'china2', 'china3', 'china4']) put(k, X, y, Z, 0, 1);
+  // Haupthalle auf ihrer Terrasse
+  K(-12, -5.8, 12, 5.6, -1, 6.5); K(-15.2, -11, 15.2, 10, 6.9, 8.6); K(-9.4, -5.1, 9.4, 4.1, 8.5, 12); K(-10.5, -6.5, 10.5, 5.5, 12.4, 14); K(-6.6, -2, 6.6, 1, 14, 16.8); deck(-15.5, -11.5, 15.5, 9.5, 1.2);
+  for (let i = 0; i < 5; i++) { const h = 1.2 - (i + 1) * .2; deck(-3.2, -11.7 - (i + 1) * .42, 3.2, -11.5 - i * .42, h); deck(-3.2, 9.5 + i * .42, 3.2, 9.7 + (i + 1) * .42, h); }
+  for (const x of [-12.6, -8.6, -5, -1.9, 1.9, 5, 8.6, 12.6]) for (const z of [-8.4, 7.4]) P(x, z, .32, 1.2, 5); for (const q of [-1, 1]) {
+    for (const z of [-4.6, -.5, 3.6]) P(q * 12.6, z, .32, 1.2, 5); for (const z of [-11.3, 9.3]) K(q * 3.4, z - .12, q * 15.4, z + .12, 0, 2.15); K(q * 15.2, -11.4, q * 15.45, 9.4, 0, 2.15);
+    /* Seitenhalle, Lotusbecken, Loewen, Ehrentor, Mauer */
+    K(q * 13.4, -28.4, q * 17.4, -16.1, -1, 4.4); K(q * 12.2, -29.8, q * 18.6, -14.7, 4.7, 6.6); deck(q * 12.8, -29, q * 18, -15.5, .5); for (const z of [-28.6, -24.2, -20.3, -15.9]) P(q * 13.05, z, .22, .5, 4); K(q * 4.6, -30, q * 10.4, -17, -.5, .47); K(q * 3.95, -15.2, q * 5.05, -13.8, 0, 1.9); K(q * 4.5, -38.4, q * 5.9, -36.5, 0, 2.7); P(q * 3.6, -35, .72, 0, 7); P(q * 8.2, -35, .72, 0, 6);
+    K(q * 8.8, -35.24, q * 19, -34.76, -1, 2.9); K(q * 18.76, -35.2, q * 19.24, 48.2, -1, 2.9); K(q * 3.6, -35.3, q * 8.4, -34.7, 3.9, 6.7); for (const z of [-31.5, -23.5, -15.6]) { P(q * 3.7, z, .35, 0, 2); l(q * 3.7, 1.6, z); }
+    l(q * 3.45, 4.4, -9.3); l(q * 10, 4.4, -9.3); l(q * 12, 3, -22); l(q * 2, 4.2, -36);
+  }
+  K(-19, 47.76, 19, 48.24, -1, 2.9); K(-3.6, -35.3, 3.6, -34.7, 5.3, 8.1); P(0, -20.5, 1.15, 0, 2.5); l(0, 3.4, 10.4);
+  /* Pagode, Pavillon, Bogenbruecke, Laternen im Garten */
+  P(11.2, 38.5, 5, -.5, 1.4); P(11.2, 38.5, 3.5, .9, 24); for (let k = 0; k < 8; k++) { const w = k * Math.PI / 4; if (k % 2) l(11.2 + Math.cos(w) * 4.8, 3.4, 38.5 + Math.sin(w) * 4.8); P(-13.2 + Math.cos(w) * 2.6, 28.6 + Math.sin(w) * 2.6, .2, .4, 3.2); } deck(-16.3, 25.5, -10.1, 31.7, .4); P(-13.2, 28.6, .8, .4, .8); l(-13.2, 3, 28.6);
+  for (let i = 0; i < 20; i++) { const x = -16.4 + 18.8 * i / 20 + .47; deck(x - .5, 36, x + .5, 38, .25 + 1.75 * Math.pow(Math.max(0, Math.cos((x + 7) / 9.6 * Math.PI / 2)), 1.3)); }
+  for (const [x, z] of [[2.8, 35.2], [-9.5, 27.6], [4.8, 45.6], [-10.5, 12.2], [10.5, 12.2], [-10.5, 25.4], [10.5, 25.4]]) { P(x, z, .35, 0, 2); l(x, 1.6, z); } for (const [x, z] of [[-16.6, 44.6], [1.2, 45], [3.4, 30.5], [-16.8, 22.5], [16.6, 24.5], [16.4, 30.6], [-17, -32.4], [17, -32.4], [-17.3, -12.8], [17.3, -12.8]]) P(x, z, .25, 0, 4); for (const [x, z, w] of [[-2.2, 44.2, 1.4], [4.6, 41.5, 1.1], [-15.8, 35.6, 1]]) P(x, z, w, 0, 1.3);
+  // Zufahrt vom Ring, Vorhof, Wege im Garten, Wagen vor dem Tor
+  band(linie(X, Z0 - RZ + RH - .3, X, Z - 37.6, 1.2), 2.6); flach(X - 8, Z - 38.2, X + 8, Z - 34, y + .055); flach(X - 13, Z - 34.4, X + 13, Z - 11.5, y + .055); flach(X - 15, Z + 11.4, X + 15, Z + 14.5, y + .055); flach(X - 9.5, Z + 23.5, X + 9.5, Z + 27, y + .055); for (const q of [-1, 1]) { flach(X + Math.min(q * 8, q * 15), Z + 14.5, X + Math.max(q * 8, q * 15), Z + 23.5, y + .055); for (const z of [16.4, 19, 21.6]) put('lounger', X + q * 11.5, y + .04, Z + z, q > 0 ? -Math.PI / 2 : Math.PI / 2); } flach(X + 6, Z + 26.9, X + 9, Z + 34, y + .055); flach(X - 18.4, Z - 11.6, X - 15.5, Z + 27, y + .055); flach(X + 15.5, Z - 11.6, X + 18.4, Z + 20, y + .055);
+  /* Badebecken hinter der Halle */ put('pool', X, y + .07, Z + 19, 0); M.addPool('pool', X, Z + 19, 0, y + .07); l(0, 1.2, 19); parking.push({ x: X + 5.6, z: Z - 41.4, y, yaw: Math.PI / 2, p: .9 }); flach(X + 2, Z - 43.6, X + 9.4, Z - 39.2, y + .05);
+  for (let a = -16; a <= 16; a += 8) for (let b = -40; b <= 48; b += 8) frei.push([X + a, Z + b, 7]);
 }
 function heben() {
   const { N, CELL, HALF, H, roadMask } = M, q = v => Math.max(0, Math.min(N - 1, Math.round((v + HALF) / CELL)));
@@ -55,7 +80,7 @@ export function villeninsel({ boden, put, Builder, group, bm, L, hex, lampsAt, p
     for (let i = 0; i < 12; i++) { const w = P[Math.round((i + .5) / 12 * (P.length - 1))], n = P[(Math.round((i + .5) / 12 * (P.length - 1)) + 1) % P.length], l = dist2(w[0], w[1], n[0], n[1]) || 1, fx = (n[0] - w[0]) / l, fz = (n[1] - w[1]) / l; const x = w[0] + fz * (RH + 1.2), z = w[1] - fx * (RH + 1.2); if (Math.abs(z - Z0) > 6) mast(x, z, Math.atan2(-fz, fx)); } for (const x of [1048, 1332, 1376]) mast(x, Z0 - RH - 1.2, 0);
   }
   // ---- Villen: Modell, Kollision, Terrasse, Pool, Garten, Steg
-  for (const V of VILLEN) {
+  for (const V of VILLEN) if (!V.eigen) {
     const s = V.s, X = V.x, Z = V.z, y = V.y, K = (a, b, c, d, u, o, e) => M.addBox(X + Math.min(s * a, s * c), Z + Math.min(s * b, s * d), X + Math.max(s * a, s * c), Z + Math.max(s * b, s * d), y + u, y + o, e), P = (a, b, w, u, h) => M.addPost(X + s * a, Z + s * b, w, y + u, h, { thin: 1 }), deck = (a, b, c, d, h) => M.addDeck(X + Math.min(s * a, s * c), Z + Math.min(s * b, s * d), X + Math.max(s * a, s * c), Z + Math.max(s * b, s * d), y + h), l = (a, h, b) => lampsAt.push([X + s * a, y + h, Z + s * b, 0, 1]);
     put(V.k, X, y, Z, s > 0 ? 0 : Math.PI, 1, V.c || null); if (V.id === 'dor_palazzo') { /* venezianischer Goldschmuck (make_dorado.py) */ put('dorado', X, y, Z, s > 0 ? 0 : Math.PI, 1); put('doradod', X, y, Z, s > 0 ? 0 : Math.PI, 1); /* grosser Ausbau (make_palast.py) */ put('palast', X, y, Z, 0, 1); put('palastd', X, y, Z, 0, 1); palastbau(K, P, deck, l); }
     if (V.k === 'inselvilla') { K(-15.4, -9.5, 15.4, 9, -1, 13); K(-16.2, -9.6, 16.2, 13.2, 3.64, 4.05); K(-17.6, -11.6, 17.6, 13.9, 7.4, 8.4); K(-5, -15.6, 5, -9, 3.9, 5.6); deck(-20, -10, 20, 15, .33); deck(-4.2, -15, 4.2, -10, .3); for (const q of [-1, 1]) { deck(q * 20, -1, q * 31.5, 10, .33); for (const z of [-14.2, -10.4]) P(q * 3.6, z, .28, 0, 4); for (const x of [15.6, 7.8]) P(q * x, 12.6, .25, 0, 3.7); for (const a of [-4.7, 4.7]) for (const z of [-.2, 9.2]) P(q * 26 + a, z, .28, 0, 3.4); K(q * 26 - 6.8, -2.3, q * 26 + 6.8, 11.3, 3.3, 5); for (const z of [-9, 14]) P(q * 19, z, .42, 0, 1); } K(-29.8, 1, -22.4, 2.1, 0, 1.48); K(-29.4, -.5, -22.8, -.1, 0, 2.4); K(22.2, .6, 29.8, 1.6, 0, 1.1); K(29.2, 1.8, 30.2, 7.4, 0, 1.1); K(21.8, 1.8, 22.8, 7.4, 0, 1.1); K(24.6, 3.4, 27.4, 5.4, 0, .72); K(-13.5, 10, -9.5, 11, 0, 1.1); K(-12.6, 11.8, -10.4, 12.8, 0, .7); K(9, 10, 14.2, 12.8, 0, 1.1); for (const [x, h, z] of [[0, 3.6, -12.2], [-11, 3.4, 11], [0, 3.4, 11], [11, 3.4, 11], [-26, 2, 4.5], [26, 2, 4.5]]) l(x, h, z); }
@@ -74,6 +99,7 @@ export function villeninsel({ boden, put, Builder, group, bm, L, hex, lampsAt, p
     let ze = Z + s * 34; while (zumUfer(X, ze + s) < -9) ze += s; band(linie(X, Z + s * 33.4, X, ze, 1.2), 1.1); const a = Math.min(ze, ze + s * 40), y1 = 1.1; planken(X - 1.4, a, X + 1.4, a + 40, y1); for (let k = 0; k < 6; k++) for (const q of [-1, 1]) put('pfahl', X + q * 1.56, y1 - 1, ze + s * (6 + k * 6.6), 0, 1); later(X + 1.1, ze + s * 39, s > 0 ? Math.PI : 0, y1); later(X - 1.1, ze + s * 14, 1.57, y1); put('bench', X, y1, ze + s * 38.6, s > 0 ? Math.PI : 0); frei.push([X, ze, 4]);
     for (const q of [-1, 1]) for (let k = 0; k < 3; k++) { const x = X + q * (9 + k * 3.1); let z = Z + s * 40; while (zumUfer(x, z) < -8) z += s; put('lounger', x, T(x, z) - .02, z, s > 0 ? 0 : Math.PI); if (k === 1) put('parasol', x + 1.5, T(x, z) - .05, z, r() * 3, 1, [[.93, .9, .83], [.16, .5, .52], [.86, .5, .3]][(V.u + 300) % 3 | 0]); frei.push([x, z, 3]); }
   }
+  chinabau({ put, lampsAt, band, linie, flach, frei, parking, T });
   for (const s of [-1, 1]) for (const u of [-42.5, 45]) reihe('hecke', X0 + u, Z0 + s * 84, X0 + u, Z0 + s * 138); // Grundstuecksgrenzen
   // ---- Auffahrt zum Palazzo mit Brunnenrondell
   { const zb = Z0 - 28, R = 7.6, y = D.huegel, n = 36; band(linie(X0, Z0 - RZ + RH - .3, X0, zb - R + .3, 1.2), 2.6); for (const q of [-1, 1]) kante(X0 + q * 2.7, Z0 - RZ + RH + 1, X0 + q * 2.7, Z0 - 49); const o = GP.c; /* erst nach der Auffahrt zaehlen, sonst fehlt das Rondell */ for (let i = 0; i <= n; i++) { const w = i / n * 6.2832; for (const Q of [2.4, R]) { const x = X0 + Math.cos(w) * Q, z = zb + Math.sin(w) * Q; punkt(x, y + .062, z, [2, 0, 0, 1], x, z); } if (i) { const e = o + i * 2; GP.i.push(e - 2, e, e - 1, e - 1, e, e + 1); } }
