@@ -6,16 +6,25 @@ import { clamp, dist2 } from './util.js';
 const R = Math.random, euro = n => Math.round(n).toLocaleString('de-DE') + ' €', MAL = [0, 1, 1.6, 2.4], BAUT = [0, .6, 1.2], WACHE = [0, .08, .15, .25], WNAME = ['Keine Wachen', 'Ein Wachmann', 'Zwei Wachleute', 'Drei Wachleute mit Sturmgewehr'], WEHR = [0, .4, .65, .85];
 /** p: Preis, e: Einnahmen je gespielter Minute auf Stufe 1, ware: was sie braucht, teil: was bei Stufe 2 und 3 dazukommt. Kennungen nie aendern, sie stehen in Spielstaenden */
 export const FIRMEN = [
+  { id: 'eis', n: 'Eisfabrik Gelato Polare', p: 50000, e: 1100, c: '#ff9cc0', ware: 'Milch und Früchte', teil: ['Eislager mit Kühlanlage', 'Riesiger Eisbecher und Stieleis'], t: 'Für den Anfang: Eis für die ganze Insel' },
   { id: 'wein', n: 'Weingut Monte Sale', p: 120000, e: 2500, c: '#b5505f', ware: 'Trauben', teil: ['Kelterei mit Stahltanks', 'Turm und Weinlaube'], t: 'Klein, aber fein: Wein seit 1897' },
+  { id: 'bier', n: 'Brauerei Kaldera Bräu', p: 250000, e: 4600, c: '#f2a51c', ware: 'Hopfen und Malz', teil: ['Abfüllung mit Stahltanks', 'Biergarten mit Riesenkrug'], t: 'Kupferkessel, Ziegelbau und ein frisches Helles' },
   { id: 'club', n: 'Nachtclub Laguna', p: 400000, e: 7000, c: '#ff4fa8', ware: 'Getränke', teil: ['Dachterrasse mit Bar', 'Lichterturm und Diskokugel'], t: 'Neonlicht, roter Teppich, volle Tanzfläche' },
+  { id: 'wind', n: 'Windpark Brisa Energie', p: 800000, e: 12500, c: '#4fd98a', ware: 'Ersatzteile', teil: ['Zweites Windrad und Solarfeld', 'Riesenwindrad und Stromspeicher'], t: 'Strom aus dem Salzwind' },
   { id: 'auto', n: 'Autofabrik Volta Motors', p: 1200000, e: 18000, c: '#6fa8e6', ware: 'Stahl', teil: ['Zweite Halle', 'Gläserner Autoturm'], t: 'Hier laufen Sportwagen vom Band' },
   { id: 'film', n: 'Filmstudio Sole', p: 3000000, e: 40000, c: '#f0c860', ware: 'Requisiten', teil: ['Westernkulisse', 'Zweites Studio und goldene Statue'], t: 'Ruhe am Set! Und bitte …' },
+  { id: 'oel', n: 'Ölfeld Schwarzgold', p: 4500000, e: 58000, c: '#ff8a4a', ware: 'Bohrköpfe', teil: ['Zwei weitere Pumpen', 'Bohrturm mit Fackel'], t: 'Tag und Nacht nicken die Pumpen' },
   { id: 'gold', n: 'Goldmine Firngold', p: 7000000, e: 85000, c: '#ffd24a', ware: 'Sprengstoff', teil: ['Aufbereitung mit Förderband', 'Goldtresor'], t: 'Tief im Schneeberg liegt das Gold' },
-  { id: 'raum', n: 'Raumfahrt Sternfahrt', p: 20000000, e: 220000, c: '#8fb7ff', ware: 'Treibstoff', teil: ['Labor und Tanklager', 'Sternwarte und zweiter Funkturm'], t: 'Alle zehn Minuten startet eine echte Rakete' }
+  { id: 'tv', n: 'Fernsehsender Kanal Sole', p: 12000000, e: 140000, c: '#5aa8ff', ware: 'Sendetechnik', teil: ['Sendewagen und Satellitenschüsseln', 'Fernsehturm mit Aussichtskanzel'], t: 'Ganz Kaldera schaut zu' },
+  { id: 'raum', n: 'Raumfahrt Sternfahrt', p: 20000000, e: 220000, c: '#8fb7ff', ware: 'Treibstoff', teil: ['Labor und Tanklager', 'Sternwarte und zweiter Funkturm'], t: 'Alle zehn Minuten startet eine echte Rakete' },
+  { id: 'kasino', n: 'Casino Fortuna', p: 50000000, e: 500000, c: '#ffcf4a', ware: 'Chips', teil: ['Hotelturm mit goldenen Bändern', 'Springbrunnen und Rouletterad'], t: 'Gold, Marmor und Neonlicht: die teuerste Firma der Insel' }
 ];
 const ART = Object.fromEntries(FIRMEN.map(f => [f.id, f])), VOLL = 40, WZEIT = 20, TAKT = 600, WEG = 45, ZURUECK = 240, KNACK = 30, RUHE = 600;
 export const fid = id => id.startsWith('f_') ? id.slice(2) : '';
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
+const _s2 = new THREE.Vector3();
+/** bewegte Teile: Firma, ab Stufe, Modell, x, y, z, Sichtweite, Art */
+const TEILE = [['wind', 1, 'fi_rotor', -12, 22, -7.9, 900, 'wind'], ['wind', 2, 'fi_rotor', 12, 22, -8.9, 900, 'wind'], ['wind', 3, 'fi_rotor', 0, 34, -10.9, 900, 'wind'], ['oel', 1, 'fi_balken', -13, 4.6, 0, 420, 'nick'], ['oel', 2, 'fi_balken', -8.4, 4.6, 0, 420, 'nick'], ['oel', 2, 'fi_balken', -3.8, 4.6, 0, 420, 'nick'], ['kasino', 3, 'fi_roulette', -14.5, 4.2, 8.2, 420, 'rad']];
 export class Firmen {
   constructor(W) {
     this.W = W; this.d = null; this.U = null; this.R = null; this.t = 0; this.ut = 900 + R() * 600; this.wach = {}; this.zu = {}; this.nr = 0; this.rt = 0; this.dreh = 0; if (!BAU.wein) return; const F = this;
@@ -105,9 +114,16 @@ export class Firmen {
   zeichnen(put) {
     const W = this.W, P = W.player; if (!BAU.raum || W.raum.an) return; const h = this.hoehe(); if (h >= 0) { const [x, z] = ort('raum', -7, -3); if (dist2(P.x, P.z, x, z) < 1600) put('fi_rakete', _m.compose(_p.set(x, BAU.raum.y + 1.35 + h, z), _q.setFromEuler(_e.set(0, .4, 0)), _s)); }
     const [a, b] = ort('gold', -4, -4); if (dist2(P.x, P.z, a, b) < 420) put('fi_rad', _m.compose(_p.set(a, BAU.gold.y + 14.2, b), _q.setFromEuler(_e.set(this.dreh, BAU.gold.yaw, 0, 'YXZ')), _s));
+    for (const [id, s, k, x, y, z, weit, art] of TEILE) { const B = BAU[id]; if (B.s < s) continue; const [X, Z] = ort(id, x, z); if (dist2(P.x, P.z, X, Z) > weit) continue; const w = this.dreh, g = k === 'fi_rotor' && s === 3 ? 1.5 : 1; put(k, _m.compose(_p.set(X, B.y + y, Z), _q.setFromEuler(art === 'nick' ? _e.set(Math.sin(w * 1.5 + x) * .27, B.yaw, 0, 'YXZ') : _e.set(0, B.yaw, art === 'wind' ? w * 1.4 / g + x : w * .7, 'YXZ')), _s2.setScalar(g))); }
+  }
+  /** Fackel im Oelfeld und Springbrunnen am Casino, nur in der Naehe */
+  leben(dt) {
+    const W = this.W, P = W.player, X = W.fx; if (W.raum.an || (this.lt = (this.lt || 0) + dt) < .05) return; this.lt = 0;
+    if (BAU.oel.s > 2) { const [x, z] = ort('oel', 3.4, -12.6), y = BAU.oel.y + 14.6; if (dist2(P.x, P.z, x, z) < 260) { X.emit(x, y, z, (R() - .5) * .8 + .8, 3 + R() * 2, (R() - .5) * .8, .5, .8, .6, 7, 3.2, .7, .3); if (R() < .3) X.emit(x + .5, y + 2, z, 1.2, 2.4, 0, 1.8, .7, 1, .1, .1, .1, .3); } }
+    if (BAU.kasino.s > 2) { const [x, z] = ort('kasino', 12.6, 6.6), y = BAU.kasino.y + .7; if (dist2(P.x, P.z, x, z) < 120) { const w = R() * 6.28; X.gischt(x, y + 2.7, z, Math.cos(w) * 1.1, 4.6, Math.sin(w) * 1.1, 1.1, .16, .3, .5, 9); const v = R() * 6.28; X.gischt(x + Math.cos(v) * 2.7, y, z + Math.sin(v) * 2.7, -Math.cos(v) * 1.7, 5, -Math.sin(v) * 1.7, 1, .12, .25, .45, 9); } }
   }
   update(dt) {
-    const W = this.W; if (!BAU.wein) return; this.dreh += dt * .9; if (W.title) { if (this.U) this.uebEnde(); return; } this.rakete(dt);
+    const W = this.W; if (!BAU.wein) return; this.dreh += dt * .9; if (W.title) { if (this.U) this.uebEnde(); return; } this.rakete(dt); this.leben(dt);
     for (const id in this.mein) { const f = this.mein[id]; if (!ART[id]) continue; f.s = clamp(f.s | 0, 1, 3); f.g = clamp(f.g | 0, 0, 3); f.w = clamp(+f.w || 0, 0, 100); f.k = Math.max(0, +f.k || 0); const m = this.max(id); if (f.w > 0 && f.k < m) { f.k = Math.min(m, f.k + this.rate(id) * dt / 60); f.w = Math.max(0, f.w - dt / (WZEIT * 60) * 100); if (!f.w) W.hud.toast(`Keine Ware mehr: ${ART[id].n}`, 5); } }
     if (this.wart && this.wart.bis < W.time) { this.wart = null; W.hud.toast('Der Tresor war schneller zu, nichts erbeutet.', 4); }
     if (this.d) this.fahrt(dt); if (this.R) this.raubt(dt); if (this.U) { this.abwehr(dt); this.helfen(dt); } if ((this.t -= dt) > 0) return; this.t = .5;

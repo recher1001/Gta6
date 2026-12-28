@@ -1,8 +1,8 @@
-// Der Broker in der Hoehle: eine Aktie, die alle zehn Minuten Spielzeit um 100 % des Einsatzes steigt. Sein Platz steht mit Absicht auf keiner Karte und in keiner Liste.
+// Der Broker in der Hoehle: eine Aktie, die sich alle fuenf Minuten Spielzeit verdoppelt. Sein Platz steht mit Absicht auf keiner Karte und in keiner Liste.
 import * as M from './world_map.js';
 import { Human } from './humans.js';
 import { dist2 } from './util.js';
-const ORT = { x: -426, z: -1245, a: [0, -1] }, WORT = 'aktie', TAKT = 600, VOLL = 9e15 /* mehr kann der Rechner nicht auf den Euro genau zaehlen */, euro = v => Math.floor(v).toLocaleString('de-DE') + ' €';
+const ORT = { x: -426, z: -1245, a: [0, -1] }, WORT = 'aktie', TAKT = 300, VOLL = 9e15 /* mehr kann der Rechner nicht auf den Euro genau zaehlen */, euro = v => Math.floor(v).toLocaleString('de-DE') + ' €';
 const NAME = 'Nachtfalter AG';
 /** seine Hoehle: wie die Verstecke, aber sie kommt nicht in deren Liste */
 export function hoehleBauen(put) {
@@ -11,11 +11,11 @@ export function hoehleBauen(put) {
 }
 export class Schatten {
   constructor(W) { this.W = W; this.h = null; this.ft = 0; }
-  /** e: Einsatz, b: schon verdient, t: Sekunden seit dem letzten Einzahlen, k: kennt das Codewort */
-  get d() { const R = this.W.records; if (!R.schatten || typeof R.schatten !== 'object') R.schatten = { e: 0, b: 0, t: 0, k: 0 }; return R.schatten; }
+  /** e: Einsatz, b: schon verdient, v: Rechenart (2: verdoppelt sich), t: Sekunden seit dem letzten Einzahlen, k: kennt das Codewort */
+  get d() { const R = this.W.records; if (!R.schatten || typeof R.schatten !== 'object') R.schatten = { e: 0, b: 0, t: 0, k: 0, v: 2 }; const q = R.schatten; if (q.v !== 2) { /* frueher kamen je zehn Minuten 100 % des Einsatzes dazu */ q.b = (+q.b || 0) + (+q.e || 0) * (+q.t || 0) / 600; q.t = 0; q.v = 2; } return q; }
   get an() { return (this.W.records.schatten?.e || 0) > 0; }
-  wert() { const d = this.d; return Math.floor(d.e * (1 + d.t / TAKT) + d.b); }
-  rein(n) { const W = this.W, d = this.d; n = Math.floor(Math.min(n, W.cash)); if (!(n > 0)) { W.audio.bad?.(); return W.hud.toast(W.cash < 1 ? 'Du hast kein Geld dabei.' : 'Das ist kein Betrag.', 3); } d.b += d.e * d.t / TAKT; d.t = 0; d.e += n; W.cash -= n; W.audio.coin(); W.save(0); W.hud.toast(`${euro(n)} in ${NAME} angelegt. In zehn Minuten ist es das Doppelte.`, 5); }
+  wert() { const d = this.d; return Math.floor(Math.min(VOLL, (d.e + d.b) * 2 ** (d.t / TAKT))); }
+  rein(n) { const W = this.W, d = this.d; n = Math.floor(Math.min(n, W.cash)); if (!(n > 0)) { W.audio.bad?.(); return W.hud.toast(W.cash < 1 ? 'Du hast kein Geld dabei.' : 'Das ist kein Betrag.', 3); } d.b = Math.max(0, this.wert() - d.e); d.t = 0; d.e += n; W.cash -= n; W.audio.coin(); W.save(0); W.hud.toast(`${euro(n)} in ${NAME} angelegt. In fünf Minuten ist es das Doppelte.`, 5); }
   raus() { const W = this.W, d = this.d, w = this.wert(), g = w - d.e; if (!(w > 0)) return; W.cash = Math.min(VOLL, W.cash + w); d.e = d.b = d.t = 0; W.audio.coin(); W.save(0); W.hud.toast(`Ausgezahlt: ${euro(w)}, davon ${euro(g)} Gewinn.`, 5); }
   nahe(P) { if (this.W.mis.cur || P.car || Math.abs(P.x - ORT.x) > 5 || !this.h || dist2(P.x, P.z, this.h.x, this.h.z) > 2.6) return null; return { t: this.d.k ? 'Mit dem Broker reden' : 'Den Fremden ansprechen', f: () => this.reden() }; }
   reden() {
@@ -25,8 +25,8 @@ export class Schatten {
   }
   handel() {
     const W = this.W, d = this.d, H = W.hud, o = []; let i; if (this.an) o.push(['Alles auszahlen', `${euro(this.wert())}, davon ${euro(this.wert() - d.e)} Gewinn`, () => this.raus()]);
-    o.push(['Betrag anlegen', 'Nach 10 Minuten ist es das Doppelte', () => { const n = Math.floor(+i.value.replace(/[^0-9]/g, '')); if (n > W.cash) { W.audio.bad?.(); return H.toast(`So viel hast du nicht dabei. Du hast ${euro(W.cash)}.`, 4); } this.rein(n); }]); if (W.cash >= 1) o.push(['Alles anlegen', `${euro(W.cash)}, nach 10 Minuten ${euro(Math.floor(W.cash) * 2)}`, () => this.rein(W.cash)]); o.push(['Gehen', '']);
-    H.dialog(NAME, '„Alle zehn Minuten hundert Prozent, solange du spielst. So viel du willst. Und du hast mich nie gesehen.“', o); const n = document.getElementById('dlg'); i = document.createElement('input'); i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 24; i.autocomplete = 'off'; i.placeholder = 'Betrag in €'; i.className = 'codew'; i.oninput = () => { const z = i.value.replace(/[^0-9]/g, '').slice(0, 16); i.value = z ? (+z).toLocaleString('de-DE') : ''; }; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') n.querySelectorAll('button')[this.an ? 1 : 0].click(); }; n.insertBefore(i, n.querySelector('button'));
+    o.push(['Betrag anlegen', 'Nach 5 Minuten ist es das Doppelte', () => { const n = Math.floor(+i.value.replace(/[^0-9]/g, '')); if (n > W.cash) { W.audio.bad?.(); return H.toast(`So viel hast du nicht dabei. Du hast ${euro(W.cash)}.`, 4); } this.rein(n); }]); if (W.cash >= 1) o.push(['Alles anlegen', `${euro(W.cash)}, nach 5 Minuten ${euro(Math.floor(W.cash) * 2)}`, () => this.rein(W.cash)]); o.push(['Gehen', '']);
+    H.dialog(NAME, '„Alle fünf Minuten das Doppelte, solange du spielst. So viel du willst. Und du hast mich nie gesehen.“', o); const n = document.getElementById('dlg'); i = document.createElement('input'); i.type = 'text'; i.inputMode = 'numeric'; i.maxLength = 24; i.autocomplete = 'off'; i.placeholder = 'Betrag in €'; i.className = 'codew'; i.oninput = () => { const z = i.value.replace(/[^0-9]/g, '').slice(0, 16); i.value = z ? (+z).toLocaleString('de-DE') : ''; }; i.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') n.querySelectorAll('button')[this.an ? 1 : 0].click(); }; n.insertBefore(i, n.querySelector('button'));
   }
   update(dt) {
     const W = this.W, P = W.player; if (this.an && !W.title) this.d.t += dt; if ((this.ft -= dt) > 0) return; this.ft = .3; const n = !W.title && !W.mis.cur && dist2(P.x, P.z, ORT.x, ORT.z) < 80;
