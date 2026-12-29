@@ -4,7 +4,7 @@ import { Human, randomLook } from './humans.js';
 import { fest } from './vehicles.js';
 import { PLATZ } from './rundfahrt.js';
 import { dist2, clamp } from './util.js';
-const R = Math.random, pick = a => a[R() * a.length | 0], TYP = ['m1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3'], P2 = M.PISTE2, P3 = M.PISTE3, P4 = M.PISTE4, S = M.STRIP;
+const R = Math.random, pick = a => a[R() * a.length | 0], TYP = ['m1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3'], P2 = M.PISTE2, P3 = M.PISTE3, S = M.STRIP;
 export const LINIENJOBS = {
   kapitaen: { n: 'Kapitän', t: 'Gäste zwischen den Häfen fahren, mit jedem Aufstieg größere Schiffe', col: [.8, .8, .76], je: 260, ca: 420, runde: 3, extra: 600, linie: 1, was: ['Fahrt', 'Fahrten'] },
   pilot: { n: 'Pilot', t: 'Mit dem Reisejet Gäste zwischen den Flugplätzen fliegen, sanft landen', col: [.93, .9, .82], je: 380, ca: 600, runde: 3, extra: 900, linie: 1, was: ['Flug', 'Flüge'] }
@@ -12,7 +12,7 @@ export const LINIENJOBS = {
 /** Haefen: Haltepunkt im tiefen Wasser und Richtung beim Ablegen */
 const HAEFEN = [{ n: 'Port Safran', x: -190, z: 500, yaw: 0 }, { n: 'Isla Fortaleza', x: 1200, z: -885, yaw: 0 }, { n: 'Isla Dorada', x: 886, z: 704, yaw: -Math.PI / 2 }, { n: 'Marina Brisa', x: -885, z: -26, yaw: Math.PI / 2, um: 1.8 /* nur aussen herum erreichbar */ }];
 /** Flugplaetze: Startpunkt mit Richtung, dazu die Bahn als Rechteck */
-const PLAETZE = [{ n: 'Isla Sombra', x: -1232, z: S.z, yaw: Math.PI / 2, y: S.y, b: [S.x0, S.z - S.hw, S.x1, S.z + S.hw] }, { n: 'Isla Fortaleza', x: P2.x, z: P2.z1 - 14, yaw: Math.PI, y: P2.y, b: [P2.x - P2.hw, P2.z0, P2.x + P2.hw, P2.z1] }, { n: 'Isla Dorada', x: P3.x, z: P3.z1 - 12, yaw: Math.PI, y: P3.y, b: [P3.x - P3.hw, P3.z0, P3.x + P3.hw, P3.z1] }, { n: 'Flughafen München', x: P4.x, z: P4.z1 - 14, yaw: Math.PI, y: P4.y, b: [P4.x - P4.hw, P4.z0, P4.x + P4.hw, P4.z1] }];
+const PLAETZE = [{ n: 'Isla Sombra', x: -1232, z: S.z, yaw: Math.PI / 2, y: S.y, b: [S.x0, S.z - S.hw, S.x1, S.z + S.hw] }, { n: 'Isla Fortaleza', x: P2.x, z: P2.z1 - 14, yaw: Math.PI, y: P2.y, b: [P2.x - P2.hw, P2.z0, P2.x + P2.hw, P2.z1] }, { n: 'Isla Dorada', x: P3.x, z: P3.z1 - 12, yaw: Math.PI, y: P3.y, b: [P3.x - P3.hw, P3.z0, P3.x + P3.hw, P3.z1] }];
 const mitte = o => o.b ? [(o.b[0] + o.b[2]) / 2, (o.b[1] + o.b[3]) / 2] : [o.x, o.z], SCHIFF = [['ausflug', 1], ['jacht', 1.25], ['jacht', 1.25], ['mega', 1.6], ['mega', 1.6], ['mega', 1.6]];
 export class Linien {
   constructor(J) { this.J = J; this.W = J.W; }
