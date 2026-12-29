@@ -27,6 +27,11 @@ export function panzerKI(H, u, d, sicht, T, dt) {
   if (u.k <= 0 && !luft && d > 9) { u.k = 4.6 + R() * 1.6; const s = P.car ? 3.2 : 5.5; schuss(W, c, px + (R() - .5) * s, P.y + .6, pz + (R() - .5) * s, { car: c, cop: 1 }, SPRENG); }
   else if (u.m <= 0 && d < 70) { u.b = u.b > 0 ? u.b - 1 : 9; u.m = u.b > 0 ? .09 : 1.3 + R(); const s = 1.8 + d * .035; schuss(W, c, P.x + P.vx * .2 + (R() - .5) * s, P.y + 1 + (R() - .5), P.z + P.vz * .2 + (R() - .5) * s, { car: c, cop: 1 }, KOAX); }
 }
+/** Panzer oder Panzerwagen gegen ein beliebiges Ziel o = { x, y, z }: Kanone und Turm-MG; von: { car, cop } fuer das Militaer, { car, net, heer } fuer die eigene Armee */
+export function panzerZiel(H, u, o, dt, von = { car: u.c, cop: 1 }) {
+  const W = H.W, c = u.c, d = dist2(c.x, c.z, o.x, o.z), a = Math.atan2(o.x - c.x, o.z - c.z); u.k = (u.k ?? 2 + R() * 2) - dt; u.m = (u.m ?? 1) - dt; if (!c.g.turm) { if (u.m > 0) return; u.b = u.b > 0 ? u.b - 1 : 9; u.m = u.b > 0 ? .1 : 1.4 + R(); W.act.shoot({ x: c.x, y: c.y + 1.2, z: c.z, yaw: a }, o.x + (R() - .5) * 2, o.y + 1, o.z + (R() - .5) * 2, von, KOAX); return; } if (drehen(c, a, .95, dt) > .14) return;
+  if (u.k <= 0 && d > 11) { u.k = 5 + R() * 2; schuss(W, c, o.x + (R() - .5) * 4, o.y + .6, o.z + (R() - .5) * 4, von, SPRENG); } else if (u.m <= 0 && d < 70) { u.b = u.b > 0 ? u.b - 1 : 9; u.m = u.b > 0 ? .09 : 1.4 + R(); const s = 1.6 + d * .03; schuss(W, c, o.x + (R() - .5) * s, o.y + 1 + (R() - .5), o.z + (R() - .5) * s, von, KOAX); }
+}
 const nb = []; function hoch(x, z) { let y = Math.max(0, M.groundH(x, z)); nb.length = 0; for (const b of M.near(x, z, 12, nb)) if (b.y1 > y && b.y1 < 400 && x > b.x0 - 12 && x < b.x1 + 12 && z > b.z0 - 12 && z < b.z1 + 12) y = b.y1; return y; }
 /** Kampfdrohne: Rumpf mit Sprengkopf, vier Arme mit Rotoren */
 function drohnenBild() {

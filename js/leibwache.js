@@ -31,7 +31,7 @@ export class Leibwache {
   /** wen nehmen sie aufs Korn? */
   suche(n, weit) {
     const W = this.W, P = W.player, A = W.act, h = n.h, f = this.f; let b = null, bd = weit; if (f && f.bis > W.time && f.o.live && f.o.h?.show && !f.o.car && !f.o.ride) { const d = dist2(f.o.h.x, f.o.h.z, h.x, h.z); if (d < bd && A.los(h, f.o.h)) return { h: f.o.h, o: f.o }; }
-    const scharf = n.heer || A.level > 1 || W.time - (this.akut ?? -99) < 8; for (const q of A.npcs) { if (q.hp <= 0 || q.friend || q.god || q.zivil || q.follow || q.an && !q.unten /* noch im Landungsboot */ || !(q.ai === 'fight' || q.ai === 'meute' || q.cop && A.level && scharf)) continue; const d = dist2(q.h.x, q.h.z, h.x, h.z); if (d < bd && dist2(q.h.x, q.h.z, P.x, P.z) < (n.heer && W.feldzug?.an ? 130 : 60) && Math.abs(q.h.y - h.y) < 14 && A.los(h, q.h)) { bd = d; b = q; } } return b && { h: b.h, n: b };
+    const scharf = n.heer || A.level > 1 || W.time - (this.akut ?? -99) < 8; for (const q of A.npcs) { if (q.hp <= 0 || q.friend || q.god || q.zivil || q.follow || q.an && !q.unten /* noch im Landungsboot */ || !(q.ai === 'fight' || q.ai === 'meute' || q.cop && A.level && scharf)) continue; const d = dist2(q.h.x, q.h.z, h.x, h.z); if (d < bd && dist2(q.h.x, q.h.z, P.x, P.z) < (n.heer && (W.feldzug?.an || A.level) ? 130 : 60) && Math.abs(q.h.y - h.y) < 14 && A.los(h, q.h)) { bd = d; b = q; } } return b && { h: b.h, n: b };
   }
   feuer(n, z, wagen) {
     const W = this.W, t = STUFEN[n.s], w = ARMS[t.wa], h = n.h, d = dist2(z.h.x, z.h.z, h.x, h.z), gut = R() < (n.tr || t.tr) * (wagen ? .6 : 1) * clamp(1.25 - d / (t.weit * 1.6), .3, 1), str = gut ? .15 : 1.3, x = z.h.x + (R() - .5) * str, y = z.h.y + 1.15, zz = z.h.z + (R() - .5) * str;

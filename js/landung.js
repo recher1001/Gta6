@@ -7,6 +7,7 @@ import { Car, fest } from './vehicles.js';
 import { Human } from './humans.js';
 import { TRUPP, kleiden } from './fahndung.js';
 import { INSEL, zumUfer } from './festung.js';
+import { Invasion } from './invasion.js';
 import { schwimmen } from './wellen.js';
 import { clamp, dist2, dampA, wrap } from './util.js';
 const R = Math.random, PI = Math.PI, X = INSEL.x, Z = INSEL.z, Y = INSEL.y, BL = 6.6, SEIL = 12;
@@ -39,16 +40,16 @@ export function inselweg(h, q) {
 /** Strandabschnitte ohne Felsen: Punkt an der Mauer und Richtung zum Meer */
 const STRAND = [...[8, 24, 50, 66].map(v => [X - 206, Z + v, -1, 0]), ...[-46, -30, -14, 4, 22].map(u => [X + u, Z + 166, 0, 1])];
 export class Landung {
-  constructor(W) { this.W = W; this.B = []; this.H = []; this.bt = 1; this.ht = 8; this.seit = 0; this.gelandet = 0; this.k = null; this.welle = 0; this.kt = 3; this.fl = 0; }
-  netze() { const W = this.W, m = new THREE.MeshStandardMaterial({ color: 0x4d5148, roughness: .75, metalness: .3 }), s = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: .9 }), g = new THREE.BoxGeometry(3.66, .1, 2.5).translate(0, 0, 1.25), c = new THREE.CylinderGeometry(.028, .028, 1, 6).translate(0, -.5, 0), neu = (g, m) => { const o = new THREE.Mesh(g, m); o.visible = false; o.castShadow = true; W.e.scene.add(o); return o; }; this.k = { r: Array.from({ length: 8 }, () => neu(g, m)), s: Array.from({ length: 6 }, () => neu(c, s)) }; }
+  constructor(W) { this.W = W; this.B = []; this.H = []; this.bt = 1; this.ht = 8; this.seit = 0; this.gelandet = 0; this.k = null; this.welle = 0; this.kt = 3; this.fl = 0; this.inv = new Invasion(W, this); }
+  netze() { const W = this.W, m = new THREE.MeshStandardMaterial({ color: 0x4d5148, roughness: .75, metalness: .3 }), s = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: .9 }), g = new THREE.BoxGeometry(3.66, .1, 2.5).translate(0, 0, 1.25), c = new THREE.CylinderGeometry(.028, .028, 1, 6).translate(0, -.5, 0), neu = (g, m) => { const o = new THREE.Mesh(g, m); o.visible = false; o.castShadow = true; W.e.scene.add(o); return o; }; this.k = { r: Array.from({ length: 9 }, () => neu(g, m)), s: Array.from({ length: 8 }, () => neu(c, s)) }; }
   /** Einheiten unterwegs, fuer die Zielsuche der eigenen Leute */
-  get wagen() { return [...this.B, ...this.H].map(u => u.c).filter(c => c.hp > 0 && !c.gone); }
+  get wagen() { return [...this.B, ...this.H].map(u => u.c).concat(this.inv.wagen).filter(c => c.hp > 0 && !c.gone); }
   /** die erste Welle ist noch unterwegs: so lange laeuft die Zeit zum Abhaengen nicht */
   get wartet() { return !this.gelandet && this.seit < 45 && this.B.length + this.H.length > 0; }
-  weg(u) { const W = this.W; for (const n of u.L) if (n.an) W.act.removeNpc(n); if (u.pilot) W.humans.remove(u.pilot); u.pilot = null; u.c.cop = null; if (!u.c.gone && u.c !== W.player.car) W.cars.remove(u.c); for (const A of [this.B, this.H]) { const i = A.indexOf(u); if (i >= 0) A.splice(i, 1); } }
-  alle() { for (const u of [...this.B, ...this.H]) this.weg(u); this.zeig(); this.seit = this.gelandet = 0; this.bt = 1; this.ht = 8; this.melB = this.melH = 0; this.welle = 0; this.kt = 3; this.flott(0); if (this.W.beschuss) this.W.beschuss.leer(); }
+  weg(u) { const W = this.W; this.inv.ohne(u); for (const n of u.L) if (n.an) W.act.removeNpc(n); if (u.pilot) W.humans.remove(u.pilot); u.pilot = null; u.c.cop = null; if (!u.c.gone && u.c !== W.player.car) W.cars.remove(u.c); for (const A of [this.B, this.H]) { const i = A.indexOf(u); if (i >= 0) A.splice(i, 1); } }
+  alle() { for (const u of [...this.B, ...this.H]) this.weg(u); this.inv.aus(1); this.zeig(); this.seit = this.gelandet = 0; this.bt = 1; this.ht = 8; this.melB = this.melH = 0; this.welle = 0; this.kt = 3; this.flott(0); if (this.W.beschuss) this.W.beschuss.leer(); }
   /** Leute fuer Boot oder Hubschrauber; an: noch an Bord, die Lage setzt der Trupp */
-  leute(art, n, x, y, z, yaw) { const H = this.W.act, t = TRUPP[art]; return Array.from({ length: n }, (_, i) => { const q = H.npc(t.stoff ? 'm' + (2 + i % 3) : 'guard', x, z, yaw, { col: t.stoff ? null : 'watch', cop: 1, armed: 1, t, hp: t.hp, wa: t.wa[i % t.wa.length], weit: t.weit, y, keep: 1 }); kleiden(q, t); q.an = 1; q.land = 1; q.h.y = y; return q; }); }
+  leute(art, n, x, y, z, yaw) { const H = this.W.act, t = TRUPP[art]; return Array.from({ length: n }, (_, i) => { const q = H.npc(t.stoff ? 'm' + (2 + i % 3) : 'guard', x, z, yaw, { col: t.stoff ? null : 'watch', cop: 1, armed: 1, t, hp: t.hp, wa: t.wa[i % t.wa.length], weit: t.weit, y, keep: 1 }); kleiden(q, t); q.an = 1; q.land = 1; q.h.y = y; q.onDown = () => this.inv.verlust(1); return q; }); }
   /** Fuss am Boden: ab jetzt fuehrt ihn die normale Fahndung */
   los(u, n) { const H = this.W.act; n.an = 0; n.keep = 0; n.ai = 'cop'; n.cd = .6 + R(); n.h.tilt = n.h.tiltT = n.h.roll = 0; n.h.off = 0; n.h.anim = 'idle'; if (!u.trupp) u.trupp = { art: u.art, t: n.t, men: [], insel: 1 }; u.trupp.men.push(n); if (!H.rest.includes(u.trupp)) H.rest.push(u.trupp); this.gelandet = 1; }
   // ---- Landungsboot
@@ -58,16 +59,17 @@ export class Landung {
   }
   neuBoot(l, frei) {
     const W = this.W, o = this.platz(); if (!o) return; const art = l > 4 ? 'militaer' : l > 3 ? 'sek' : 'polizei', yaw = Math.atan2(-o.a, -o.b), x = o.x + o.a * 210, z = o.z + o.b * 210, c = W.cars.add(new Car('landungsboot', x, z, yaw, art === 'polizei' ? [.05, .085, .15] : art === 'sek' ? [.05, .055, .06] : [.12, .135, .085], 0)); c.mode = 'net'; c.keep = c.lights = c.flotte = 1; c.klau = 0;
-    const n = Math.min(frei, l < 2 ? 3 : l < 4 ? 4 : this.W.q.small ? 5 : l < 6 ? 6 : 8), u = { c, ...o, art, st: 'an', t: 0, v: 14, kl: 0, L: this.leute(art, n, x, .4, z, yaw), men: [] }; c.cop = u; u.L.forEach((q, i) => { q.sx = i % 2 ? -.85 : .85; q.sz = 3.6 - (i >> 1) * 1.5; }); this.B.push(u); if (!this.melB) { this.melB = 1; W.audio.radio(); W.hud.toast(art === 'polizei' ? 'Die Inselwacht kommt mit dem Landungsboot! Versenk es, bevor es den Strand erreicht.' : 'Invasion! Eine Flotte von Landungsbooten nimmt Kurs auf Isla Fortaleza!', 5); }
+    if (l > 3) c.panz = .6; const n = Math.min(frei, l < 2 ? 3 : l < 4 ? 4 : this.W.q.small ? 5 : l < 6 ? 8 : 10), pz = l > 3 && this.inv.T.length + this.B.filter(q => q.pz).length < (W.q.small ? 1 : l - 2) && (this.pn = (this.pn || 0) + 1) % 3 === 1, u = { c, ...o, art, st: 'an', t: 0, v: 14, kl: 0, L: this.leute(art, pz ? 2 : n, x, .4, z, yaw), men: [] }; c.cop = u; if (pz) this.inv.laden(u); u.L.forEach((q, i) => { q.sx = i % 2 ? -.85 : .85; q.sz = pz ? -4.1 : 3.6 - (i >> 1) * 1.5; if (pz) q.sx *= 1.9; }); this.B.push(u); if (!this.melB) { this.melB = 1; W.audio.radio(); W.hud.toast(art === 'polizei' ? 'Die Inselwacht kommt mit dem Landungsboot! Versenk es, bevor es den Strand erreicht.' : 'Invasion! Eine Flotte von Landungsbooten nimmt Kurs auf Isla Fortaleza!', 5); }
   }
   boot(u, dt) {
     const W = this.W, c = u.c, H = W.act; if (c.gone) return this.weg(u); u.t += dt;
-    if (c.hp <= 0) { if (!u.tot) { u.tot = 1; u.t = 0; for (const n of u.L) if (n.an) W.act.removeNpc(n); u.L = []; c.mode = 'ki'; c.thr = 0; c.lights = 0; if (!c.boom) { c.boom = 1; W.boom(c); } W.hud.toast('Landungsboot versenkt!', 3); W.audio.good(); } else if (u.t > 22) this.weg(u); return; }
+    if (c.hp <= 0) { if (!u.tot) { u.tot = 1; u.t = 0; this.inv.verlust(4 + u.L.length + (u.pz ? 6 : 0)); this.inv.ohne(u); for (const n of u.L) if (n.an) W.act.removeNpc(n); u.L = []; c.mode = 'ki'; c.thr = 0; c.lights = 0; if (!c.boom) { c.boom = 1; W.boom(c); } W.hud.toast('Landungsboot versenkt!', 3); W.audio.good(); } else if (u.t > 22) this.weg(u); return; }
     const d = (c.x - u.x) * u.a + (c.z - u.z) * u.b; if (!H.level && u.st !== 'weg') { u.st = 'weg'; u.t = 0; for (const n of u.L) if (n.an) W.act.removeNpc(n); u.L = []; }
     if (u.st === 'an') { u.v = clamp(d * .4, 1.6, 15); if (d < .3) { u.st = 'auf'; u.t = 0; u.v = 0; W.audio.thud(.5); W.fx.splash(c.x - u.a * BL, c.z - u.b * BL, 26, 1.6); } }
-    else if (u.st === 'auf') { u.v = 0; u.kl = Math.min(1, u.kl + dt * 1.1); if (u.kl >= 1) { const L = u.L.filter(n => n.an && n.hp > 0); L.forEach((n, i) => { if (u.t > 1 + i * .5) { n.sz += dt * 4.2; n.sx *= 1 - dt * .3; n.lauf = 1; if (n.sz > 8.4) this.los(u, n); } }); if (!L.length && u.t > 3) { u.st = 'weg'; u.t = 0; } } }
+    else if (u.st === 'auf') { u.v = 0; u.kl = Math.min(1, u.kl + dt * 1.1); if (u.kl >= 1 && !u.pz) { const L = u.L.filter(n => n.an && n.hp > 0); L.forEach((n, i) => { if (u.t > 1 + i * .5) { n.sz += dt * 4.2; n.sx *= 1 - dt * .3; n.lauf = 1; if (n.sz > 8.4) this.los(u, n); } }); if (!L.length && u.t > 3) { u.st = 'weg'; u.t = 0; } } }
     else { u.kl = Math.max(0, u.kl - dt * .8); u.v = -Math.min(12, u.t * 2.5); if (d > 34) c.yaw = dampA(c.yaw, Math.atan2(u.a, u.b), .9, dt); if (d > 235 || !H.level && dist2(c.x, c.z, W.player.x, W.player.z) > 250) return this.weg(u); }
     c.vx = -u.a * u.v; c.vz = -u.b * u.v; c.x += c.vx * dt; c.z += c.vz * dt; schwimmen(c, dt, .1, u.st === 'an' ? -.03 * clamp(u.v / 14) : 0, 0, W); const g = M.terrainH(c.x - u.a * BL * .8, c.z - u.b * BL * .8) + .5; if (c.y < g && d < 6) c.y = g;
+    if (u.pz && !this.inv.stell(u, dt)) u.t = 0;
     for (const n of u.L) if (n.an && n.hp > 0) { const h = n.h; fest(c, h, n.sx, .38, Math.min(n.sz, 8.4)); if (n.sz > 6.4) h.y -= (n.sz - 6.4) * .3; h.anim = n.lauf ? 'move' : 'idle'; h.speed = h.sv = n.lauf ? 4.2 : 0; h.aim = 0; n.go = null; } else if (n.an) { n.an = 0; n.keep = 0; }
   }
   // ---- Abseilen
@@ -78,7 +80,7 @@ export class Landung {
   }
   heli(u, dt) {
     const W = this.W, c = u.c, H = W.act; if (c.gone) return this.weg(u); u.t += dt;
-    if (c.hp <= 0) { if (!u.tot) { u.tot = 1; u.t = 0; u.seil = 0; for (const n of u.L) if (n.an) { if (n.unten) { n.fall = 1; n.vy = 0; } else W.act.removeNpc(n); } u.L = u.L.filter(n => n.fall); c.mode = 'ai'; c.lights = 0; c.thr = -1; W.hud.toast('Hubschrauber abgeschossen!', 3); W.audio.good(); } this.faellt(u, dt); if (c.boom || c.sunk || u.t > 12) { if (u.pilot) W.humans.remove(u.pilot); u.pilot = null; if (!u.L.some(n => n.an)) { c.cop = null; c.mode = 'loose'; c.lt = 0; this.H.splice(this.H.indexOf(u), 1); } } return; }
+    if (c.hp <= 0) { if (!u.tot) { u.tot = 1; u.t = 0; u.seil = 0; this.inv.verlust(4 + u.L.filter(n => n.an && !n.unten).length); for (const n of u.L) if (n.an) { if (n.unten) { n.fall = 1; n.vy = 0; } else W.act.removeNpc(n); } u.L = u.L.filter(n => n.fall); c.mode = 'ai'; c.lights = 0; c.thr = -1; W.hud.toast('Hubschrauber abgeschossen!', 3); W.audio.good(); } this.faellt(u, dt); if (c.boom || c.sunk || u.t > 12) { if (u.pilot) W.humans.remove(u.pilot); u.pilot = null; if (!u.L.some(n => n.an)) { c.cop = null; c.mode = 'loose'; c.lt = 0; this.H.splice(this.H.indexOf(u), 1); } } return; }
     if (!H.level && u.st !== 'weg') { u.st = 'weg'; u.t = 0; for (const n of u.L) if (n.an) W.act.removeNpc(n); u.L = []; }
     const dx = u.x - c.x, dz = u.z - c.z, d = Math.hypot(dx, dz) || .01, alt = c.yaw; let vx, vz, ty; if (u.st === 'weg') { const a = Math.atan2(c.x - X, c.z - Z), v = Math.min(36, 4 + u.t * 7); vx = Math.sin(a) * v; vz = Math.cos(a) * v; ty = Y + 50; c.yaw = dampA(c.yaw, a, 1.6, dt); if (dist2(c.x, c.z, W.player.x, W.player.z) > 300) return this.weg(u); }
     else { const v = Math.min(34, d * .55); vx = dx / d * v; vz = dz / d * v; ty = d < 14 ? u.y + SEIL : Y + 42; if (d > 14) c.yaw = dampA(c.yaw, Math.atan2(dx, dz), 2.5, dt); if (u.st === 'an' && d < 1 && c.y < u.y + SEIL + 1) { u.st = 'seil'; u.t = 0; } }
@@ -104,11 +106,11 @@ export class Landung {
   }
   /** ein Schritt; d: Abstand der Figur zur Inselmitte */
   update(dt, d) {
-    const W = this.W, P = W.player, H = W.act, l = H.level; for (const u of [...this.B]) this.boot(u, dt); for (const u of [...this.H]) this.heli(u, dt); this.zeig(); if (!l) { this.seit = this.gelandet = 0; this.melB = this.melH = this.melK = this.welle = 0; this.bt = 1; this.ht = 8; this.kt = 3; if (this.fl) { this.flott(0); W.beschuss.leer(); } return; }
+    const W = this.W, P = W.player, H = W.act, l = H.level; for (const u of [...this.B]) this.boot(u, dt); for (const u of [...this.H]) this.heli(u, dt); this.zeig(); this.inv.update(dt); if (!l) { this.seit = this.gelandet = 0; this.melB = this.melH = this.melK = this.welle = 0; this.bt = 1; this.ht = 8; this.kt = 3; if (this.fl) { this.flott(0); W.beschuss.leer(); } return; }
     if (d > 330 || zumUfer(P.x, P.z) > 0 || P.dead || W.resp || W.raum.an || P.y > Y + 30) return; this.seit += dt; if (l > 3) this.kanonen(dt, l); this.bt -= dt; this.ht -= dt; if (this.bt > 0 && this.ht > 0) return;
-    const klein = W.q.small, da = H.rest.reduce((n, u) => n + u.men.filter(q => q.hp > 0).length, 0) + [...this.B, ...this.H].reduce((n, u) => n + u.L.filter(q => q.an && q.hp > 0).length, 0), frei = (klein ? [0, 3, 5, 8, 11, 14, 18] : [0, 4, 8, 12, 20, 30, 42])[l] - da;
-    if (this.bt <= 0) { /* ab vier Sternen kommen sie in Wellen nebeneinander */ const n = Math.min((klein ? [0, 1, 1, 2, 3, 3, 4] : [0, 1, 2, 2, 3, 5, 7])[l] - this.B.filter(u => !u.tot && u.st !== 'weg').length, 8 - this.B.length); this.bt = l > 3 ? 13 : l > 2 ? 10 : 15; let f = frei; for (let k = 0; k < n && f > 0; k++) { const v = this.B.length; this.neuBoot(l, f); if (this.B.length > v) f -= this.B[v].L.length; } if (n > 0 && l > 3 && ++this.welle > 1) W.hud.toast(`Die ${this.welle}. Welle kommt auf den Strand zu!`, 3); if (n > 0) return; }
-    if (this.ht <= 0) { this.ht = l > 4 ? 9 : 20; if (l > 2 && frei > 0 && this.H.length < (l > 5 && !klein ? 3 : l > 4 ? 2 : 1)) this.neuHeli(l, frei); }
+    const klein = W.q.small, da = H.rest.reduce((n, u) => n + u.men.filter(q => q.hp > 0).length, 0) + [...this.B, ...this.H].reduce((n, u) => n + u.L.filter(q => q.an && q.hp > 0).length, 0), frei = (klein ? [0, 3, 5, 9, 14, 18, 22] : [0, 4, 8, 16, 28, 40, 50])[l] - da;
+    if (this.bt <= 0) { /* ab vier Sternen kommen sie in Wellen nebeneinander */ const n = Math.min((klein ? [0, 1, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 5, 7, 9])[l] - this.B.filter(u => !u.tot && u.st !== 'weg').length, 9 - this.B.length); this.bt = l > 3 ? 9 : l > 2 ? 10 : 15; let f = frei; for (let k = 0; k < n && f > 0; k++) { const v = this.B.length; this.neuBoot(l, f); if (this.B.length > v) f -= this.B[v].L.length; } if (n > 0 && l > 3 && ++this.welle > 1) W.hud.toast(`Die ${this.welle}. Welle kommt auf den Strand zu!`, 3); if (n > 0) return; }
+    if (this.ht <= 0) { this.ht = l > 4 ? 9 : 20; if (l > 2 && frei > 0 && this.H.length < (klein ? l > 4 ? 2 : 1 : l > 5 ? 4 : l > 4 ? 3 : l > 3 ? 2 : 1)) this.neuHeli(l, frei); }
   }
 }
 const W2 = PI / 2;

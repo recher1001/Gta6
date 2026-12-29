@@ -39,7 +39,7 @@ export class Festungswache {
   weg() { for (const n of this.L) if (n && this.W.act.npcs.includes(n)) this.W.act.removeNpc(n); this.L = []; this.g.L = []; this.zorn = this.da = 0; }
   /** wer in der Naehe ist, steht auf seinem Platz; der Rest wird weggeraeumt */
   stimmt() {
-    const W = this.W, P = W.player, A = W.act, fr = this.freund ? 1 : 0, setz = (i, x, z, yaw, s, turm) => { let n = this.L[i]; if (n && !A.npcs.includes(n)) n = this.L[i] = null; const d = Math.min(dist2(P.x, P.z, n ? n.h.x : x, n ? n.h.z : z), i < POSTEN.length && fr ? this.naht(x, z) : 1e9); if (n) { if (d > NAH + 45 || n.hp <= 0 && !(this.tot[i] > W.time)) { A.removeNpc(n); this.L[i] = null; } return; } if (d > NAH || this.tot[i] > W.time || W.q.small && i % (i >= GRUND && i < POSTEN.length ? 3 : 2)) return;
+    const W = this.W, P = W.player, A = W.act, fr = this.freund ? 1 : 0, setz = (i, x, z, yaw, s, turm) => { let n = this.L[i]; if (n && !A.npcs.includes(n)) n = this.L[i] = null; const d = Math.min(dist2(P.x, P.z, n ? n.h.x : x, n ? n.h.z : z), i < POSTEN.length && fr ? this.naht(x, z) : 1e9); if (n) { if (d > NAH + 45 || n.hp <= 0 && !(this.tot[i] > W.time)) { A.removeNpc(n); this.L[i] = null; } return; } if (d > NAH || this.tot[i] > W.time || fr && this.landung.inv.fest(x, z) || W.q.small && i % (i >= GRUND && i < POSTEN.length ? 3 : 2)) return;
       const t = STUFEN[s], typ = t.typ[i % t.typ.length]; n = this.L[i] = A.npc(typ, x, z, yaw, { armed: 1, wa: t.wa, hp: t.hp, sight: 0, y: turm > 1 ? Y + 6 : turm ? Y + 12 : Y + 1, keep: 1, friend: fr, s, voll: t.hp }); t.zieh?.(n.h); n.i = i; n.turm = turm; n.heim = [x, z, yaw]; n.bu = 0; n.warte = 3 + R() * 12; n.onDown = () => { this.tot[i] = W.time + PAUSE; if (!fr) W.act.crime(1, 3); }; };
     POSTEN.forEach(([u, v, a, s, t], i) => setz(i, X + u, Z + v, a, s, t)); STREIFE.forEach((k, j) => setz(POSTEN.length + j, X + WEGE[k][0] + 1.2, Z + WEGE[k][1], 0, 2, 0));
   }
@@ -49,13 +49,21 @@ export class Festungswache {
   abwehr(n, dt) {
     const W = this.W, A = W.act, h = n.h; if (!A.level) { n.z2 = null; return false; } n.cd -= dt; if ((n.st2 = (n.st2 || 0) - dt) <= 0) {
       n.st2 = .45 + R() * .3; n.z2 = null; const weit = n.turm ? 78 : 52, K = []; for (const q of A.npcs) if (q.cop && q.hp > 0 && !q.god && !q.friend && !q.zivil && !(q.an && !q.unten)) { const d = dist2(q.h.x, q.h.z, h.x, h.z); if (d < weit && d > 1) K.push([d - (q.land ? 20 : 0), { h: q.h, n: q }]); }
-      for (const c of this.landung.wagen) { const d = dist2(c.x, c.z, h.x, h.z); if (d < 105) K.push([d + 40, { h: c, n: c, c, f: .022 }]); } K.sort((a, b) => a[0] - b[0]); for (const [, z] of K.slice(0, 4)) if (A.los(h, z.c ? { x: z.c.x, y: z.c.y + .6, z: z.c.z } : z.h)) { n.z2 = z; break; }
+      for (const c of this.landung.wagen) { const d = dist2(c.x, c.z, h.x, h.z); if (d < 105) K.push([d + (c.boat || c.fly ? 40 : 18), { h: c, n: c, c, f: c.boat || c.fly ? .022 : .5 }]); } K.sort((a, b) => a[0] - b[0]); for (const [, z] of K.slice(0, 4)) if (A.los(h, z.c ? { x: z.c.x, y: z.c.y + .6, z: z.c.z } : z.h)) { n.z2 = z; break; }
     }
     const z = n.z2; if (!z || !(z.n.hp > 0)) return false; n.go = null; h.yaw = dampA(h.yaw, Math.atan2(z.h.x - h.x, z.h.z - h.z), 12, dt); h.anim = 'idle'; h.speed = h.sv = 0; h.aim = 1; h.aimP = Math.atan2(z.h.y - h.y, Math.max(2, dist2(z.h.x, z.h.z, h.x, h.z))); if (n.cd <= 0) { W.wache.feuer(n, z, null); n.cd *= 2.4; } return true;
   }
   /** die Gelandeten schiessen auf die Wachen zurueck */
   gegen(L, dt) {
-    const W = this.W, A = W.act; for (const u of A.rest) if (u.insel) for (const q of u.men) { if (q.hp <= 0 || (q.gz = (q.gz ?? 1) - dt) > 0) continue; q.gz = .5 + R() * .6; let b = null, bd = 48; for (const n of L) { const d = dist2(n.h.x, n.h.z, q.h.x, q.h.z); if (d < bd) { bd = d; b = n; } } if (!b || !A.los(q.h, b.h)) continue; const l = bd || 1; A.shoot(q.h, b.h.x + (R() - .5), b.h.y + 1.1, b.h.z + (R() - .5), { net: 1 }, ARMS[q.wa]); if (R() < .4) A.hitNpc(b, 24, (b.h.x - q.h.x) / l * 4, (b.h.z - q.h.z) / l * 4); }
+    const W = this.W, A = W.act, P = W.player, S = W.armee.S.filter(n => n.hp > 0 && n.h.show), V = W.armee.V.filter(u => u.c.hp > 0 && !u.c.gone && !u.c.fly && !u.c.boat); if (!L.length && !S.length && !V.length) return;
+    for (const u of A.rest) if (u.insel) for (const q of u.men) {
+      if (q.hp <= 0 || q.stun > 0) continue; const h = q.h; q.inr ??= W.festung.landung.inv.nr++; const da = o => o.w ? o.w.hp > 0 : o.n.hp > 0; if ((q.zz = (q.zz || 0) - dt) <= 0) {
+        q.zz = .6 + R() * .4; q.zi = null; const K = [], rein = (o, x, z, m) => { const d = dist2(x, z, h.x, h.z); if (d < 48) K.push([d + m, o]); }; for (const n of L) rein({ h: n.h, n }, n.h.x, n.h.z, 0); for (const n of S) rein({ h: n.h, n, s: 1 }, n.h.x, n.h.z, -4); for (const v of V) rein({ h: v.c, n: v.c, w: v.c }, v.c.x, v.c.z, 12);
+        K.sort((a, b) => a[0] - b[0]); if (K.length && !(dist2(P.x, P.z, h.x, h.z) < Math.min(16, K[0][0]))) for (const [, o] of K.slice(0, 2)) if (A.los(h, o.w ? { x: o.h.x, y: o.h.y + .4, z: o.h.z } : o.h)) { q.zi = o; break; }
+      }
+      /* abwechselnd stehen und feuern, dann wieder vorruecken: so kommen sie wirklich hinein */ const o = q.zi; if (!o || !da(o) || (W.time + q.inr * 1.7) % 7 > 3.4) continue; q.steht = W.time + .15; const d = dist2(o.h.x, o.h.z, h.x, h.z) || 1; h.yaw = dampA(h.yaw, Math.atan2(o.h.x - h.x, o.h.z - h.z), 11, dt); h.anim = 'idle'; h.speed = h.sv = 0; h.aim = 1; h.aimP = Math.atan2(o.h.y - h.y, Math.max(2, d)); if ((q.gz = (q.gz ?? R()) - dt) > 0) continue; q.gs = q.gs > 0 ? q.gs - 1 : 4; q.gz = q.gs > 0 ? .14 : .7 + R() * .6;
+      A.shoot(h, o.h.x + (R() - .5), o.h.y + 1.1, o.h.z + (R() - .5), { net: 1 }, ARMS[q.wa]); if (R() > .34) continue; if (o.w) o.w.damage(9, W); else if (o.s) { o.n.hp -= 13; o.n.h.flinch?.(1, 0); if (o.n.hp <= 0) W.armee.tot(o.n); } else A.hitNpc(o.n, 17, (o.h.x - h.x) / d * 3, (o.h.z - h.z) / d * 3);
+    }
   }
   /** Turmwachen und Posten schiessen von ihrem Platz aus */
   schiess(n, dt) { const W = this.W, P = W.player, h = n.h, w = ARMS[n.wa], d = dist2(h.x, h.z, P.x, P.z); h.yaw = dampA(h.yaw, Math.atan2(P.x - h.x, P.z - h.z), 10, dt); h.anim = 'idle'; h.speed = h.sv = 0; h.aim = 1; h.aimP = Math.atan2(P.y - h.y, Math.max(2, d)); if ((n.cd -= dt) > 0 || d > 75) return; if (!W.act.los(h, P)) { n.cd = .5; return; } if (w.auto) { n.bu = n.bu > 0 ? n.bu - 1 : 2; n.cd = n.bu > 0 ? w.cd * 1.2 : 2 + R() * 1.6; } else n.cd = 1.6 + R() * 1.3; W.act.shoot(h, P.x + (R() - .5) * 2.2 + P.vx * .3, P.y + 1.1, P.z + (R() - .5) * 2.2 + P.vz * .3, n, w); }
@@ -71,14 +79,14 @@ export class Festungswache {
   update(dt) {
     const W = this.W, P = W.player, d = dist2(P.x, P.z, X, Z), an = !W.mis.cur && !W.title && !W.raum.an && d < 520; if (!an) { if (this.L.length) this.weg(); if (this.landung.B.length || this.landung.H.length) this.landung.alle(); return; }
     if ((this.t -= dt) <= 0) { this.t = .5; this.stimmt(); this.g.L = this.L.filter(n => n && n.i >= POSTEN.length); } const L = this.L.filter(n => n && n.hp > 0 && W.act.npcs.includes(n)), innen = drinnen(P.x, P.z) && P.y < Y + 40, fr = this.freund;
-    if (fr) { for (const n of L) { if (!n.friend) n.friend = 1; if (!this.abwehr(n, dt) && (n.turm || !W.hwache.hueten(this.g, n, dt))) this.ruhig(n, dt); } this.gegen(L, dt); }
+    if (fr) { for (const n of L) { if (!n.friend) n.friend = 1; if (!this.abwehr(n, dt) && (n.turm || !W.hwache.hueten(this.g, n, dt))) this.ruhig(n, dt); } }
     else {
       const frei = P.dead || W.resp || P.god || P.hidden, sp = innen && !frei && this.gesperrt(), stern = innen && !frei && W.act.level > 0; if (frei) this.zorn = this.da = 0; else if (!this.zorn && L.some(n => n.hp < n.voll)) this.zorn = 1;
       if ((sp || stern) && !this.zorn) { if (!this.da && !(this.ruf > W.time)) { this.ruf = W.time + 14; W.audio.alert(); W.hud.toast(sp ? `${sp.name} hat dich von der Insel gesperrt! Geh, sonst schießen die Wachen.` : 'Gesuchte haben auf Isla Fortaleza nichts verloren! Verschwinde, sonst schießen die Wachen.', 5); } this.da += dt; if (this.da > FRIST) this.zorn = 1; } else if (!this.zorn) this.da = Math.max(0, this.da - dt);
       if (this.zorn && !innen && !L.some(n => dist2(n.h.x, n.h.z, P.x, P.z) < 70)) { this.zorn = this.da = 0; for (const n of L) n.hp = n.voll; }
       for (const n of L) { if (n.friend) n.friend = 0; const e = dist2(n.h.x, n.h.z, P.x, P.z); if (this.zorn && e < 95) { if (n.turm) this.schiess(n, dt); else if (n.ai !== 'fight') { n.ai = 'fight'; n.go = null; n.cd = .5 + R(); } } else { if (n.ai) { n.ai = null; n.h.aim = 0; n.h.guard = 0; } this.ruhig(n, dt); } }
     }
-    this.landung.update(dt, d);
+    this.gegen(fr ? L : [], dt); this.landung.update(dt, d);
   }
   // ---- Schalter
   open(s, seite = 0) {
