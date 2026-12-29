@@ -47,6 +47,12 @@ export class Engine {
     const r = this.r, echt = r.render, S = r.shadowMap; let da = 0; r.render = (s, c) => { if (s === this.scene) { if (r.getRenderTarget() !== this.post.rt || da) return; da = 1; } r.compile(s, c); }; try { bild(); } finally { r.render = echt; S.needsUpdate = true; this.frame = 0; }
     const t = performance.now() + 20000; while (performance.now() < t && r.info.programs.some(p => !p.isReady())) await new Promise(f => setTimeout(f, 12));
   }
+  /** Neue Teile uebersetzen, solange der Bildschirm schwarz ist: das Bild ruht, das Spiel laeuft weiter. Sonst steht unter Windows alles still, bis die Grafikkarte fertig ist */
+  async bereit(L) {
+    const r = this.r, t = performance.now() + 15000, P = new Set(), nr = this.ruhNr = (this.ruhNr || 0) + 1; this.ruht = 1;
+    try { r.setRenderTarget(this.post.rt); for (const o of L) r.compile(o, this.cam, this.scene); r.setRenderTarget(null); for (const o of L) o.traverse(q => { for (const m of [q.material].flat()) { const p = m && r.properties.get(m).currentProgram; if (p) P.add(p); } }); while (performance.now() < t && nr === this.ruhNr && [...P].some(p => !p.isReady())) await new Promise(f => setTimeout(f, 15)); } catch (x) { console.warn(x); }
+    if (nr === this.ruhNr) this.ruht = 0;
+  }
   /** Beim Start einmal in alle Richtungen zeichnen: dann laedt beim ersten Umdrehen nichts mehr nach */
   rundblick() { const q = this.cam.quaternion.clone(), a = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); for (let k = 1; k <= 4; k++) { this.cam.quaternion.copy(q).premultiply(a.setFromAxisAngle(Y, k * Math.PI / 2)); this.render(0); } }
   marke() { const g = this.gl2 ||= this.r.getContext(), F = this.zaun ||= []; if (F.length > 3) { const s = F.shift(); if (s) g.deleteSync(s); } F.push(g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0)); g.flush(); }
@@ -61,7 +67,7 @@ export class Engine {
   }
   /** freie Bahn zwischen Kamera und Figur: was dort im Weg haengt, loest sich auf (Props, uNah) */
   nah() { const W = window.W, P = W?.player, U = NAH.uNah.value; if (!P || W.title || W.cam3?.cine || P.dead) { U.w = 0; return; } const c = this.cam.position; U.set(P.x, P.y + 1.2, P.z, 0); U.w = Math.max(0, Math.min(14, Math.hypot(U.x - c.x, U.y - c.y, U.z - c.z) - (P.car ? P.car.L + .6 : .9))); }
-  render(dt) {
+  render(dt) { if (this.ruht) return;
     if (this.innen) return this.drinnen(dt); this.post.innen = 0;
     if (++this.frame === 1) this.scene.traverse(o => { if (o.isLight) o.layers.enable(1); }); this.resize(); G.uTime.value += dt; this.sky.update(dt, this.focus); this.cam.updateMatrixWorld(); const sh = this.frame % this.q.shEvery === 0 || this.frame < 4; SICHT.licht ||= { m: this.sky._m, p: this.sky.light.target.position, r: 0 }; SICHT.licht.r = this.sky.sr; SICHT.bild(this.cam); this.nah(); this.terrain.update(this.cam.position.x, this.cam.position.z, 330 * this.q.dist);
     const wp = window.W?.player, nahP = wp && !W.title && !W.cam3?.cine, hx = nahP ? wp.x : this.cam.position.x, hz = nahP ? wp.z : this.cam.position.z; /* nach der Figur, nicht nach der Kamera: Umsehen schickt nichts neu zur Grafikkarte */

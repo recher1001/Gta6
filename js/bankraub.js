@@ -1,14 +1,14 @@
 // Bankraub von innen: Wachleute, ein verriegeltes Gitter vor dem Tresorraum mit einem Schloss zum Knacken und das Einsatzkommando, das nach und nach hereinstuermt.
 import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
-import { G } from './materials.js';
+import { blank } from './blank.js';
 import { kleiden, TRUPP } from './fahndung.js';
 import { dist2, clamp } from './util.js';
 const R = Math.random, /* halbe Breite des gruenen Felds und Tempo des Zeigers je Riegel */ RIEGEL = [[.12, .5], [.095, .68], [.075, .86]], TOR = -3.9;
 export class Bankraub {
   constructor(W, a, Y) {
     this.W = W; this.a = a; this.Y = Y; this.L = []; this.t = 13; this.welle = 0; this.riegel = 0; this.offen = 0; this.an = 0; this.p = 0;
-    const m = this.m = new THREE.MeshStandardMaterial({ color: 0x4a4d50, roughness: .32, metalness: .9, envMap: G.uEnv?.value || null, envMapIntensity: 1.5 }), g = this.g = new THREE.Group(), add = (w, h, d, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); };
+    const m = this.m = blank(0x4a4d50, .32, .9), g = this.g = new THREE.Group(), add = (w, h, d, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); };
     for (let i = 0; i < 9; i++) add(.035, 2.36, .035, -.8 + i * .2, 1.18); for (const y of [.05, .8, 1.6, 2.34]) add(1.72, .07, .05, 0, y); add(.3, .34, .12, 0, 1.18, .05); g.position.set(a.x, Y, a.z + TOR); g.userData.innen = 1; W.e.scene.add(g);
     this.box = M.addBox(a.x - .9, a.z + TOR - .12, a.x + .9, a.z + TOR + .12, Y, Y + 2.4); a.K.push(this.box);
     for (const s of [-1, 1]) this.wache(s * 3.6, 1.9, 0, { hp: 90, wa: 2, waechter: 1 });

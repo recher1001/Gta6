@@ -45,6 +45,12 @@ export const konto = {
     if (!k) return 'In diesem Browser gibt es noch kein Konto mit diesem Namen. Hast du es auf einem anderen Gerät, in einem anderen Browser oder in der App vom Home-Bildschirm angelegt? Dann melde dich dort an, oder hol den Stand mit dem Spielstand-Code hierher.'; if (!hier) return 'Das Konto ist da, aber das Passwort stimmt nicht.';
     const A = alle(); A[i].z = Date.now(); schreib(LISTE, A); this.rein(i, k.n); return null;
   },
+  /** Passwort aendern: null, wenn es geklappt hat, sonst der Grund */
+  async wechsel(alt, neu) {
+    if (!ich) return 'Melde dich erst an.'; const { id: i, name: n } = ich; if (neu.length < 6) return 'Das neue Passwort braucht mindestens 6 Zeichen.'; if (neu === alt) return 'Das ist dein bisheriges Passwort. Nimm ein anderes.';
+    if (wolke.an) { try { await wolke.wechsel(i, alt, neu); } catch (e) { return /INVALID|NOT_FOUND/.test(e.code) ? 'Das alte Passwort stimmt nicht.' : grund(e); } } else if (!await this.passt(i, alt)) return 'Das alte Passwort stimmt nicht.';
+    await this.merk(i, n, neu); return null;
+  },
   rein(i, n) { ich = { id: i, name: n }; schreib(ICH, i); navigator.storage?.persist?.().catch(() => { }); },
   ab() { wolke.ab(); if (ich) schreib(VOR, ich.id); ich = null; try { localStorage.removeItem(ICH); } catch { /* egal */ } }
 };
