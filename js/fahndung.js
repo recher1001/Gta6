@@ -10,12 +10,12 @@ const R = Math.random, da = (k, ersatz) => SPEC[k] && A.geo[k] ? k : ersatz;
 /** Trupps: Wagen, Lack, Waffen (Nummern aus ARMS), Lebenspunkte, Schussweite, Kleidung und Ausruestung (Bits wie Human.acc) */
 export const TRUPP = {
   polizei: { kind: () => 'police', wa: [2, 4], hp: 110, weit: 28, siren: 1 },
-  sek: { kind: () => da('panzerwagen', 'suv'), lack: [.012, .014, .018], wa: [6, 4, 6], men: 3, hp: 240, weit: 42, siren: 1, stoff: [0x14171b, 0x17191d], acc: () => A.geo.helm_s ? 64 | 128 : 8 },
-  militaer: { kind: () => da('mlaster', 'pickup'), lack: [.075, .088, .04], wa: [6, 8, 6, 6], men: 4, hp: 260, weit: 46, siren: 0, stoff: [0x4c5236, 0x474b33], acc: () => A.geo.helm ? 32 | 128 : 1 | 4 },
+  sek: { kind: () => da('panzerwagen', 'suv'), lack: [.012, .014, .018], wa: [6, 4, 6], men: 3, hp: 280, weit: 42, siren: 1, stoff: [0x14171b, 0x17191d], acc: () => A.geo.helm_s ? 64 | 128 : 8 },
+  militaer: { kind: () => da('mlaster', 'pickup'), lack: [.075, .088, .04], wa: [6, 8, 6, 6], men: 4, hp: 340, weit: 52, siren: 0, stoff: [0x4c5236, 0x474b33], acc: () => A.geo.helm ? 32 | 128 : 1 | 4 },
   panzer: { kind: () => da('panzer', 'panzerwagen'), lack: [.075, .088, .04], wa: [6], hp: 200, weit: 46, siren: 0, panzer: 1 }
 };
 /** gewuenschte Wagen und Hubschrauber je Stern */
-export const WUNSCH = [{}, { polizei: 1 }, { polizei: 2 }, { polizei: 3 }, { polizei: 1, sek: 3 }, { polizei: 1, sek: 1, militaer: 2, panzer: 1 }, { polizei: 1, sek: 4, militaer: 5, panzer: 2 }], HELIS = [0, 0, 0, 1, 1, 2, 4];
+export const WUNSCH = [{}, { polizei: 1 }, { polizei: 2 }, { polizei: 3 }, { polizei: 1, sek: 3 }, { polizei: 1, sek: 1, militaer: 3, panzer: 2 }, { polizei: 1, sek: 4, militaer: 6, panzer: 3 }], HELIS = [0, 0, 0, 1, 1, 3, 4];
 export const RUF = { 3: 'Drei Sterne! Ein Hubschrauber sucht nach dir.', 4: 'Vier Sterne! Die Spezialeinheit rückt aus.', 5: 'Fünf Sterne! Das Militär greift ein.', 6: 'Sechs Sterne! Armee, Kampfjets und Drohnen: Sie stürzen sich auf dich.' };
 /** so viele duerfen gleichzeitig schiessen, sonst ist man sofort hinueber */
 export const FEUER = [0, 0, 1, 2, 4, 6, 20];
