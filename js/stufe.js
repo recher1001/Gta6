@@ -1,8 +1,10 @@
 // Welche Grafikstufe dieses Geraet nimmt. Sie gehoert zum Geraet, nicht zum Konto: sonst bekaeme ein iPhone die Grafik vom PC und Safari wuerde die Seite wegen vollem Speicher beenden.
 // Wunsch der Spieler: Normal ist immer die schoene Grafik. Nichts wird von selbst heruntergestellt; nach einem unerwarteten Ende wird nur klein in der Ecke gefragt.
-const KEY = 'salzwind_grafik', NEU = 'salzwind_grafik2', LEBT = 'salzwind_lebt', NOT = 'salzwind_not', NAMEN = ['low', 'mid', 'high'], D = document, IPHONE = /iPhone|iPod/.test(navigator.userAgent);
+const KEY = 'salzwind_grafik', NEU = 'salzwind_grafik2', LEBT = 'salzwind_lebt', NOT = 'salzwind_not', NAMEN = ['low', 'mid', 'high', 'ultra'], D = document, IPHONE = /iPhone|iPod/.test(navigator.userAgent);
 const lies = k => { try { return localStorage.getItem(k); } catch { return null; } }, setz = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* gesperrt */ } };
 const el = (t, c, h) => { const n = D.createElement(t); if (c) n.className = c; if (h) n.textContent = h; return n; };
+/** eigene Grafikkarte der Mittelklasse oder besser? Dann wird am Computer Ultra vorgeschlagen */
+const stark = () => { try { const g = D.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return /RTX|GTX 1[06-9][6-8]|RX (5[67]|6|7|9)\d|Arc|Apple M[1-9]/i.test(n); } catch { return false; } };
 export const stufe = {
   /** die Seite wurde letztes Mal mitten im Bild beendet, und es ginge noch einfacher */
   sturz: 0, jetzt: '',
@@ -10,7 +12,7 @@ export const stufe = {
   async waehle(url, touch, QUALITY) {
     if (NAMEN.includes(url)) return url; const klein = touch && Math.min(screen.width, screen.height) < 560;
     // Auf iPad und Android zaehlt der alte Eintrag nicht: den hat eine Weile auch die Absturzerkennung geschrieben
-    const mein = IPHONE ? lies(KEY) : lies(NEU) || (touch ? null : lies(KEY)), auto = !touch ? 'high' : IPHONE || klein && (navigator.deviceMemory || 4) < 6 ? 'low' : 'mid';
+    const mein = IPHONE ? lies(KEY) : lies(NEU) || (touch ? null : lies(KEY)), auto = !touch ? stark() ? 'ultra' : 'high' : IPHONE || klein && (navigator.deviceMemory || 4) < 6 ? 'low' : 'mid';
     let q = NAMEN.includes(mein) ? mein : 0; if (!q) { q = await this.frage(auto, QUALITY); this.merke(q); } this.jetzt = q; if (!touch) return q;
     // Das Zeichen bleibt nur liegen, wenn die Seite mitten im Bild beendet wurde: beim Verlassen, Neuladen und Wegwischen wird es geloescht
     const T = Date.now(), t = +(lies(LEBT) || '').split(':')[0], weg = t && T - t < 9e5; if (weg && q !== 'low') this.sturz = 1; else if (weg && IPHONE) setz(NOT, String(T));

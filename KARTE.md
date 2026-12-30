@@ -4,10 +4,10 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (174 Dateien)
+## js/ (175 Dateien)
 
 - **abwehr.js** (50) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:7 Abwehr:9`
-- **actors.js** (197) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
+- **actors.js** (203) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
 - **angeln.js** (73) Angeln: ueberall, wo man still am Wasser steht. Auswerfen, auf den Biss warten, einholen, ohne dass die Schnur reisst. `FISCHE:10 PLAETZE:16 Angeln:24`
 - **armee.js** (134) Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler. `ARTEN:16 STUFE:19 Armee:23`
 - **arms.js** (25) Waffen: Werte, Modelle aus Blender (tools/make_waffen.py), Leuchtspur. Reihenfolge nie aendern: sie steht in Spielstaenden und geht uebers Netz `ARMS:5 Tracers:21`
@@ -32,14 +32,14 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **chat.js** (48) Chat zwischen allen auf der Insel. Eintippen mit Enter (Tastatur) oder ueber die Sprechblase neben der Karte. `satz:5 Chat:7`
 - **city.js** (424) Baut die Spielwelt aus Daten: Stadt, Straßen, Häuser, Gelände, Pflanzen, Lampen und alle festen Dinge (props), samt Kollision. `lawns:15 props:16 put:27 parking:38 building:74 wandNaehe:122 buildCity:140 soil:413 buildTerrain:414`
 - **credits.js** (10) Herkunft und Lizenzen aller fremden Bestandteile `CREDITS:3`
-- **crowd.js** (44) Leben am Wegesrand: Badegaeste, Cafes, Marktstaende, Gespraeche, Promenaden. Jeder Platz ist fest, darum sehen alle Spieler dieselben Leute. `strolls:10 Crowd:11 strollBox:43`
+- **crowd.js** (46) Leben am Wegesrand: Badegaeste, Cafes, Marktstaende, Gespraeche, Promenaden. Jeder Platz ist fest, darum sehen alle Spieler dieselben Leute. `strolls:10 Crowd:11 strollBox:45`
 - **dach.js** (26) Trittflaechen aller Boote und Schiffe: aus dem sichtbaren Modell entsteht einmal ein Raster mit den Hoehen jeder Flaeche. `dach:5 hoehe:20 zu:25`
 - **dinge.js** (51) Kleinkram der Stadt und der Natur aus gescannten Modellen: Hydranten, Verteilerkaesten, Muell, Kisten, abgedeckte Wagen, Farne. Eigener Zufall, damit alles andere an seinem Platz bleibt `dinge:6`
 - **einblick.js** (103) Blick von draussen durch die Fenster in die Haeuser. Jeder Raum ist von allen vier Seiten mit Tiefe aufgenommen (tools/einblick.cjs); die Scheibe verfolgt den Blick in diese Aufnahme, `scheiben:8 Einblick:66`
 - **eingang.js** (68) Eingaenge: Vorbauten fuer Bank, Juwelier, Cafes, Maerkte und offene Wohnungen. Hinter dem Glas sieht man den echten Innenraum. `ORTE:8 eingaenge:25`
 - **einrichtung.js** (59) Glas, Leuchten und Tischgeschirr fuer die Innenraeume. Die runden Teile kommen aus Blender (tools/make_innenteile.py), Scheiben und Lichtleisten werden hier nach Mass gebaut. `hart:30 bad:51 leisten:53 einrichten:55`
 - **einsatz.js** (61) Einsatzleitung: die Handy-App gibt den beiden Chefs zehn Minuten lang die Befehle ueber Polizei, SEK, Militaer und Bevoelkerung. `M_LEUTE:11 aufgebot:17 Einsatz:18`
-- **engine.js** (79) Grafikkern: Renderer, Qualitätsstufen, Schatten, Spiegelung, Nachbearbeitung und das Zeichnen jedes Bildes. `QUALITY:18 Engine:25`
+- **engine.js** (80) Grafikkern: Renderer, Qualitätsstufen, Schatten, Spiegelung, Nachbearbeitung und das Zeichnen jedes Bildes. `QUALITY:18 Engine:26`
 - **essen.js** (142) Essen und Trinken zum Mitnehmen: liegt im Rucksack und kommt als eigener Platz in der Waffenauswahl in die Hand. Gegessen wird immer das teuerste zuerst. `Essen:13 westeKaufen:45 westeNach:47 kometFeuer:61 kometZiel:73 kometSprung:93 kometExtras:103 kometBombe:117 minen:121`
 - **event.js** (47) Freie Events im Mehrspieler: alle fuenf Minuten, fuer alle Spieler zur selben Zeit am selben Ort (aus der Weltzeit berechnet). `TAKT:4 Events:11`
 - **fahndung.js** (63) Fahndung ab drei Sternen: welche Einheiten kommen, wie sie aussehen und wie die Hubschrauber fliegen `TRUPP:11 WUNSCH:18 RUF:19 FEUER:21 kleiden:23 Helis:26`
@@ -51,6 +51,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **fernwaffen.js** (71) Fernwaffen der Privatarmee: Artillerie und Raketen, die jeden Punkt der Karte treffen. Das Ziel waehlt man auf der grossen Karte. `PREIS:7 Fernwaffen:8`
 - **festung.js** (93) Isla Fortaleza: Festungsinsel weit draussen im Nordosten. Ringmauer mit Tuermen und zwei Toren, moderne Villa, Prunkpalast, kleiner China-Tempel, Bunker, Heliplatz, Leitstelle und Hafen mit … `INSEL:8 INSELPLATZ:10 INSELREEDE:12 zumUfer:15 drinnen:16 festung:22`
 - **festungswache.js** (113) Leben auf Isla Fortaleza: Wachen auf Posten, Tuermen und Streife, bei Sternen landet die Inselwacht (landung.js), dazu die Schalter von Hafenmeister und Fluglotse, die eigene Schiffe und … `HERREN:18 Festungswache:30`
+- **filmcrash.js** (33) Unfaelle wie im Film: Getroffene Wagen ueberschlagen sich, dazu Funken, Rauch und ein kurzer Moment Zeitlupe. Der Ueberschlag selbst rechnet in fahrwerk.js (rollen). `FilmCrash:4`
 - **firmen.js** (159) Eigene Firmen: kaufen, ausbauen, Ware holen, Kasse abholen, gegen Banditen und Mitspieler verteidigen. Gebaeude: firmenbau.js. Gespeichert in records.firmen = { id: { s: Stufe 1-3, w: `FIRMEN:9 fid:24 Firmen:29`
 - **firmenbau.js** (53) Bauplaetze der zwoelf Firmen: Gelaende, Boden, Zufahrt, Gebaeude mit allen drei Ausbaustufen (welche man sieht, schaltet firmen.js). Modelle: tools/make_firmen.py und make_firmen2.py `PLATZ:5 ort:21 BAU:23 firmenplaetze:24 zeigen:52`
 - **flotte.js** (46) Flottenschlacht: Welle um Welle Piratenschiffe gegen die eigene Flotte um den Flugzeugtraeger „Leviathan“. Laeuft auf dem Geruest vom Geleitschutz (js/geleit.js), endlos, der Rekord zaehlt `ORT:7 SCHLACHT:8 lohn:10 welle:12 schlacht:17 jetsWeg:28 jets:30 schluss:45`
@@ -158,7 +159,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **startroehre.js** (54) Startroehre der Drachenresidenz: Der Komet faehrt hinein, wird beschleunigt, vorne geht die Luke auf, und er fliegt als Wanderfalke hinaus. Von draussen geht es genauso zurueck: `Startroehre:9`
 - **story.js** (170) Vorgeschichte: Tilo entdeckt die Ruettler im Krater und flieht. Danach der Titelfilm. `rigs:22 PROLOG:26 pAt:85 seite:87 abfahrt:89 AKT2:121`
 - **streife.js** (36) Dienst im Streifenwagen: Funkspruch, Verfolgung, stellen, festnehmen. Start mit Q im stehenden Streifenwagen. `Streife:10`
-- **stufe.js** (34) Welche Grafikstufe dieses Geraet nimmt. Sie gehoert zum Geraet, nicht zum Konto: sonst bekaeme ein iPhone die Grafik vom PC und Safari wuerde die Seite wegen vollem Speicher beenden. `stufe:6`
+- **stufe.js** (36) Welche Grafikstufe dieses Geraet nimmt. Sie gehoert zum Geraet, nicht zum Konto: sonst bekaeme ein iPhone die Grafik vom PC und Safari wuerde die Seite wegen vollem Speicher beenden. `stufe:8`
 - **tages.js** (55) Tagesaufgaben: jeden Tag drei kleine Ziele, fuer alle Spieler dieselben. Der Stand liegt unter records.tag: d ist der Tag, v der Fortschritt. `LOHN:4 heute:27 plan:29 Tages:30 seite:50`
 - **taxi.js** (25) Taxiziele: dieselbe Liste fuer das Handy und die Karte `taxiorte:5 taxipreis:24`
 - **tiere.js** (86) Tiere: Tauben in den Staedten, Moewen am Wasser, Schafe und Hasen auf dem Land, Schmetterlinge am Tag. `Tiere:14`
