@@ -1,3 +1,4 @@
+// Fahrzeuge: Werte aller Wagen (SPEC), Klasse Car mit Lage, Schaden und Netz, und das Zeichnen des Fuhrparks (CarField).
 import { tauchen } from './schiffe.js'; import { I } from './input.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';

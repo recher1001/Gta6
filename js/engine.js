@@ -1,3 +1,4 @@
+// Grafikkern: Renderer, Qualitätsstufen, Schatten, Spiegelung, Nachbearbeitung und das Zeichnen jedes Bildes.
 import { meerModelle } from './meerestiere.js'; import { minenModell } from './seeminen.js'; import { inselModell } from './seenot.js'; import { reiseModelle } from './reise.js'; import { kranTeile } from './kranjob.js'; import { geisterModell } from './geisterschiff.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { loadAssets } from './assets.js';

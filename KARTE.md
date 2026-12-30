@@ -1,0 +1,173 @@
+# Projektkarte
+
+Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst hier nachsehen, dann nur die passende Stelle lesen. `Name:Zeile` zeigt, wo etwas steht. Zeilen sind oft sehr lang: mit `cut -c` oder `grep -o` lesen.
+
+`index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
+
+## js/ (165 Dateien)
+
+- **actors.js** (197) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
+- **angeln.js** (73) Angeln: ueberall, wo man still am Wasser steht. Auswerfen, auf den Biss warten, einholen, ohne dass die Schnur reisst. `FISCHE:10 PLAETZE:16 Angeln:24`
+- **armee.js** (134) Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler. `ARTEN:16 STUFE:19 Armee:23`
+- **arms.js** (25) Waffen: Werte, Modelle aus Blender (tools/make_waffen.py), Leuchtspur. Reihenfolge nie aendern: sie steht in Spielstaenden und geht uebers Netz `ARMS:5 Tracers:21`
+- **artefakte.js** (61) Artefakte: zwoelf versteckte Fundstuecke in vier Sammlungen. Eine volle Sammlung schaltet im Autohaus einen exklusiven Wagen frei. `SAMMLUNG:10 STUECKE:15 exklusiv:16 Artefakte:27`
+- **assets.js** (116) Lädt und entpackt alle Modelle, Texturen, Himmel und Figuren beim Start und meldet den Fortschritt an den Ladebalken. `A:6 decode:13 NEU:35 arrayTex:55 SKIES:68 loadAssets:80`
+- **audio.js** (85) Alles synthetisch: Motoren, Meer, Schritte, Sirenen und drei selbst komponierte Radiosender `STATIONS:4 Audio:5`
+- **aufgebot.js** (21) Aufgebot der Einsatzleitung: wie viele Einheiten welcher Art gehetzt werden. Zusammen hoechstens 50, jede Zahl stellt man im Handy selbst ein. `GESAMT:2 EINHEITEN:4 summe:5 pruefe:7 vorgabe:8 packe:10 lies:11 voll:13 einstellen:15`
+- **avatar.js** (86) Avatar: Kleidung mit Mustern, Schuhe, Haarfarbe und Zubehoer. Hier stehen der Katalog, die Muster (Shader) und die Seite im Laden „Nodo“. `PLAY:5 STOFF:7 MASKE:18 stoff:22 strasse:24 MUSTER:26 BILDER:57 zieh:61 kleidung:66`
+- **bankraub.js** (45) Bankraub von innen: Wachleute, ein verriegeltes Gitter vor dem Tresorraum mit einem Schloss zum Knacken und das Einsatzkommando, das nach und nach hereinstuermt. `Bankraub:8`
+- **basis.js** (65) Militaerbasis der Inselwehr an der Nordkueste: Gelaende, Zaun, Gebaeude, Fahrzeuge und Wachen. Modelle: tools/make_basis.py `BASIS:5 militaerbasis:11 Basis:44`
+- **begegnung.js** (54) Zufaellige Begegnungen beim freien Spiel: Geldtransporter, Panne am Strassenrand, Kopfgeld. Immer nur eine zur Zeit, nie in Missionen. `Begegnung:17`
+- **beschuss.js** (30) Bombardement: schwere Granaten fallen pfeifend vom Himmel, ziehen Rauch hinter sich her und schlagen mit Fontaene aus Erde oder Wasser ein. `Beschuss:6`
+- **besitz.js** (41) Grundbuch: jedes Haus gehoert nur einem Spieler. Ohne Server: jeder traegt seine Eintraege im Spielstand mit sich und erzaehlt sie reihum den anderen, so wissen es auch Leute, die den … `vor:9 Besitz:10`
+- **beute.js** (30) Beute aus dem Bankraub: Man traegt sie bei sich und hat sie erst sicher, wenn man alle sechs Sterne abgehaengt hat. Wer erwischt wird, verliert alles. `Beute:4`
+- **blank.js** (20) Kleines Material fuer Metall, Geldscheine und Glas in Innenraeumen. `blank:17`
+- **boerse.js** (64) Boerse im Handy: acht erfundene Firmen der Insel. Kurse entstehen nur aus der Uhrzeit, deshalb sehen alle Spieler dieselben, ganz ohne Server. `FIRMEN:4 GEB:8 meldung:15 kurs:17 Boerse:24`
+- **bomber.js** (53) Bomber „Nachtrochen“: Nurfluegler mit Bombenschacht. Verkauft wird er wie die anderen Jets (JETS in jets.js), geworfen wird mit dem Feuerknopf, ein Ring zeigt den Einschlag. `LADUNG:10 bomberModell:12 Bomber:33`
+- **boot.js** (45) Sportboot „Brise“: scharfer Bug mit Kimmkante, offenes Cockpit, gewoelbte Scheibe, zwei Aussenborder `haut:10 kissen:15 bootModel:44`
+- **boote.js** (118) Neue Boote: Rennboot „Rochen“, Motoryacht „Alba“, Superyacht „Aurelia“ und Ausflugsboot „Seeschwalbe“. Modelle, Preise und Liegeplaetze; der Bootshaendler steht in laden.js. `huelle:12 stock:20 reling:22 bootModelle:89 BOOTE:91 Marina:104`
+- **bruch.js** (96) Was am Strassenrand steht, gibt nach: Masten kippen um, Kisten und Baenke fliegen als echte Koerper weg, Hydranten sprudeln. `Bruch:12 NID:95`
+- **chat.js** (48) Chat zwischen allen auf der Insel. Eintippen mit Enter (Tastatur) oder ueber die Sprechblase neben der Karte. `satz:5 Chat:7`
+- **city.js** (424) Baut die Spielwelt aus Daten: Stadt, Straßen, Häuser, Gelände, Pflanzen, Lampen und alle festen Dinge (props), samt Kollision. `lawns:15 props:16 put:27 parking:38 building:74 wandNaehe:122 buildCity:140 soil:413 buildTerrain:414`
+- **credits.js** (10) Herkunft und Lizenzen aller fremden Bestandteile `CREDITS:3`
+- **crowd.js** (44) Leben am Wegesrand: Badegaeste, Cafes, Marktstaende, Gespraeche, Promenaden. Jeder Platz ist fest, darum sehen alle Spieler dieselben Leute. `strolls:10 Crowd:11 strollBox:43`
+- **dach.js** (26) Trittflaechen aller Boote und Schiffe: aus dem sichtbaren Modell entsteht einmal ein Raster mit den Hoehen jeder Flaeche. `dach:5 hoehe:20 zu:25`
+- **dinge.js** (51) Kleinkram der Stadt und der Natur aus gescannten Modellen: Hydranten, Verteilerkaesten, Muell, Kisten, abgedeckte Wagen, Farne. Eigener Zufall, damit alles andere an seinem Platz bleibt `dinge:6`
+- **einblick.js** (103) Blick von draussen durch die Fenster in die Haeuser. Jeder Raum ist von allen vier Seiten mit Tiefe aufgenommen (tools/einblick.cjs); die Scheibe verfolgt den Blick in diese Aufnahme, `scheiben:8 Einblick:66`
+- **eingang.js** (68) Eingaenge: Vorbauten fuer Bank, Juwelier, Cafes, Maerkte und offene Wohnungen. Hinter dem Glas sieht man den echten Innenraum. `ORTE:8 eingaenge:25`
+- **einrichtung.js** (59) Glas, Leuchten und Tischgeschirr fuer die Innenraeume. Die runden Teile kommen aus Blender (tools/make_innenteile.py), Scheiben und Lichtleisten werden hier nach Mass gebaut. `hart:30 bad:51 leisten:53 einrichten:55`
+- **einsatz.js** (61) Einsatzleitung: die Handy-App gibt den beiden Chefs zehn Minuten lang die Befehle ueber Polizei, SEK, Militaer und Bevoelkerung. `M_LEUTE:11 aufgebot:17 Einsatz:18`
+- **engine.js** (79) Grafikkern: Renderer, Qualitätsstufen, Schatten, Spiegelung, Nachbearbeitung und das Zeichnen jedes Bildes. `QUALITY:18 Engine:25`
+- **essen.js** (142) Essen und Trinken zum Mitnehmen: liegt im Rucksack und kommt als eigener Platz in der Waffenauswahl in die Hand. Gegessen wird immer das teuerste zuerst. `Essen:13 westeKaufen:45 westeNach:47 kometFeuer:61 kometZiel:73 kometSprung:93 kometExtras:103 kometBombe:117 minen:121`
+- **event.js** (47) Freie Events im Mehrspieler: alle fuenf Minuten, fuer alle Spieler zur selben Zeit am selben Ort (aus der Weltzeit berechnet). `TAKT:4 Events:11`
+- **fahndung.js** (63) Fahndung ab drei Sternen: welche Einheiten kommen, wie sie aussehen und wie die Hubschrauber fliegen `TRUPP:11 WUNSCH:18 RUF:19 FEUER:21 kleiden:23 Helis:26`
+- **fahrwerk.js** (130) Fahrphysik der Autos: feste Teilschritte, Reifen mit Schraeglauf und Reibungskreis, Achslasten aus vier Federn, Getriebe, Ueberschlag. `G0:6 GANG:17 lenken:25 autoPhysik:28 stoss:108 wucht:113 autoAuto:116`
+- **fangen.js** (67) Fangen mit Mitspielern: Einer laedt ein und leitet das Spiel. Er rechnet allein, wer Faenger ist und wie lange, und schickt den Stand mit seiner Meldung mit. `Fangen:6`
+- **feldzug.js** (75) Feldzug: mit der Privatarmee die Armee der Stadt angreifen, in der Militaerbasis oder im Marinehafen. Wer sie besiegt, bekommt die Kriegskasse, und der Ort gehoert eine Weile ihm. `ORTE:11 Feldzug:16`
+- **fenster.js** (50) Echte Fenster: Wer drinnen steht, sieht durch die Scheiben die wirkliche Insel. Dazu wird die Aussenwelt von der Stelle des Hauses aus in ein eigenes Bild gezeichnet; `Fenster:12`
+- **fernlicht.js** (38) Licht fuer die ganze Insel aus einer Hoehenkarte: Gelaende, Haeuser und Baumkronen von oben. `Fernlicht:9`
+- **fernwaffen.js** (71) Fernwaffen der Privatarmee: Artillerie und Raketen, die jeden Punkt der Karte treffen. Das Ziel waehlt man auf der grossen Karte. `PREIS:7 Fernwaffen:8`
+- **festung.js** (96) Isla Fortaleza: Festungsinsel weit draussen im Nordosten. Ringmauer mit Tuermen und zwei Toren, moderne Villa, Prunkpalast, kleiner China-Tempel, Bunker, Heliplatz, Flugplatz und Hafen mit … `INSEL:8 INSELPLATZ:10 INSELREEDE:12 zumUfer:15 drinnen:16 festung:22`
+- **festungswache.js** (109) Leben auf Isla Fortaleza: Wachen auf Posten, Tuermen und Streife, bei Sternen landet die Inselwacht (landung.js), dazu die Schalter von Hafenmeister und Fluglotse, die eigene Schiffe und … `HERREN:17 Festungswache:29`
+- **firmen.js** (159) Eigene Firmen: kaufen, ausbauen, Ware holen, Kasse abholen, gegen Banditen und Mitspieler verteidigen. Gebaeude: firmenbau.js. Gespeichert in records.firmen = { id: { s: Stufe 1-3, w: `FIRMEN:9 fid:24 Firmen:29`
+- **firmenbau.js** (53) Bauplaetze der zwoelf Firmen: Gelaende, Boden, Zufahrt, Gebaeude mit allen drei Ausbaustufen (welche man sieht, schaltet firmen.js). Modelle: tools/make_firmen.py und make_firmen2.py `PLATZ:5 ort:21 BAU:23 firmenplaetze:24 zeigen:52`
+- **flotte.js** (46) Flottenschlacht: Welle um Welle Piratenschiffe gegen die eigene Flotte um den Flugzeugtraeger „Leviathan“. Laeuft auf dem Geruest vom Geleitschutz (js/geleit.js), endlos, der Rekord zaehlt `ORT:7 SCHLACHT:8 lohn:10 welle:12 schlacht:17 jetsWeg:28 jets:30 schluss:45`
+- **flughafen.js** (53) Flughafeninsel westlich von Isla Fortaleza: Terminal mit offener Halle, Forum mit hohem Dach, Turm, zwei Reisejets, lange Piste, Heliplatz und Schraegseilbruecke zum Westtor der Festung. `MUC:7 flughafen:16`
+- **fortschritt.js** (42) Fortschritt: Handy-App mit allem, was es auf den Inseln zu tun gibt. Liest nur aus dem Spielstand und schreibt nichts hinein. `bereiche:13 gesamt:28 seite:30`
+- **foto.js** (53) Fotomodus: Das Spiel steht still, die Kamera fliegt frei um die Figur. Bild mit Filter aufnehmen und sichern (iPad und Handy ueber "Teilen", PC als Download). `Foto:9`
+- **frachter.js** (194) Frachter zum Entern: vier Groessen fahren feste Runden auf See. `FRACHTER:15 BUCHT:22 frachterLeer:30 frachterModelle:59 inSchiff:69 deckStrahl:71 Frachter:76 SEE:192`
+- **funk.js** (36) Zweiter Weg fuer den Mehrspieler: Wer sich nicht direkt erreicht (gleiches WLAN, strenger Router, gesperrtes lokales Netz), hoert sich ueber die Firebase Realtime Database. `funk:6`
+- **fx.js** (55) Partikel, Reifenspuren, Lichthoefe `FX:8`
+- **geisterschiff.js** (69) Geisterschiff „Nachtmahr“: In dunklen Naechten kreuzt weit draussen ein alter Dreimaster auf, legt sich neben das eigene Boot und feuert Breitseiten. `geisterModell:43 Geisterschiff:44`
+- **geleit.js** (82) Geleitschutz: Auftrag der Marine. Ein Frachter will durch Piratengebiet, der Spieler faehrt das Kriegsschiff daneben. Fuenf Stufen, am Ende ein Piratenkreuzer `ORT:12 STUFEN:15 Geleit:23`
+- **gesten.js** (23) Gesten der eigenen Figur: winken, tanzen, jubeln … Mitspieler sehen sie (Haltung laeuft ueber net.js mit), Leute in der Naehe antworten. `GESTEN:5 Gesten:7`
+- **gewitter.js** (29) Gewitter: in starken Regenabschnitten blitzt es, der Donner kommt je nach Entfernung spaeter. Haengt an der Uhrzeit, darum sehen alle Mitspieler dieselben Blitze. `Gewitter:5`
+- **hafen.js** (67) Hafenleben: Motoryacht „Alba“ (17 m), Stegpfaehle und Boote, die draussen ihre Runden drehen `umriss:15 ring:16 yacht:17 hafenModelle:46 Verkehr:52`
+- **haustuer.js** (42) Haustueren fuer (fast) alle normalen Haeuser: Vordach, Zarge, offene Tuer mit Blick hinein. Laeuft als Letztes beim Stadtbau und wuerfelt fuer sich, damit sonst nichts verrutscht. `haustueren:9`
+- **hauswache.js** (95) Bodyguards fuers Grundstueck: bewachen das eigene Haus, laufen Streife, schiessen auf Angreifer und auf Wunsch auf jeden Fremden. Gespeichert wird nur records.hwache = { L: `platz:10 Hauswache:13`
+- **heli.js** (50) Hubschrauber „Libelle“: Modell aus Querschnitten, gutmuetige Flugphysik (Gas steigt, Bremse sinkt, Knueppel neigt) `PADS:10 fein:12 heliModel:13 heliPads:25 heliPhysics:35`
+- **helis.js** (75) Hubschrauber zum Kaufen: „Libelle“ (heli.js), Reiseheli „Kondor“ und Kampfheli „Hornisse“. Modelle, Preise, Stellplatz; der Haendler steht in laden.js. `HELIS:13 helisModel:60 meiner:62 rufHeli:64`
+- **hud.js** (110) Anzeige im Spiel: Knöpfe, Karte, Geld, Sterne, Meldungen, Dialoge und Touch-Bedienung. `Hud:23`
+- **humans.js** (231) Figuren: Microsoft Rocketbox (MIT). 22 Koerperknochen + Kiefer + 2 Lider + Augen, Mund, Brauen und je Hand 6 Fingerknochen; Bewegungsaufnahmen liegen als globale Drehungen vor. `CAST:13 kopf:21 look:22 randomLook:26 who:28 loadPeople:37 Human:92 HumanField:192`
+- **innen_feuer.js** (14) Villa Feuerkrone innen (Masse wie im Raum 'feuerkrone', tools/villa_feuer.py): Glas um die Lavasaeule, Flammenkronen, Bronzesaeulen, Wasserdampf-Lichter am Becken `feuerkrone:4`
+- **innen_perle.js** (52) Villa Isla Perla innen (Raum 'perle', tools/villa_perle.py): Perlmutt, Terrazzo, Kalkputz und das grosse Aquarium als Rechenbild, dazu Quallenlampen, Korallen, Haengesessel, Surfbretter `PERLE:3 perle:36`
+- **innenpracht.js** (54) Prunkstuecke fuer einzelne Haeuser, alles gerechnet: Palazzo Dorado (Murano-Leuchter, Samt, Gondel, Himmelbett). Bausteine: `netz:3 rohr:5 tuch:8 palazzo:23 drache:44`
+- **input.js** (40) Tastatur/Maus, Touch und Gamepad werden auf dieselben Werte abgebildet `I:3 bind:8 button:24 ruhe:27 poll:28 unlock:37 relock:39`
+- **inselparty.js** (59) Leben auf Isla Perla: Hausdame an der Tuer, Barkeeper und ein paar Gaeste; an der Bar kann man eine Strandparty bestellen `Inselparty:12`
+- **invasion.js** (76) Sturm auf Isla Fortaleza ab drei Sternen: die Gelandeten nehmen Ort fuer Ort ein, Panzer rollen aus den Booten, und die Boote geben Feuerschutz. `inselfahrt:16 PARK:18 Invasion:19`
+- **jet.js** (48) Duesenjet „Speerfisch“: Modell aus Querschnitten, Bordkanone. Die Flugphysik teilt er sich mit dem Albatros (plane.js). `aussen:8 flosse:10 jetModel:11 JETPLATZ:33 jetTeile:36 KANONE:41 jetFeuer:43`
+- **jetrakete.js** (75) Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. `SATZ:5 Jetraketen:7`
+- **jets.js** (102) Weitere Duesenflugzeuge: Mauersegler (Schulmaschine), Kormoran (Reisejet), Manta (Deltafluegel), Wanderfalke (vorwaerts gepfeilt). Preisliste und Stellplaetze am Flughafen. `S0:8 jetsModel:101`
+- **jobs.js** (110) Jobs aus dem Handy: Paketbote, Muellabfuhr, Rettungsdienst, Feuerwehr. Der Dienstwagen steht sofort bereit, wer oft arbeitet, steigt auf und verdient mehr. `JOBS:16 Jobs:32 jobListe:104`
+- **kabine.js** (81) Innenraum der Autos: Armaturenbrett, Anzeigen, Mittelkonsole, Lenkrad und Sitze entstehen aus Formeln, nicht aus Dateien. `hatKabine:13 teileDa:18 teil:19 giessen:21 kabinenMaterial:39 raeumeAus:68 kabinen:69 kabine:75 auge:80`
+- **kanal.js** (89) Kanal quer durch den Norden von Brisa Nova, mit Uferpromenade, bunten Haeusern, Steinbogenbruecke und der Marina am Ostende. Eigener Zufall, damit sich sonst nichts verschiebt. `KANAL:4 LIEGE:7 MARINA:8 STEGE:10 kanalRampe:18 kanalWarten:24 kanalHaeuser:31 kanalBoden:40 kanalBau:42`
+- **karte.js** (132) Kartenbild und Kartensymbole: Gelaende als Bild, Strassen, Haeuser und Baeume gestochen scharf darueber `SYM:11 ARTEN:57 HAUSART:71 zeichen:74 gelaende:82 strassennamen:114 gebaut:116 Kachel:128`
+- **konto.js** (57) Konten: Benutzername und Passwort, je Konto ein eigener Spielstand. `konto:11`
+- **kranjob.js** (67) Kranfuehrer in Port Safran: Container vom Kai auf einen Frachter setzen. Laufkatze und Seil steuern, die Last pendelt. `kranTeile:14 Kranjob:24`
+- **kraterhaus.js** (59) Villa Feuerkrone: Riesenvilla auf dem Kraterrand des Vulkans mit eigener Zufahrt am Krater entlang. `FEUER:6 kraterweg:9 kraterhaus:25`
+- **krieg.js** (48) Krieg um Kaldera: der Stadt den Krieg erklaeren, acht Gebiete nacheinander erobern, Gegenangriffe abwehren, am Ende faellt das Regierungsviertel. Die Schlachten selbst laufen in feldzug.js. `GEBIETE:8 Krieg:12`
+- **laden.js** (169) Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert. `GLEITER:19 papiere:22 bezahlt:26 garage:28 stern:30 HAEUSER:31 Laden:64`
+- **landung.js** (117) Auf Isla Fortaleza fuehrt keine Strasse: Inselwacht und Militaer kommen mit Landungsbooten an den Strand oder seilen sich aus Hubschraubern ab. `landungsModell:22 inselweg:35 Landung:42`
+- **leibwache.js** (79) Leibwaechter in vier Stufen: laufen mit, steigen mit ein, schiessen zurueck und werfen sich vor einen. `STUFEN:9 Leibwache:16`
+- **lieferung.js** (48) Pizza ausliefern mit dem Roller: am Café laden, vier Kunden beliefern, bevor die Pizza kalt wird. Start mit Q im Stand auf dem Roller "Hummel". `Lieferung:17`
+- **limousine.js** (66) Limousine mit Fahrer: übers Handy rufen, hinten einsteigen, Ziel nennen. Der Fahrer haelt sich an die Strassen und bremst fuer andere. `Limousine:10`
+- **linien.js** (50) Jobs Kapitaen und Pilot fuer js/jobs.js: Fahrgaeste zwischen den Haefen und den drei Flugplaetzen befoerdern. Wer aufsteigt, bekommt groessere Schiffe. `LINIENJOBS:8 Linien:17`
+- **loch.js** (31) Fassadenfelder mit echten Oeffnungen: Loch in der Wand, gemauerte Laibung, Scheibe oder Tuer weiter innen. `offen:11 loch:25`
+- **logo.js** (3) Schriftzug mit Meeresstreifen; fuer Menue, Ladebild und Titelfilm `LOGO:2`
+- **luft.js** (56) Auftraege in der Luft: Ringfluege auf Zeit und Luftrettung mit dem Hubschrauber. Beides startet im stehenden Fluggeraet. `FLUG:8 Luft:15`
+- **mafia.js** (129) Eigene Mafia: Familie gruenden, Maenner anheuern, Reviere erobern und verteidigen, Kriege gegen drei Familien und gegen Mitspieler. `FAMILIEN:9 REVIERE:11 MAENNER:16 Mafia:18`
+- **main.js** (255) Start des Spiels: legt alle Bausteine an der Welt W an, enthält Spielschleife (tick), Speichern, Tod und Titelbild.
+- **marine.js** (62) Marinehafen der Inselwehr westlich vom Stadthafen: Kaiflaeche, Traegerpier, Kreuzer- und U-Boot-Pier, Bootssteg, Mole mit Leuchtfeuer, Hallen, Wachen. Die Schiffe selbst: `MARINE:6 marinehafen:11 Marine:51`
+- **materials.js** (272) Gemeinsame Uniforms aller Materialien `G:4 SKY:8 patch:66 modelMaterial:99 bladeMaterial:128 glassMaterial:148 buildingMaterial:153 groundMaterial:193 terrainMaterial:235`
+- **meerestiere.js** (51) Tiere im Meer: Delfine springen neben fahrenden Booten her, ein Buckelwal taucht auf und blaest, Haie umkreisen Schwimmer weit draussen. Nur Schmuck je Spieler, nichts davon geht uebers Netz `meerModelle:12 Meerestiere:22`
+- **menu.js** (104) Vorspann: Ladebild, Titel zum Antippen, Hauptmenue mit laufenden Kamerafahrten durch die Insel `SHELL:18 Menu:20`
+- **meute.js** (41) Bei sechs Sternen jagt auch die Bevoelkerung den Spieler: Passanten laufen los und schlagen zu, Autofahrer fahren hinterher und steigen aus. `Meute:7`
+- **militaer.js** (91) Schweres Geraet: Kampfpanzer (kaufbar, Turm folgt dem Blick, Kanone) und Kampfjets, die Hubschrauber und Flugzeuge des Spielers jagen. `panzerSteuern:19 panzerKI:24 panzerZiel:31 Jaeger:42`
+- **miljobs.js** (55) Militaerjobs fuer js/jobs.js: Nachschub fahren, Panzereinsatz, Luftkampf, Bombenangriff. Im Dienst gibt es fuer Treffer draussen, in der Luft und auf See keine Sterne (Jobs.deckt). `MILJOBS:10 strasse:18 Militaerjobs:19`
+- **missions.js** (183) Eigene Geschichte: Meridian faelscht Vulkanmessungen, damit Port Safran billig verkauft wird. Tilo hat es gemerkt. `Missions:11`
+- **motive.js** (44) Sehenswuerdigkeiten: Wer sie im Fotomodus aufnimmt, bekommt eine Belohnung. Steht im Spielstand unter records.motive. `LOHN:11 motive:14 hat:29 drauf:31 pruefe:36 seite:41`
+- **neon.js** (52) Leuchtreklame: Stockschilder, Dachschriften und Lichtkanten an Hotels und Tuermen. Alles eine Geometrie, ein Zeichenaufruf. `neon:20`
+- **net.js** (174) Mehrspieler: Verbindung über WebRTC und Firebase, Senden und Empfangen der Lage, Treffer, Mitfahren und Anzeige der Mitspieler. `AVS:16 chef:18 PHRASES:19 cleanName:23 Net:26`
+- **neu.js** (25) Meldung, sobald auf der Webseite eine neuere Fassung liegt: fragt alle zwei Minuten nach und beim Zurueckkommen auf die Seite. Neu geladen wird nur auf Knopfdruck, vorher wird gespeichert. `Neu:4`
+- **neuschwanstein.js** (56) Schloss Neuschwanstein: auf dem Felsgrat im Hochfirn ueber dem Meer. Ebnet den Grat, legt die Bergstrasse vom Ring an und stellt Schloss, Hof und feste Waende auf. `NEUSCH:4 bergstrasse:8 bergweg:10 neuFels:18 neuschwanstein:23 schlossLeute:49`
+- **oktoberfest.js** (124) Oktoberfest am Ostrand von Port Safran, direkt am Meer: Tor, zwei begehbare Festzelte mit Kapelle, Riesenrad und Kettenkarussell zum Mitfahren, Buden, Hau den Lukas, Biergarten. `FEST:8 festplatz:11 oktoberfest:15 zeltNah:49 festLeute:51 Fest:69`
+- **pages.js** (142) Seiten ueber dem Spiel: Pause, grosse Karte, Handy und der Bildschirm nach Ohnmacht, Festnahme oder Fehlschlag `PAGES:21 Pages:24 figName:141`
+- **plane.js** (46) Flugzeug „Albatros“: Modell aus Querschnitten, gutmuetige Flugphysik `bake:8 loft:14 box:19 planeModel:20 planePhysics:33`
+- **player.js** (161) Spielfigur: Gehen, Springen, Schwimmen, Ein- und Aussteigen, Zielen und Schießen, dazu die Kamera (CamRig). `Player:20 CamRig:115 along:159`
+- **pool.js** (35) Schwimmbecken: Loch im Boden, Wasserflaeche aus einem Blender-Netz, Ringe von Schwimmern. Das Becken selbst (Fliesen, Stufen, Leiter) ist ein Modell (tools/make_pool.py) `schneiden:9 loecher:18 wasserMaterial:19 hallenbad:28 Becken:29`
+- **post.js** (56) HDR-Ziel mit Kantenglaettung -> Lichtgluehen -> Filmkurve, Farbstimmung, Vignette, Tempo-Unschaerfe `Post:4`
+- **postflug.js** (35) Postflug: mit dem Wasserflugzeug zu Postbojen auf See, wassern, Post abgeben, weiter. Start ueber die Auftragstaste im Pelikan `postModell:10 Postflug:14`
+- **privatinsel.js** (75) Isla Perla: Privatinsel im offenen Meer suedlich von Port Safran. Palmenstrand, Lagune, grosse Villa mit Pool, Steg fuer sechs Boote, Heliplatz und Flugplatz. `INSEL:5 INSELPLATZ:8 zumUfer:10 zumPlatz:14 privatinsel:20`
+- **props.js** (82) Alle Requisiten werden instanziert; jede Kamerabewegung waehlt nur die sichtbaren aus. `Pool:19 huelle:29 Props:33`
+- **pult.js** (17) Schiffspult fuer Touch: Fahrhebel mit fuenf Stellungen, der stehen bleibt, dazu Tiefer und Hoeher fuers U-Boot `gross:4 Pult:5`
+- **quests.js** (109) Nebenquests: kleine Geschichten rund um Kaldera, Brisa Nova und Isla Sombra `SIDE:20`
+- **race.js** (51) Strassenrennen, Taschendiebe, Fahrkunst `RACES:7 Street:14`
+- **ragdoll.js** (39) Fallende Koerper: 15 Punkte mit festen Abstaenden (Verlet). Daraus entstehen die Drehungen der Knochen. `Ragdoll:8`
+- **raum.js** (296) Innenraeume: Licht fuer Tag und Nacht ist vorberechnet (tools/make_raum.py). Ein Raum liegt hoch ueber der Welt, die Aussenwelt wird solange nicht gezeichnet. `DECK:145 Raum:151`
+- **regen.js** (50) Regen: haengt nur an der Uhrzeit, darum regnet es fuer alle Mitspieler gleichzeitig. Himmel und Wellen reagieren ueber uStorm, der Boden ueber uNass. `staerke:11 Regen:18`
+- **reise.js** (104) Reisen nach Isla Dorada: Autofaehre „Dorada Star“ zwischen Port Safran und der Villeninsel nach Fahrplan (nach der Uhr, bei allen Mitspielern gleich) und Linienfluege mit Dorada Air ab Isla … `reiseModelle:35 uhr:42 plan:44 Reise:59`
+- **relief.js** (68) Plastische Fassadenteile: Gesimse, Fensterbaenke, Laeden, Balkone. Sie sitzen genau auf den gemalten Fenstern (Feld 4 m breit) und werfen echte Schatten. `hash12:6 laden:8 relief:30 LAYER:64 RAHMEN:66 HOEHE:67`
+- **rtc.js** (58) Mehrspieler auf der Website: direkte Verbindungen zwischen den Browsern (WebRTC). `SLOTS:7 world:12 rtcRoom:13`
+- **rufe.js** (50) Zurufe: Passanten, Fahrer, Polizei, Gauner, Verkaeufer, Fahrgaeste und die Spielfigur selbst. Alle Saetze liegen als kleine Aufnahmen hintereinander in einer Datei `ICH:7 Rufe:8`
+- **rundfahrt.js** (40) Hafenrundfahrt mit dem Ausflugsboot "Seeschwalbe": Gaeste am Anleger abholen, an den Sehenswuerdigkeiten vorbeifahren, sanft anlegen. Start mit Q im Stand am Anleger. `PLATZ:9 Rundfahrt:16`
+- **schatten.js** (37) Der Broker in der Hoehle: eine Aktie, die sich alle fuenf Minuten Spielzeit verdoppelt. Sein Platz steht mit Absicht auf keiner Karte und in keiner Liste. `hoehleBauen:8 Schatten:12`
+- **schiffe.js** (204) Grosse Schiffe: U-Boot „Muräne“, Kreuzer „Taifun“, Flugzeugtraeger „Leviathan“ und Riesenyacht „Imperia“. Modelle, Ankerplaetze, begehbares Deck, Bordwaffen, Tauchen. `platte:15 schiffModelle:108 stehplatz:119 aufsDeck:125 zumSteuer:127 Schiffe:128 tauchen:175 sehrohr:182 tauchKnopf:184`
+- **schiffsbrand.js** (34) Rauchsaeulen und Feuer auf angeschlagenen Schiffen. Alles rechnet die Grafikkarte aus der Uhrzeit, die CPU liefert nur je Brandstelle Ort und Staerke: ein Zeichenaufruf fuer alle `Schiffsbrand:7`
+- **schloss.js** (38) Residenz Firnhorn: die groesste Villa der Insel, oben auf dem Schneeberg. Gipfelplateau, Auffahrt von der Bergstation, Terrasse, Pool, Lichterbaeume und Landeplatz `SCHLOSS:4 gipfel:10 schloss:14`
+- **schmuggel.js** (55) Schmuggelfahrt: Ware auf See einsammeln, an den Suchscheinwerfern der Marine vorbei in eine Bucht bringen. Wer entdeckt wird, bekommt Sterne und verliert die Praemie `Schmuggel:11`
+- **schnee.js** (76) Firnland: Bergdorf Hochfirn, Spiegelsee, Sessellift, Snowboard und Schneefall `HUETTEN:9 seilAt:12 bauen:13 Schnee:36 skiStep:60 ab:75`
+- **seeminen.js** (62) Minenfeld auf See: sechzehn alte Treibminen. Abschiessen bringt Geld, Verfolger lassen sich hineinlocken. Ort und Lage haengen an der Uhr, darum sehen alle Mitspieler dasselbe Feld `minenModell:10 Seeminen:17`
+- **seenot.js** (49) Seenotrettung: Unterwegs auf dem Wasser oder im Hubschrauber kommt ab und zu ein Notruf. `inselModell:12 Seenot:16`
+- **seeschlacht.js** (71) Seeschlacht: Zustand gegnerischer Schiffe ueber dem Rumpf, Wasserbomben gegen flach getauchte U-Boote, Werft im Marinehafen `SICHER:9 Seeschlacht:10`
+- **sicht.js** (66) Sichtbarkeit: Was hinter Haeusern oder Bergen liegt, wird gar nicht erst gezeichnet. `EB:6 SICHT:23`
+- **side.js** (37) Nebenbei: Taxischicht, Messingmoewen, Kioske, Werkstatt `Side:14`
+- **siedlung.js** (76) Wohnhaeuser an den Landstrassen: vier Haustypen (tools/make_haeuser3.py) mit Garten, Einfahrt und Zaun. Ebnet jedes Grundstueck, raeumt und bepflanzt es neu. `GEBAUT:15 siedlung:16`
+- **silvester.js** (135) Silvester: Boeller, Raketen, Batterien, Vulkane und Wunderkerzen zum Kaufen und Zuenden, dazu grosse Feuerwerke um Mitternacht. Vorrat in records.sil = { Art: Anzahl } `WARE:10 Silvester:41`
+- **sky.js** (76) Himmel, Sonne/Mond, Umgebungslicht, Wasser `warp:12 Sky:19 Water:53`
+- **speicher.js** (24) Speicher sparen, ohne dass sich am Bild etwas aendert (vor allem fuer das iPad: Safari beendet Seiten, die zu viel belegen). `RAEUME:6 tor:8 einmal:13 nurKarte:16 Liste:18`
+- **spiegel.js** (14) Echtes Spiegelbild der Umgebung: ein kleiner Wuerfel um den Spieler, je Bild wird nur eine Seite neu gezeichnet. Zwei Wuerfel wechseln sich ab. `Spiegel:4`
+- **sprung.js** (33) Stuntrampen in der Landschaft: Anlauf nehmen, abheben, weit fliegen, auf den Raedern landen. `RL:6 RAMPEN:8 Spruenge:17`
+- **story.js** (170) Vorgeschichte: Tilo entdeckt die Ruettler im Krater und flieht. Danach der Titelfilm. `rigs:22 PROLOG:26 pAt:85 seite:87 abfahrt:89 AKT2:121`
+- **streife.js** (36) Dienst im Streifenwagen: Funkspruch, Verfolgung, stellen, festnehmen. Start mit Q im stehenden Streifenwagen. `Streife:10`
+- **stufe.js** (34) Welche Grafikstufe dieses Geraet nimmt. Sie gehoert zum Geraet, nicht zum Konto: sonst bekaeme ein iPhone die Grafik vom PC und Safari wuerde die Seite wegen vollem Speicher beenden. `stufe:6`
+- **tages.js** (55) Tagesaufgaben: jeden Tag drei kleine Ziele, fuer alle Spieler dieselben. Der Stand liegt unter records.tag: d ist der Tag, v der Fortschritt. `LOHN:4 heute:27 plan:29 Tages:30 seite:50`
+- **taxi.js** (24) Taxiziele: dieselbe Liste fuer das Handy und die Karte `taxiorte:5 taxipreis:23`
+- **tiere.js** (86) Tiere: Tauben in den Staedten, Moewen am Wasser, Schafe und Hasen auf dem Land, Schmetterlinge am Tag. `Tiere:14`
+- **tuer.js** (55) Autotueren: schneidet die Vordertueren beim ersten Gebrauch aus der Karosserie, gibt ihnen Rand und Innenseite `vorbau:40 tuerMass:41 tueren:43 offen:49 schwing:54`
+- **tueroeffner.js** (45) Tueren, die wirklich aufgehen. Geschlossen stehen sie fest im Stadtmodell und kosten nichts. Beim Hineingehen legt sich eine unsichtbare Flaeche vor die Tuer; `Tueroeffner:16`
+- **util.js** (24) Kleine Mathe-Helfer `clamp:2 lerp:3 smooth:4 damp:5 wrap:6 rng:9 noise:11 fbm:16 hex:19`
+- **vehicles.js** (98) Fahrzeuge: Werte aller Wagen (SPEC), Klasse Car mit Lage, Schaden und Netz, und das Zeichnen des Fuhrparks (CarField). `SPEC:19 PAINT:30 Car:32 schaden:55 fest:64 CarField:70`
+- **vereinen.js** (37) Aus zwei Spielstaenden wird einer: Geschichte (s) und Online (o) werden genau einmal zusammengelegt (Wunsch der Besitzer, 27.12.2026). `zusammen:23`
+- **versteck.js** (67) Verstecke: Felsenhoehlen auf dem Land, Schaechte zur Kanalisation in den Staedten. Wer Sterne hat und ungesehen hineingeht, wird viel schneller vergessen. `VERSTECKE:9 versteckeBauen:27 Versteck:46`
+- **villa.js** (42) Villa Vulkan: Grundstueck am Suedhang des Kraters mit Zufahrt, Hof, Pool und Garten `VILLA:4 zufahrt:7 villa:14`
+- **villeninsel.js** (134) Isla Dorada: Villeninsel weit draussen im Osten. Sechs Villen am Ring mit Strand, Pool und Steg, dazu der Palazzo auf dem Huegel. Westen: Faehranleger, Marina und Platz, Osten: Flugplatz. `DORADA:5 DORADAPLATZ:8 VILLEN:10 zumUfer:18 zumPlatz:19 palastbau:24 villeninsel:63 DORADAWEGE:132 SAFRANKAI:133`
+- **voll.js** (45) Vollbild im Browser ohne Adressleiste, dazu der Umzug des Kontos in die App auf dem Home-Bildschirm `IPAD:5 IPHONE:6 voll:7 packen:29 auspacken:41`
+- **wandler.js** (41) Der Komet wird auf Knopfdruck zum Wanderfalken und zurueck: gleiches Fahrzeug, andere Form. `DAUER:6 tausche:9 form:11 flugTurbo:20 pruefe:22 umbau:31`
+- **wasserflug.js** (42) Wasserflugzeug „Pelikan“: die Albatros auf Schwimmern. Startet und landet auf dem Meer, liegt an drei Stellen fuer alle bereit `PLAETZE:9 aufWasser:11 wasserH:13 wasserung:14 gleiten:18 pelikanModell:23 Wasserflug:34`
+- **wellen.js** (71) Eine Wellenformel fuer Bild und Physik: was im Wasser schwimmt, sitzt genau auf den Wellen, die man sieht. `kraft:10 hoehe:12 BRAND:19 KRAFT:20 WELLE:22 NEIGUNG:26 netz:30 schwimmen:36 Spur:46`
+- **wettrennen.js** (52) Strassenrennen gegen Mitspieler: Einer laedt ein und waehlt die Strecke, alle bekommen denselben Leihwagen. Der Einladende gibt nur den Start frei. `Wettrennen:5`
+- **wolke.js** (89) Online-Konten: Anmeldung und Spielstand liegen bei Firebase, damit ein Konto auf jedem Geraet gilt und jeder Name nur einmal vergeben wird. `wolke:41`
+- **world_map.js** (267) Inselplan: Strassennetz, Hoehen, Abfragen. Reine Daten, keine Grafik. `pisteAt:66 terrainH:96 build:102 addKahl:145 cityBlock:153 setRocks:159 rockH:170 walkH:172 standH:175`
+- **wracks.js** (68) Wracktauchen: acht versunkene Schiffe und Flieger am Meeresgrund. Mit dem U-Boot und seinem Sonar findet man sie und birgt je einen Schatz `WRACKS:9 Wracks:39`
+- **zahlen.js** (26) Geld an Mitspieler ueberweisen. Der Absender zahlt sofort, der Empfaenger quittiert; ohne Quittung kommt das Geld zurueck. `Zahlen:4`
+- **zweirad.js** (43) Zweiraeder: Roller und Motorrad. Modelle aus tools/make_zweirad.py; hier Schraeglage, Lenkung, Fahrerhaltung, Sturz und die abgestellten Roller in der Stadt. `SITZ:5 wank:7 neige:9 teile:16 aufsitzen:22 aufprall:24 Roller:30`

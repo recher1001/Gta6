@@ -1,3 +1,4 @@
+// Spielfigur: Gehen, Springen, Schwimmen, Ein- und Aussteigen, Zielen und Schießen, dazu die Kamera (CamRig).
 import { gross } from './pult.js'; import { deckStrahl } from './frachter.js';
 import { stoff } from './avatar.js';
 import { hatKabine, auge } from './kabine.js';

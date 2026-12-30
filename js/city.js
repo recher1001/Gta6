@@ -1,3 +1,4 @@
+// Baut die Spielwelt aus Daten: Stadt, Straßen, Häuser, Gelände, Pflanzen, Lampen und alle festen Dinge (props), samt Kollision.
 import { nurKarte, Liste } from './speicher.js';
 import { kanalHaeuser, kanalRampe, kanalWarten, kanalBoden, kanalBau } from './kanal.js';
 import { dinge } from './dinge.js';

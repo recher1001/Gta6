@@ -1,3 +1,4 @@
+// Lädt und entpackt alle Modelle, Texturen, Himmel und Figuren beim Start und meldet den Fortschritt an den Ladebalken.
 import * as THREE from '../vendor/three.module.min.js';
 import { loadPeople } from './humans.js';
 import { frisch } from './util.js';

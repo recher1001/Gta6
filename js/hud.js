@@ -1,3 +1,4 @@
+// Anzeige im Spiel: Knöpfe, Karte, Geld, Sterne, Meldungen, Dialoge und Touch-Bedienung.
 import { taxiorte } from './taxi.js';
 import { Pult } from './pult.js'; import { rohrAn } from './schiffe.js';
 import { ARMS } from './arms.js';

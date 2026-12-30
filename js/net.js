@@ -1,3 +1,4 @@
+// Mehrspieler: Verbindung über WebRTC und Firebase, Senden und Empfangen der Lage, Treffer, Mitfahren und Anzeige der Mitspieler.
 import { ICH } from './rufe.js';
 import { schwimmen } from './wellen.js';
 import * as THREE from '../vendor/three.module.min.js';

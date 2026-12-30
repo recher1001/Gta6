@@ -1,3 +1,4 @@
+// Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer.
 import { inselweg } from './landung.js';
 import { strollBox } from './crowd.js';
 import { SICHT } from './sicht.js';

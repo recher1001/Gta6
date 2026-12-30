@@ -1,3 +1,4 @@
+// Start des Spiels: legt alle Bausteine an der Welt W an, enthält Spielschleife (tick), Speichern, Tod und Titelbild.
 import { Foto } from './foto.js'; import { Gesten } from './gesten.js'; import { Tages } from './tages.js'; import { Fangen } from './fangen.js'; import { Wettrennen } from './wettrennen.js'; import { Tiere } from './tiere.js'; import { Roller, aufprall } from './zweirad.js';
 import { Essen, turm, minen, mineNetz, minenBild, westeNach } from './essen.js';
 import { Events } from './event.js';
