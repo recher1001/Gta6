@@ -54,7 +54,7 @@ export class Jaeger {
     }
   }
   neu() {
-    const W = this.W, P = W.player, a = W.camYaw + Math.PI + (R() - .5) * (W.act.jagd ? 6.2 : P.car?.beute ? 4 : 1.2), T = W.act.hetze?.ab?.() /* startet vom Flugzeugtraeger */, x = T ? T.x : P.x + Math.sin(a) * 380, z = T ? T.z : P.z + Math.cos(a) * 380, c = W.cars.add(new Car('jet', x, z, T ? T.yaw : wrap(a + Math.PI), [.06, .068, .06], T ? T.y : Math.max(hoch(x, z) + 60, P.y + 45)));
+    const W = this.W, P = W.player, a = W.camYaw + Math.PI + (R() - .5) * (W.act.jagd ? 6.2 : P.car?.beute ? 4 : 1.2), T = W.act.hetze?.ab?.() /* startet vom Flugzeugtraeger */, x = T ? T.x : P.x + Math.sin(a) * 380, z = T ? T.z : P.z + Math.cos(a) * 380, c = W.cars.add(new Car('jet', x, z, T ? T.yaw : wrap(a + Math.PI), W.act.hetze?.insel ? [.078, .004, .007] : [.06, .068, .06], T ? T.y : Math.max(hoch(x, z) + 60, P.y + 45)));
     c.mode = 'net'; c.fly = true; c.keep = c.lights = c.nachbrenner = 1; c.thr = 1; const u = { c, w: 0, rk: P.car?.beute ? 1.5 : 4, cd: 0, bu: 0, pitch: 0, s: this.L.length % 2 ? 1 : -1, ho: this.L.length % 4 * 7 }; c.cop = u; u.men = []; this.L.push(u); if (this.L.length === 1) W.hud.toast('Kampfjets! Sie haben dich im Visier.', 4); if (!W.act.jagd || this.L.length === 1) W.audio.alert(); return u;
   }
   weg(u) { this.L.splice(this.L.indexOf(u), 1); u.c.cop = null; if (!u.c.gone) this.W.cars.remove(u.c); }

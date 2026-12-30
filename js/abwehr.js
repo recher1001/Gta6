@@ -14,6 +14,7 @@ export class Abwehr {
   get bewohner() { return this.W.festung.freund; }
   /** darf dieser Name auf die Insel? */
   erlaubt(n) { const b = this.buch, k = klein(n); return bewohner(n) || (b[3].includes(k) || b[4].includes(k) ? false : !b[1] || b[2].includes(k)); }
+  /** nur die Bewohner duerfen der Inselwehr befehlen */ herr(n) { return bewohner(n); }
   /** wird er beschossen? Verwiesene bringt die Inselwehr nur hinaus */
   schuss_(n) { return !this.erlaubt(n) && !this.buch[4].includes(klein(n)); }
   /** darf er vom Flughafen aus fliegen? Das bestimmt, wem der Flughafen gehoert */
@@ -24,10 +25,11 @@ export class Abwehr {
   pause() { const W = this.W; return !!(W.mis.cur || W.job || W.jobs?.d || W.geleit?.d || W.kran?.d || W.reise?.f || W.pflug?.f || W.title || W.resp || W.raum.an || W.player.dead || W.player.god || W.player.hidden); }
   update(dt) {
     const W = this.W, P = W.player, d = dist2(P.x, P.z, 1020, -1300); this.L = this.L.filter(s => W.act.shots.includes(s)); if (d > 1150) { this.w = 0; if (this.k.m.visible) { this.k.begin(); this.k.end(); this.r.begin(); this.r.end(); } return; }
-    const c = P.car, drin = imRaum(P.x, P.z) && P.y < 330, weg = drin && !this.pause() && !this.ich, raus = weg && !this.schuss_(this.wer), feind = weg && !raus, H = this.hauptziel(feind);
+    const c = P.car, drin = imRaum(P.x, P.z, 45) && P.y < 330, /* auch dicht vor der Kueste */ weg = drin && !this.pause() && !this.ich, raus = weg && !this.schuss_(this.wer), feind = weg && !raus, H = this.hauptziel(feind);
     if (raus) this.verweis(dt); else this.vt = 0;
     if (feind) { this.w = (this.w || 0) + dt; if (this.w < FRIST) { const s = Math.ceil(FRIST - this.w); if (s !== this.s) { this.s = s; if (s === FRIST) { W.audio.alert(); W.hud.toast('Gesperrter Luftraum! Dreh um, sonst schießt die Inselabwehr.', 4); } else if (s <= 5) W.audio.tone(980, .09, .12, 'square', 980); if (s === 8 || s <= 4) W.hud.toast(`Inselabwehr feuert in ${s}`, 1.2); } } } else { this.w = Math.max(0, (this.w || 0) - dt * 2); this.s = 0; }
     /* Raketen lenken nach; in engen Kurven und mit eigenen Raketen wird man sie los */ for (const s of this.L) { const z = s.zi, q = z.ich ? P.car || P : z; s.al += dt; s.sp = Math.min(s.sp + 170 * dt, Math.max(210, (z.ich ? Math.hypot(P.vx || 0, P.vz || 0) : q.v || 0) + 95)); if (s.al > .45) W.jetrak.lenk(s, { x: q.x, y: q.y, z: q.z, H: q.H || 1.6, fly: q.fly, vx: q.vx, vy: q.vy, vz: q.vz }, dt, 3.1); if (z.ich ? this.pause() || !imRaum(P.x, P.z, 420) : q.hp <= 0 || q.gone) s.t = Math.min(s.t, .3); }
+    this.w0 = feind; if (feind && this.w >= FRIST && !W.act.hetze) W.iwehr?.jage();
     const feuer = H && (H.ich ? this.w >= FRIST : true); if (feuer && (this.t -= dt) <= 0 && this.L.length < (H.ich ? 3 : 2)) this.schuss(H);
     this.bild(dt, H, d); void c;
   }
@@ -60,8 +62,8 @@ export class Abwehr {
   lage(k) { return this.erlaubt(k) ? 'darf auf die Insel' : this.schuss_(k) ? 'wird abgeschossen' : 'wird weggebracht'; }
   /** ein Spieler: Insel und Flughafen getrennt */
   einer(k, name, seite) {
-    const W = this.W, f = this.fliegen(k), setz = i => () => { this.aendern(b => { for (const j of [2, 3, 4]) b[j] = b[j].filter(q => q !== k); b[i].push(k); }); W.later(.05, () => this.einer(k, name, seite)); }, jetzt = this.erlaubt(k) ? 2 : this.schuss_(k) ? 3 : 4, m = i => i === jetzt ? '✓ ' : '';
-    W.hud.dialog(name, `Jetzt: ${this.lage(k)}, ${f ? 'darf' : 'darf nicht'} von deinem Flughafen fliegen.`, [[m(2) + 'Darf auf die Insel', 'Niemand schießt auf ihn', setz(2)], [m(4) + 'Darf nicht auf die Insel', 'Die Inselwehr bringt ihn aufs Festland, ohne Schuss', setz(4)], [m(3) + 'Abschießen', 'Raketen, sobald er der Insel zu nahe kommt', setz(3)], [f ? 'Fliegen verbieten' : 'Fliegen erlauben', f ? 'Kein Ticket und keine Maschine mehr am Flughafen' : 'Darf wieder Tickets kaufen und Maschinen holen', () => { this.aendern(b => { b[6] = b[6].filter(q => q !== k); b[7] = b[7].filter(q => q !== k); b[f ? 7 : 6].push(k); }); W.later(.05, () => this.einer(k, name, seite)); }], ['Zurück', '', () => W.later(.05, () => this.pult(seite))]]);
+    const W = this.W, f = this.fliegen(k), o = W.net.others.find(o => o.live && klein(o.echt) === k), setz = i => () => { this.aendern(b => { for (const j of [2, 3, 4]) b[j] = b[j].filter(q => q !== k); b[i].push(k); }); W.later(.05, () => this.einer(k, name, seite)); }, jetzt = this.erlaubt(k) ? 2 : this.schuss_(k) ? 3 : 4, m = i => i === jetzt ? '✓ ' : '';
+    W.hud.dialog(name, `Jetzt: ${this.lage(k)}, ${f ? 'darf' : 'darf nicht'} von deinem Flughafen fliegen.`, [[m(2) + 'Darf auf die Insel', 'Niemand schießt auf ihn', setz(2)], [m(4) + 'Darf nicht auf die Insel', 'Die Inselwehr bringt ihn aufs Festland, ohne Schuss', setz(4)], [m(3) + 'Abschießen', 'Raketen, sobald er der Insel zu nahe kommt', setz(3)], [f ? 'Fliegen verbieten' : 'Fliegen erlauben', f ? 'Kein Ticket und keine Maschine mehr am Flughafen' : 'Darf wieder Tickets kaufen und Maschinen holen', () => { this.aendern(b => { b[6] = b[6].filter(q => q !== k); b[7] = b[7].filter(q => q !== k); b[f ? 7 : 6].push(k); }); W.later(.05, () => this.einer(k, name, seite)); }], ...(o ? [['Jetzt jagen lassen', 'Das Transportflugzeug fliegt hin und wirft Panzer, Boote und Soldaten ab', () => W.iwehr.befehl(o)]] : []), ['Zurück', '', () => W.later(.05, () => this.pult(seite))]]);
   }
   // ---- fuer alle gleich: nur Bewohner senden, die hoehere Nummer gilt
   pack() { const b = this.buch; return this.bewohner && b[0] ? b : null; }

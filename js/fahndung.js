@@ -23,6 +23,7 @@ export const FEUER = [0, 0, 1, 2, 4, 6, 20];
 export function kleiden(n, t) { if (!t.stoff) return; const h = n.h; h.farbe = [t.stoff[0] + 1, t.stoff[1] + 1]; h.acc = t.acc(); h.kalt = 0; h.wolle = [[.012, .013, .016], [.012, .013, .016]]; }
 /** hoechster Punkt unter und vor dem Hubschrauber */
 const nb = []; function hoch(x, z) { let y = Math.max(0, M.groundH(x, z)); nb.length = 0; for (const b of M.near(x, z, 5, nb)) if (b.y1 > y && b.y1 < 400 && x > b.x0 - 5 && x < b.x1 + 5 && z > b.z0 - 5 && z < b.z1 + 5) y = b.y1; return y; }
+/** jagt gerade die Inselwehr (inselwehr.js)? Dann dunkelrot */ const H_ = W => W.act?.hetze?.insel, LACK = [.078, .004, .007], STOFF = [0x641218, 0x43090e];
 export class Helis {
   constructor(W) {
     this.W = W; this.L = []; this.t = 0; this.licht = null; const g = new THREE.CylinderGeometry(.09, 1, 1, 28, 1, true).translate(0, -.5, 0).rotateX(-Math.PI / 2);
@@ -30,16 +31,16 @@ export class Helis {
     this.k = [0, 1].map(() => { const o = new THREE.Mesh(g, this.m); o.visible = false; o.frustumCulled = false; W.e.scene.add(o); return o; });
   }
   neu(armee) {
-    const W = this.W, P = W.player, a = W.camYaw + Math.PI + (R() - .5) * 1.6, x = clamp(P.x + Math.sin(a) * 150, -1600, 1600), z = clamp(P.z + Math.cos(a) * 150, -1600, 1600), c = W.cars.add(new Car('heli', x, z, wrap(a + Math.PI), armee ? [.06, .072, .035] : [.03, .06, .13], Math.max(hoch(x, z) + 26, P.y + 40)));
+    const W = this.W, P = W.player, a = W.camYaw + Math.PI + (R() - .5) * 1.6, x = clamp(P.x + Math.sin(a) * 150, -1600, 1600), z = clamp(P.z + Math.cos(a) * 150, -1600, 1600), c = W.cars.add(new Car('heli', x, z, wrap(a + Math.PI), H_(W) ? [...LACK] : armee ? [.06, .072, .035] : [.03, .06, .13], Math.max(hoch(x, z) + 26, P.y + 40)));
     const u = { c, heli: 1, armee, cd: 3, bu: 0, s: this.L[0] ? -this.L[0].s : R() < .5 ? 1 : -1, r: 25 + this.L.length * 12, men: [] }; c.mode = 'ai'; c.fly = true; c.rot = 1; c.lights = c.keep = 1; c.siren = armee ? 0 : 1; c.cop = u; c.vx = Math.sin(c.yaw) * 20; c.vz = Math.cos(c.yaw) * 20;
-    u.leute = [0, 1].map(i => { const h = W.humans.add(new Human(armee ? 'm' + (2 + i) : 'watch', x, c.y, z, c.yaw, armee ? { av: 'm' + (2 + i) } : null)); if (armee) kleiden({ h }, TRUPP.militaer); return h; }); this.L.push(u); return u;
+    u.leute = [0, 1].map(i => { const h = W.humans.add(new Human(armee ? 'm' + (2 + i) : 'watch', x, c.y, z, c.yaw, armee ? { av: 'm' + (2 + i) } : null)); if (armee) kleiden({ h }, H_(W) ? { ...TRUPP.militaer, stoff: STOFF } : TRUPP.militaer); return h; }); this.L.push(u); return u;
   }
   weg(u) { const c = u.c; for (const h of u.leute) this.W.humans.remove(h); u.leute = []; c.cop = null; this.L.splice(this.L.indexOf(u), 1); }
   alle() { for (const u of [...this.L]) { this.weg(u); if (!u.c.gone) this.W.cars.remove(u.c); } }
   /** ein Schritt; gibt zurueck, ob einer die Figur sieht */
   update(dt, level) {
     const W = this.W, P = W.player, H = W.act, n = P.dead ? 0 : H.jagd && level ? H.jagd.h : HELIS[level] || 0; let sieht = false; this.licht = null; this.t -= dt;
-    if (this.L.filter(u => !u.fort).length < n && this.t <= 0 && !W.raum?.an) { this.t = H.jagd ? 3 : 5; this.neu(level >= 5 && this.L.some(u => !u.armee)); }
+    if (this.L.filter(u => !u.fort).length < n && this.t <= 0 && !W.raum?.an) { this.t = H.jagd ? 3 : 5; this.neu(level >= 5 && (H_(W) || this.L.some(u => !u.armee))); }
     for (const u of [...this.L]) {
       const c = u.c; if (c.gone) { this.weg(u); continue; } const d = dist2(c.x, c.z, P.x, P.z); if (c.hp <= 0) { c.siren = 0; c.keep = 0; c.lights = 0; if (c.boom || c.sunk) { this.weg(u); c.mode = 'loose'; c.lt = 0; this.t = 16; } else this.sitz(u); continue; }
       u.fort = !level || n === 0; if (u.fort && d > 240 || d > 620) { this.weg(u); W.cars.remove(c); continue; }

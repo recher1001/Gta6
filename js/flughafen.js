@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { lerp, smooth, rng, dist2 } from './util.js';
 import * as M from './world_map.js';
-import { DORADAWEGE } from './villeninsel.js'; import { residenz } from './residenz.js';
+import { DORADAWEGE } from './villeninsel.js'; import { residenz } from './residenz.js'; import { basisBau } from './inselwehr.js';
 const F = M.PISTE2, V = F.vor, Y = F.y, CZ = -1234, TX = 790, FX = 858, PI = Math.PI, CZ2 = -1424, K0 = [586, -1568, 1092, -1016], ALLEE = [905, 1076];
 export const MUC = { x: 775, z: CZ, y: Y, halle: { x: TX, z: CZ }, schalter: { x: TX + 2.6, z: CZ }, turm: { x: 806, z: CZ + 128 }, pad: { x: 722, z: CZ + 128 }, vorplatz: { x: 892, z: CZ + 9 }, hangar: { x: 722, z: -1066 } };
 const ufer = (x, z) => { const r = 26, u = Math.max(K0[0] + r - x, x - K0[2] + r), v = Math.max(K0[1] + r - z, z - K0[3] + r); return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) - r + 1.6 * Math.sin(x * .061 + z * .047) + 1.1 * Math.sin(z * .11 - x * .03); };
@@ -53,8 +53,8 @@ export function flughafen({ boden, put, Builder, group, bm, L, hex, lampsAt, par
   /** Frachthof im Nordosten: Hallen, Vorfeld, zwei Frachter der Fluglinie */
   function fracht() {
     flach(905, -1512, 1066, -1262, Y + .05, [8, 0, 0, 1]); flach(772, -1530, 905, -1514, Y + .05, [8, 0, 0, 1]); flach(894.4, -1520, 920, -1508, Y + .052, [8, 0, 0, 1]); flach(690, -1530, 772, -1512, Y + .05, [8, 0, 0, 1]);
-    for (let k = 0; k < 8; k++) halle(1054, -1496 + k * 27, 3, k % 3 !== 1); for (const z of [-1470, -1400, -1330]) { const b = bau(964, z, Y + .05, 3), { K } = b; b.stell('airliner'); K(-1.9, -17.6, 1.9, 12, 2.3, 5.9); K(-1.2, 12, 1.2, 19.5, 4, 7.4); K(-.2, 12.6, .2, 20, 5.8, 12.2); for (const s of [-1, 1]) { K(s * 1.9, -5, s * 6.5, 3.2, 2.6, 3.7); K(s * 6.5, -2, s * 11.5, 4.4, 3, 4.1); K(s * 11.5, 1, s * 17, 5.6, 3.5, 4.6); K(s * 5.6 - 1.1, -4.7, s * 5.6 + 1.1, -.2, .9, 3); K(s * 2.9 - .5, .6, s * 2.9 + .5, 2.9, 0, 2.4); } }
-    for (const z of [-1500, -1435, -1365, -1290]) { mast(908, z, PI / 2); mast(1036, z, -PI / 2); } frei.push([985, -1290, 80], [985, -1390, 80], [985, -1470, 80]);
+    for (let k = 0; k < 8; k++) halle(1054, -1496 + k * 27, 3, k % 3 !== 1); for (const z of [-1330]) { const b = bau(964, z, Y + .05, 3), { K } = b; b.stell('airliner'); K(-1.9, -17.6, 1.9, 12, 2.3, 5.9); K(-1.2, 12, 1.2, 19.5, 4, 7.4); K(-.2, 12.6, .2, 20, 5.8, 12.2); for (const s of [-1, 1]) { K(s * 1.9, -5, s * 6.5, 3.2, 2.6, 3.7); K(s * 6.5, -2, s * 11.5, 4.4, 3, 4.1); K(s * 11.5, 1, s * 17, 5.6, 3.5, 4.6); K(s * 5.6 - 1.1, -4.7, s * 5.6 + 1.1, -.2, .9, 3); K(s * 2.9 - .5, .6, s * 2.9 + .5, 2.9, 0, 2.4); } }
+    for (const z of [-1500, -1435, -1365, -1290]) { mast(908, z, PI / 2); mast(1036, z, -PI / 2); } basisBau({ put, bau, mast, lampsAt, frei }); frei.push([985, -1290, 80], [985, -1390, 80], [985, -1470, 80]);
   }
   /** eigener Hangar an der Startbahn */
   function drachenhangar() { const p = MUC.hangar; halle(p.x, p.z, 3, 0); flach(700, -1084, 742, -1048, Y + .05, [8, 0, 0, 1]); mast(706, -1086, 0); }

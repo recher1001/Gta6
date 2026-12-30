@@ -4,9 +4,9 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (178 Dateien)
+## js/ (179 Dateien)
 
-- **abwehr.js** (70) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:10`
+- **abwehr.js** (72) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:10`
 - **actors.js** (203) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
 - **angeln.js** (73) Angeln: ueberall, wo man still am Wasser steht. Auswerfen, auf den Biss warten, einholen, ohne dass die Schnur reisst. `FISCHE:10 PLAETZE:16 Angeln:24`
 - **armee.js** (134) Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler. `ARTEN:16 STUFE:19 Armee:23`
@@ -42,7 +42,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **engine.js** (80) Grafikkern: Renderer, Qualitätsstufen, Schatten, Spiegelung, Nachbearbeitung und das Zeichnen jedes Bildes. `QUALITY:18 Engine:26`
 - **essen.js** (142) Essen und Trinken zum Mitnehmen: liegt im Rucksack und kommt als eigener Platz in der Waffenauswahl in die Hand. Gegessen wird immer das teuerste zuerst. `Essen:13 westeKaufen:45 westeNach:47 kometFeuer:61 kometZiel:73 kometSprung:93 kometExtras:103 kometBombe:117 minen:121`
 - **event.js** (47) Freie Events im Mehrspieler: alle fuenf Minuten, fuer alle Spieler zur selben Zeit am selben Ort (aus der Weltzeit berechnet). `TAKT:4 Events:11`
-- **fahndung.js** (63) Fahndung ab drei Sternen: welche Einheiten kommen, wie sie aussehen und wie die Hubschrauber fliegen `TRUPP:11 WUNSCH:18 RUF:19 FEUER:21 kleiden:23 Helis:26`
+- **fahndung.js** (64) Fahndung ab drei Sternen: welche Einheiten kommen, wie sie aussehen und wie die Hubschrauber fliegen `TRUPP:11 WUNSCH:18 RUF:19 FEUER:21 kleiden:23 Helis:27`
 - **fahrwerk.js** (130) Fahrphysik der Autos: feste Teilschritte, Reifen mit Schraeglauf und Reibungskreis, Achslasten aus vier Federn, Getriebe, Ueberschlag. `G0:6 GANG:17 lenken:25 autoPhysik:28 stoss:108 wucht:113 autoAuto:116`
 - **fangen.js** (67) Fangen mit Mitspielern: Einer laedt ein und leitet das Spiel. Er rechnet allein, wer Faenger ist und wie lange, und schickt den Stand mit seiner Meldung mit. `Fangen:6`
 - **feldzug.js** (75) Feldzug: mit der Privatarmee die Armee der Stadt angreifen, in der Militaerbasis oder im Marinehafen. Wer sie besiegt, bekommt die Kriegskasse, und der Ort gehoert eine Weile ihm. `ORTE:11 Feldzug:16`
@@ -59,7 +59,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **flugzeugbau.js** (29) Drachenhangar am Flughafen München: hier baut man sein eigenes Flugzeug. Drei Bauabschnitte, jeder wird bezahlt und dauert eine Weile; zusammen billiger als bei Kaldera Air. `Flugzeugbau:5`
 - **fortschritt.js** (42) Fortschritt: Handy-App mit allem, was es auf den Inseln zu tun gibt. Liest nur aus dem Spielstand und schreibt nichts hinein. `bereiche:13 gesamt:28 seite:30`
 - **foto.js** (53) Fotomodus: Das Spiel steht still, die Kamera fliegt frei um die Figur. Bild mit Filter aufnehmen und sichern (iPad und Handy ueber "Teilen", PC als Download). `Foto:9`
-- **frachter.js** (194) Frachter zum Entern: vier Groessen fahren feste Runden auf See. `FRACHTER:15 BUCHT:22 frachterLeer:30 frachterModelle:59 inSchiff:69 deckStrahl:71 Frachter:76 SEE:192`
+- **frachter.js** (195) Frachter zum Entern: vier Groessen fahren feste Runden auf See. `FRACHTER:15 BUCHT:22 frachterLeer:30 frachterModelle:59 inSchiff:69 deckStrahl:71 Frachter:76 SEE:193`
 - **funk.js** (41) Zweiter Weg fuer den Mehrspieler: Wer sich nicht direkt erreicht (gleiches WLAN, strenger Router, gesperrtes lokales Netz), hoert sich ueber die Firebase Realtime Database. `FACH:6 funk:11`
 - **fx.js** (55) Partikel, Reifenspuren, Lichthoefe `FX:8`
 - **geisterschiff.js** (69) Geisterschiff „Nachtmahr“: In dunklen Naechten kreuzt weit draussen ein alter Dreimaster auf, legt sich neben das eigene Boot und feuert Breitseiten. `geisterModell:43 Geisterschiff:44`
@@ -79,6 +79,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **innenpracht.js** (54) Prunkstuecke fuer einzelne Haeuser, alles gerechnet: Palazzo Dorado (Murano-Leuchter, Samt, Gondel, Himmelbett). Bausteine: `netz:3 rohr:5 tuch:8 palazzo:23 drache:44`
 - **input.js** (40) Tastatur/Maus, Touch und Gamepad werden auf dieselben Werte abgebildet `I:3 bind:8 button:24 ruhe:27 poll:28 unlock:37 relock:39`
 - **inselparty.js** (59) Leben auf Isla Perla: Hausdame an der Tuer, Barkeeper und ein paar Gaeste; an der Bar kann man eine Strandparty bestellen `Inselparty:12`
+- **inselwehr.js** (130) Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber. `LACK:10 inselJagd:13 PARK:15 basisBau:25 Inselwehr:32`
 - **invasion.js** (76) Sturm auf Isla Fortaleza ab drei Sternen: die Gelandeten nehmen Ort fuer Ort ein, Panzer rollen aus den Booten, und die Boote geben Feuerschutz. `inselfahrt:16 PARK:18 Invasion:19`
 - **jet.js** (48) Duesenjet „Speerfisch“: Modell aus Querschnitten, Bordkanone. Die Flugphysik teilt er sich mit dem Albatros (plane.js). `aussen:8 flosse:10 jetModel:11 JETPLATZ:33 jetTeile:36 KANONE:41 jetFeuer:43`
 - **jetrakete.js** (83) Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. `SATZ:5 Jetraketen:7`
