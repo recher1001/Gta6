@@ -1,3 +1,4 @@
+import { RESIDENZ } from './residenz.js';
 import { JETS } from './jets.js'; import { HELIS, rufHeli } from './helis.js'; import { BOOTE } from './boote.js'; import { GROSS } from './schiffe.js'; import { LIEGE, MARINA } from './kanal.js';
 import { kometVoll, clamp, dist2, hex } from './util.js';
 import * as M from './world_map.js';
@@ -22,8 +23,8 @@ import { kleidung, blickKleid } from './avatar.js';
 export const papiere = c => { const a = !c.own && !c.cop && AUTOS.find(q => q[0] === c.kind); return a ? Math.round(a[1] / 50) * 10 : null; };
 /** Beim Verkauf gibt es drei Fuenftel des Bezahlten zurueck. Bei aelteren Spielstaenden steht der Kaufpreis nicht dabei, dann gilt der Neupreis. */
 const ZURUECK = .6, rund = v => Math.max(10, Math.round(v * ZURUECK / 10) * 10);
-const neu = k => AUTOS.find(a => a[0] === k)?.[1] || 5000, K3 = 3e8 /* Komet Stufe 3: schaltet alle Funktionen frei */, umbau = (k, t, o) => k === 'komet' && t === 3 && o?.k3 ? K3 : Math.round(neu(k) * (k === 'komet' ? 3 : .3) * t / 100) * 100; /* Komet: Aufruesten kostet das Zehnfache */
-export const bezahlt = o => { const alt = !Number.isFinite(o.p); let v = neu(o.kind); for (let t = 1; t <= (o.tune | 0); t++) v += alt ? Math.round(neu(o.kind) * .3 * t / 100) * 100 /* vor der Preiserhoehung gekauft */ : umbau(o.kind, t, o); return alt ? v : clamp(o.p, 0, v); };
+const KOMET0 = 750000 /* alter Preis des Komet: fuer Umbauten und fuer Wagen von frueher ohne Kaufpreis */, neu = k => k === 'komet' ? KOMET0 : AUTOS.find(a => a[0] === k)?.[1] || 5000, K3 = 3e8 /* Komet Stufe 3: schaltet alle Funktionen frei */, umbau = (k, t, o) => k === 'komet' && t === 3 && o?.k3 ? K3 : Math.round(neu(k) * (k === 'komet' ? 3 : .3) * t / 100) * 100; /* Komet: Aufruesten kostet das Zehnfache */
+export const bezahlt = o => { const alt = !Number.isFinite(o.p); let v = neu(o.kind); for (let t = 1; t <= (o.tune | 0); t++) v += alt ? Math.round(neu(o.kind) * .3 * t / 100) * 100 /* vor der Preiserhoehung gekauft */ : umbau(o.kind, t, o); return alt ? v : clamp(o.p, 0, v + (o.kind === 'komet' ? 1e9 - KOMET0 : 0)); };
 /** Garage mit den Lieblingswagen zuerst; j ist der Platz in der gespeicherten Liste */
 export const garage = L => L.map((o, j) => ({ o, j })).sort((a, b) => (b.o.fav | 0) - (a.o.fav | 0) || a.j - b.j);
 /** Knopf mit Stern neben einem Wagen */
@@ -47,6 +48,7 @@ export const HAEUSER = [
 /* zwei Villen auf Isla Fortaleza gehoeren festen Konten (Wunsch des Besitzers, 28.12.2026): nicht zu kaufen, nicht zu verkaufen, zaehlen nicht als das eine eigene Haus */
   { id: 'fort_modern', n: 'Villa Fortaleza', t: 'Moderne Villa in der Festung: schwebende weiße Etagen, viel Glas, Dachpool und Wasserbecken', p: 6000000, fest: 'mattiistgoat', x: INSEL.modern.tuer[0], z: INSEL.modern.tuer[1], d: 1, mitte: [INSEL.modern.x, INSEL.modern.z + 6, 42, 20, 60] },
   { id: 'fort_palast', n: 'Palazzo Imperial', t: 'Prunkpalast in der Festung: vier Ecktürme, goldene Kuppeln, Bogengänge, Löwen und Obelisken', p: 6000000, fest: 'bayernmaxxer', x: INSEL.palast.tuer[0], z: INSEL.palast.tuer[1], d: 1, mitte: [INSEL.palast.x, INSEL.palast.z + 6, 46, 22, 62] },
+  { id: 'fort_drache', n: 'Drachenresidenz', t: 'Schwesterhaus der Villa Goldener Drache am Flughafen München: zwei Etagen, Pagodengarten, Startröhre für den Komet und ein geheimer Tunnel', p: 6000000, fest: 'recher1001', x: RESIDENZ.x, z: RESIDENZ.z + 7.2 * RESIDENZ.d, d: RESIDENZ.d, mitte: [RESIDENZ.x, RESIDENZ.z + 6, 42, 19, 56] },
   ...[
     ['dor_mar', 'Villa Marlin', 'Isla Dorada: weiße Villa am Nordstrand mit Dachlounge, Pool und eigenem Steg', 800000], ['dor_kap', 'Villa Kap Dorada', 'Isla Dorada: Sandsteinvilla am Kap, nur ein paar Schritte vom Flugplatz', 900000], ['dor_licht', 'Villa Horizont', 'Isla Dorada: Südstrand, viel Glas, Dachterrasse mit Whirlpool', 950000],
     ['dor_nord', 'Villa Passat', 'Isla Dorada: großes Strandhaus aus Holz und Stein mit zwei Pavillons', 1100000], ['dor_lagune', 'Villa Lagune', 'Isla Dorada: Strandhaus im Südosten mit Pool, Bar und Steg', 1200000], ['dor_rosa', 'Palazzo Rosa', 'Isla Dorada: Palast in Rosé mit Bogengang, Turm und Festhalle', 1500000],

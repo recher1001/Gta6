@@ -9,7 +9,7 @@ import { panzerZiel } from './militaer.js';
 import { clamp, dist2 } from './util.js';
 const R = Math.random, X = INSEL.x, Z = INSEL.z, Y = INSEL.y;
 /** Orte, die eingenommen werden: Name, Satz beim Fall, Lage zur Inselmitte */
-const ORTE = [['Westtor', 'Das Westtor ist gefallen!', -179, 36], ['Südtor', 'Das Südtor ist gefallen!', -66, 139], ['Brunnenplatz', 'Der Brunnenplatz ist gefallen!', -66, 50], ['Flugplatz', 'Der Flugplatz ist gefallen!', 62, 36], ['Tempel', 'Der Tempel ist gefallen!', -66, -76]], RAUM = 26;
+const ORTE = [['Westtor', 'Das Westtor ist gefallen!', -179, 36], ['Südtor', 'Das Südtor ist gefallen!', -66, 139], ['Brunnenplatz', 'Der Brunnenplatz ist gefallen!', -66, 50], ['Leitstelle', 'Der Weg zur Leitstelle ist frei!', 62, 36], ['Tempel', 'Der Tempel ist gefallen!', -66, -76]], RAUM = 26;
 /** so viele Verluste (Punkte) haelt das Militaer je Stern aus */
 const STARK = [0, 0, 0, 60, 120, 210, 320];
 /** Wagen auf der Insel ohne Strassennetz zu einem Ziel lenken */

@@ -21,7 +21,7 @@ function boot() {
 }
 export function landungsModell() { A.geo.landungsboot = A.geo.landungsboot_lo = boot(); A.meta.landungsboot = { L: 6.6, W: 2.05, H: 3, seat: null, sitz: [0, .4, -4] }; }
 // ---- Wege zu Fuss: die Mauer hat nur zwei Tore, und innen stehen Villen, Tempel, Brunnen, Bunker und Hallen im Weg. Punkte in Metern zur Inselmitte
-const MAUER = [-198, -158, 198, 158], BAU = [[-166, -34, -90, 25, -128, 28], [-47, -38, 39, 30, -4, 33], [-78, 80, -54, 104, 0, 0], [35, 76, 60, 108, 32.5, 92], [-77, -121, -55, -100, -66, -97], [77, -50, 97, 4, 0, 0], /* Hecken der Villengaerten */ [-166.6, -68, -164.4, -32], [-91.6, -68, -89.4, -32], [-45.7, -76, -43.5, -36], [35.5, -76, 37.7, -36]]; /* x0, z0, x1, z1, Eingang */
+const MAUER = [-198, -158, 198, 158], BAU = [[-166, -34, -90, 25, -128, 28], [-47, -38, 39, 30, -4, 33], [-78, 80, -54, 104, 0, 0], [35, 76, 60, 108, 32.5, 92], [-77, -121, -55, -100, -66, -97], [104, -20, 144, 20, 0, 0], /* Hecken der Villengaerten */ [-166.6, -68, -164.4, -32], [-91.6, -68, -89.4, -32], [-45.7, -76, -43.5, -36], [35.5, -76, 37.7, -36]]; /* x0, z0, x1, z1, Eingang */
 /** aussen: vier Ecken, Westtor, Suedtor, zweite Mole; innen: beide Tore, dann Eingaenge, Ecken und Kreuzungen */
 const AUS = 7, KN = [[-216, -176], [216, -176], [216, 176], [-216, 176], [-214, 36], [-66, 173], [70, 176], [-179, 36], [-66, 139], ...BAU.filter(b => b[4]).map(b => [b[4], b[5]]), ...BAU.flatMap(([a, b, c, d]) => [[a - 4, b - 4], [c + 4, b - 4], [c + 4, d + 4], [a - 4, d + 4]]), [-66, 36], [-66, 66], [-66, -20], [-66, -76], [-176, 0], [62, 36], [62, -76], [0, 130]];
 const rein = (u, v) => Math.abs(u) < 194 && Math.abs(v) < 154, TOR = [(u, v) => Math.abs(v - 36) < 8 && u > -217 && u < -177, (u, v) => Math.abs(u + 66) < 9 && v > 137 && v < 176], im = p => BAU.findIndex(b => p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3]);
@@ -38,7 +38,7 @@ export function inselweg(h, q) {
   for (let i = 0; i < NK; i++) { const e = len(a, KN[i]); if (e >= w || !sieht(a, i)) continue; for (const j of S) { const l = e + NETZ[i][j] + len(KN[j], b); if (l < w - .01) { w = l; n = e < 3.5 ? i === j ? -1 : VON[i][j] : i; } } } if (n < 0) return gerade(w); h.wegC = { t, p: KN[n], l: w }; return { x: X + KN[n][0], z: Z + KN[n][1], l: w };
 }
 /** Strandabschnitte ohne Felsen: Punkt an der Mauer und Richtung zum Meer */
-const STRAND = [...[8, 24, 50, 66].map(v => [X - 206, Z + v, -1, 0]), ...[-46, -30, -14, 4, 22].map(u => [X + u, Z + 166, 0, 1])];
+const STRAND = [-50, -40, -30, -20, -10, 2, 12, 22].map(u => [X + u, Z + 166, 0, 1]);
 export class Landung {
   constructor(W) { this.W = W; this.B = []; this.H = []; this.bt = 1; this.ht = 8; this.seit = 0; this.gelandet = 0; this.k = null; this.welle = 0; this.kt = 3; this.fl = 0; this.inv = new Invasion(W, this); }
   netze() { const W = this.W, m = new THREE.MeshStandardMaterial({ color: 0x4d5148, roughness: .75, metalness: .3 }), s = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: .9 }), g = new THREE.BoxGeometry(3.66, .1, 2.5).translate(0, 0, 1.25), c = new THREE.CylinderGeometry(.028, .028, 1, 6).translate(0, -.5, 0), neu = (g, m) => { const o = new THREE.Mesh(g, m); o.visible = false; o.castShadow = true; W.e.scene.add(o); return o; }; this.k = { r: Array.from({ length: 9 }, () => neu(g, m)), s: Array.from({ length: 8 }, () => neu(c, s)) }; }

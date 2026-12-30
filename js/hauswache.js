@@ -9,7 +9,7 @@ const R = Math.random, euro = n => n.toLocaleString('de-DE') + ' €', PAUSE = 1
 /** so viele Wachen haben auf dem Grundstueck Platz */
 export const platz = h => h.p < 15000 ? 4 : h.p < 5e4 ? 6 : h.p < 2e5 ? 10 : h.p < 8e5 ? 16 : 24;
 /** Reichweite des Grundstuecks: an der Strasse nur der Eingang */
-const WEIT = { dach: 5, loft: 5, meer: 5, nova: 5, firn: 13, hof: 16, villa: 30, schloss: 36, neusch: 42, fort_modern: 42, fort_palast: 46, dor_china: 30, feuer: 40 }, weit = h => WEIT[h.id] || (h.sied ? 15 : 29);
+const WEIT = { dach: 5, loft: 5, meer: 5, nova: 5, firn: 13, hof: 16, villa: 30, schloss: 36, neusch: 42, fort_modern: 42, fort_palast: 46, dor_china: 30, fort_drache: 40, feuer: 40 }, weit = h => WEIT[h.id] || (h.sied ? 15 : 29);
 export class Hauswache {
   constructor(W) { this.W = W; this.G = new Map(); this.P = {}; this.t = 0; this.nr = 0; this.aus = []; this.al = {}; }
   get d() { const q = this.W.records; let d = q.hwache; if (!d || typeof d !== 'object' || !Array.isArray(d.L)) d = q.hwache = { L: [], m: 0 }; return d; }

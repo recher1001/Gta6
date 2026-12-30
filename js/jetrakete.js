@@ -1,7 +1,7 @@
 // Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. Mitspieler kommen immer zuerst, dann das gefaehrlichste Ziel (Jet, Hubschrauber, Panzer, Schiff, Wagen), egal ob vorne oder hinten. Wer nach hinten schaut, schiesst nach hinten. Fliegt eine fremde Rakete heran, geht das Viereck zuerst auf sie: so faengt man sie ab.
 import * as THREE from '../vendor/three.module.min.js';
 import { button } from './input.js';
-import { dist2 } from './util.js';
+import { dist2 } from './util.js'; import * as M from './world_map.js';
 export const SATZ = 6, RAKETE = { n: 'Jetrakete', dmg: 280, rak: 1, no: 1, rad: 10 };
 const NACH = 4, WEIT = 750, NAHE = 8;
 export class Jetraketen {
@@ -25,7 +25,7 @@ export class Jetraketen {
   }
   /** Schaden der Rakete eines Mitspielers kommt oft vor ihrem Bild an: er wartet, bis sie hier einschlaegt, und verfaellt, wenn sie abgefangen wurde */
   halte(o, dmg) { if (dmg < 20) return false; if (o.abw > this.W.time) return true; const s = this.N.find(s => s.from.net === o); if (!s) return false; (s.warte ||= []).push(dmg); return true; }
-  lenk(s, z, dt, w) { const h = z.k ? 0 : z.boat ? 1.5 : (z.H || 2) * .45; let x = z.x - s.x, y = z.y + h - s.y, q = z.z - s.z; const d = Math.hypot(x, y, q), t = d / s.sp, k = Math.min(1, dt * w); x += (z.vx || 0) * t; y += (z.fly || z.k ? z.vy || 0 : 0) * t; q += (z.vz || 0) * t; const l = Math.hypot(x, y, q) || 1; s.vx += (x / l * s.sp - s.vx) * k; s.vy += (y / l * s.sp - s.vy) * k; s.vz += (q / l * s.sp - s.vz) * k; s.yaw = Math.atan2(s.vx, s.vz); return d; }
+  lenk(s, z, dt, w) { const h = z.k ? 0 : z.boat ? 1.5 : (z.H || 2) * .45; const X = z.x - s.x, Y = z.y + h - s.y, Z = z.z - s.z, a = z.vx || 0, b = z.fly || z.k ? z.vy || 0 : 0, c = z.vz || 0, d = Math.hypot(X, Y, Z), k = Math.min(1, dt * w); /* Treffpunkt genau vorausrechnen: wo ist das Ziel, wenn die Rakete dort ankommt? */ let t = d / s.sp, x, y, q; for (let i = 0; i < 3; i++) { x = X + a * t; y = Y + b * t; q = Z + c * t; t = Math.min(6, Math.hypot(x, y, q) / s.sp); } /* Huegel im Weg: erst darueber steigen */ if (d > 90 && s.from === 'player') { const n = 70 / d, g = M.groundH(s.x + x * n, s.z + q * n) + 9; if (g > s.y + y * n) y = (g - s.y) / n; } const l = Math.hypot(x, y, q) || 1; s.vx += (x / l * s.sp - s.vx) * k; s.vy += (y / l * s.sp - s.vy) * k; s.vz += (q / l * s.sp - s.vz) * k; s.yaw = Math.atan2(s.vx, s.vz); return d; }
   knall(x, y, z) { const W = this.W; W.fx.burst(x, y, z, 9, 4, 1.2); W.fx.burst(x, y, z, 6, 2, .6); W.fx.flash(x, y, z, 90, 0xffb469); for (let i = 0; i < 6; i++) W.fx.smoke(x, y, z, 2, .16); W.audio.boom(x, z); }
   /** eigene Jetrakete trifft fremde Rakete: beide zerplatzen in der Luft. Geprueft wird der ganze Weg dieses Bildes, so schnell fliegen sie aneinander vorbei */
   abfang(dt) {
@@ -41,13 +41,21 @@ export class Jetraketen {
   fuss(o) { return o.jz ||= { fuss: 1, rp: o, H: 1.8, get x() { return o.h.x; }, get y() { return o.h.y; }, get z() { return o.h.z; }, get hp() { return o.live && o.h?.show && !o.car && !o.ride && !(o.f & 17) ? 1 : 0; } }; }
   /** Rang eines Ziels, klein ist wichtig: 0 Mitspieler, 1 feindlicher Jet, 2 feindlicher Hubschrauber, 3 Panzer, 4 feindliches Schiff, 5 Einsatzwagen, 6 alles andere (nur wenn man genau darauf zufliegt) */
   rang(q, H) { if (q.rp) return 0; if (!H.has(q) && !q.cop) return 6; return q.fly || q.jet ? q.s?.jet || q.jet ? 1 : 2 : q.s?.panzer || q.kind === 'panzer' ? 3 : q.boat ? 4 : 5; }
+  /** eigene Raketen, die schon zu diesem Ziel unterwegs sind */
+  unterwegs(q) { let n = 0; for (const s of this.L) if (s.zi === q) n++; return n; }
+  /** steht ein Berg zwischen Flugzeug und Ziel? */
+  verdeckt(c, q) { for (let i = 1; i < 6; i++) { const t = i / 6; if (M.groundH(c.x + (q.x - c.x) * t, c.z + (q.z - c.z) * t) > c.y + 2 + (q.y + 2 - c.y) * t) return true; } return false; }
+  /** Wie klug ist dieses Ziel gerade? Minus ist gut: wer auf mich zielt oder mich eben getroffen hat, zuerst, fast Zerstoerte fertig machen. Sind schon genug Raketen unterwegs, kommt das naechste dran */
+  klug(c, q, g, d) {
+    let s = 0; if (g === 6) return 0; if (q.rp?.name && c.taet?.[0] === q.rp.name && this.W.time - c.taet[1] < 12) s -= 6; if ((q.fly || g === 0) && d > 1) { const yw = q.yaw ?? 0, m = (Math.sin(yw) * (c.x - q.x) + Math.cos(yw) * (c.z - q.z)) / d; if (m > .93 && d < 500) s -= 2.5; } if (q.hp > 0 && q.hp < 40 && !q.fuss) s -= 1.5; const n = this.unterwegs(q); if (n >= (q.rp && !q.fuss ? 2 : 1)) s += 30 + n * 4; return this.verdeckt(c, q) ? s + 8 : s;
+  }
   /** Das wichtigste Ziel ringsum: Mitspieler immer zuerst, dann was am gefaehrlichsten ist, bei gleichem Rang das naechste an der Flugrichtung. zur: nur was hinter einem ist */
   suche(c, zur) {
-    const W = this.W, H = new Set(W.seeschlacht.gegner()), f = this.r.set(Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); for (const u of [...W.act.cops, ...W.act.rest, ...W.act.helis.L, ...W.act.jaeger?.L || []]) if (u.c) H.add(u.c); let z = null, b = 1e9;
+    const W = this.W, H = this.H = new Set(W.seeschlacht.gegner()), f = this.r.set(Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); for (const u of [...W.act.cops, ...W.act.rest, ...W.act.helis.L, ...W.act.jaeger?.L || []]) if (u.c) H.add(u.c); let z = null, b = 1e9;
     const pr = q => {
       const x = q.x - c.x, y = q.y - c.y, k = q.z - c.z, d = Math.hypot(x, y, k); if (d > WEIT || d < 15) return; const g = this.rang(q, H), w = Math.acos(Math.max(-1, Math.min(1, (x * f.x + y * f.y + k * f.z) / d))), h = Math.PI - w; if (zur ? h > 1.3 : false) return;
       /* Mitspieler rundherum, Verfolger vorne und im Nacken, alles andere nur vor der Nase */ if (g === 6 ? zur || w > .42 || d < 25 : g > 0 && w > 1 && h > .9) return;
-      const s = g * 10 + (zur ? h : Math.min(w, h + .8)) + d / 400 + (q.mode === 'parked' ? .4 : 0) - (q === this.z ? .5 : 0); if (s < b) { b = s; z = q; }
+      const s = g * 10 + (zur ? h : Math.min(w, h + .8)) + d / 400 + this.klug(c, q, g, d) + (q.mode === 'parked' ? .4 : 0) - (q === this.z ? .5 : 0); if (s < b) { b = s; z = q; }
     };
     for (const q of W.cars.list) { if (q === c || q.hp <= 0 || q.gone || q.sunk || q.own || q.heer || q.auto || q.schiff === c.schiff && c.schiff || q.tief > 1.5 || q.rp && W.bomber.heimlich(q.rp)) continue; pr(q); }
     if (!W.mis.cur) for (const o of W.net.others) if (o.h && this.fuss(o).hp) pr(this.fuss(o));
@@ -64,7 +72,7 @@ export class Jetraketen {
   }
   update(dt) {
     const W = this.W, P = W.player, c = P.car, da = this.kann(c) && c.hp > 0, an = da && c.fly && !P.ride; this.cd -= dt;
-    this.netz(dt, c); this.abfang(dt); for (let i = this.L.length - 1; i >= 0; i--) { const s = this.L[i], z = s.zi; if (!W.act.shots.includes(s)) { this.L.splice(i, 1); continue; } if (!z || z.hp <= 0 || z.gone || z.k && !W.act.shots.includes(z)) continue; if (this.lenk(s, z, dt, z.k ? 9 : 6) < (z.fly ? 6 : 3) && !z.k) s.t = 0; }
+    this.netz(dt, c); this.abfang(dt); for (let i = this.L.length - 1; i >= 0; i--) { const s = this.L[i], z = s.zi; if (!W.act.shots.includes(s)) { this.L.splice(i, 1); continue; } if (z && (z.hp <= 0 || z.gone || z.k && !W.act.shots.includes(z)) && da) { /* Ziel schon weg: die Rakete sucht sich selbst das naechste */ const n = this.suche(c, false); s.zi = n && this.rang(n, this.H) < 6 ? n : null; continue; } if (!z) continue; if (this.lenk(s, z, dt, z.k ? 9 : 6) < (z.fly ? 6 : 3) && !z.k) s.t = 0; }
     if (da) { /* der verwandelte Komet hat 16 und laedt jede halbe Sekunde eine nach */ const voll = c.km ? 16 : SATZ; c.jr ??= voll; if (c.jr < voll && (c.jl = (c.jl || 0) + dt) > (c.km ? .5 : NACH)) { c.jl = 0; c.jr++; } }
     if (an && !this.tipp) { this.tipp = 1; W.hud.toast(W.touch() ? 'Lenkraketen: Nimm ein Ziel ins rote Viereck und tipp auf „Rakete“. Schau nach hinten, dann fliegen sie auch nach hinten.' : 'Lenkraketen: Nimm ein Ziel ins rote Viereck und drück X. Schau nach hinten, dann fliegen sie auch nach hinten.', 5); }
     const kn = an && W.touch() ? c.jr : -1; if (kn !== this.kn) { this.kn = kn; this.q.classList.toggle('hide', kn < 0); this.q.lastChild.textContent = kn > 6 ? `● ${kn}` : kn > 0 ? '●'.repeat(kn) : 'lädt'; }

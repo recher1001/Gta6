@@ -18,6 +18,7 @@ export const taxiorte = () => L_ ||= [
   ['Schloss Neuschwanstein', -262, -1290],
   ['Residenz Firnhorn', 212, -1340],
   ['Oktoberfest', 376, 340],
-  ['Restaurant Sternenmeer', -46, 411]
+  ['Restaurant Sternenmeer', -46, 411],
+  ['Flughafen München', 892, -1225]
 ];
 export const taxipreis = d => Math.round((20 + d * .3) / 5) * 5;
