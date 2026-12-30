@@ -12,6 +12,7 @@ export const LACK = [.078, .004, .007], STOFF = [0x641218, 0x43090e];
 const WEHR = { militaer: { ...TRUPP.militaer, lack: LACK, stoff: STOFF, hp: 380 }, panzer: { ...TRUPP.panzer, lack: LACK } };
 /** gehoert die laufende Jagd der Inselwehr? */ export const inselJagd = W => !!W.act?.hetze?.insel;
 /** Platz des geparkten Transportflugzeugs (Nase nach Westen) und der Fahrzeuge davor */
+/** Befehlsstand zwischen den Kasernen: hier steuern die Bewohner alles wie in der Handy-App */ const PULT = { x: 999, z: -1493 };
 export const PARK = { x: 952, z: -1436 };
 const WAGEN = [['panzer', 1014, -1462, -PI / 2], ['panzer', 1014, -1450, -PI / 2], ['panzer', 1014, -1422, -PI / 2], ['mlaster', 1030, -1486, 0], ['mlaster', 1024, -1486, 0], ['mlaster', 1018, -1410, -PI / 2], ['panzerwagen', 1018, -1402, -PI / 2],
   /* im Laderaum */ ['schnellboot', 943.5, -1436, PI / 2, 1], ['panzer', 953, -1436, PI / 2, 1], ['panzer', 961, -1436, PI / 2, 1]];
@@ -25,12 +26,13 @@ const nass = P => P.car?.boat && !P.car.fly || P.state === 'swim', offen = (x, z
 export function basisBau({ put, bau, mast, lampsAt, frei }) {
   { const b = bau(PARK.x, PARK.z, Y + .05, 3), { K, l } = b; b.stell('iwflug'); for (const q of [-1, 1]) { K(q * 3.05, -13, q * 3.6, 14, 1.5, 7.6); K(q * 2.9, -5.2, q * 4.1, 5.2, 0, 2.9); K(q * .4, -23, q * .4 + .1, -16, 9, 15); K(q * 4, -3.4, q * 14, 5.4, 7, 8.6); for (const x of [8, 14.6]) K(q * x - 1.25, x < 9 ? 1.6 : -1.2, q * x + 1.25, x < 9 ? 6.9 : 4, 4.8, 7.3); } K(-3.4, 13, 3.4, 23, 1.6, 7.8); K(-3.5, -13, 3.5, 14, 7.6, 8.2); K(-.7, 16.2, .7, 17.7, 0, 2); b.deck(-2.95, -13, 2.95, 13, 2.1); for (let i = 0; i < 11; i++) b.deck(-2.7, -13 - (i + 1) * .6, 2.7, -13 - i * .6, 2.1 - (i + .5) * .18); for (const z of [-9, -1, 7]) l(0, 6.4, z, 0); frei.push([PARK.x, PARK.z, 30]); }
   for (const [x, z] of [[986, -1497], [1012, -1501]]) { const b = bau(x, z, Y + .05, 0), { K, l } = b; b.stell('iwhaus'); K(-10, -4.5, 10, 4.5, -1, 4.6); K(-4.1, 5.5, -3.9, 5.7, 0, 3.6); K(-1.1, 5.5, -.9, 5.7, 0, 3.6); l(-2.5, 3.4, 5, 0); frei.push([x, z, 13]); }
+  { const b = bau(PULT.x, PULT.z, Y + .05, 0), { K, l } = b; b.stell('iwpult'); K(-2, -1.3, 2, -.36, 0, 1.5); K(-2.5, -2, 2.5, -1.8, 0, 2.8); for (const q of [-1, 1]) { K(q * 2.4 - .1, -1.9, q * 2.4 + .1, .2, 0, 1.1); K(q * 2.4 - .1, 1.73, q * 2.4 + .1, 1.93, 0, 2.8); } K(-2.8, -2.2, 2.8, 2.3, 2.78, 3); l(0, 2.6, 0, 0); frei.push([PULT.x, PULT.z, 5]); }
   put('iwfahne', 999, Y + .05, -1479, .6); M.addPost(999, -1479, .3, Y, 11); put('iwfahne', 912, Y + .05, -1428, .6); M.addPost(912, -1428, .3, Y, 11);
   for (let z = -1510; z < -1374; z += 4) if (Math.abs(z + 1440) > 8) { put('bs_zaun', 909, Y, z + 2, -PI / 2); } M.addBox(908.85, -1510, 909.15, -1448, Y - 1, Y + 2.9); M.addBox(908.85, -1430, 909.15, -1374, Y - 1, Y + 2.9); for (let x = 909; x < 1038; x += 4) if (x < 1000 || x > 1014) put('bs_zaun', x + 2, Y, -1374, 0); M.addBox(909, -1374.15, 1001, -1373.85, Y - 1, Y + 2.9); M.addBox(1013, -1374.15, 1037, -1373.85, Y - 1, Y + 2.9);
   for (const z of [-1446, -1432]) { put('bs_sperre', 909, Y, z, PI / 2); M.addBox(908.7, z - 1, 909.3, z + 1, Y - 1, Y + .9); } mast(1000, -1450, -PI / 2); mast(1000, -1412, -PI / 2); lampsAt.push([999, Y + 1, -1478, 0]);
 }
 export class Inselwehr {
-  constructor(W) { this.W = W; this.B = []; this.S = []; this.L = []; this.f = null; this.F = []; this.t = 0; this.ruhe = 0; this.nr = 0; this.von = new Map(); const s = W.e.scene, m = modelMaterial(); this.p = { wal: new Pool(s, A.geo.iwflug, m, 4), schirm: new Pool(s, A.geo.iwschirm, m, 14) }; for (const k in this.p) { this.p[k].begin(); this.p[k].end(); } this.e = new Float32Array(16); }
+  constructor(W) { this.W = W; this.B = []; this.S = []; this.L = []; this.f = null; this.F = []; this.t = 0; this.ruhe = 0; this.nr = 0; this.von = new Map(); W.shops.push({ x: PULT.x, z: PULT.z + .7, typ: 'festung', fk: 'abwehr', k: 'I', n: 'Inselwehr', u: 'Wer darf auf die Insel, wen jagen wir', c: '#ff6a5a', d: 1 }); const s = W.e.scene, m = modelMaterial(); this.p = { wal: new Pool(s, A.geo.iwflug, m, 4), schirm: new Pool(s, A.geo.iwschirm, m, 14) }; for (const k in this.p) { this.p[k].begin(); this.p[k].end(); } this.e = new Float32Array(16); }
   get freund() { return this.W.abwehr.bewohner; }
   // ---- Leben auf der Basis
   weg() { const W = this.W; for (const u of this.B) if (!u.c.gone && u.c !== W.player.car) W.cars.remove(u.c); for (const u of this.S) { for (const q of u.hs) W.humans.remove(q[0]); if (!u.c.gone && u.c !== W.player.car) W.cars.remove(u.c); } for (const n of this.L) if (n && W.act.npcs.includes(n)) W.act.removeNpc(n); this.B = []; this.S = []; this.L = []; this.da = 0; }
@@ -70,7 +72,7 @@ export class Inselwehr {
     const F = M.PISTE2, yaw = Math.atan2(P.x - F.x, P.z + 1200), d = dist2(P.x, P.z, F.x, -1200), vor = Math.max(0, d - 520); /* wer weit weg ist, wartet nicht minutenlang */ this.f = { x: F.x + Math.sin(yaw) * vor, z: -1200 + Math.cos(yaw) * vor, y: Y + 60, yaw, roll: 0, pitch: 0, v: 60, hp: k ? 1500 : 2200, t: 0, nt: 0, n: 0 };
     W.audio.radio(); W.audio.alert(); W.hud.banner('Die Inselwehr jagt dich!', 'Das große Transportflugzeug ist unterwegs'); W.hud.toast(name ? `${name} schickt dir die Inselwehr hinterher. Lauf!` : 'Du bist der Insel zu nahe gekommen. Jetzt verfolgen sie dich überall hin!', 6); return 0;
   }
-  befehl(o) { const W = this.W; W.net.note(`iw:${o.id}:${++this.nr}${R().toString(36).slice(2, 5)}`); W.net.send(true); W.audio.radio(); W.hud.toast(`Befehl raus: Die Inselwehr jagt ${o.name}.`, 4); }
+  befehl(o) { const W = this.W; if (!this.freund) return; W.net.note(`iw:${o.id}:${++this.nr}${R().toString(36).slice(2, 5)}`); W.net.send(true); W.audio.radio(); W.hud.toast(`Befehl raus: Die Inselwehr jagt ${o.name}.`, 4); }
   netz(o, a) {
     const W = this.W; if (a[1] !== W.net.me) return; if (a[0] === 'ix') { const k = a[2] | 0; W.hud.toast(k ? [, `${o.name} hat gerade zu tun. Versuch es gleich noch mal.`, `${o.name} wird schon gejagt.`, `${o.name} ist gerade erst entkommen.`][k] || '' : `Das Transportflugzeug fliegt zu ${o.name}!`, 4); return; }
     if (!W.abwehr.herr(o.echt) || this.freund) return; const k = (this.von.get(o.id) || 0) > W.time ? 3 : this.jage(o.name); if (!k) this.von.set(o.id, W.time + 240); W.net.note(`ix:${o.id}:${k}:${++this.nr}${R().toString(36).slice(2, 5)}`);
