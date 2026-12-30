@@ -1,7 +1,7 @@
 // Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber.
 // Wer die Insel trotz Warnung nicht verlaesst (abwehr.js), wird gejagt, auch weit weg: Das Transportflugzeug fliegt hinterher und wirft ueber Land Panzer, Lastwagen und Soldaten ab, ueber Wasser Kampfboote. Bewohner koennen die Jagd am Handy befehlen. Modelle: tools/make_inselwehr.py
 // Jeder rechnet seine eigene Jagd selbst (act.hetze, von 'insel'); im Netz steht nur, wo das Flugzeug gerade ist (iw), damit es alle sehen. Befehl: iw:<Ziel>:<Kennzahl>, Antwort ix:<Absender>:<Grund>.
-import * as M from './world_map.js';
+import * as M from './world_map.js'; import { imRaum } from './abwehr.js';
 import { A } from './assets.js'; import { Pool } from './props.js'; import { modelMaterial } from './materials.js';
 import { Car, fest } from './vehicles.js'; import { Human } from './humans.js'; import { RouteAI } from './actors.js';
 import { TRUPP, kleiden } from './fahndung.js'; import { ARMS } from './arms.js';
@@ -57,6 +57,11 @@ export class Inselwehr {
   }
   schuss(u, c, dt, h) { const W = this.W, P = W.player, n = u.n; if ((n.cd -= dt) > 0 || P.dead || W.time < W.act.free || c.s.jet) return; const von = { x: c.x, y: c.y + h, z: c.z, yaw: Math.atan2(P.x - c.x, P.z - c.z) }; if (!n.bu && !W.act.los(von, { x: P.x, y: P.y + 1, z: P.z })) { n.cd = .4; return; } n.bu = n.bu > 0 ? n.bu - 1 : 6; n.cd = n.bu ? .11 : 1.6 + R(); W.act.shoot(von, P.x + (R() - .5) * 3 + P.vx * .2, P.y + 1 + (R() - .5), P.z + (R() - .5) * 3 + P.vz * .2, { car: c, cop: 1 }, ARMS[4]); }
   wache(dt, feind) { for (const n of this.L) { if (n.hp <= 0 || !this.W.act.npcs.includes(n)) continue; const h = n.h; if (feind && dist2(h.x, h.z, this.W.player.x, this.W.player.z) < 80) { if (n.ai !== 'fight') { n.ai = 'fight'; n.go = null; } continue; } if (n.ai) { n.ai = null; h.aim = 0; h.guard = 0; } if (n.go) continue; if ((n.w = (n.w ?? 2 + n.i) - dt) > 0) { h.anim = 'idle'; h.speed = h.sv = 0; continue; } n.w = 5 + R() * 7; n.hin = !n.hin; const [x, z, yaw] = n.heim; if (n.geht || dist2(h.x, h.z, x, z) > 1.5) n.go = n.geht && n.hin ? { x, z: z + (n.i % 2 ? 26 : -26) * (z < -1460 ? 1.6 : 1), yaw: yaw + PI, v: 1.6 } : { x, z, yaw, v: 1.6 }; } }
+  // ---- rote Sterne (hud.js)
+  /** Warnung laeuft: so viele rote Sterne sind schon voll, 0 ohne Warnung */
+  warnt() { const A = this.W.abwehr, k = A.w0 && A.w > 0 ? A.w / 12 : A.vt > 0 ? 1 - A.vt / 15 : 0; return k > 0 ? Math.min(5, 1 + Math.floor(k * 5)) : 0; }
+  /** kommen die Sterne gerade von der Insel? */
+  rot() { const P = this.W.player; return inselJagd(this.W) || !this.W.abwehr.ich && imRaum(P.x, P.z, 45); }
   // ---- Jagd
   /** gibt 0 zurueck, wenn es losgeht, sonst den Grund */
   jage(name) {
