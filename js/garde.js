@@ -5,7 +5,7 @@ import { Armee } from './armee.js'; import { driveTo, RouteAI } from './actors.j
 import { LACK, WEHR } from './inselwehr.js'; import { clamp, dist2, damp, dampA, lerp } from './util.js';
 const PI = Math.PI;
 export const FORM = [['Zweierreihe', 'Immer zwei nebeneinander'], ['Einzelreihe', 'Einer hinter dem anderen'], ['Block', 'Vier nebeneinander, wie bei einer Parade'], ['Keil', 'Wie ein Pfeil, du bist die Spitze'], ['Schutzkreis', 'Rund um dich, Blick nach außen']];
-export const GROESSE = [['Klein', '4 Soldaten, 1 Panzer, 1 Wagen', { s: 4, j: 1, p: 1, h: 0, b: 1, c: 1 }], ['Mittel', '8 Soldaten, 2 Panzer, 1 Wagen, 1 Hubschrauber', { s: 8, j: 1, p: 2, h: 1, b: 2, c: 1 }], ['Groß', '16 Soldaten, 3 Panzer, 3 Wagen, 2 Hubschrauber', { s: 16, j: 3, p: 3, h: 2, b: 3, c: 2 }]];
+export const GROESSE = [['Klein', '4 Soldaten, 1 Panzer, 1 Wagen', { s: 4, j: 1, p: 1, h: 0, b: 1, c: 1 }], ['Mittel', '8 Soldaten, 2 Panzer, 2 Wagen, 1 Hubschrauber', { s: 8, j: 2, p: 2, h: 1, b: 2, c: 1 }], ['Groß', '16 Soldaten, 3 Panzer, 3 Wagen, 2 Hubschrauber', { s: 16, j: 3, p: 3, h: 2, b: 3, c: 2 }]];
 /** staerker als die beste Ausbildung der Privatarmee */ const STUFE = { n: 'Rote Garde', hp: 2000, tr: .96, kr: 2.5, sz: .28 };
 /** ein Schritt auf den Platz in der Reihe zu; vorn: wer den Takt angibt */
 export function schritt(W, h, q, dt, vorn) {
@@ -40,12 +40,12 @@ export class Garde extends Armee {
     if (rest < 1.5 && (b < 14 || dist2(c.x, c.z, P.x, P.z) < 26)) { c.thr = 0; c.brk = 1; c.steer = 0; c.stuck = 0; return; } const z = this.stelle(this.jetzt - Math.min(this.jetzt - s + 4, bl + 8 + c.v * .55)); driveTo(c, z.x, z.z, clamp((P.car?.v || P.h.speed || 0) + rest * .45, 4, u.k === 'p' ? 24 : 46), dt);
   }
   // ---- Nachschub aus dem Flugzeug
-  bringt(boden, luft) { const W = this.W, P = W.player; if (this.t <= 0 && luft) { const n = this.V.filter(u => u.k === 'h').length; if (n < this.soll('h')) { const w = Math.random() * 6.28; this.neu('h', P.x + Math.sin(w) * 170, P.z + Math.cos(w) * 170, w + PI, Math.max(P.y, M.groundH(P.x, P.z)) + 60); } } if (!luft || W.iwehr.f || this.pause > W.time || !this.fehlt() || (P.car?.v || 0) > 26) return; this.pause = W.time + 45; W.iwehr.bringe(); void boden; }
+  bringt(boden, luft) { const W = this.W, P = W.player; if (this.t <= 0 && luft) { const n = this.V.filter(u => u.k === 'h').length; if (n < this.soll('h')) { const w = Math.random() * 6.28; this.neu('h', P.x + Math.sin(w) * 170, P.z + Math.cos(w) * 170, w + PI, Math.max(P.y, M.groundH(P.x, P.z)) + 60); } } if (!luft || W.iwehr.f || W.iwehr.rampe.a || this.pause > W.time || !this.fehlt() || (P.car?.v || 0) > 26) return; this.pause = W.time + 45; W.iwehr.bringe(); void boden; }
   soll(k) { const T = this.aus[k] ||= []; while (T.length && T[0] < this.W.time) T.shift(); const m = this.d[k], g = this.W.q.small ? Math.ceil(m * .5) : m; return Math.max(0, g - T.length); }
   /** was fehlt noch: Boote auf dem Wasser, sonst Soldaten, Wagen, Panzer im Wechsel */
-  fehlt() {
-    const W = this.W, P = W.player, F = W.iwehr.F.filter(q => q.garde), da = k => this.V.filter(u => u.k === k).length + F.filter(q => q.garde === k).length; if (P.car?.fly || W.raum.an) return null; if (P.car?.boat || P.state === 'swim') return da('b') < this.soll('b') ? { garde: 'b', boot: 1, k: 'schnellboot' } : da('c') < this.soll('c') ? { garde: 'c', boot: 1, k: 'patrouille' } : null;
-    const s = this.soll('s') - this.S.filter(n => n.hp > 0).length - F.filter(q => q.h).length, L = [s > 0 && { garde: 's', mann: 1, n: Math.min(4, s) }, da('p') < this.soll('p') && { garde: 'p', art: 'panzer' }, da('j') < this.soll('j') && { garde: 'j', art: 'militaer' }].filter(Boolean); return L.length ? L[(this.nr++) % L.length] : null;
+  fehlt(rollt) {
+    const W = this.W, P = W.player, F = [...W.iwehr.F, ...W.iwehr.rampe.E].filter(q => q.garde), da = k => this.V.filter(u => u.k === k).length + F.filter(q => q.garde === k).length; if (P.car?.fly || W.raum.an) return null; if (P.car?.boat || P.state === 'swim') return da('b') < this.soll('b') ? { garde: 'b', boot: 1, k: 'schnellboot' } : da('c') < this.soll('c') ? { garde: 'c', boot: 1, k: 'patrouille' } : null;
+    const s = this.soll('s') - this.S.filter(n => n.hp > 0).length - F.filter(q => q.h).length, L = [s > 0 && { garde: 's', mann: 1, n: Math.min(4, s) }, da('p') < this.soll('p') && { garde: 'p', art: 'panzer', kind: 'panzer' }, da('j') < this.soll('j') && { garde: 'j', art: 'militaer', kind: ['mlaster', 'panzerwagen', 'pickup'][da('j') % 3] }].filter(Boolean); if (rollt) { /* erst die Wagen im Wechsel, dann die Soldaten */ const V = L.filter(g => !g.mann); return V[(da('p') + da('j')) % (V.length || 1)] || L[0]; } return L.length ? L[(this.nr++) % L.length] : null;
   }
   /** gelandet: ab in die Reihe */
   nimm(q) {
@@ -60,7 +60,7 @@ export class Garde extends Armee {
   // ---- Einstellen: am Befehlsstand und in der App
   menue() {
     const W = this.W, e = this.e, neu = () => { W.save(0); W.later(.05, () => this.menue()); }, z = this.S.filter(n => n.hp > 0).length, v = this.V.length; if (!W.abwehr.bewohner) return;
-    W.hud.dialog('Rote Garde', this.an ? `Bei dir: ${z} Soldaten und ${v} Fahrzeuge. Sie folgen dir überall hin und kämpfen für dich.` : 'Deine eigene Truppe. Das Transportflugzeug bringt sie zu dir, an Land mit Panzern, auf dem Wasser mit Booten.', [
+    W.hud.dialog('Rote Garde', this.an ? `Bei dir: ${z} Soldaten und ${v} Fahrzeuge. Sie folgen dir überall hin und kämpfen für dich.` : 'Deine eigene Truppe. Hat das Transportflugzeug Platz, landet es neben dir und alles rollt heraus. Sonst kommt die Truppe am Fallschirm, auf dem Wasser mit Booten.', [
       [this.an ? 'Wegschicken' : 'Zu mir rufen', this.an ? '' : 'Kostet nichts', () => this.ruf(!this.an)], ...(this.an ? [[this.halt ? 'Folgt mir!' : 'Halt! Hier warten', '', () => { this.halt = this.halt ? 0 : 1; for (const n of this.S) n.hq = null; W.audio.radio(); W.hud.toast(this.halt ? 'Die Garde bleibt stehen.' : 'Die Garde folgt dir.', 3); }]] : []),
       [`Aufstellung: ${FORM[e[0]][0]}`, FORM[e[0]][1], () => { e[0] = (e[0] + 1) % FORM.length; for (const n of this.S) n.hq = null; neu(); }], [`Größe: ${GROESSE[e[1]][0]}`, GROESSE[e[1]][1], () => { e[1] = (e[1] + 1) % GROESSE.length; this.pause = 0; neu(); }], ['Zurück', '', () => W.later(.05, () => W.abwehr.pult())]]);
   }

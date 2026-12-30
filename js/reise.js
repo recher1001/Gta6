@@ -74,7 +74,7 @@ export class Reise {
   /** steht die Figur (auch im Wagen) an Bord der fahrenden Faehre? */
   anBord() { const c = this.c, P = this.W.player; if (!c || c.gone || P.dead || P.car && P.car.boat) return false; const q = P.car || P, s = Math.sin(c.yaw), k = Math.cos(c.yaw), dx = q.x - c.x, dz = q.z - c.z; return Math.abs(dx * k - dz * s) < B && Math.abs(dx * s + dz * k) < L + 1 && Math.abs(q.y - c.y - D) < 5.5; }
   /** Knopf waehrend der Reise */
-  nahe() { const W = this.W; if (this.f) return { t: 'Flug überspringen', f: () => this.ende(true) }; if (!W.mis.cur && this.anBord() && this.p.ort === null && this.p.rest > 6) return { t: 'Überfahrt überspringen', f: () => this.sprung(...this.kai(this.p.zu)) }; return null; }
+  nahe() { const W = this.W; if (this.f) return null; if (!W.mis.cur && this.anBord() && this.p.ort === null && this.p.rest > 6) return { t: 'Überfahrt überspringen', f: () => this.sprung(...this.kai(this.p.zu)) }; return null; }
   zeichnen(put) { const c = this.c; if (!c || c.gone) return; const s = Math.sin(c.yaw), k = Math.cos(c.yaw); for (const e of [-1, 1]) { const x = -4.6, z = e * (L - .1), a = this.auf * 1.35; e_.set(-a, c.yaw + Math.PI / 2, 0, 'YXZ'); q_.setFromEuler(e_); m_.compose(v_.set(c.x + x * k + z * s, c.y + D + .95, c.z - x * s + z * k), q_, u_.setScalar(1)); put('faehrtor', m_); } }
   update(dt) {
     const W = this.W, P = W.player, p = this.p = plan(); let c = this.c; if (c?.gone) c = this.c = null;
@@ -89,7 +89,7 @@ export class Reise {
   // ---- Flug
   flieg(k) {
     const W = this.W, P = W.player, l = LINIEN[k], w = l.W, a = w[0], b = w[3]; W.control = false; W.hud.fade(1, .4); W.later(.6, () => { for (const q of [...W.cars.list]) if (q !== P.car && !q.rp && !q.net && Math.abs(q.x - a[0]) < 16 && Math.abs(q.z - a[2]) < 230 && Math.abs(q.x - (k === 'dorada' ? P2.x : P3.x)) < 11) W.cars.remove(q);
-      const c = W.cars.add(new Car('kormoran', a[0], a[2], Math.atan2(b[0] - a[0], b[2] - a[2]), [.93, .9, .82])); c.free = c.keep = c.linie = 1; c.klau = 0; c.bahn = (_, h) => { if (P.car === c) this.flug(h); }; P.leave(true); P.enter(c); this.f = { c, k, l, s: 0, v: 0, t: 0, ly: c.yaw, g: w[w.length - 1][3] }; W.cam3.snap(); W.control = true; W.hud.fade(0, .7); W.hud.toast(`Dorada Air nach ${l.n}. Schau dich ruhig um!`, 5); });
+      const c = W.cars.add(new Car('kormoran', a[0], a[2], Math.atan2(b[0] - a[0], b[2] - a[2]), [.93, .9, .82])); c.free = c.keep = c.linie = 1; c.klau = 0; c.bahn = (_, h) => { if (P.car === c) this.flug(h); }; P.leave(true); P.enter(c); this.f = { c, k, l, s: 0, v: 0, t: 0, ly: c.yaw, g: w[w.length - 1][3] }; W.cam3.snap(); W.hud.lc = c; W.pflug.einladen(c); W.control = true; W.hud.fade(0, .7); W.hud.toast(`Dorada Air nach ${l.n}. Schau dich ruhig um!`, 5); });
   }
   flug(dt) {
     const f = this.f; if (!f) return; const W = this.W, P = W.player, c = f.c; f.t += dt; if (c.gone || c.hp <= 0) { this.f = null; c.bahn = null; return; }

@@ -4,7 +4,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (180 Dateien)
+## js/ (181 Dateien)
 
 - **abwehr.js** (78) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:10`
 - **actors.js** (203) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
@@ -80,7 +80,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **innenpracht.js** (54) Prunkstuecke fuer einzelne Haeuser, alles gerechnet: Palazzo Dorado (Murano-Leuchter, Samt, Gondel, Himmelbett). Bausteine: `netz:3 rohr:5 tuch:8 palazzo:23 drache:44`
 - **input.js** (40) Tastatur/Maus, Touch und Gamepad werden auf dieselben Werte abgebildet `I:3 bind:8 button:24 ruhe:27 poll:28 unlock:37 relock:39`
 - **inselparty.js** (59) Leben auf Isla Perla: Hausdame an der Tuer, Barkeeper und ein paar Gaeste; an der Bar kann man eine Strandparty bestellen `Inselparty:12`
-- **inselwehr.js** (142) Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber. `LACK:10 WEHR:12 inselJagd:13 PARK:16 basisBau:26 Inselwehr:34`
+- **inselwehr.js** (143) Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber. `LACK:10 WEHR:12 inselJagd:13 PARK:16 basisBau:26 Inselwehr:34`
 - **invasion.js** (76) Sturm auf Isla Fortaleza ab drei Sternen: die Gelandeten nehmen Ort fuer Ort ein, Panzer rollen aus den Booten, und die Boote geben Feuerschutz. `inselfahrt:16 PARK:18 Invasion:19`
 - **jet.js** (48) Duesenjet „Speerfisch“: Modell aus Querschnitten, Bordkanone. Die Flugphysik teilt er sich mit dem Albatros (plane.js). `aussen:8 flosse:10 jetModel:11 JETPLATZ:33 jetTeile:36 KANONE:41 jetFeuer:43`
 - **jetrakete.js** (83) Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. `SATZ:5 Jetraketen:7`
@@ -121,19 +121,20 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **neu.js** (25) Meldung, sobald auf der Webseite eine neuere Fassung liegt: fragt alle zwei Minuten nach und beim Zurueckkommen auf die Seite. Neu geladen wird nur auf Knopfdruck, vorher wird gespeichert. `Neu:4`
 - **neuschwanstein.js** (56) Schloss Neuschwanstein: auf dem Felsgrat im Hochfirn ueber dem Meer. Ebnet den Grat, legt die Bergstrasse vom Ring an und stellt Schloss, Hof und feste Waende auf. `NEUSCH:4 bergstrasse:8 bergweg:10 neuFels:18 neuschwanstein:23 schlossLeute:49`
 - **oktoberfest.js** (124) Oktoberfest am Ostrand von Port Safran, direkt am Meer: Tor, zwei begehbare Festzelte mit Kapelle, Riesenrad und Kettenkarussell zum Mitfahren, Buden, Hau den Lukas, Biergarten. `FEST:8 festplatz:11 oktoberfest:15 zeltNah:49 festLeute:51 Fest:69`
-- **pages.js** (144) Seiten ueber dem Spiel: Pause, grosse Karte, Handy und der Bildschirm nach Ohnmacht, Festnahme oder Fehlschlag `PAGES:21 Pages:24 figName:143`
+- **pages.js** (145) Seiten ueber dem Spiel: Pause, grosse Karte, Handy und der Bildschirm nach Ohnmacht, Festnahme oder Fehlschlag `PAGES:21 Pages:24 figName:144`
 - **plane.js** (46) Flugzeug „Albatros“: Modell aus Querschnitten, gutmuetige Flugphysik `bake:8 loft:14 box:19 planeModel:20 planePhysics:33`
 - **player.js** (161) Spielfigur: Gehen, Springen, Schwimmen, Ein- und Aussteigen, Zielen und Schießen, dazu die Kamera (CamRig). `Player:20 CamRig:115 along:159`
 - **pool.js** (35) Schwimmbecken: Loch im Boden, Wasserflaeche aus einem Blender-Netz, Ringe von Schwimmern. Das Becken selbst (Fliesen, Stufen, Leiter) ist ein Modell (tools/make_pool.py) `schneiden:9 loecher:18 wasserMaterial:19 hallenbad:28 Becken:29`
 - **post.js** (56) HDR-Ziel mit Kantenglaettung -> Lichtgluehen -> Filmkurve, Farbstimmung, Vignette, Tempo-Unschaerfe `Post:4`
 - **postflug.js** (35) Postflug: mit dem Wasserflugzeug zu Postbojen auf See, wassern, Post abgeben, weiter. Start ueber die Auftragstaste im Pelikan `postModell:10 Postflug:14`
-- **privatflug.js** (76) Ticketfluege ab Flughafen München: Ticket am Schalter kaufen, Ort auf der Karte antippen, im Privatjet hinfliegen. `ticketpreis:10 Privatflug:12`
+- **privatflug.js** (78) Ticketfluege ab Flughafen München: Ticket am Schalter kaufen, Ort auf der Karte antippen, im Privatjet hinfliegen. `ticketpreis:10 Privatflug:12`
 - **privatinsel.js** (75) Isla Perla: Privatinsel im offenen Meer suedlich von Port Safran. Palmenstrand, Lagune, grosse Villa mit Pool, Steg fuer sechs Boote, Heliplatz und Flugplatz. `INSEL:5 INSELPLATZ:8 zumUfer:10 zumPlatz:14 privatinsel:20`
 - **props.js** (82) Alle Requisiten werden instanziert; jede Kamerabewegung waehlt nur die sichtbaren aus. `Pool:19 huelle:29 Props:33`
 - **pult.js** (17) Schiffspult fuer Touch: Fahrhebel mit fuenf Stellungen, der stehen bleibt, dazu Tiefer und Hoeher fuers U-Boot `gross:4 Pult:5`
 - **quests.js** (109) Nebenquests: kleine Geschichten rund um Kaldera, Brisa Nova und Isla Sombra `SIDE:20`
 - **race.js** (51) Strassenrennen, Taschendiebe, Fahrkunst `RACES:7 Street:14`
 - **ragdoll.js** (39) Fallende Koerper: 15 Punkte mit festen Abstaenden (Verlet). Daraus entstehen die Drehungen der Knochen. `Ragdoll:8`
+- **rampe.js** (60) Rampe des Transportflugzeugs (inselwehr.js): Fuer die Rote Garde landet es, wo genug Platz ist. `Rampe:8`
 - **raum.js** (304) Innenraeume: Licht fuer Tag und Nacht ist vorberechnet (tools/make_raum.py). Ein Raum liegt hoch ueber der Welt, die Aussenwelt wird solange nicht gezeichnet. `DECK:145 Raum:152`
 - **regen.js** (50) Regen: haengt nur an der Uhrzeit, darum regnet es fuer alle Mitspieler gleichzeitig. Himmel und Wellen reagieren ueber uStorm, der Boden ueber uNass. `staerke:11 Regen:18`
 - **reise.js** (104) Reisen nach Isla Dorada: Autofaehre „Dorada Star“ zwischen Port Safran und der Villeninsel nach Fahrplan (nach der Uhr, bei allen Mitspielern gleich) und Linienfluege mit Dorada Air ab Isla … `reiseModelle:35 uhr:42 plan:44 Reise:59`
@@ -148,7 +149,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **schloss.js** (38) Residenz Firnhorn: die groesste Villa der Insel, oben auf dem Schneeberg. Gipfelplateau, Auffahrt von der Bergstation, Terrasse, Pool, Lichterbaeume und Landeplatz `SCHLOSS:4 gipfel:10 schloss:14`
 - **schmuggel.js** (55) Schmuggelfahrt: Ware auf See einsammeln, an den Suchscheinwerfern der Marine vorbei in eine Bucht bringen. Wer entdeckt wird, bekommt Sterne und verliert die Praemie `Schmuggel:11`
 - **schnee.js** (76) Firnland: Bergdorf Hochfirn, Spiegelsee, Sessellift, Snowboard und Schneefall `HUETTEN:9 seilAt:12 bauen:13 Schnee:36 skiStep:60 ab:75`
-- **schwebebahn.js** (57) Magnetbahn zwischen Villa Goldener Drache (Isla Dorada) und Drachenresidenz (Isla Fortaleza): Bahnhof unter jedem Haus, einsteigen, Fahrt durch den Lichttunnel, am anderen Haus aussteigen. `Schwebebahn:8`
+- **schwebebahn.js** (66) Magnetbahn zwischen Villa Goldener Drache (Isla Dorada) und Drachenresidenz (Isla Fortaleza): Bahnhof unter jedem Haus, einsteigen, Fahrt durch den Lichttunnel, am anderen Haus aussteigen. `Schwebebahn:9`
 - **seeminen.js** (62) Minenfeld auf See: sechzehn alte Treibminen. Abschiessen bringt Geld, Verfolger lassen sich hineinlocken. Ort und Lage haengen an der Uhr, darum sehen alle Mitspieler dasselbe Feld `minenModell:10 Seeminen:17`
 - **seenot.js** (49) Seenotrettung: Unterwegs auf dem Wasser oder im Hubschrauber kommt ab und zu ein Notruf. `inselModell:12 Seenot:16`
 - **seeschlacht.js** (71) Seeschlacht: Zustand gegnerischer Schiffe ueber dem Rumpf, Wasserbomben gegen flach getauchte U-Boote, Werft im Marinehafen `SICHER:9 Seeschlacht:10`

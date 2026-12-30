@@ -148,7 +148,7 @@ const TIPPS = ['Der Geldtransporter fährt gern durch die Stadt. Wer schnell ist
 /** Haeuser mit eigener Ausstattung im gemeinsamen Raum */ const EIGEN = {};
 /** Raumart je Haus */
 const HAUS = { dach: ['wohnung', 'stadt'], loft: ['loft', 'stadt'], meer: ['loft', 'meer'], hof: ['huette', 'hain'], firn: ['huette', 'schnee'], nova: ['loft', 'nova'], villa: ['villa', 'meer'], schloss: ['schloss', 'schnee'], neusch: ['neusch', 'schnee'], fort_modern: ['perle', 'meer'], fort_palast: ['palazzo', 'meer'], dor_mar: ['villa', 'meer'], dor_kap: ['villa', 'meer'], dor_licht: ['villa', 'meer'], dor_nord: ['inselhaus', 'meer'], dor_lagune: ['inselhaus', 'meer'], dor_rosa: ['schloss', 'meer'], dor_palazzo: ['palazzo', 'meer'], dor_china: ['drache', 'meer'], fort_drache: ['residenz', 'meer'], tunnel: ['drachentunnel', 'meer'], feuer: ['feuerkrone', 'meer'], strand: ['wohnung', 'meer'], finca: ['huette', 'hain'], mangrove: ['wohnung', 'hain'], scheune: ['loft', 'hain'], klippe: ['loft', 'meer'], mega: ['yacht', 'meer'], giga: ['yacht', 'meer'], jacht: ['kajuete', 'meer'] };
-/** Stellen, die nicht in der Raumdatei stehen */ const ZUSATZ = { drache: [['tunnel', -6.7, 11.2]] };
+/** Stellen, die nicht in der Raumdatei stehen */ const ZUSATZ = { drache: [['tunnel', -4.7, 9.9, 0, 1.9]] };
 export class Raum {
   constructor(W) {
     this.W = W; this.an = null; this.bau = new Map(); this.leer = new Map(); W.raum = this;
@@ -226,12 +226,12 @@ export class Raum {
   }
   /** was man hier tun kann */
   nahe(P) {
-    const a = this.an, W = this.W, s = a.s; if (a.raub?.nah(P)) return a.uhr !== undefined ? a.raub.tat() : { t: 'Tresorgitter aufbrechen', f: () => P.droht ? this.alarm(s) : W.hud.toast('Dafür brauchst du eine Waffe in der Hand.') }; let b = null, bd = 1.25; for (const [k, x, z, y = 0] of ZUSATZ[a.art] ? [...a.j.spots, ...ZUSATZ[a.art]] : a.j.spots) { if (Math.abs(Y + y - P.y) > 1.3) continue; const d = dist2(a.x + x, a.z + z, P.x, P.z); if (d < bd && (b = this.tat(k, s) || b)) { if (b.k === k || !b.k) b.k = k; bd = d; } } return b; void W;
+    const a = this.an, W = this.W, s = a.s; if (a.raub?.nah(P)) return a.uhr !== undefined ? a.raub.tat() : { t: 'Tresorgitter aufbrechen', f: () => P.droht ? this.alarm(s) : W.hud.toast('Dafür brauchst du eine Waffe in der Hand.') }; let b = null, bd = 1.25; for (const [k, x, z, y = 0, r = 1.25] of ZUSATZ[a.art] ? [...a.j.spots, ...ZUSATZ[a.art]] : a.j.spots) { if (Math.abs(Y + y - P.y) > 1.3) continue; const d = dist2(a.x + x, a.z + z, P.x, P.z); if (d < (b ? bd : r) && (b = this.tat(k, s) || b)) { if (b.k === k || !b.k) b.k = k; bd = d; } } return b; void W;
   }
   tat(k, s) {
     const W = this.W, P = W.player, a = this.an, mein = s.typ === 'haus' && (!!s.boot || W.haus.has(s.h.id)), kauf = (c, f) => () => { if (W.cash < c) return W.hud.toast('Dafür reicht dein Geld nicht.'); W.cash -= c; f(); W.audio.coin(); W.save(0); };
     if (s.tunnel) return a.bahn?.tat(k);
-    if (k === 'tunnel') return mein && W.haus.has('dor_china') && W.haus.has('fort_drache') ? { t: s.h.id === 'dor_china' ? 'Zur Drachenbahn: Drachenresidenz' : 'Zur Drachenbahn: Villa Goldener Drache', f: () => W.bahn.start(s.h.id) } : null;
+    if (k === 'tunnel') return mein && W.haus.has('dor_china') && W.haus.has('fort_drache') ? { t: s.h.id === 'dor_china' ? 'Zur Drachenbahn: Drachenresidenz' : 'Zur Drachenbahn: Villa Goldener Drache', f: () => W.bahn.start(s.h.id) } : mein ? { t: 'Drachenbahn', f: () => W.hud.toast(`Die Bahn fährt, sobald dir auch ${s.h.id === 'dor_china' ? 'die Drachenresidenz' : 'die Villa Goldener Drache'} gehört.`, 5) } : null;
     if (k === 'roehre') return mein ? { t: 'Startröhre: Komet besteigen', f: () => W.roehre.vomHaus() } : null;
     if (k === 'karte' && mein && s.h?.id === 'fort_drache') return { t: 'Mein Flughafen: Leitstelle', f: () => W.hud.dialog('Mein Flughafen', 'Die Piste vor deinem Palast gehört dir. Von hier rufst du deine Flugzeuge.', [['Flugzeug bereitstellen', 'Du sitzt gleich im Cockpit', () => W.later(.05, () => W.festung.open({ fk: 'lotse', muc: 1 }))], ['Inselkarte ansehen', '', () => W.hud.pages.karte()], ['Zurück', '']]) };
     if (k === 'karte') return mein ? { t: 'Inselkarte ansehen', f: () => W.hud.pages.karte() } : null;
