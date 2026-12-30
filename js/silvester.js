@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { A } from './assets.js';
 import * as M from './world_map.js';
 import { bake, box } from './plane.js';
-import { clamp, dist2, rng } from './util.js';
+import { clamp, dist2, rng } from './util.js'; import { DRACHE } from './balance.js';
 const R = Math.random, euro = n => n.toLocaleString('de-DE') + ' €', F = (c, r, m = 0, t = 0) => [c >> 16, c >> 8 & 255, c & 255, r, m, 0, t];
 /** p: Preis fuer n Stueck. Kennungen nie aendern, sie stehen in Spielstaenden */
 export const WARE = [
@@ -108,7 +108,9 @@ export class Silvester {
   }
   /** Feuerwerk an den Plaetzen, die man von hier sieht */
   stadt(dauer, s) { const W = this.W, P = W.cam.position, L = PLAETZE.map((p, i) => [dist2(p[0], p[1], P.x, P.z), p, i]).filter(q => q[0] < 1100).sort((a, b) => a[0] - b[0]).slice(0, this.klein ? 1 : 2); for (const [, p, i] of L) this.show(p[0], Math.max(2, M.terrainH(p[0], p[1])), p[1], dauer, s + i * 77); }
-  grosses() { const W = this.W, P = W.player; if (W.cash < SHOW || this.zu > W.time) return; W.cash -= SHOW; this.zu = W.time + 90; W.audio.coin(); const x = P.x + Math.sin(W.camYaw) * 130, z = P.z + Math.cos(W.camYaw) * 130, y = Math.max(1, M.groundH(x, z)), s = R() * 1e9 | 0; this.zuend('S', x, y, z, 0, s); W.net.note(`sv:S:${x.toFixed(1)}:${y.toFixed(1)}:${z.toFixed(1)}:0:${s}`); W.hud.banner('Großes Feuerwerk!', 'Schau nach oben'); W.save(0); }
+  /** drei grosse Feuerwerke nacheinander, immer dort, wo man gerade ist */
+  drache() { const W = this.W; if (W.cash < DRACHE || this.zu > W.time) return; W.cash -= DRACHE; W.audio.coin(); for (let i = 0; i < 3; i++) W.later(i * 63 + .05, () => { if (!W.title) this.grosses(1); }); this.zu = W.time + 200; W.later(.4, () => W.hud.banner('Drachenfeuerwerk!', 'Drei Minuten lang')); }
+  grosses(frei) { const W = this.W, P = W.player; if (!frei) { if (W.cash < SHOW || this.zu > W.time) return; W.cash -= SHOW; this.zu = W.time + 90; W.audio.coin(); } const x = P.x + Math.sin(W.camYaw) * 130, z = P.z + Math.cos(W.camYaw) * 130, y = Math.max(1, M.groundH(x, z)), s = R() * 1e9 | 0; this.zuend('S', x, y, z, 0, s); W.net.note(`sv:S:${x.toFixed(1)}:${y.toFixed(1)}:${z.toFixed(1)}:0:${s}`); W.hud.banner('Großes Feuerwerk!', 'Schau nach oben'); W.save(0); }
   // ---- jeden Tick
   uhr(dt) {
     const W = this.W, t = W.e.sky.t; if (!this.saison() || W.mis.cine) { this.lt = t; return; }
@@ -130,5 +132,6 @@ export class Silvester {
     const L = WARE.filter(a => d[a.id] > 0); if (L.length) { n.append(el('h3', '', 'Deine Tasche')); for (const a of L) row(`${a.n}, ${d[a.id]} Stück`, this.hand === a.id ? 'In deiner Hand. Antippen zum Einstecken' : 'In die Hand nehmen', () => { if (this.hand === a.id) { this.nimm(''); return neu(); } this.nimm(a.id); W.audio.click(); S.close(); W.hud.toast(`${a.n} in der Hand. Schlagen zündet an.`, 4); }); }
     n.append(el('h3', '', 'Kaufen')); for (const a of WARE) row(`${a.z > 1 ? `${a.z} × ` : ''}${a.n} · ${euro(a.p)}`, W.cash < a.p ? 'Dafür reicht dein Geld nicht' : a.t, () => { if (W.cash < a.p) return; W.cash -= a.p; d[a.id] = Math.min(999, (d[a.id] | 0) + a.z); W.audio.coin(); W.save(0); neu(); }, W.cash < a.p);
     const zu = this.zu > W.time; row(`Großes Feuerwerk · ${euro(SHOW)}`, zu ? `Wird aufgebaut, noch ${Math.ceil(this.zu - W.time)} s` : W.cash < SHOW ? 'Dafür reicht dein Geld nicht' : 'Eine Minute Feuerwerk am Himmel, alle sehen es', () => { S.close(); this.grosses(); }, zu || W.cash < SHOW);
+    row(`Drachenfeuerwerk · ${euro(DRACHE)}`, zu ? `Wird aufgebaut, noch ${Math.ceil(this.zu - W.time)} s` : W.cash < DRACHE ? 'Für alle, die schon alles haben' : 'Drei Minuten lang der ganze Himmel, alle sehen es', () => { S.close(); this.drache(); }, zu || W.cash < DRACHE);
   }
 }

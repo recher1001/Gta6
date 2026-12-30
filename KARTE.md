@@ -4,7 +4,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (173 Dateien)
+## js/ (174 Dateien)
 
 - **abwehr.js** (50) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:7 Abwehr:9`
 - **actors.js** (197) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
@@ -16,6 +16,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **audio.js** (85) Alles synthetisch: Motoren, Meer, Schritte, Sirenen und drei selbst komponierte Radiosender `STATIONS:4 Audio:5`
 - **aufgebot.js** (21) Aufgebot der Einsatzleitung: wie viele Einheiten welcher Art gehetzt werden. Zusammen hoechstens 50, jede Zahl stellt man im Handy selbst ein. `GESAMT:2 EINHEITEN:4 summe:5 pruefe:7 vorgabe:8 packe:10 lies:11 voll:13 einstellen:15`
 - **avatar.js** (86) Avatar: Kleidung mit Mustern, Schuhe, Haarfarbe und Zubehoer. Hier stehen der Katalog, die Muster (Shader) und die Seite im Laden „Nodo“. `PLAY:5 STOFF:7 MASKE:18 stoff:22 strasse:24 MUSTER:26 BILDER:57 zieh:61 kleidung:66`
+- **balance.js** (12) Balance: schneller Einstieg fuer Neue (Startgeld, Stufengeld, Gutschein fuer den ersten guten Wagen) und teure Ziele fuer Reiche (Edellacke im Autohaus, Drachenfeuerwerk) `START:3 stufengeld:5 halb:7 EDEL:9 DRACHE:11`
 - **bankraub.js** (45) Bankraub von innen: Wachleute, ein verriegeltes Gitter vor dem Tresorraum mit einem Schloss zum Knacken und das Einsatzkommando, das nach und nach hereinstuermt. `Bankraub:8`
 - **basis.js** (65) Militaerbasis der Inselwehr an der Nordkueste: Gelaende, Zaun, Gebaeude, Fahrzeuge und Wachen. Modelle: tools/make_basis.py `BASIS:5 militaerbasis:11 Basis:44`
 - **begegnung.js** (54) Zufaellige Begegnungen beim freien Spiel: Geldtransporter, Panne am Strassenrand, Kopfgeld. Immer nur eine zur Zeit, nie in Missionen. `Begegnung:17`
@@ -84,13 +85,13 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **jobs.js** (110) Jobs aus dem Handy: Paketbote, Muellabfuhr, Rettungsdienst, Feuerwehr. Der Dienstwagen steht sofort bereit, wer oft arbeitet, steigt auf und verdient mehr. `JOBS:16 Jobs:32 jobListe:104`
 - **kabine.js** (81) Innenraum der Autos: Armaturenbrett, Anzeigen, Mittelkonsole, Lenkrad und Sitze entstehen aus Formeln, nicht aus Dateien. `hatKabine:13 teileDa:18 teil:19 giessen:21 kabinenMaterial:39 raeumeAus:68 kabinen:69 kabine:75 auge:80`
 - **kanal.js** (89) Kanal quer durch den Norden von Brisa Nova, mit Uferpromenade, bunten Haeusern, Steinbogenbruecke und der Marina am Ostende. Eigener Zufall, damit sich sonst nichts verschiebt. `KANAL:4 LIEGE:7 MARINA:8 STEGE:10 kanalRampe:18 kanalWarten:24 kanalHaeuser:31 kanalBoden:40 kanalBau:42`
-- **karte.js** (132) Kartenbild und Kartensymbole: Gelaende als Bild, Strassen, Haeuser und Baeume gestochen scharf darueber `SYM:11 ARTEN:57 HAUSART:71 zeichen:74 gelaende:82 strassennamen:114 gebaut:116 Kachel:128`
+- **karte.js** (142) Kartenbild und Kartensymbole: Gelaende als Bild, Strassen, Haeuser und Baeume gestochen scharf darueber `SYM:11 ARTEN:57 HAUSART:71 zeichen:74 gelaende:82 strassennamen:114 gebaut:116 Kachel:129`
 - **kometshow.js** (19) Bewegliche Teile des Komet: Heckfluegel, drehbares Kennzeichen, Turboduesen. Modelle: tools/make_komet.py `kometShow:8`
 - **konto.js** (57) Konten: Benutzername und Passwort, je Konto ein eigener Spielstand. `konto:11`
 - **kranjob.js** (67) Kranfuehrer in Port Safran: Container vom Kai auf einen Frachter setzen. Laufkatze und Seil steuern, die Last pendelt. `kranTeile:14 Kranjob:24`
 - **kraterhaus.js** (59) Villa Feuerkrone: Riesenvilla auf dem Kraterrand des Vulkans mit eigener Zufahrt am Krater entlang. `FEUER:6 kraterweg:9 kraterhaus:25`
 - **krieg.js** (48) Krieg um Kaldera: der Stadt den Krieg erklaeren, acht Gebiete nacheinander erobern, Gegenangriffe abwehren, am Ende faellt das Regierungsviertel. Die Schlachten selbst laufen in feldzug.js. `GEBIETE:8 Krieg:12`
-- **laden.js** (171) Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert. `GLEITER:20 papiere:23 bezahlt:27 garage:29 stern:31 HAEUSER:32 Laden:66`
+- **laden.js** (172) Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert. `GLEITER:21 papiere:24 bezahlt:28 garage:30 stern:32 HAEUSER:33 Laden:67`
 - **landung.js** (117) Auf Isla Fortaleza fuehrt keine Strasse: Inselwacht und Militaer kommen mit Landungsbooten an den Strand oder seilen sich aus Hubschraubern ab. `landungsModell:22 inselweg:35 Landung:42`
 - **leibwache.js** (79) Leibwaechter in vier Stufen: laufen mit, steigen mit ein, schiessen zurueck und werfen sich vor einen. `STUFEN:9 Leibwache:16`
 - **leitstelle.js** (14) Leitstelle der Inselabwehr auf Isla Fortaleza (Control Center): Gebaeude, Platz, Radar und Raketenwerfer. Modelle: tools/make_abwehr.py. Leben, Raketen und Schaltpult: js/abwehr.js. `LEIT:5 leitstelle:6 werfer:13`
@@ -112,7 +113,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **missions.js** (183) Eigene Geschichte: Meridian faelscht Vulkanmessungen, damit Port Safran billig verkauft wird. Tilo hat es gemerkt. `Missions:11`
 - **motive.js** (44) Sehenswuerdigkeiten: Wer sie im Fotomodus aufnimmt, bekommt eine Belohnung. Steht im Spielstand unter records.motive. `LOHN:11 motive:14 hat:29 drauf:31 pruefe:36 seite:41`
 - **neon.js** (52) Leuchtreklame: Stockschilder, Dachschriften und Lichtkanten an Hotels und Tuermen. Alles eine Geometrie, ein Zeichenaufruf. `neon:20`
-- **net.js** (174) Mehrspieler: Verbindung über WebRTC und Firebase, Senden und Empfangen der Lage, Treffer, Mitfahren und Anzeige der Mitspieler. `AVS:16 chef:18 PHRASES:19 cleanName:23 Net:26`
+- **net.js** (183) Mehrspieler: Verbindung über WebRTC und Firebase, Senden und Empfangen der Lage, Treffer, Mitfahren und Anzeige der Mitspieler. `AVS:16 chef:18 PHRASES:19 cleanName:23 Net:26`
 - **neu.js** (25) Meldung, sobald auf der Webseite eine neuere Fassung liegt: fragt alle zwei Minuten nach und beim Zurueckkommen auf die Seite. Neu geladen wird nur auf Knopfdruck, vorher wird gespeichert. `Neu:4`
 - **neuschwanstein.js** (56) Schloss Neuschwanstein: auf dem Felsgrat im Hochfirn ueber dem Meer. Ebnet den Grat, legt die Bergstrasse vom Ring an und stellt Schloss, Hof und feste Waende auf. `NEUSCH:4 bergstrasse:8 bergweg:10 neuFels:18 neuschwanstein:23 schlossLeute:49`
 - **oktoberfest.js** (124) Oktoberfest am Ostrand von Port Safran, direkt am Meer: Tor, zwei begehbare Festzelte mit Kapelle, Riesenrad und Kettenkarussell zum Mitfahren, Buden, Hau den Lukas, Biergarten. `FEST:8 festplatz:11 oktoberfest:15 zeltNah:49 festLeute:51 Fest:69`
@@ -149,7 +150,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **sicht.js** (66) Sichtbarkeit: Was hinter Haeusern oder Bergen liegt, wird gar nicht erst gezeichnet. `EB:6 SICHT:23`
 - **side.js** (37) Nebenbei: Taxischicht, Messingmoewen, Kioske, Werkstatt `Side:14`
 - **siedlung.js** (76) Wohnhaeuser an den Landstrassen: vier Haustypen (tools/make_haeuser3.py) mit Garten, Einfahrt und Zaun. Ebnet jedes Grundstueck, raeumt und bepflanzt es neu. `GEBAUT:15 siedlung:16`
-- **silvester.js** (135) Silvester: Boeller, Raketen, Batterien, Vulkane und Wunderkerzen zum Kaufen und Zuenden, dazu grosse Feuerwerke um Mitternacht. Vorrat in records.sil = { Art: Anzahl } `WARE:10 Silvester:41`
+- **silvester.js** (138) Silvester: Boeller, Raketen, Batterien, Vulkane und Wunderkerzen zum Kaufen und Zuenden, dazu grosse Feuerwerke um Mitternacht. Vorrat in records.sil = { Art: Anzahl } `WARE:10 Silvester:41`
 - **sky.js** (76) Himmel, Sonne/Mond, Umgebungslicht, Wasser `warp:12 Sky:19 Water:53`
 - **speicher.js** (24) Speicher sparen, ohne dass sich am Bild etwas aendert (vor allem fuer das iPad: Safari beendet Seiten, die zu viel belegen). `RAEUME:6 tor:8 einmal:13 nurKarte:16 Liste:18`
 - **spiegel.js** (14) Echtes Spiegelbild der Umgebung: ein kleiner Wuerfel um den Spieler, je Bild wird nur eine Seite neu gezeichnet. Zwei Wuerfel wechseln sich ab. `Spiegel:4`
@@ -164,7 +165,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **tuer.js** (55) Autotueren: schneidet die Vordertueren beim ersten Gebrauch aus der Karosserie, gibt ihnen Rand und Innenseite `vorbau:40 tuerMass:41 tueren:43 offen:49 schwing:54`
 - **tueroeffner.js** (45) Tueren, die wirklich aufgehen. Geschlossen stehen sie fest im Stadtmodell und kosten nichts. Beim Hineingehen legt sich eine unsichtbare Flaeche vor die Tuer; `Tueroeffner:16`
 - **util.js** (24) Kleine Mathe-Helfer `clamp:2 lerp:3 smooth:4 damp:5 wrap:6 rng:9 noise:11 fbm:16 hex:19`
-- **vehicles.js** (98) Fahrzeuge: Werte aller Wagen (SPEC), Klasse Car mit Lage, Schaden und Netz, und das Zeichnen des Fuhrparks (CarField). `SPEC:19 PAINT:30 Car:32 schaden:55 fest:64 CarField:70`
+- **vehicles.js** (103) Fahrzeuge: Werte aller Wagen (SPEC), Klasse Car mit Lage, Schaden und Netz, und das Zeichnen des Fuhrparks (CarField). `SPEC:19 PAINT:30 Car:32 schaden:55 fest:69 CarField:75`
 - **vereinen.js** (37) Aus zwei Spielstaenden wird einer: Geschichte (s) und Online (o) werden genau einmal zusammengelegt (Wunsch der Besitzer, 27.12.2026). `zusammen:23`
 - **versteck.js** (67) Verstecke: Felsenhoehlen auf dem Land, Schaechte zur Kanalisation in den Staedten. Wer Sterne hat und ungesehen hineingeht, wird viel schneller vergessen. `VERSTECKE:9 versteckeBauen:27 Versteck:46`
 - **villa.js** (42) Villa Vulkan: Grundstueck am Suedhang des Kraters mit Zufahrt, Hof, Pool und Garten `VILLA:4 zufahrt:7 villa:14`

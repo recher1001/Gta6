@@ -125,7 +125,17 @@ export function gebaut(x, k, x0, z0, x1, z1, fein = 1) {
   fl('sch', '#4a3f3040'); fl('klein', '#d2c3a8'); fl('hell', '#f3ead9'); fl('alt', '#dd9b78'); fl('hoch', '#b9c8d6'); if (k > 1.3) { x.lineWidth = 1 / k; for (const [a, c] of [['klein', '#a8957588'], ['hell', '#bcae9688'], ['alt', '#a9654688'], ['hoch', '#8194a888']]) { x.strokeStyle = c; for (const f of F) if (f[a]) x.stroke(f[a]); } }
 }
 /** Ausschnitt fuer die kleine Karte: ein Bild um die Figur herum, nur neu gezeichnet, wenn man sich weit genug bewegt */
+/** Kartenbild fuer die kleine Karte aus Kacheln von 70 m. Je Aufruf entsteht hoechstens eine: alles auf einmal kostete alle 64 m ein ruckelndes Bild */
 export class Kachel {
-  constructor(n = 1024, m = 560) { this.n = n; this.m = m; this.c = null; this.x = this.z = 1e9; }
-  hole(map, X, Z) { if (Math.abs(X - this.x) < 64 && Math.abs(Z - this.z) < 64) return this; if (!this.c) { this.c = document.createElement('canvas'); this.c.width = this.c.height = this.n; } this.x = X; this.z = Z; const x = this.c.getContext('2d'), k = this.n / this.m, h = this.m / 2; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#1f5470'; x.fillRect(0, 0, this.n, this.n); x.setTransform(k, 0, 0, k, (h - X) * k, (h - Z) * k); x.imageSmoothingQuality = 'high'; x.drawImage(map, M.MAP.x, M.MAP.z, M.MAP.w, M.MAP.h); gebaut(x, k, X - h, Z - h, X + h, Z + h); return this; }
+  constructor() { this.m = 70; this.n = 128; this.r = 2; this.k = this.n / this.m; this.da = new Map(); this.alt = []; this.nr = 0; }
+  bau(map, i, j) {
+    const n = this.n, r = this.r, k = this.k, m = this.m, c = this.alt.pop() || document.createElement('canvas'), x0 = i * m - r / k, z0 = j * m - r / k, g = (n + 2 * r) / k; if (c.width !== n + 2 * r) c.width = c.height = n + 2 * r; const x = c.getContext('2d'), Q = M.MAP, f = map.width / Q.w, h = map.height / Q.h; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#1f5470'; x.fillRect(0, 0, c.width, c.height); x.setTransform(k, 0, 0, k, -x0 * k, -z0 * k); x.imageSmoothingQuality = 'high';
+    const a = Math.max(0, Math.floor((x0 - Q.x) * f) - 2), b = Math.min(map.width, Math.ceil((x0 + g - Q.x) * f) + 2), o = Math.max(0, Math.floor((z0 - Q.z) * h) - 2), u = Math.min(map.height, Math.ceil((z0 + g - Q.z) * h) + 2); if (b > a && u > o) x.drawImage(map, a, o, b - a, u - o, Q.x + a / f, Q.z + o / h, (b - a) / f, (u - o) / h); gebaut(x, k, x0 - 6, z0 - 6, x0 + g + 6, z0 + g + 6); const t = { c, i, j, t: 0 }; this.da.set(i * 1e4 + j, t); return t;
+  }
+  /** in Weltkoordinaten um X, Z malen, R: sichtbarer Umkreis */
+  male(x, map, X, Z, R) {
+    const m = this.m, s = 1 / this.k, q = this.r * s, g = m + 2 * q, V = R + 40, D = this.da, nr = ++this.nr, alles = !D.has(Math.floor(X / m) * 1e4 + Math.floor(Z / m)); let f = null, fd = 1e9;
+    for (let i = Math.floor((X - V) / m); i <= Math.floor((X + V) / m); i++) for (let j = Math.floor((Z - V) / m); j <= Math.floor((Z + V) / m); j++) { const d = Math.hypot((i + .5) * m - X, (j + .5) * m - Z); if (d > V + m * .71) continue; let t = D.get(i * 1e4 + j); if (!t) { if (alles && d < R + m * .71) t = this.bau(map, i, j); else { if (d < fd) { fd = d; f = [i, j]; } continue; } } t.t = nr; if (d < R + m * .71) x.drawImage(t.c, i * m - q, j * m - q, g, g); }
+    if (f && !alles) this.bau(map, f[0], f[1]).t = nr; if (D.size > 110) for (const [k, t] of D) if (t.t < nr - 60) { D.delete(k); this.alt.push(t.c); if (D.size < 80) break; }
+  }
 }

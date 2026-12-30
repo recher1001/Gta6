@@ -57,7 +57,12 @@ export const schaden = c => { if (c.boom) { c.wt0 ??= G.uTime.value; return G.uT
 const DACH = {};
 function dach(kind, x, z) {
   const id = kind + '|' + x + '|' + z; if (DACH[id] !== undefined) return DACH[id]; let min = 9;
-  for (const [a, b] of [[0, .04], [0, -.1], [0, -.24], [.09, -.1], [-.09, -.1]]) { const px = x + a, pz = z + b; let y = -1; for (const g of [A.geo[kind], A.geo[kind + '_g']]) { if (!g) continue; const p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count; for (let i = 0; i < n; i += 3) { const i0 = ix ? ix.getX(i) : i, i1 = ix ? ix.getX(i + 1) : i + 1, i2 = ix ? ix.getX(i + 2) : i + 2, ax = p.getX(i0) - px, az = p.getZ(i0) - pz, bx = p.getX(i1) - px, bz = p.getZ(i1) - pz, cx = p.getX(i2) - px, cz = p.getZ(i2) - pz, d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az); if (Math.abs(d) < 1e-9) continue; const u = (bx * cz - cx * bz) / d, v = (cx * az - ax * cz) / d, w = 1 - u - v; if (u < 0 || v < 0 || w < 0) continue; y = Math.max(y, u * p.getY(i0) + v * p.getY(i1) + w * p.getY(i2)); } } if (y > .5) min = Math.min(min, y); }
+  /* Dreiecke neben dem Sitz fallen gleich heraus: das Messen kostete sonst beim ersten Auftauchen eines Wagens mehrere Millisekunden */
+  const Q = [[0, .04], [0, -.1], [0, -.24], [.09, -.1], [-.09, -.1]], Y_ = [-1, -1, -1, -1, -1], x0 = x - .1, x1 = x + .1, z0 = z - .25, z1 = z + .05;
+  for (const g of [A.geo[kind], A.geo[kind + '_g']]) { if (!g) continue; const p = g.attributes.position, I = g.index?.array, n = I ? I.length : p.count, q = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { q[i * 2] = p.getX(i); q[i * 2 + 1] = p.getZ(i); }
+    for (let i = 0; i < n; i += 3) { const i0 = I ? I[i] : i, i1 = I ? I[i + 1] : i + 1, i2 = I ? I[i + 2] : i + 2, Ax = q[i0 * 2], Bx = q[i1 * 2], Cx = q[i2 * 2]; if (Ax < x0 && Bx < x0 && Cx < x0 || Ax > x1 && Bx > x1 && Cx > x1) continue; const Az = q[i0 * 2 + 1], Bz = q[i1 * 2 + 1], Cz = q[i2 * 2 + 1]; if (Az < z0 && Bz < z0 && Cz < z0 || Az > z1 && Bz > z1 && Cz > z1) continue;
+      const d = (Bx - Ax) * (Cz - Az) - (Cx - Ax) * (Bz - Az); if (Math.abs(d) < 1e-9) continue; for (let k = 0; k < 5; k++) { const px = x + Q[k][0], pz = z + Q[k][1], ax = Ax - px, az = Az - pz, bx = Bx - px, bz = Bz - pz, cx = Cx - px, cz = Cz - pz, u = (bx * cz - cx * bz) / d, v = (cx * az - ax * cz) / d, w = 1 - u - v; if (u < 0 || v < 0 || w < 0) continue; Y_[k] = Math.max(Y_[k], u * p.getY(i0) + v * p.getY(i1) + w * p.getY(i2)); } } }
+  for (const y of Y_) if (y > .5) min = Math.min(min, y);
   return DACH[id] = min;
 }
 /** Punkt (x, y, z) im Wagen auf die Welt uebertragen und die Figur genauso neigen wie den Wagen (Ry * Rx * Rz) */
