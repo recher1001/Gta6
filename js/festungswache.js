@@ -59,7 +59,7 @@ export class Festungswache {
   }
   /** die Gelandeten schiessen auf die Wachen zurueck */
   gegen(L, dt) {
-    const W = this.W, A = W.act, P = W.player, S = W.armee.S.filter(n => n.hp > 0 && n.h.show), V = W.armee.V.filter(u => u.c.hp > 0 && !u.c.gone && !u.c.fly && !u.c.boat); if (!L.length && !S.length && !V.length) return;
+    const W = this.W, A = W.act, P = W.player, S = W.heerS.filter(n => n.hp > 0 && n.h.show), V = W.heerV.filter(u => u.c.hp > 0 && !u.c.gone && !u.c.fly && !u.c.boat); if (!L.length && !S.length && !V.length) return;
     for (const u of A.rest) if (u.insel) for (const q of u.men) {
       if (q.hp <= 0 || q.stun > 0) continue; const h = q.h; q.inr ??= W.festung.landung.inv.nr++; const da = o => o.w ? o.w.hp > 0 : o.n.hp > 0; if ((q.zz = (q.zz || 0) - dt) <= 0) {
         q.zz = .6 + R() * .4; q.zi = null; const K = [], rein = (o, x, z, m) => { const d = dist2(x, z, h.x, h.z); if (d < 48) K.push([d + m, o]); }; for (const n of L) rein({ h: n.h, n }, n.h.x, n.h.z, 0); for (const n of S) rein({ h: n.h, n, s: 1 }, n.h.x, n.h.z, -4); for (const v of V) rein({ h: v.c, n: v.c, w: v.c }, v.c.x, v.c.z, 12);

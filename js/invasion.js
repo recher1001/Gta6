@@ -43,7 +43,7 @@ export class Invasion {
   /** naechster Gegner eines Panzers: Wachen, Privatarmee oder die Figur */
   gegner(c, weit) {
     const W = this.W, P = W.player, A = W.act, K = [], von = { x: c.x, y: c.y + .8, z: c.z }, rein = (o, x, y, z, m) => { const d = dist2(x, z, c.x, c.z); if (d < weit) K.push([d + m, { x, y, z, o, d }]); }; if (!P.dead && !W.raum.an && !P.hidden && W.time > A.free) rein(P.car || P, P.x, P.y, P.z, -8);
-    if (W.festung.freund) for (const n of W.festung.L) if (n && n.hp > 0) rein(n, n.h.x, n.h.y, n.h.z, 0); for (const n of W.armee.S) if (n.hp > 0 && n.h.show) rein(n, n.h.x, n.h.y, n.h.z, 0); for (const u of W.armee.V) if (u.c.hp > 0 && !u.c.fly && !u.c.boat) rein(u.c, u.c.x, u.c.y, u.c.z, -14);
+    if (W.festung.freund) for (const n of W.festung.L) if (n && n.hp > 0) rein(n, n.h.x, n.h.y, n.h.z, 0); for (const n of W.heerS) if (n.hp > 0 && n.h.show) rein(n, n.h.x, n.h.y, n.h.z, 0); for (const u of W.heerV) if (u.c.hp > 0 && !u.c.fly && !u.c.boat) rein(u.c, u.c.x, u.c.y, u.c.z, -14);
     K.sort((a, b) => a[0] - b[0]); for (const [, z] of K.slice(0, 5)) if (A.los(von, { x: z.x, y: z.y + .3, z: z.z })) return z; return null;
   }
   panzer(p, dt) {
@@ -59,7 +59,7 @@ export class Invasion {
   }
   /** wer steht wo? Ein Ort faellt, wenn die Angreifer dort lange genug in der Ueberzahl sind; genauso holt man ihn zurueck */
   orte(dt) {
-    const W = this.W, H = W.act, P = W.player, zahl = (L, p) => L.reduce((n, h) => n + (dist2(h.x, h.z, p.x, p.z) < RAUM ? 1 : 0), 0), G = H.rest.filter(u => u.insel).flatMap(u => u.men).filter(n => n.hp > 0).map(n => n.h), T = this.T.map(p => p.c), E = [...W.festung.L.filter(n => n && n.hp > 0 && !n.turm).map(n => n.h), ...W.armee.S.filter(n => n.hp > 0 && n.h.show).map(n => n.h), ...W.armee.V.filter(u => u.c.hp > 0 && !u.c.fly && !u.c.boat).map(u => u.c)];
+    const W = this.W, H = W.act, P = W.player, zahl = (L, p) => L.reduce((n, h) => n + (dist2(h.x, h.z, p.x, p.z) < RAUM ? 1 : 0), 0), G = H.rest.filter(u => u.insel).flatMap(u => u.men).filter(n => n.hp > 0).map(n => n.h), T = this.T.map(p => p.c), E = [...W.festung.L.filter(n => n && n.hp > 0 && !n.turm).map(n => n.h), ...W.heerS.filter(n => n.hp > 0 && n.h.show).map(n => n.h), ...W.heerV.filter(u => u.c.hp > 0 && !u.c.fly && !u.c.boat).map(u => u.c)];
     for (const p of this.P) {
       const a = zahl(G, p) + zahl(T, p) * 4, v = zahl(E, p) + (!P.dead && dist2(P.x, P.z, p.x, p.z) < RAUM ? 3 : 0); p.a = clamp(p.a + (a > v ? Math.min(3, a - v) * .035 : v > a ? -Math.min(4, v - a) * .03 : 0) * dt); if (!p.weg && p.a >= 1) { p.weg = 1; W.audio.alert(); W.hud.toast(`${p.t} Hol den Ort mit deinen Leuten zurück!`, 4); } else if (p.weg && p.a <= 0) { p.weg = 0; this.alle = 0; W.audio.good(); W.hud.toast(`${p.n} zurückerobert!`, 3); }
     }

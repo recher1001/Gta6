@@ -4,12 +4,12 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (179 Dateien)
+## js/ (180 Dateien)
 
 - **abwehr.js** (78) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:10`
 - **actors.js** (203) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
 - **angeln.js** (73) Angeln: ueberall, wo man still am Wasser steht. Auswerfen, auf den Biss warten, einholen, ohne dass die Schnur reisst. `FISCHE:10 PLAETZE:16 Angeln:24`
-- **armee.js** (134) Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler. `ARTEN:16 STUFE:19 Armee:23`
+- **armee.js** (135) Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler. `ARTEN:16 STUFE:19 Armee:23`
 - **arms.js** (25) Waffen: Werte, Modelle aus Blender (tools/make_waffen.py), Leuchtspur. Reihenfolge nie aendern: sie steht in Spielstaenden und geht uebers Netz `ARMS:5 Tracers:21`
 - **artefakte.js** (61) Artefakte: zwoelf versteckte Fundstuecke in vier Sammlungen. Eine volle Sammlung schaltet im Autohaus einen exklusiven Wagen frei. `SAMMLUNG:10 STUECKE:15 exklusiv:16 Artefakte:27`
 - **assets.js** (118) Lädt und entpackt alle Modelle, Texturen, Himmel und Figuren beim Start und meldet den Fortschritt an den Ladebalken. `A:6 decode:13 NEU:35 arrayTex:55 SKIES:68 loadAssets:80`
@@ -62,6 +62,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **frachter.js** (195) Frachter zum Entern: vier Groessen fahren feste Runden auf See. `FRACHTER:15 BUCHT:22 frachterLeer:30 frachterModelle:59 inSchiff:69 deckStrahl:71 Frachter:76 SEE:193`
 - **funk.js** (41) Zweiter Weg fuer den Mehrspieler: Wer sich nicht direkt erreicht (gleiches WLAN, strenger Router, gesperrtes lokales Netz), hoert sich ueber die Firebase Realtime Database. `FACH:6 funk:11`
 - **fx.js** (55) Partikel, Reifenspuren, Lichthoefe `FX:8`
+- **garde.js** (68) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
 - **geisterschiff.js** (69) Geisterschiff „Nachtmahr“: In dunklen Naechten kreuzt weit draussen ein alter Dreimaster auf, legt sich neben das eigene Boot und feuert Breitseiten. `geisterModell:43 Geisterschiff:44`
 - **geldwert.js** (48) Geldwert im Handy: Wie viel ist ein Euro auf Kaldera gerade wert? Je mehr Geld alle Spieler zusammen haben, desto weniger. `rechne:9 verlauf:14 immer:19 Geldwert:20`
 - **geleit.js** (82) Geleitschutz: Auftrag der Marine. Ein Frachter will durch Piratengebiet, der Spieler faehrt das Kriegsschiff daneben. Fuenf Stufen, am Ende ein Piratenkreuzer `ORT:12 STUFEN:15 Geleit:23`
@@ -79,7 +80,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **innenpracht.js** (54) Prunkstuecke fuer einzelne Haeuser, alles gerechnet: Palazzo Dorado (Murano-Leuchter, Samt, Gondel, Himmelbett). Bausteine: `netz:3 rohr:5 tuch:8 palazzo:23 drache:44`
 - **input.js** (40) Tastatur/Maus, Touch und Gamepad werden auf dieselben Werte abgebildet `I:3 bind:8 button:24 ruhe:27 poll:28 unlock:37 relock:39`
 - **inselparty.js** (59) Leben auf Isla Perla: Hausdame an der Tuer, Barkeeper und ein paar Gaeste; an der Bar kann man eine Strandparty bestellen `Inselparty:12`
-- **inselwehr.js** (137) Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber. `LACK:10 inselJagd:13 PARK:16 basisBau:26 Inselwehr:34`
+- **inselwehr.js** (142) Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber. `LACK:10 WEHR:12 inselJagd:13 PARK:16 basisBau:26 Inselwehr:34`
 - **invasion.js** (76) Sturm auf Isla Fortaleza ab drei Sternen: die Gelandeten nehmen Ort fuer Ort ein, Panzer rollen aus den Booten, und die Boote geben Feuerschutz. `inselfahrt:16 PARK:18 Invasion:19`
 - **jet.js** (48) Duesenjet „Speerfisch“: Modell aus Querschnitten, Bordkanone. Die Flugphysik teilt er sich mit dem Albatros (plane.js). `aussen:8 flosse:10 jetModel:11 JETPLATZ:33 jetTeile:36 KANONE:41 jetFeuer:43`
 - **jetrakete.js** (83) Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. `SATZ:5 Jetraketen:7`
