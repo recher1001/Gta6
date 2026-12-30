@@ -1,4 +1,4 @@
-// Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. Wer nach hinten schaut oder nur einen Verfolger im Nacken hat, schiesst nach hinten. Fliegt eine fremde Rakete heran, geht das Viereck zuerst auf sie: so faengt man sie ab.
+// Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. Mitspieler kommen immer zuerst, dann das gefaehrlichste Ziel (Jet, Hubschrauber, Panzer, Schiff, Wagen), egal ob vorne oder hinten. Wer nach hinten schaut, schiesst nach hinten. Fliegt eine fremde Rakete heran, geht das Viereck zuerst auf sie: so faengt man sie ab.
 import * as THREE from '../vendor/three.module.min.js';
 import { button } from './input.js';
 import { dist2 } from './util.js';
@@ -15,7 +15,7 @@ export class Jetraketen {
   fremd(s) { return s.k === 'geschoss' && !!s.w?.rak && !s.bombe && s.from !== 'player' && s.y > 1.5 && s.t > 0; }
   /** gefaehrlichste Rakete, die gerade auf das eigene Flugzeug zufliegt, egal aus welcher Richtung. Jede wird nur einmal beschossen */
   anflug(c) {
-    let z = null, b = 1e9; for (const s of this.W.act.shots) { if (!this.fremd(s) || this.L.some(r => r.zi === s)) continue; const x = c.x - s.x, y = c.y - s.y, k = c.z - s.z, d = Math.hypot(x, y, k); if (d > 650 || d < 35) continue; const a = s.vx - (c.vx || 0), e = s.vy - (c.vy || 0), g = s.vz - (c.vz || 0), v = a * a + e * e + g * g || 1, t = (x * a + y * e + k * g) / v; if (t <= 0 || t > 9 || !s.auf && !s.sucht && Math.hypot(x - a * t, y - e * t, k - g * t) > 45) continue; if (t < b) { b = t; z = s; } }
+    let z = null, b = 1e9; for (const s of this.W.act.shots) { if (!this.fremd(s) || this.L.some(r => r.zi === s)) continue; const x = c.x - s.x, y = c.y - s.y, k = c.z - s.z, d = Math.hypot(x, y, k); if (d > 650 || d < 35) continue; const a = s.vx - (c.vx || 0), e = s.vy - (c.vy || 0), g = s.vz - (c.vz || 0), v = a * a + e * e + g * g || 1, t = (x * a + y * e + k * g) / v; if (t <= 0 || t > 5 || !s.auf && !s.sucht && Math.hypot(x - a * t, y - e * t, k - g * t) > 45) continue; if (t < b) { b = t; z = s; } }
     return z;
   }
   /** Raketen von Mitspielern fliegen hier nur als Bild mit: ist man selbst gemeint, kommt sie auch wirklich angeflogen und laesst sich abfangen */
@@ -35,22 +35,26 @@ export class Jetraketen {
   }
   /** ein Mitspieler hat unsere Rakete abgefangen */
   verloren(o) { const W = this.W, s = this.L.find(s => s.zi && (s.zi === o.car || s.zi.rp === o)); if (!s) return; this.knall(s.x, s.y, s.z); this.L.splice(this.L.indexOf(s), 1); W.act.shots = W.act.shots.filter(q => q !== s); W.hud.toast(`${o.name} hat deine Rakete abgefangen!`, 3); }
-  /** Verfolger hinter dem Heck: nur wer wirklich jagt oder ein Mitspieler im Flugzeug ist */
-  hinten(c) {
-    const W = this.W, H = new Set(W.seeschlacht.gegner()), f = this.r.set(Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); for (const u of [...W.act.cops, ...W.act.helis.L]) H.add(u.c); let z = null, b = 1e9;
-    for (const q of W.cars.list) { if (q === c || q.hp <= 0 || q.gone || q.sunk || q.own || q.heer || q.auto || q.tief > 1.5 || !(H.has(q) || q.cop || q.rp && q.fly) || q.rp && W.bomber.heimlich(q.rp)) continue; const x = q.x - c.x, y = q.y - c.y, k = q.z - c.z, d = Math.hypot(x, y, k); if (d > WEIT || d < 15) continue; const w = Math.PI - Math.acos(Math.max(-1, Math.min(1, (x * f.x + y * f.y + k * f.z) / d))); if (w > .8) continue; const s = d * (1 + w) - (q === this.z ? 60 : 0); if (s < b) { b = s; z = q; } }
-    return z;
-  }
   /** liegt das Ziel hinter dem Fluegel? */
   heck(c, z) { return !!z && (z.x - c.x) * Math.sin(c.yaw) + (z.z - c.z) * Math.cos(c.yaw) < 0; }
-  /** Ziel vor der Nase: je naeher an der Flugrichtung, desto eher, Verfolger und Feinde zuerst */
-  suche(c) {
-    const W = this.W, H = new Set(W.seeschlacht.gegner()), f = this.r.set(Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); for (const u of [...W.act.cops, ...W.act.helis.L]) H.add(u.c); let z = null, b = 1;
-    for (const q of W.cars.list) { if (q === c || q.hp <= 0 || q.gone || q.sunk || q.own || q.heer || q.auto || q.schiff === c.schiff && c.schiff || q.tief > 1.5 || q.rp && W.bomber.heimlich(q.rp) || Math.abs(q.x - c.x) > WEIT || Math.abs(q.z - c.z) > WEIT) continue; const x = q.x - c.x, y = q.y - c.y, k = q.z - c.z, d = Math.hypot(x, y, k); if (d > WEIT || d < 25) continue; const w = Math.acos(Math.min(1, (x * f.x + y * f.y + k * f.z) / d)); if (w > .55) continue; const s = w + d / 3000 + (H.has(q) || q.cop ? 0 : q.rp ? .15 : q.mode === 'parked' ? .4 : .28) - (q === this.z ? .06 : 0); if (s < b) { b = s; z = q; } }
+  /** Mitspieler zu Fuss als Ziel: ein Platzhalter je Spieler, der immer die Lage der Figur zeigt */
+  fuss(o) { return o.jz ||= { fuss: 1, rp: o, H: 1.8, get x() { return o.h.x; }, get y() { return o.h.y; }, get z() { return o.h.z; }, get hp() { return o.live && o.h?.show && !o.car && !o.ride && !(o.f & 17) ? 1 : 0; } }; }
+  /** Rang eines Ziels, klein ist wichtig: 0 Mitspieler, 1 feindlicher Jet, 2 feindlicher Hubschrauber, 3 Panzer, 4 feindliches Schiff, 5 Einsatzwagen, 6 alles andere (nur wenn man genau darauf zufliegt) */
+  rang(q, H) { if (q.rp) return 0; if (!H.has(q) && !q.cop) return 6; return q.fly || q.jet ? q.s?.jet || q.jet ? 1 : 2 : q.s?.panzer || q.kind === 'panzer' ? 3 : q.boat ? 4 : 5; }
+  /** Das wichtigste Ziel ringsum: Mitspieler immer zuerst, dann was am gefaehrlichsten ist, bei gleichem Rang das naechste an der Flugrichtung. zur: nur was hinter einem ist */
+  suche(c, zur) {
+    const W = this.W, H = new Set(W.seeschlacht.gegner()), f = this.r.set(Math.sin(c.yaw) * Math.cos(c.pitch), -Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); for (const u of [...W.act.cops, ...W.act.rest, ...W.act.helis.L, ...W.act.jaeger?.L || []]) if (u.c) H.add(u.c); let z = null, b = 1e9;
+    const pr = q => {
+      const x = q.x - c.x, y = q.y - c.y, k = q.z - c.z, d = Math.hypot(x, y, k); if (d > WEIT || d < 15) return; const g = this.rang(q, H), w = Math.acos(Math.max(-1, Math.min(1, (x * f.x + y * f.y + k * f.z) / d))), h = Math.PI - w; if (zur ? h > 1.3 : false) return;
+      /* Mitspieler rundherum, Verfolger vorne und im Nacken, alles andere nur vor der Nase */ if (g === 6 ? zur || w > .42 || d < 25 : g > 0 && w > 1 && h > .9) return;
+      const s = g * 10 + (zur ? h : Math.min(w, h + .8)) + d / 400 + (q.mode === 'parked' ? .4 : 0) - (q === this.z ? .5 : 0); if (s < b) { b = s; z = q; }
+    };
+    for (const q of W.cars.list) { if (q === c || q.hp <= 0 || q.gone || q.sunk || q.own || q.heer || q.auto || q.schiff === c.schiff && c.schiff || q.tief > 1.5 || q.rp && W.bomber.heimlich(q.rp)) continue; pr(q); }
+    if (!W.mis.cur) for (const o of W.net.others) if (o.h && this.fuss(o).hp) pr(this.fuss(o));
     return z;
   }
-  /** anfliegende Rakete, sonst wohin man schaut; ist vorne niemand, der Verfolger im Nacken */
-  ziel(c) { return this.anflug(c) || (this.blick() ? this.hinten(c) : this.suche(c) || this.hinten(c)); }
+  /** fremde Rakete kurz vor dem Einschlag, sonst das wichtigste Ziel; schaut man nach hinten, zaehlt nur, was hinten ist */
+  ziel(c) { return this.anflug(c) || this.suche(c, this.blick()); }
   /** schaut die Kamera gerade nach hinten? Dann fliegen die Raketen auch nach hinten */
   blick() { const c = this.W.player.car, e = this.W.cam.matrixWorld.elements; return !!c && !this.W.cam3.cine && -(e[8] * Math.sin(c.yaw) + e[10] * Math.cos(c.yaw)) < -.35; }
   los() {
@@ -65,6 +69,6 @@ export class Jetraketen {
     if (an && !this.tipp) { this.tipp = 1; W.hud.toast(W.touch() ? 'Lenkraketen: Nimm ein Ziel ins rote Viereck und tipp auf „Rakete“. Schau nach hinten, dann fliegen sie auch nach hinten.' : 'Lenkraketen: Nimm ein Ziel ins rote Viereck und drück X. Schau nach hinten, dann fliegen sie auch nach hinten.', 5); }
     const kn = an && W.touch() ? c.jr : -1; if (kn !== this.kn) { this.kn = kn; this.q.classList.toggle('hide', kn < 0); this.q.lastChild.textContent = kn > 6 ? `● ${kn}` : kn > 0 ? '●'.repeat(kn) : 'lädt'; }
     if (!an) this.z = null; else if ((this.t -= dt) <= 0) { this.t = .15; this.z = this.ziel(c); if (this.z?.k && !this.tippr) { this.tippr = 1; W.hud.toast('Neu: Deine Raketen können andere Raketen abfangen. Feuer, wenn das Viereck auf der Rakete liegt!', 4); } } else if (this.z?.k && !W.act.shots.includes(this.z)) this.z = this.ziel(c);
-    let o = false; const z = this.z; if (z && !W.cam3.cine && !W.title) { W.cam.updateMatrixWorld(); const v = this.v.set(z.x, z.y + (z.H || 2) * .5, z.z).project(W.cam); o = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; if (!o && (z.k || this.heck(c, z))) { /* Rakete oder Verfolger von hinten oder der Seite: Viereck am Bildrand */ o = true; v.set(v.z < 1 ? Math.max(-.85, Math.min(.85, v.x)) : 0, v.z < 1 ? Math.max(-.6, Math.min(.7, v.y)) : -.6, 0); } if (o) { this.n.style.transform = `translate(${((v.x + 1) * innerWidth / 2).toFixed(1)}px,${((1 - v.y) * innerHeight / 2).toFixed(1)}px)${z.k ? ' scale(.8)' : ''}`; const m = Math.round(dist2(z.x, z.z, c.x, c.z) / 10) * 10, tx = (z.k ? 'Rakete ' : this.heck(c, z) ? 'hinten ' : '') + m + ' m'; if (tx !== this.m) { this.m = tx; this.n.textContent = tx; } } } if (o !== this.o) { this.o = o; this.n.style.display = o ? 'block' : 'none'; }
+    let o = false; const z = this.z; if (z && !W.cam3.cine && !W.title) { W.cam.updateMatrixWorld(); const v = this.v.set(z.x, z.y + (z.H || 2) * .5, z.z).project(W.cam); o = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; if (!o && (z.k || z.rp || this.heck(c, z))) { /* Rakete oder Verfolger von hinten oder der Seite: Viereck am Bildrand */ o = true; v.set(v.z < 1 ? Math.max(-.85, Math.min(.85, v.x)) : 0, v.z < 1 ? Math.max(-.6, Math.min(.7, v.y)) : -.6, 0); } if (o) { this.n.style.transform = `translate(${((v.x + 1) * innerWidth / 2).toFixed(1)}px,${((1 - v.y) * innerHeight / 2).toFixed(1)}px)${z.k ? ' scale(.8)' : ''}`; const m = Math.round(dist2(z.x, z.z, c.x, c.z) / 10) * 10, tx = (z.k ? 'Rakete ' : (z.rp ? (z.rp.name || 'Spieler') + ' ' : '') + (this.heck(c, z) ? 'hinten ' : '')) + m + ' m'; if (tx !== this.m) { this.m = tx; this.n.textContent = tx; } } } if (o !== this.o) { this.o = o; this.n.style.display = o ? 'block' : 'none'; }
   }
 }

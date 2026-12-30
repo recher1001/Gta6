@@ -1,1 +1,1 @@
-Kleine Verbesserungen
+Raketen zielen jetzt zuerst auf Mitspieler, auch zu Fuß, danach auf das gefährlichste Ziel, vorne wie hinten
