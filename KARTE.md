@@ -4,12 +4,12 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (181 Dateien)
+## js/ (184 Dateien)
 
-- **abwehr.js** (78) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:10`
-- **actors.js** (203) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
+- **abwehr.js** (64) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:9`
+- **actors.js** (211) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
 - **angeln.js** (73) Angeln: ueberall, wo man still am Wasser steht. Auswerfen, auf den Biss warten, einholen, ohne dass die Schnur reisst. `FISCHE:10 PLAETZE:16 Angeln:24`
-- **armee.js** (135) Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler. `ARTEN:16 STUFE:19 Armee:23`
+- **armee.js** (140) Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler. `ARTEN:16 STUFE:19 Armee:23`
 - **arms.js** (25) Waffen: Werte, Modelle aus Blender (tools/make_waffen.py), Leuchtspur. Reihenfolge nie aendern: sie steht in Spielstaenden und geht uebers Netz `ARMS:5 Tracers:21`
 - **artefakte.js** (61) Artefakte: zwoelf versteckte Fundstuecke in vier Sammlungen. Eine volle Sammlung schaltet im Autohaus einen exklusiven Wagen frei. `SAMMLUNG:10 STUECKE:15 exklusiv:16 Artefakte:27`
 - **assets.js** (118) Lädt und entpackt alle Modelle, Texturen, Himmel und Figuren beim Start und meldet den Fortschritt an den Ladebalken. `A:6 decode:13 NEU:35 arrayTex:55 SKIES:68 loadAssets:80`
@@ -62,7 +62,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **frachter.js** (195) Frachter zum Entern: vier Groessen fahren feste Runden auf See. `FRACHTER:15 BUCHT:22 frachterLeer:30 frachterModelle:59 inSchiff:69 deckStrahl:71 Frachter:76 SEE:193`
 - **funk.js** (41) Zweiter Weg fuer den Mehrspieler: Wer sich nicht direkt erreicht (gleiches WLAN, strenger Router, gesperrtes lokales Netz), hoert sich ueber die Firebase Realtime Database. `FACH:6 funk:11`
 - **fx.js** (55) Partikel, Reifenspuren, Lichthoefe `FX:8`
-- **garde.js** (68) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
+- **garde.js** (84) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
 - **geisterschiff.js** (69) Geisterschiff „Nachtmahr“: In dunklen Naechten kreuzt weit draussen ein alter Dreimaster auf, legt sich neben das eigene Boot und feuert Breitseiten. `geisterModell:43 Geisterschiff:44`
 - **geldwert.js** (48) Geldwert im Handy: Wie viel ist ein Euro auf Kaldera gerade wert? Je mehr Geld alle Spieler zusammen haben, desto weniger. `rechne:9 verlauf:14 immer:19 Geldwert:20`
 - **geleit.js** (82) Geleitschutz: Auftrag der Marine. Ein Frachter will durch Piratengebiet, der Spieler faehrt das Kriegsschiff daneben. Fuenf Stufen, am Ende ein Piratenkreuzer `ORT:12 STUFEN:15 Geleit:23`
@@ -80,7 +80,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **innenpracht.js** (54) Prunkstuecke fuer einzelne Haeuser, alles gerechnet: Palazzo Dorado (Murano-Leuchter, Samt, Gondel, Himmelbett). Bausteine: `netz:3 rohr:5 tuch:8 palazzo:23 drache:44`
 - **input.js** (40) Tastatur/Maus, Touch und Gamepad werden auf dieselben Werte abgebildet `I:3 bind:8 button:24 ruhe:27 poll:28 unlock:37 relock:39`
 - **inselparty.js** (59) Leben auf Isla Perla: Hausdame an der Tuer, Barkeeper und ein paar Gaeste; an der Bar kann man eine Strandparty bestellen `Inselparty:12`
-- **inselwehr.js** (143) Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber. `LACK:10 WEHR:12 inselJagd:13 PARK:16 basisBau:26 Inselwehr:34`
+- **inselwehr.js** (145) Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber. `LACK:10 WEHR:12 inselJagd:13 PARK:16 basisBau:26 Inselwehr:34`
 - **invasion.js** (76) Sturm auf Isla Fortaleza ab drei Sternen: die Gelandeten nehmen Ort fuer Ort ein, Panzer rollen aus den Booten, und die Boote geben Feuerschutz. `inselfahrt:16 PARK:18 Invasion:19`
 - **jet.js** (48) Duesenjet „Speerfisch“: Modell aus Querschnitten, Bordkanone. Die Flugphysik teilt er sich mit dem Albatros (plane.js). `aussen:8 flosse:10 jetModel:11 JETPLATZ:33 jetTeile:36 KANONE:41 jetFeuer:43`
 - **jetrakete.js** (83) Lenkraketen fuer die Kampfjets (Speerfisch, Manta, Wanderfalke): Taste X oder Knopf „Rakete“. Ein rotes Viereck zeigt das erfasste Ziel, ohne Ziel fliegt die Rakete geradeaus. `SATZ:5 Jetraketen:7`
@@ -88,7 +88,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **jobs.js** (110) Jobs aus dem Handy: Paketbote, Muellabfuhr, Rettungsdienst, Feuerwehr. Der Dienstwagen steht sofort bereit, wer oft arbeitet, steigt auf und verdient mehr. `JOBS:16 Jobs:32 jobListe:104`
 - **kabine.js** (81) Innenraum der Autos: Armaturenbrett, Anzeigen, Mittelkonsole, Lenkrad und Sitze entstehen aus Formeln, nicht aus Dateien. `hatKabine:13 teileDa:18 teil:19 giessen:21 kabinenMaterial:39 raeumeAus:68 kabinen:69 kabine:75 auge:80`
 - **kanal.js** (89) Kanal quer durch den Norden von Brisa Nova, mit Uferpromenade, bunten Haeusern, Steinbogenbruecke und der Marina am Ostende. Eigener Zufall, damit sich sonst nichts verschiebt. `KANAL:4 LIEGE:7 MARINA:8 STEGE:10 kanalRampe:18 kanalWarten:24 kanalHaeuser:31 kanalBoden:40 kanalBau:42`
-- **karte.js** (142) Kartenbild und Kartensymbole: Gelaende als Bild, Strassen, Haeuser und Baeume gestochen scharf darueber `SYM:11 ARTEN:57 HAUSART:71 zeichen:74 gelaende:82 strassennamen:114 gebaut:116 Kachel:129`
+- **karte.js** (143) Kartenbild und Kartensymbole: Gelaende als Bild, Strassen, Haeuser und Baeume gestochen scharf darueber `SYM:11 ARTEN:57 HAUSART:72 zeichen:75 gelaende:83 strassennamen:115 gebaut:117 Kachel:130`
 - **kometshow.js** (19) Bewegliche Teile des Komet: Heckfluegel, drehbares Kennzeichen, Turboduesen. Modelle: tools/make_komet.py `kometShow:8`
 - **konto.js** (57) Konten: Benutzername und Passwort, je Konto ein eigener Spielstand. `konto:11`
 - **kranjob.js** (67) Kranfuehrer in Port Safran: Container vom Kai auf einen Frachter setzen. Laufkatze und Seil steuern, die Last pendelt. `kranTeile:14 Kranjob:24`
@@ -97,7 +97,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **laden.js** (173) Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert. `AUTOS:17 GLEITER:21 papiere:24 KOMET3:28 bezahlt:29 garage:31 stern:33 HAEUSER:34 Laden:68`
 - **lager.js** (7) Schneller Start: meldet den Speicher im Geraet (sw.js) an und sagt ihm nach dem Laden, welche Dateien das Spiel braucht `lager:3`
 - **landung.js** (117) Auf Isla Fortaleza fuehrt keine Strasse: Inselwacht und Militaer kommen mit Landungsbooten an den Strand oder seilen sich aus Hubschraubern ab. `landungsModell:22 inselweg:35 Landung:42`
-- **leibwache.js** (79) Leibwaechter in vier Stufen: laufen mit, steigen mit ein, schiessen zurueck und werfen sich vor einen. `STUFEN:9 Leibwache:16`
+- **leibwache.js** (81) Leibwaechter in vier Stufen: laufen mit, steigen mit ein, schiessen zurueck und werfen sich vor einen. `STUFEN:9 Leibwache:16`
 - **leitstelle.js** (14) Leitstelle der Inselabwehr auf Isla Fortaleza (Control Center): Gebaeude, Platz, Radar und Raketenwerfer. Modelle: tools/make_abwehr.py. Leben, Raketen und Schaltpult: js/abwehr.js. `LEIT:5 leitstelle:6 werfer:13`
 - **lieferung.js** (48) Pizza ausliefern mit dem Roller: am Café laden, vier Kunden beliefern, bevor die Pizza kalt wird. Start mit Q im Stand auf dem Roller "Hummel". `Lieferung:17`
 - **limousine.js** (66) Limousine mit Fahrer: übers Handy rufen, hinten einsteigen, Ziel nennen. Der Fahrer haelt sich an die Strassen und bremst fuer andere. `Limousine:10`
@@ -105,8 +105,8 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **loch.js** (31) Fassadenfelder mit echten Oeffnungen: Loch in der Wand, gemauerte Laibung, Scheibe oder Tuer weiter innen. `offen:11 loch:25`
 - **logo.js** (3) Schriftzug mit Meeresstreifen; fuer Menue, Ladebild und Titelfilm `LOGO:2`
 - **luft.js** (56) Auftraege in der Luft: Ringfluege auf Zeit und Luftrettung mit dem Hubschrauber. Beides startet im stehenden Fluggeraet. `FLUG:8 Luft:15`
-- **mafia.js** (129) Eigene Mafia: Familie gruenden, Maenner anheuern, Reviere erobern und verteidigen, Kriege gegen drei Familien und gegen Mitspieler. `FAMILIEN:9 REVIERE:11 MAENNER:16 Mafia:18`
-- **main.js** (256) Start des Spiels: legt alle Bausteine an der Welt W an, enthält Spielschleife (tick), Speichern, Tod und Titelbild.
+- **mafia.js** (123) Eigene Mafia: Familie gruenden, Maenner anheuern, Reviere erobern und verteidigen, Kriege gegen drei Familien und gegen Mitspieler. `FAMILIEN:9 REVIERE:11 MAENNER:16 Mafia:18`
+- **main.js** (261) Start des Spiels: legt alle Bausteine an der Welt W an, enthält Spielschleife (tick), Speichern, Tod und Titelbild.
 - **marine.js** (62) Marinehafen der Inselwehr westlich vom Stadthafen: Kaiflaeche, Traegerpier, Kreuzer- und U-Boot-Pier, Bootssteg, Mole mit Leuchtfeuer, Hallen, Wachen. Die Schiffe selbst: `MARINE:6 marinehafen:11 Marine:51`
 - **materials.js** (272) Gemeinsame Uniforms aller Materialien `G:4 SKY:8 patch:66 modelMaterial:99 bladeMaterial:128 glassMaterial:148 buildingMaterial:153 groundMaterial:193 terrainMaterial:235`
 - **meerestiere.js** (51) Tiere im Meer: Delfine springen neben fahrenden Booten her, ein Buckelwal taucht auf und blaest, Haie umkreisen Schwimmer weit draussen. Nur Schmuck je Spieler, nichts davon geht uebers Netz `meerModelle:12 Meerestiere:22`
@@ -122,12 +122,12 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **neuschwanstein.js** (56) Schloss Neuschwanstein: auf dem Felsgrat im Hochfirn ueber dem Meer. Ebnet den Grat, legt die Bergstrasse vom Ring an und stellt Schloss, Hof und feste Waende auf. `NEUSCH:4 bergstrasse:8 bergweg:10 neuFels:18 neuschwanstein:23 schlossLeute:49`
 - **oktoberfest.js** (124) Oktoberfest am Ostrand von Port Safran, direkt am Meer: Tor, zwei begehbare Festzelte mit Kapelle, Riesenrad und Kettenkarussell zum Mitfahren, Buden, Hau den Lukas, Biergarten. `FEST:8 festplatz:11 oktoberfest:15 zeltNah:49 festLeute:51 Fest:69`
 - **pages.js** (145) Seiten ueber dem Spiel: Pause, grosse Karte, Handy und der Bildschirm nach Ohnmacht, Festnahme oder Fehlschlag `PAGES:21 Pages:24 figName:144`
-- **plane.js** (46) Flugzeug „Albatros“: Modell aus Querschnitten, gutmuetige Flugphysik `bake:8 loft:14 box:19 planeModel:20 planePhysics:33`
-- **player.js** (161) Spielfigur: Gehen, Springen, Schwimmen, Ein- und Aussteigen, Zielen und Schießen, dazu die Kamera (CamRig). `Player:20 CamRig:115 along:159`
+- **plane.js** (47) Flugzeug „Albatros“: Modell aus Querschnitten, gutmuetige Flugphysik `bake:9 loft:15 box:20 planeModel:21 planePhysics:34`
+- **player.js** (163) Spielfigur: Gehen, Springen, Schwimmen, Ein- und Aussteigen, Zielen und Schießen, dazu die Kamera (CamRig). `Player:20 CamRig:115 along:161`
 - **pool.js** (35) Schwimmbecken: Loch im Boden, Wasserflaeche aus einem Blender-Netz, Ringe von Schwimmern. Das Becken selbst (Fliesen, Stufen, Leiter) ist ein Modell (tools/make_pool.py) `schneiden:9 loecher:18 wasserMaterial:19 hallenbad:28 Becken:29`
 - **post.js** (56) HDR-Ziel mit Kantenglaettung -> Lichtgluehen -> Filmkurve, Farbstimmung, Vignette, Tempo-Unschaerfe `Post:4`
 - **postflug.js** (35) Postflug: mit dem Wasserflugzeug zu Postbojen auf See, wassern, Post abgeben, weiter. Start ueber die Auftragstaste im Pelikan `postModell:10 Postflug:14`
-- **privatflug.js** (78) Ticketfluege ab Flughafen München: Ticket am Schalter kaufen, Ort auf der Karte antippen, im Privatjet hinfliegen. `ticketpreis:10 Privatflug:12`
+- **privatflug.js** (80) Ticketfluege ab Flughafen München: Ticket am Schalter kaufen, Ort auf der Karte antippen, im Privatjet hinfliegen. `ticketpreis:10 Privatflug:12`
 - **privatinsel.js** (75) Isla Perla: Privatinsel im offenen Meer suedlich von Port Safran. Palmenstrand, Lagune, grosse Villa mit Pool, Steg fuer sechs Boote, Heliplatz und Flugplatz. `INSEL:5 INSELPLATZ:8 zumUfer:10 zumPlatz:14 privatinsel:20`
 - **props.js** (82) Alle Requisiten werden instanziert; jede Kamerabewegung waehlt nur die sichtbaren aus. `Pool:19 huelle:29 Props:33`
 - **pult.js** (17) Schiffspult fuer Touch: Fahrhebel mit fuenf Stellungen, der stehen bleibt, dazu Tiefer und Hoeher fuers U-Boot `gross:4 Pult:5`
@@ -135,7 +135,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **race.js** (51) Strassenrennen, Taschendiebe, Fahrkunst `RACES:7 Street:14`
 - **ragdoll.js** (39) Fallende Koerper: 15 Punkte mit festen Abstaenden (Verlet). Daraus entstehen die Drehungen der Knochen. `Ragdoll:8`
 - **rampe.js** (60) Rampe des Transportflugzeugs (inselwehr.js): Fuer die Rote Garde landet es, wo genug Platz ist. `Rampe:8`
-- **raum.js** (304) Innenraeume: Licht fuer Tag und Nacht ist vorberechnet (tools/make_raum.py). Ein Raum liegt hoch ueber der Welt, die Aussenwelt wird solange nicht gezeichnet. `DECK:145 Raum:152`
+- **raum.js** (305) Innenraeume: Licht fuer Tag und Nacht ist vorberechnet (tools/make_raum.py). Ein Raum liegt hoch ueber der Welt, die Aussenwelt wird solange nicht gezeichnet. `DECK:145 Raum:152`
 - **regen.js** (50) Regen: haengt nur an der Uhrzeit, darum regnet es fuer alle Mitspieler gleichzeitig. Himmel und Wellen reagieren ueber uStorm, der Boden ueber uNass. `staerke:11 Regen:18`
 - **reise.js** (104) Reisen nach Isla Dorada: Autofaehre „Dorada Star“ zwischen Port Safran und der Villeninsel nach Fahrplan (nach der Uhr, bei allen Mitspielern gleich) und Linienfluege mit Dorada Air ab Isla … `reiseModelle:35 uhr:42 plan:44 Reise:59`
 - **relief.js** (68) Plastische Fassadenteile: Gesimse, Fensterbaenke, Laeden, Balkone. Sie sitzen genau auf den gemalten Fenstern (Feld 4 m breit) und werfen echte Schatten. `hash12:6 laden:8 relief:30 LAYER:64 RAHMEN:66 HOEHE:67`
@@ -143,6 +143,8 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **rtc.js** (58) Mehrspieler auf der Website: direkte Verbindungen zwischen den Browsern (WebRTC). `SLOTS:7 world:12 rtcRoom:13`
 - **rufe.js** (50) Zurufe: Passanten, Fahrer, Polizei, Gauner, Verkaeufer, Fahrgaeste und die Spielfigur selbst. Alle Saetze liegen als kleine Aufnahmen hintereinander in einer Datei `ICH:7 Rufe:8`
 - **rundfahrt.js** (40) Hafenrundfahrt mit dem Ausflugsboot "Seeschwalbe": Gaeste am Anleger abholen, an den Sehenswuerdigkeiten vorbeifahren, sanft anlegen. Start mit Q im Stand am Anleger. `PLATZ:9 Rundfahrt:16`
+- **salto.js** (22) Salto des Komet-Flugzeugs: Wer lange steil hochzieht, fliegt ueber den Kopf nach hinten, bleibt kurz verkehrt herum und rollt dann von allein wieder richtig herum (Immelmann). `salto:5`
+- **schar.js** (47) Die Schar der Roten Garde: bis zu hundert Soldaten im Gleichschritt. `aus:10 Schar:11`
 - **schatten.js** (37) Der Broker in der Hoehle: eine Aktie, die sich alle fuenf Minuten Spielzeit verdoppelt. Sein Platz steht mit Absicht auf keiner Karte und in keiner Liste. `hoehleBauen:8 Schatten:12`
 - **schiffe.js** (204) Grosse Schiffe: U-Boot „Muräne“, Kreuzer „Taifun“, Flugzeugtraeger „Leviathan“ und Riesenyacht „Imperia“. Modelle, Ankerplaetze, begehbares Deck, Bordwaffen, Tauchen. `platte:15 schiffModelle:108 stehplatz:119 aufsDeck:125 zumSteuer:127 Schiffe:128 tauchen:175 sehrohr:182 tauchKnopf:184`
 - **schiffsbrand.js** (34) Rauchsaeulen und Feuer auf angeschlagenen Schiffen. Alles rechnet die Grafikkarte aus der Uhrzeit, die CPU liefert nur je Brandstelle Ort und Staerke: ein Zeichenaufruf fuer alle `Schiffsbrand:7`
@@ -161,7 +163,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **speicher.js** (24) Speicher sparen, ohne dass sich am Bild etwas aendert (vor allem fuer das iPad: Safari beendet Seiten, die zu viel belegen). `RAEUME:6 tor:8 einmal:13 nurKarte:16 Liste:18`
 - **spiegel.js** (14) Echtes Spiegelbild der Umgebung: ein kleiner Wuerfel um den Spieler, je Bild wird nur eine Seite neu gezeichnet. Zwei Wuerfel wechseln sich ab. `Spiegel:4`
 - **sprung.js** (33) Stuntrampen in der Landschaft: Anlauf nehmen, abheben, weit fliegen, auf den Raedern landen. `RL:6 RAMPEN:8 Spruenge:17`
-- **startroehre.js** (54) Startroehre der Drachenresidenz: Der Komet faehrt hinein, wird beschleunigt, vorne geht die Luke auf, und er fliegt als Wanderfalke hinaus. Von draussen geht es genauso zurueck: `Startroehre:9`
+- **startroehre.js** (56) Startroehre der Drachenresidenz: Der Komet faehrt hinein, wird beschleunigt, vorne geht die Luke auf, und er fliegt als Wanderfalke hinaus. Von draussen geht es genauso zurueck: `Startroehre:9`
 - **story.js** (170) Vorgeschichte: Tilo entdeckt die Ruettler im Krater und flieht. Danach der Titelfilm. `rigs:22 PROLOG:26 pAt:85 seite:87 abfahrt:89 AKT2:121`
 - **streife.js** (36) Dienst im Streifenwagen: Funkspruch, Verfolgung, stellen, festnehmen. Start mit Q im stehenden Streifenwagen. `Streife:10`
 - **stufe.js** (36) Welche Grafikstufe dieses Geraet nimmt. Sie gehoert zum Geraet, nicht zum Konto: sonst bekaeme ein iPhone die Grafik vom PC und Safari wuerde die Seite wegen vollem Speicher beenden. `stufe:8`
@@ -173,10 +175,11 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **util.js** (24) Kleine Mathe-Helfer `clamp:2 lerp:3 smooth:4 damp:5 wrap:6 rng:9 noise:11 fbm:16 hex:19`
 - **vehicles.js** (103) Fahrzeuge: Werte aller Wagen (SPEC), Klasse Car mit Lage, Schaden und Netz, und das Zeichnen des Fuhrparks (CarField). `SPEC:19 PAINT:30 Car:32 schaden:55 fest:69 CarField:75`
 - **vereinen.js** (37) Aus zwei Spielstaenden wird einer: Geschichte (s) und Online (o) werden genau einmal zusammengelegt (Wunsch der Besitzer, 27.12.2026). `zusammen:23`
-- **versteck.js** (67) Verstecke: Felsenhoehlen auf dem Land, Schaechte zur Kanalisation in den Staedten. Wer Sterne hat und ungesehen hineingeht, wird viel schneller vergessen. `VERSTECKE:9 versteckeBauen:27 Versteck:46`
+- **versteck.js** (68) Verstecke: Felsenhoehlen auf dem Land, Schaechte zur Kanalisation in den Staedten. Wer Sterne hat und ungesehen hineingeht, wird viel schneller vergessen. `VERSTECKE:9 versteckeBauen:27 Versteck:46`
 - **villa.js** (42) Villa Vulkan: Grundstueck am Suedhang des Kraters mit Zufahrt, Hof, Pool und Garten `VILLA:4 zufahrt:7 villa:14`
 - **villeninsel.js** (134) Isla Dorada: Villeninsel weit draussen im Osten. Sechs Villen am Ring mit Strand, Pool und Steg, dazu der Palazzo auf dem Huegel. Westen: Faehranleger, Marina und Platz, Osten: Flugplatz. `DORADA:5 DORADAPLATZ:8 VILLEN:10 zumUfer:18 zumPlatz:19 palastbau:24 chinabau:36 villeninsel:63 DORADAWEGE:132`
 - **voll.js** (45) Vollbild im Browser ohne Adressleiste, dazu der Umzug des Kontos in die App auf dem Home-Bildschirm `IPAD:5 IPHONE:6 voll:7 packen:29 auspacken:41`
+- **wagenwand.js** (39) Panzer- und Wagenwand der grossen Roten Garde: je mehr Soldaten, desto mehr Fahrzeuge, links, rechts und hinter dem Viereck. Ohne eigene Fahrphysik: `platzMachen:7 Wagenwand:11`
 - **wandler.js** (41) Der Komet wird auf Knopfdruck zum Wanderfalken und zurueck: gleiches Fahrzeug, andere Form. `DAUER:6 tausche:9 form:11 flugTurbo:20 pruefe:22 umbau:31`
 - **wasserflug.js** (42) Wasserflugzeug „Pelikan“: die Albatros auf Schwimmern. Startet und landet auf dem Meer, liegt an drei Stellen fuer alle bereit `PLAETZE:9 aufWasser:11 wasserH:13 wasserung:14 gleiten:18 pelikanModell:23 Wasserflug:34`
 - **wellen.js** (71) Eine Wellenformel fuer Bild und Physik: was im Wasser schwimmt, sitzt genau auf den Wellen, die man sieht. `kraft:10 hoehe:12 BRAND:19 KRAFT:20 WELLE:22 NEIGUNG:26 netz:30 schwimmen:36 Spur:46`

@@ -64,8 +64,8 @@ export class Reise {
   }
   /** Schalter: Fahrplan oder Flugschein */
   open(s) {
-    const W = this.W, H = W.hud; if (W.mis.cur || W.job || W.resp || this.f) return H.toast('Gerade nicht, du hast zu tun.'); if (W.act.level) return H.toast('Erst die Inselwacht abhängen, dann reisen.');
-    if (s.linie) { const l = LINIEN[s.linie]; return H.dialog(`Dorada Air: Flug nach ${l.n}`, 'Etwa eine Minute mit Aussicht. Unterwegs kannst du dich frei umsehen.', [['Einsteigen', euro(FLUGPREIS), () => this.zahl(FLUGPREIS) && this.flieg(s.linie)], ['Direkt ankommen', euro(FLUGPREIS), () => this.zahl(FLUGPREIS) && this.sprung(...l.nach)], ['Doch nicht', '']]); }
+    const W = this.W, H = W.hud; if (s.linie === 'forta' && !W.abwehr.einreise) return H.dialog('Dorada Air: kein Ticket', 'Isla Fortaleza ist gesperrt. Dorthin fliegen nur die Bewohner und Gäste, die sie eingeladen haben. Alle anderen holt die Luftabwehr vom Himmel.', [['Verstanden', '']]); if (W.mis.cur || W.job || W.resp || this.f) return H.toast('Gerade nicht, du hast zu tun.'); if (W.act.level) return H.toast('Erst die Inselwacht abhängen, dann reisen.');
+    if (s.linie) { const l = LINIEN[s.linie]; return H.dialog(`Dorada Air: Flug nach ${l.n}`, 'Etwa eine Minute mit Aussicht. Unterwegs kannst du dich frei umsehen.', [['Einsteigen', euro(FLUGPREIS), () => this.zahl(FLUGPREIS) && this.flieg(s.linie)], ['Doch nicht', '']]); }
     const o = s.fahrt, z = o ? 'Port Safran' : 'Isla Dorada', b = bis(o); H.dialog(`Autofähre nach ${z}`, da(o) ? `Die Fähre liegt am Kai und legt in ${dauer(b)} ab. Geh oder fahr einfach an Bord, die Überfahrt ist kostenlos.` : `Die nächste Fähre legt in ${dauer(b)} ab. Sie ist kostenlos, dein Auto darf mit. Eilig? Das Taxiboot fährt sofort.`, [['Auf die Fähre warten', 'kostenlos'], ['Taxiboot', `${euro(BOOTPREIS)}, sofort drüben`, () => this.zahl(BOOTPREIS) && this.sprung(...this.kai(1 - o))], ['Doch nicht', '']]);
   }
   zahl(n) { const W = this.W; if (W.cash < n) { W.hud.toast('Dafür reicht dein Geld nicht.'); return false; } W.cash -= n; W.audio.coin(); W.save(); return true; }

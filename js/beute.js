@@ -24,6 +24,6 @@ export class Beute {
     if ((this.t -= dt) > 0) return; this.t = .25; const W = this.W, H = W.act;
     const L = !W.mis.cur && !W.title && !W.resp && W.raum.lage?.(); if (L) return this.anzeige(...L);
     if (!this.n || W.mis.cur || W.title || W.resp) { if (!W.mis.cur) this.anzeige(); return; } if (W.raum.an) return this.anzeige(`Beute <b>${euro(this.n)}</b>`, 'Draußen warten sechs Sterne auf dich'); if (H.level < 6) H.crime(6, 6); // auch nach dem Laden oder einer Mission geht die Jagd weiter
-    const r = Math.ceil(this.bis - W.time), v = Math.ceil(H.braucht - H.lost); this.anzeige(`Entkomme mit <b>${euro(this.n)}</b>`, this.komet ? this.tarn ? `Tarnfeld an: noch ${v} s Vollgas` : 'Gib Gas! Bei Tempo schaltet der Komet sein Tarnfeld ein' : W.versteck.an ? `Versteckt: noch etwa ${Math.ceil(Math.max(0, r) / 40 + v / 6)} s` : r > 0 ? `Noch ${r} s suchen dich alle. In einem Versteck (Karte) geht es viel schneller` : H.lost > .5 ? `Sie haben dich verloren: noch ${v} s versteckt bleiben` : 'Sie sehen dich! Raus aus ihrem Blick');
+    const r = Math.ceil(this.bis - W.time), v = Math.ceil(H.braucht - H.lost); this.anzeige(`Entkomme mit <b>${euro(this.n)}</b>`, this.komet ? this.tarn ? `Tarnfeld an: noch ${v} s Vollgas` : 'Gib Gas! Bei Tempo schaltet der Komet sein Tarnfeld ein' : W.versteck.an ? `Versteckt: noch etwa ${H.rest_} s` : H.lost > .5 ? `Niemand sieht dich: noch ${H.rest_} s, ${H.dach ? 'bleib unter dem Dach' : 'drinnen geht es schneller'}` : 'Sie sehen dich! Verschwinde in einem Haus, Festzelt oder Versteck (Karte)');
   }
 }

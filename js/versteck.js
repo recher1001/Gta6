@@ -59,7 +59,8 @@ export class Versteck {
   }
   raus() { const W = this.W, P = W.player, v = this.an; if (!v) return; this.an = null; P.hidden = 0; W.cam3.cine = null; if (P.state === 'versteck') { P.state = 'foot'; P.h.show = !P.car; P.h.anim = 'idle'; const d = v.h ? 1.4 : 1.5; P.x = v.x + v.a[0] * d; P.z = v.z + v.a[1] * d; P.y = M.groundH(P.x, P.z, v.y + 1); P.sync?.(); W.audio.thud(.4); } W.cam3.snap(); W.cam3.yaw = Math.atan2(v.a[0], v.a[1]); }
   /** statt der Figur nachzulaufen, suchen die Verfolger rund um das Versteck */
-  ziel(n) { const t = this.W.time, P = this.W.player; if (!(n.suT > t)) { n.suT = t + 2 + Math.random() * 3; const w = Math.random() * 6.28, d = 7 + Math.random() * 16; n.su = [P.x + Math.cos(w) * d, P.z + Math.sin(w) * d]; } return n.su; }
+  /** hier sucht der Polizist gerade: rund um den Ort, an dem man zuletzt gesehen wurde */
+  ziel(n, P = this.W.player) { const t = this.W.time; if (!(n.suT > t)) { n.suT = t + 2 + Math.random() * 3; const w = Math.random() * 6.28, d = 7 + Math.random() * 16; n.su = [P.x + Math.cos(w) * d, P.z + Math.sin(w) * d]; const Q = this.W.player, e = dist2(n.su[0], n.su[1], Q.x, Q.z); if (this.W.act.dach && e < 14) { /* unter ein Dach schaut so schnell keiner */ const k = 14 / (e || 1); n.su = [Q.x + (n.su[0] - Q.x) * k, Q.z + (n.su[1] - Q.z) * k]; } } return n.su; }
   update(dt) {
     const W = this.W, P = W.player; if (!this.an) return; if (P.state !== 'versteck' || P.dead || P.car || W.mis.cine) return this.raus(); P.inv = .6; W.act.free = Math.max(W.act.free, W.time + 5); /* niemand greift an, auch nicht kurz nach dem Herauskommen */ if (W.act.level) { W.act.lost += dt * 5; if (W.beute.n) W.beute.bis -= dt * 39; /* sechsmal so schnell vergessen, die vier Minuten nach dem Bankraub sind in sechs Sekunden um */ this.war = 1; } else if (this.war) { this.war = 0; this.raus(); }
   }

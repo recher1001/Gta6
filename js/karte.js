@@ -61,6 +61,7 @@ export const ARTEN = {
   firma: A('firma', '#c9741a', 'h', 'Firma', 'e'),
   bank: A('bank', '#6f4bc4', 'b', 'Bank', 'e'), juwel: A('juwel', '#6f4bc4', 'b', 'Juwelier', 'e'), wohn: A('einbruch', '#4b3f63', 'b', 'Fremde Wohnung', 'e'),
   wagen: A('auto', '#0d8f86', '', 'Dein Wagen'), heli: A('heli', '#2a93cf', 'f', 'Hubschrauber'), flugzeug: A('flugzeug', '#2a93cf', 'f', 'Flugzeug'), flug: A('jet', '#2a93cf', 'f', 'Jets und Hubschrauber kaufen', 'e'), boot: A('boot', '#2a93cf', 'f', 'Boote und Yachten kaufen', 'e'), lift: A('lift', '#2a93cf', 'f', 'Sessellift'), faehre: A('boot', '#138a92', 'f', 'Fähre'), versteck: A('versteck', '#2f8f4e', 'f', 'Versteck'), linie: A('jet', '#138a92', 'f', 'Linienflug', 'e'), fest: A('fest', '#2463b4', 'f', 'Oktoberfest'),
+  jaeger: A('jet', '#e0352b', '', 'Kampfjet, der dich jagt'),
   taxi: A('taxi', '#ffd21f', 't', 'Taxi', 'r', 1),
   sprung: A('sprung', '#d8642a', 'r', 'Stuntrampe'),
   angel: A('angel', '#1787b8', 'f', 'Angelplatz mit großen Fischen'),

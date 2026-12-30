@@ -329,4 +329,10 @@ canvas.kurve{display:block;width:100%;height:150px;background:#ffffff0d;border-r
 .ziel .zbar{display:block;height:9px;border-radius:9px;background:#ffffff1f;margin:7px 0 5px;overflow:hidden}.ziel .zbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff9a3c,#ffcf6b)}.ziel .zbar.voll i{background:linear-gradient(90deg,#3fbf7f,#8fe3a8)}
 
 /* in der Drachenbahn sitzt man drin und schaut sich um: keine Balken, kein Ueberspringen, nur Meldungen */
-.fahrt #skip{display:none!important}.cine.fahrt .bar{height:0}.cine.fahrt #hud{opacity:1}.cine.fahrt #hud>*:not(#toast){visibility:hidden}
+.bahnfahrt #skip{display:none!important}.cine.bahnfahrt .bar{height:0}.cine.bahnfahrt #hud{opacity:1}.cine.bahnfahrt #hud>*:not(#toast){visibility:hidden}
+/* Startroehre: Einfliegen, golden ueber Verwandeln */
+#pad #brohr{width:74px;height:74px;box-shadow:inset 0 0 0 2.5px #ffb52e}#pad #brohr svg{width:34px;height:34px;fill:#ffb52e}@media(max-height:430px){#pad #brohr{right:calc(310px + var(--sr))!important;bottom:calc(212px + var(--sb))!important;width:54px;height:54px}}
+
+/* Knoepfe neben dem Auto: Haus (rechts davon), Rote Garde und Leibwaechter (links davon); auf dem Handy ohne Vollbild sitzt dort der Vollbildknopf, dann rueckt alles nach links */
+#nbtn,#tbtn{position:absolute;right:calc(196px + var(--sr));top:calc(108px + var(--st));width:48px;height:48px;border-radius:50%;background:#0a101666;box-shadow:inset 0 0 0 1.5px #ffffff4d;pointer-events:auto;display:none;place-items:center;touch-action:manipulation}#nbtn svg,#tbtn svg{width:23px;height:23px;fill:#7fe08a}#tbtn{right:calc(312px + var(--sr))}#tbtn svg{fill:#ffffff80}#tbtn.an{background:#7a0c14b0;box-shadow:inset 0 0 0 2px #ff5c4d}#tbtn.an svg{fill:#fff}.touch #nbtn,.touch #tbtn:not(.hide){display:grid}body.kranan #nbtn,body.kranan #tbtn{visibility:hidden;pointer-events:none}
+.vollkann:not(.vollan) #nbtn{right:calc(312px + var(--sr))}.vollkann:not(.vollan) #tbtn{right:calc(370px + var(--sr))}@media(max-height:430px){.touch #nbtn,.touch #tbtn{top:calc(8px + var(--st));right:calc(156px + var(--sr));width:40px;height:40px}.touch #tbtn{right:calc(252px + var(--sr))}.touch.vollkann:not(.vollan) #nbtn{right:calc(252px + var(--sr))}.touch.vollkann:not(.vollan) #tbtn{right:calc(300px + var(--sr))}#nbtn svg,#tbtn svg{width:19px;height:19px}}

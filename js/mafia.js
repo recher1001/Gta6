@@ -14,9 +14,9 @@ export const REVIERE = [
   { id: 'kap', n: 'Kap Norden', x: 12, z: -699, r: 95, f: 2, e: 2500, s: 1 }, { id: 'puerto', n: 'Puerto Sombra', x: -1070, z: -344, r: 95, f: 2, e: 5000, s: 2 }, { id: 'brisa', n: 'Brisa Nova', x: -1170, z: 130, r: 110, f: 2, e: 11000, s: 3 }];
 /** Maenner. Reihenfolge nie aendern, die Nummern stehen in Spielstaenden */
 export const MAENNER = [{ n: 'Schläger', t: 'Kräftig, mit Pistole', p: 5000, hp: 140, wa: 2, tr: .4 }, { n: 'Vollstrecker', t: 'Erfahren, mit Maschinenpistole', p: 40000, hp: 320, wa: 4, tr: .52 }, { n: 'Capo', t: 'Der Beste: Sturmgewehr und Schutzweste', p: 180000, hp: 750, wa: 6, tr: .66 }];
-const REV = Object.fromEntries(REVIERE.map(r => [r.id, r])), MAXM = 8, WPREIS = [30000, 80000, 200000], WEHR = [0, .35, .6, .8], RANG = [[9, 'Pate von Kaldera'], [6, 'Don'], [3, 'Capo'], [1, 'Bandenchef'], [0, 'Kleiner Fisch']], TYP = ['m1', 'm3', 'm2'];
+const REV = Object.fromEntries(REVIERE.map(r => [r.id, r])), MAXM = 8, WPREIS = [30000, 80000, 200000], RANG = [[9, 'Pate von Kaldera'], [6, 'Don'], [3, 'Capo'], [1, 'Bandenchef'], [0, 'Kleiner Fisch']], TYP = ['m1', 'm3', 'm2'];
 export class Mafia {
-  constructor(W) { this.W = W; this.L = []; this.K = null; this.mit = 1; this.ut = 420; this.zu = {}; this.an = {}; this.nr = 0; this.t = 0; }
+  constructor(W) { this.W = W; this.L = []; this.K = null; this.mit = 1; this.zu = {}; this.an = {}; this.nr = 0; this.t = 0; }
   get d() { const d = this.W.records.mafia; if (!d || typeof d !== 'object') return null; if (d === this.ok) return d; const o = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}; d.n = String(d.n || 'Meine Familie').slice(0, 26); d.r = o(d.r); d.b = o(d.b); d.v = o(d.v); for (const k in d.r) if (!REV[k]) delete d.r[k]; else d.r[k] = clamp(d.r[k] | 0, 0, 3); d.k = Math.max(0, +d.k || 0); d.m = (Array.isArray(d.m) ? d.m : []).filter(s => MAENNER[s]).slice(0, MAXM); return this.ok = d; }
   hat(id) { const d = this.d; return !!d && Object.hasOwn(d.r, id); }
   get zahl() { return this.d ? Object.keys(this.d.r).length : 0; }
@@ -46,7 +46,7 @@ export class Mafia {
   fort(m) { if (m.n) { if (this.W.act.npcs.includes(m.n)) this.W.act.removeNpc(m.n); m.n = null; } }
   mann(m, i) { const W = this.W, t = MAENNER[m.s], q = this.platz(i), n = m.n = W.act.npc(TYP[i % 3], q.x, q.z, W.player.yaw, { y: W.player.y + 1, armed: 1, wa: t.wa, hp: 1e6, keep: 1, friend: 1, voll: 1, sight: 0, maf: 1 }); n.h.farbe = [DUNKEL, DUNKEL]; if (m.s > 1) n.h.acc = 0; n.cd = R(); return n; }
   leute(dt) {
-    const W = this.W, P = W.player, S = this.d?.m || [], raus = W.title || W.mis.cur || W.mis.cine || P.dead || W.resp || W.raum.an || P.car || P.state !== 'foot' || !this.mit; while (this.L.length > S.length) this.fort(this.L.pop());
+    const W = this.W, P = W.player, S = this.d?.m || [], raus = W.title || W.mis.cur || W.mis.cine || P.dead || W.resp || W.raum.an || P.car || P.state !== 'foot' || !this.mit || !this.K?.los; /* nur beim Kampf um ein Revier sind sie da */ while (this.L.length > S.length) this.fort(this.L.pop());
     S.forEach((s, i) => {
       let m = this.L[i]; if (!m || m.s !== s) { if (m) this.fort(m); m = this.L[i] = { s, hp: MAENNER[s].hp, aus: 0, n: null }; } const t = MAENNER[s];
       if (m.hp <= 0) { if (m.n) { m.n.hp = 0; m.n.keep = 0; m.n = null; } if (m.aus < W.time) m.hp = t.hp; return; } if (raus) return this.fort(m); if (!this.K?.los) m.hp = Math.min(t.hp, m.hp + t.hp * .03 * dt);
@@ -64,11 +64,6 @@ export class Mafia {
     const W = this.W, q = REV[id], v = this.nein(id); if (v) return W.hud.toast(v, 4); const o = this.spieler(id), f = o ? null : this.fam(id), letzte = f !== null && !REVIERE.some(r => r.id !== id && !this.hat(r.id) && !this.spieler(r.id) && this.fam(r.id) === f), g = o ? o.maf.r[id] : 0;
     this.K = W.job = { fremd: 1, mafia: 1, id, o: o?.id, f, los: 1, w: 0, max: o ? 2 + (g > 1 ? 1 : 0) : 1 + q.s, st: o ? 1 + g * .6 : q.s, boss: letzte, L: [], weg: 0, pause: 1.5, start: W.time }; if (o) { W.net.note(`ma:${o.id}:${id}:${this.neuNr()}`); this.zu[o.id + id] = W.time + RUHE; }
     W.audio.alert(); W.hud.banner('Mafiakrieg!', `${q.n}: gegen ${this.wem(id).n}`); if (letzte) W.later(3.5, () => this.K && W.hud.toast(`Das ist ihr letztes Revier. ${FAMILIEN[f].b} kommt persönlich!`, 5));
-  }
-  /** eine Familie will ein Revier von dir */
-  ueberfall(id) {
-    const W = this.W, q = REV[id], f = q.f, g = this.d.r[id]; if (R() < WEHR[g]) return W.hud.toast(`Deine Wachen haben ${FAMILIEN[f].n} abgewehrt: ${q.n}`, 5);
-    this.K = { id, f, ab: 1, los: 0, w: 0, max: 1 + (q.s > 1 ? 1 : 0), st: q.s * .8, L: [], weg: 0, pause: 1, t: 240 }; W.audio.alert(); W.hud.banner('Mafiakrieg!', `${FAMILIEN[f].n} greift an: ${q.n}`); W.later(3.5, () => this.K?.id === id && W.hud.toast('Fahr hin und verteidige dein Revier, sonst ist es weg! Du hast vier Minuten.', 5)); if (!W.way) { this.route(id); this.K.way = W.way; }
   }
   welle() {
     const W = this.W, K = this.K, P = W.player, q = REV[K.id], boss = K.boss && K.w === K.max - 1, n = Math.min(W.q.small ? 7 : 11, Math.round(3 + K.st * 1.5 + K.w)), F = FAMILIEN[K.f] || { f: 0x3b2052 }; K.w++; for (const g of K.L) if (g.hp <= 0) g.keep = 0; K.L = [];
@@ -90,7 +85,7 @@ export class Mafia {
   sieg() {
     const W = this.W, K = this.K, d = this.d, q = REV[K.id]; this.ende(); W.audio.good(); if (K.ab) { const v = q.e * 4; W.cash += v; W.earn(40); W.hud.banner('Revier verteidigt!', `${euro(v)} Beute`); return W.save(0); }
     if (K.o) W.net.note(`mg:${K.o}:${K.id}:${this.neuNr()}`); d.r[K.id] = 0; delete d.v[K.id]; const v = q.e * 5; W.cash += v; W.earn(60); W.hud.banner('Revier erobert!', `${q.n} gehört jetzt dir. ${euro(v)} Beute`);
-    if (K.boss && !d.b[K.f]) { d.b[K.f] = 1; W.cash += 1000000; W.later(4, () => W.hud.banner(`${FAMILIEN[K.f].n} besiegt!`, `${euro(1000000)} aus dem Tresor vom Boss`)); } if (this.zahl === REVIERE.length && !d.p) { d.p = 1; W.cash += 5000000; W.later(8, () => W.hud.banner('Pate von Kaldera!', `Alle Reviere gehören dir. ${euro(5000000)} Prämie`)); } this.ut = Math.max(this.ut, 420); W.save(0);
+    if (K.boss && !d.b[K.f]) { d.b[K.f] = 1; W.cash += 1000000; W.later(4, () => W.hud.banner(`${FAMILIEN[K.f].n} besiegt!`, `${euro(1000000)} aus dem Tresor vom Boss`)); } if (this.zahl === REVIERE.length && !d.p) { d.p = 1; W.cash += 5000000; W.later(8, () => W.hud.banner('Pate von Kaldera!', `Alle Reviere gehören dir. ${euro(5000000)} Prämie`)); } W.save(0);
   }
   verloren(t) { const W = this.W, K = this.K; if (K.ab) { const q = REV[K.id]; this.ende(); delete this.d.r[K.id]; this.d.v[K.id] = K.f; W.audio.bad(); W.hud.banner('Revier verloren!', `${FAMILIEN[K.f].n} hat ${q.n} übernommen`); return W.save(0); } if (K.o) W.net.note(`mv:${K.o}:${K.id}:${this.neuNr()}`); this.ende(t); }
   krieg(dt) {
@@ -105,23 +100,22 @@ export class Mafia {
   update(dt) {
     const W = this.W, d = this.d; this.leute(dt); if (this.K) this.krieg(dt); if (!d || W.title) return; const m = this.rate() * VOLL; if (d.k < m) d.k = Math.min(m, d.k + this.rate() * dt / 60); if ((this.t -= dt) > 0) return; this.t = .5;
     const id = REVIERE.find(q => this.hier(q.id))?.id; if (id !== this.war) { this.war = id; if (id && !this.K && !this.hat(id) && !W.job && !W.mis.cur && !W.player.car?.plane) W.hud.toast(`${REV[id].n}: Revier von ${this.wem(id).n}. Angreifen: Handy, Mafia.`, 5); }
-    const L = Object.keys(d.r); if (!this.K && L.length && !W.firmen.U && !W.mis.cur && !W.job && !W.act.level && !W.raum.an && !W.fangen?.an && !W.wett?.an && !W.resp && !W.player.dead && !W.player.car?.plane && !W.player.car?.boat && (this.ut -= .5) <= 0) { this.ut = 720 + R() * 480; this.ueberfall(L[R() * L.length | 0]); }
   }
   // ---- Karte: Reviere als farbige Kreise
   male(x, q, k, D) { if (!this.d) return; for (const r of REVIERE) { const [u, v] = q(r.x, r.z), c = this.wem(r.id).c; x.beginPath(); x.arc(u, v, r.r * k, 0, 7); x.globalAlpha = .2; x.fillStyle = c; x.fill(); x.globalAlpha = .9; x.lineWidth = (this.K?.id === r.id ? 4.5 : 2.2) * D; x.strokeStyle = c; x.stroke(); x.globalAlpha = 1; } }
   // ---- Handy
   seite(n, el, row, S) {
     const W = this.W, d = this.d, neu = () => S.handy('mafia'), p = t => n.append(el('p', 'text', t)), h = t => n.append(el('h3', '', t));
-    if (!d) { p(`Gründe deine eigene Mafia. Du heuerst Männer an, eroberst Reviere und kassierst Schutzgeld. Drei Familien und deine Mitspieler wollen dasselbe. Kostet ${euro(GRUND)}.`); h('Wie soll deine Familie heißen?'); const ich = String(W.nick || '').replace(/[<>&]/g, '').slice(0, 14); for (const t of [...ich ? [`Familie ${ich}`] : [], 'Familie Salvatico', 'Die Salzkönige', 'Schwarze Welle', 'Kaldera-Syndikat']) row(t, W.cash < GRUND ? 'Dafür reicht dein Geld nicht' : `Gründen für ${euro(GRUND)}`, () => { S.close(); this.gruenden(t); }, W.cash < GRUND); return; }
+    if (!d) { p(`Gründe deine eigene Mafia. Du heuerst Männer an, eroberst Reviere und kassierst Schutzgeld. Deine Männer kommen nur, wenn du um ein Revier kämpfst. Kostet ${euro(GRUND)}.`); h('Wie soll deine Familie heißen?'); const ich = String(W.nick || '').replace(/[<>&]/g, '').slice(0, 14); for (const t of [...ich ? [`Familie ${ich}`] : [], 'Familie Salvatico', 'Die Salzkönige', 'Schwarze Welle', 'Kaldera-Syndikat']) row(t, W.cash < GRUND ? 'Dafür reicht dein Geld nicht' : `Gründen für ${euro(GRUND)}`, () => { S.close(); this.gruenden(t); }, W.cash < GRUND); return; }
     p(`${d.n}. Dein Rang: ${this.rang()}. ${this.zahl} von ${REVIERE.length} Revieren, ${euro(this.rate())} Schutzgeld pro Minute.`); row(`Kasse abholen: ${euro(d.k)}`, this.zahl ? `Höchstens ${euro(this.rate() * VOLL)}` : 'Erobere ein Revier, dann kommt Schutzgeld rein', () => { const v = Math.floor(d.k); if (v < 1) return; d.k = 0; W.cash += v; W.audio.coin(); W.save(0); neu(); }, d.k < 1);
     h('Reviere'); for (const q of REVIERE) { const w = this.wem(q.id); row(q.n, `${w.ich ? 'Gehört dir' : w.n}, ${euro(q.e)} pro Minute${this.K?.id === q.id ? ', Krieg!' : ''}`, () => { this.wahl = q.id; S.handy('revier'); }); }
-    h(`Deine Männer, ${d.m.length} von ${MAXM}`); if (d.m.length) row(this.mit ? 'Männer wegschicken' : 'Männer rufen', this.mit ? 'Sie laufen mit und kämpfen für dich' : 'Sie warten auf deinen Anruf', () => { this.mit = this.mit ? 0 : 1; neu(); });
+    h(`Deine Männer, ${d.m.length} von ${MAXM}`); if (d.m.length) row(this.mit ? 'Männer zu Hause lassen' : 'Männer mitnehmen', this.mit ? 'Sie kommen, sobald du ein Revier angreifst' : 'Du kämpfst allein um Reviere', () => { this.mit = this.mit ? 0 : 1; neu(); });
     d.m.forEach((s, i) => { const m = this.L[i], t = MAENNER[s]; row(t.n, m && m.hp <= 0 ? `Verletzt, in ${Math.max(1, Math.ceil(m.aus - W.time))} s zurück` : 'Antippen zum Entlassen', () => { W.hud.dialog(`${t.n} entlassen?`, 'Das Geld bekommst du nicht zurück.', [['Entlassen', '', () => { d.m.splice(i, 1); const x = this.L.splice(i, 1)[0]; if (x) this.fort(x); W.save(0); }], ['Behalten', '']]); S.close(); }); });
     h('Anheuern'); MAENNER.forEach((t, s) => { const v = d.m.length >= MAXM || W.cash < t.p; row(`${t.n} · ${euro(t.p)}`, d.m.length >= MAXM ? 'Mehr Männer gehen nicht' : W.cash < t.p ? `${t.t}. Dafür reicht dein Geld nicht` : t.t, () => { if (v) return; W.cash -= t.p; d.m.push(s); W.audio.coin(); W.save(0); neu(); }, v); });
   }
   blatt(n, el, row, S) {
     const W = this.W, q = REV[this.wahl] || REVIERE[0], w = this.wem(q.id), d = this.d; if (!d) return; n.append(el('h3', '', q.n)); n.append(el('p', 'text', `${w.ich ? 'Gehört dir' : `Gehört: ${w.n}`}. Schutzgeld: ${euro(q.e)} pro Minute. ${['', 'Leicht', 'Mittel', 'Schwer'][q.s]} zu erobern.`));
-    if (w.ich) { const g = d.r[q.id], c = WPREIS[g], o = this.spieler(q.id); row(g < 3 ? `Wache anheuern · ${euro(c)}` : 'Alle Wachen sind da', `${g} von 3 Wachen. Sie wehren viele Angriffe allein ab`, () => { if (g > 2 || W.cash < c) return; W.cash -= c; d.r[q.id]++; W.audio.coin(); W.save(0); S.handy('revier'); }, g > 2 || W.cash < c); if (o) n.append(el('p', 'text', `Auch ${o.name} hält dieses Revier.`)); }
+    if (w.ich) { const g = d.r[q.id], c = WPREIS[g], o = this.spieler(q.id); row(g < 3 ? `Wache anheuern · ${euro(c)}` : 'Alle Wachen sind da', `${g} von 3 Wachen. Sie machen es Mitspielern schwerer`, () => { if (g > 2 || W.cash < c) return; W.cash -= c; d.r[q.id]++; W.audio.coin(); W.save(0); S.handy('revier'); }, g > 2 || W.cash < c); if (o) n.append(el('p', 'text', `Auch ${o.name} hält dieses Revier.`)); }
     else { const v = this.nein(q.id); row('Krieg beginnen', v || `Gegen ${w.n}. Bring deine Männer mit!`, () => { S.close(); this.angriff(q.id); }, !!v); }
     row('Route zeigen', 'Auf der Karte', () => { this.route(q.id); S.close(); });
   }
