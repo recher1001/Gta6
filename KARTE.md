@@ -4,9 +4,9 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (177 Dateien)
+## js/ (178 Dateien)
 
-- **abwehr.js** (50) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:7 Abwehr:9`
+- **abwehr.js** (70) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:10`
 - **actors.js** (203) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
 - **angeln.js** (73) Angeln: ueberall, wo man still am Wasser steht. Auswerfen, auf den Biss warten, einholen, ohne dass die Schnur reisst. `FISCHE:10 PLAETZE:16 Angeln:24`
 - **armee.js** (134) Privatarmee: Soldaten, Lastwagen, Panzer, Hubschrauber und Jets kaufen. Sie begleiten einen und schiessen auf Angreifer, oder man schickt sie auf einen Mitspieler. `ARTEN:16 STUFE:19 Armee:23`
@@ -50,7 +50,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **fernlicht.js** (38) Licht fuer die ganze Insel aus einer Hoehenkarte: Gelaende, Haeuser und Baumkronen von oben. `Fernlicht:9`
 - **fernwaffen.js** (71) Fernwaffen der Privatarmee: Artillerie und Raketen, die jeden Punkt der Karte treffen. Das Ziel waehlt man auf der grossen Karte. `PREIS:7 Fernwaffen:8`
 - **festung.js** (93) Isla Fortaleza: Festungsinsel weit draussen im Nordosten. Ringmauer mit Tuermen und zwei Toren, moderne Villa, Prunkpalast, kleiner China-Tempel, Bunker, Heliplatz, Leitstelle und Hafen mit … `INSEL:8 INSELPLATZ:10 INSELREEDE:12 zumUfer:15 drinnen:16 festung:22`
-- **festungswache.js** (116) Leben auf Isla Fortaleza: Wachen auf Posten, Tuermen und Streife, bei Sternen landet die Inselwacht (landung.js), dazu die Schalter von Hafenmeister und Fluglotse, die eigene Schiffe und … `HERREN:18 Festungswache:30`
+- **festungswache.js** (117) Leben auf Isla Fortaleza: Wachen auf Posten, Tuermen und Streife, bei Sternen landet die Inselwacht (landung.js), dazu die Schalter von Hafenmeister und Fluglotse, die eigene Schiffe und … `HERREN:18 Festungswache:30`
 - **filmcrash.js** (33) Unfaelle wie im Film: Getroffene Wagen ueberschlagen sich, dazu Funken, Rauch und ein kurzer Moment Zeitlupe. Der Ueberschlag selbst rechnet in fahrwerk.js (rollen). `FilmCrash:4`
 - **firmen.js** (159) Eigene Firmen: kaufen, ausbauen, Ware holen, Kasse abholen, gegen Banditen und Mitspieler verteidigen. Gebaeude: firmenbau.js. Gespeichert in records.firmen = { id: { s: Stufe 1-3, w: `FIRMEN:9 fid:24 Firmen:29`
 - **firmenbau.js** (53) Bauplaetze der zwoelf Firmen: Gelaende, Boden, Zufahrt, Gebaeude mit allen drei Ausbaustufen (welche man sieht, schaltet firmen.js). Modelle: tools/make_firmen.py und make_firmen2.py `PLATZ:5 ort:21 BAU:23 firmenplaetze:24 zeigen:52`
@@ -125,6 +125,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **pool.js** (35) Schwimmbecken: Loch im Boden, Wasserflaeche aus einem Blender-Netz, Ringe von Schwimmern. Das Becken selbst (Fliesen, Stufen, Leiter) ist ein Modell (tools/make_pool.py) `schneiden:9 loecher:18 wasserMaterial:19 hallenbad:28 Becken:29`
 - **post.js** (56) HDR-Ziel mit Kantenglaettung -> Lichtgluehen -> Filmkurve, Farbstimmung, Vignette, Tempo-Unschaerfe `Post:4`
 - **postflug.js** (35) Postflug: mit dem Wasserflugzeug zu Postbojen auf See, wassern, Post abgeben, weiter. Start ueber die Auftragstaste im Pelikan `postModell:10 Postflug:14`
+- **privatflug.js** (76) Ticketfluege ab Flughafen München: Ticket am Schalter kaufen, Ort auf der Karte antippen, im Privatjet hinfliegen. `ticketpreis:10 Privatflug:12`
 - **privatinsel.js** (75) Isla Perla: Privatinsel im offenen Meer suedlich von Port Safran. Palmenstrand, Lagune, grosse Villa mit Pool, Steg fuer sechs Boote, Heliplatz und Flugplatz. `INSEL:5 INSELPLATZ:8 zumUfer:10 zumPlatz:14 privatinsel:20`
 - **props.js** (82) Alle Requisiten werden instanziert; jede Kamerabewegung waehlt nur die sichtbaren aus. `Pool:19 huelle:29 Props:33`
 - **pult.js** (17) Schiffspult fuer Touch: Fahrhebel mit fuenf Stellungen, der stehen bleibt, dazu Tiefer und Hoeher fuers U-Boot `gross:4 Pult:5`

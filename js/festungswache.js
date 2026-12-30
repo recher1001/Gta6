@@ -96,6 +96,7 @@ export class Festungswache {
   open(s, seite = 0) {
     if (s.fk === 'lotse' && s.muc) s = { ...s, mein: this.flughafenMein };
     if (s.fk === 'abwehr') return this.W.abwehr.pult(); if (s.fk === 'bau') return this.W.flugbau.open();
+    if (s.muc && !this.W.abwehr.fliegen()) return this.W.hud.toast('Der Besitzer des Flughafens hat dir das Fliegen hier verboten.', 4);
     this.muc = s.muc ? 1 : 0; /* welcher Flugplatz */
     const W = this.W, H = W.hud; if (W.mis.cur || W.job || W.resp || W.jobs?.d) return H.toast('Gerade nicht, du hast zu tun.'); if (W.act.level) return H.toast(s.muc ? 'Mit Sternen bekommst du hier kein Flugzeug. Erst die Verfolger abhängen.' : 'Mit Sternen bekommst du hier nichts. Erst die Inselwacht abhängen.'); const hafen = s.fk === 'hafen', L = [];
     if (hafen) { for (const k in BOOTE) if (W.boote[k] && (INSELPLATZ[k] || INSELREEDE[k])) L.push([name(k), GROSS[k] ? 'an die Mole legen' : 'an den Holzsteg legen', () => this.schiff(k, W.boote[k])]); L.push(['Leihboot', 'gratis, am Holzsteg', () => this.schiff('boat', null)]); }
