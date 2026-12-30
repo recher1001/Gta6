@@ -233,6 +233,7 @@ export class Raum {
     if (s.tunnel) return a.bahn?.tat(k);
     if (k === 'tunnel') return mein && W.haus.has('dor_china') && W.haus.has('fort_drache') ? { t: s.h.id === 'dor_china' ? 'Zur Drachenbahn: Drachenresidenz' : 'Zur Drachenbahn: Villa Goldener Drache', f: () => W.bahn.start(s.h.id) } : null;
     if (k === 'roehre') return mein ? { t: 'Startröhre: Komet besteigen', f: () => W.roehre.vomHaus() } : null;
+    if (k === 'karte' && mein && s.h?.id === 'fort_drache') return { t: 'Mein Flughafen: Leitstelle', f: () => W.hud.dialog('Mein Flughafen', 'Die Piste vor deinem Palast gehört dir. Von hier rufst du deine Flugzeuge.', [['Flugzeug bereitstellen', 'Du sitzt gleich im Cockpit', () => W.later(.05, () => W.festung.open({ fk: 'lotse', muc: 1 }))], ['Inselkarte ansehen', '', () => W.hud.pages.karte()], ['Zurück', '']]) };
     if (k === 'karte') return mein ? { t: 'Inselkarte ansehen', f: () => W.hud.pages.karte() } : null;
     if (k === 'raus') return { t: 'Hinausgehen', f: () => this.raus() };
     if (k === 'bett') return mein ? { t: 'Schlafen', f: () => W.hud.dialog(s.h.n, 'Wie lange willst du schlafen?', [['Bis morgens', 'Halb acht', () => W.sleep(7.5)], ['Bis abends', 'Halb acht am Abend', () => W.sleep(19.6)], ['Nur kurz ausruhen', 'Volle Gesundheit', () => { P.hp = 100; W.audio.good(); W.save(); }], ['Aufstehen', '']]) } : null;

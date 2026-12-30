@@ -36,6 +36,8 @@ export class Festungswache {
   }
   /** kaempfen die Wachen fuer mich? */
   get freund() { return HERREN.includes(konto.id) || konto.id === 'recher1001' || chef(konto.id); }
+  /** der Flughafen gehoert zur Drachenresidenz: wer das Haus hat, hat auch ihn */
+  get flughafenMein() { return this.W.haus.has('fort_drache'); }
   /** hat ein Hausherr, der gerade online ist, mich gesperrt? */
   gesperrt() { return this.W.net.others.find(o => o.live && o.hw?.sp && /^fort_/.test(o.hw.id)) || null; }
   weg() { for (const n of this.L) if (n && this.W.act.npcs.includes(n)) this.W.act.removeNpc(n); this.L = []; this.g.L = []; this.zorn = this.da = 0; }
@@ -92,13 +94,14 @@ export class Festungswache {
   }
   // ---- Schalter
   open(s, seite = 0) {
+    if (s.fk === 'lotse' && s.muc) s = { ...s, mein: this.flughafenMein };
     if (s.fk === 'abwehr') return this.W.abwehr.pult(); if (s.fk === 'bau') return this.W.flugbau.open();
     this.muc = s.muc ? 1 : 0; /* welcher Flugplatz */
     const W = this.W, H = W.hud; if (W.mis.cur || W.job || W.resp || W.jobs?.d) return H.toast('Gerade nicht, du hast zu tun.'); if (W.act.level) return H.toast(s.muc ? 'Mit Sternen bekommst du hier kein Flugzeug. Erst die Verfolger abhängen.' : 'Mit Sternen bekommst du hier nichts. Erst die Inselwacht abhängen.'); const hafen = s.fk === 'hafen', L = [];
     if (hafen) { for (const k in BOOTE) if (W.boote[k] && (INSELPLATZ[k] || INSELREEDE[k])) L.push([name(k), GROSS[k] ? 'an die Mole legen' : 'an den Holzsteg legen', () => this.schiff(k, W.boote[k])]); L.push(['Leihboot', 'gratis, am Holzsteg', () => this.schiff('boat', null)]); }
     else { for (const k in { ...JETS, ...HELIS }) if (W.flug[k]) L.push([name(k), HELIS[k] ? 'auf den Heliplatz' : 'auf die Startbahn', () => this.flug(k, W.flug[k])]); L.push(['Doppeldecker', 'gratis, auf die Startbahn', () => this.flug('flieger', null)], ['Hubschrauber', 'gratis, auf den Heliplatz', () => this.flug('heli', null)]); }
     const n = 5, T = L.slice(seite * n, seite * n + n); if (L.length > n) T.push([(seite + 1) * n < L.length ? 'Weitere' : 'Zum Anfang', `Seite ${seite + 1} von ${Math.ceil(L.length / n)}`, () => W.later(.05, () => this.open(s, (seite + 1) * n < L.length ? seite + 1 : 0))]);
-    H.dialog(hafen ? 'Hafenmeister' : s.muc ? 'Flugschalter' : 'Fluglotse', L.length > (hafen ? 1 : 2) ? hafen ? 'Welches Schiff soll bereitliegen? Du kommst direkt ans Steuer.' : 'Welche Maschine soll bereitstehen? Du sitzt sofort drin.' : hafen ? 'Eigene Schiffe gibt es in der Marina Brisa. Was du dort kaufst, legt hier für dich an.' : 'Eigene Jets und Hubschrauber gibt es bei Kaldera Air. Was du dort kaufst, steht hier für dich bereit.', [...T, ['Nichts, danke', '']]);
+    H.dialog(hafen ? 'Hafenmeister' : s.mein ? 'Mein Flughafen' : s.muc ? 'Flugschalter' : 'Fluglotse', L.length > (hafen ? 1 : 2) ? hafen ? 'Welches Schiff soll bereitliegen? Du kommst direkt ans Steuer.' : 'Welche Maschine soll bereitstehen? Du sitzt sofort drin.' : hafen ? 'Eigene Schiffe gibt es in der Marina Brisa. Was du dort kaufst, legt hier für dich an.' : s.mein ? 'Dein Flughafen, deine Startbahn. Jets und Hubschrauber aus dem Laden von Kaldera Air stehen hier sofort für dich bereit.' : 'Eigene Jets und Hubschrauber gibt es bei Kaldera Air. Was du dort kaufst, steht hier für dich bereit.', [...T, ['Nichts, danke', '']]);
   }
   schiff(k, mein) {
     const W = this.W, B = W.werft, gross = !!GROSS[k], O = gross ? INSELREEDE[k] : mein ? INSELPLATZ[k] : INSELPLATZ.gast; if (W.player.car) return W.hud.toast('Steig erst aus.'); if (!this.platz(O, gross ? 30 : 7, k)) return W.hud.toast('Der Liegeplatz ist gerade besetzt.'); const col = [...(mein?.col || [.06, .42, .46])], c = new Car(k, O.x, O.z, O.yaw, col, 0); c.free = c.keep = 1; c.klau = 0; if (!mein) c.gast = 1; W.cars.add(c); if (gross) B?.schiffe.belade(c, true); W.audio.good(); W.hud.toast(`${name(k)} liegt bereit.`, 4); this.rein(c);
@@ -108,5 +111,5 @@ export class Festungswache {
   }
   /** Liegeplatz oder Bahn freimachen; ein Mitspieler dort hat Vorrang */
   platz(O, r, k) { const W = this.W, S = W.werft?.schiffe, L = W.cars.list.filter(c => dist2(c.x, c.z, O.x, O.z) < r + (c.g?.L || 3) * .6); if (L.some(c => c.rp || c.net || c.mode === 'player' || c.linie)) return false; const alt = W.cars.list.filter(c => c.kind === k && c.free && !c.rp && !c.net && !c.flotte && !c.schiff && c.mode !== 'player' && c.hp > 0); for (const c of new Set([...L.filter(c => !c.schiff), ...alt])) c.g?.deck && S ? S.weg(c) : W.cars.remove(c); return true; }
-  rein(c) { const W = this.W; W.control = false; W.hud.fade(1, .35); W.later(.5, () => { const P = W.player; P.leave(true); P.enter(c); W.cam3.snap(); W.cam3.yaw = c.yaw; W.control = true; W.hud.fade(0, .6); }); }
+  rein(c) { const W = this.W; W.control = false; W.hud.fade(1, .35); W.later(.5, () => { const P = W.player; if (W.raum.an) { W.raum.weg_(); W.net?.daneben(); } P.leave(true); P.enter(c); W.cam3.snap(); W.cam3.yaw = c.yaw; W.control = true; W.hud.fade(0, .6); }); }
 }

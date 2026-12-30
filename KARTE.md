@@ -50,7 +50,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **fernlicht.js** (38) Licht fuer die ganze Insel aus einer Hoehenkarte: Gelaende, Haeuser und Baumkronen von oben. `Fernlicht:9`
 - **fernwaffen.js** (71) Fernwaffen der Privatarmee: Artillerie und Raketen, die jeden Punkt der Karte treffen. Das Ziel waehlt man auf der grossen Karte. `PREIS:7 Fernwaffen:8`
 - **festung.js** (93) Isla Fortaleza: Festungsinsel weit draussen im Nordosten. Ringmauer mit Tuermen und zwei Toren, moderne Villa, Prunkpalast, kleiner China-Tempel, Bunker, Heliplatz, Leitstelle und Hafen mit … `INSEL:8 INSELPLATZ:10 INSELREEDE:12 zumUfer:15 drinnen:16 festung:22`
-- **festungswache.js** (113) Leben auf Isla Fortaleza: Wachen auf Posten, Tuermen und Streife, bei Sternen landet die Inselwacht (landung.js), dazu die Schalter von Hafenmeister und Fluglotse, die eigene Schiffe und … `HERREN:18 Festungswache:30`
+- **festungswache.js** (116) Leben auf Isla Fortaleza: Wachen auf Posten, Tuermen und Streife, bei Sternen landet die Inselwacht (landung.js), dazu die Schalter von Hafenmeister und Fluglotse, die eigene Schiffe und … `HERREN:18 Festungswache:30`
 - **filmcrash.js** (33) Unfaelle wie im Film: Getroffene Wagen ueberschlagen sich, dazu Funken, Rauch und ein kurzer Moment Zeitlupe. Der Ueberschlag selbst rechnet in fahrwerk.js (rollen). `FilmCrash:4`
 - **firmen.js** (159) Eigene Firmen: kaufen, ausbauen, Ware holen, Kasse abholen, gegen Banditen und Mitspieler verteidigen. Gebaeude: firmenbau.js. Gespeichert in records.firmen = { id: { s: Stufe 1-3, w: `FIRMEN:9 fid:24 Firmen:29`
 - **firmenbau.js** (53) Bauplaetze der zwoelf Firmen: Gelaende, Boden, Zufahrt, Gebaeude mit allen drei Ausbaustufen (welche man sieht, schaltet firmen.js). Modelle: tools/make_firmen.py und make_firmen2.py `PLATZ:5 ort:21 BAU:23 firmenplaetze:24 zeigen:52`
@@ -131,11 +131,11 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **quests.js** (109) Nebenquests: kleine Geschichten rund um Kaldera, Brisa Nova und Isla Sombra `SIDE:20`
 - **race.js** (51) Strassenrennen, Taschendiebe, Fahrkunst `RACES:7 Street:14`
 - **ragdoll.js** (39) Fallende Koerper: 15 Punkte mit festen Abstaenden (Verlet). Daraus entstehen die Drehungen der Knochen. `Ragdoll:8`
-- **raum.js** (303) Innenraeume: Licht fuer Tag und Nacht ist vorberechnet (tools/make_raum.py). Ein Raum liegt hoch ueber der Welt, die Aussenwelt wird solange nicht gezeichnet. `DECK:145 Raum:152`
+- **raum.js** (304) Innenraeume: Licht fuer Tag und Nacht ist vorberechnet (tools/make_raum.py). Ein Raum liegt hoch ueber der Welt, die Aussenwelt wird solange nicht gezeichnet. `DECK:145 Raum:152`
 - **regen.js** (50) Regen: haengt nur an der Uhrzeit, darum regnet es fuer alle Mitspieler gleichzeitig. Himmel und Wellen reagieren ueber uStorm, der Boden ueber uNass. `staerke:11 Regen:18`
 - **reise.js** (104) Reisen nach Isla Dorada: Autofaehre „Dorada Star“ zwischen Port Safran und der Villeninsel nach Fahrplan (nach der Uhr, bei allen Mitspielern gleich) und Linienfluege mit Dorada Air ab Isla … `reiseModelle:35 uhr:42 plan:44 Reise:59`
 - **relief.js** (68) Plastische Fassadenteile: Gesimse, Fensterbaenke, Laeden, Balkone. Sie sitzen genau auf den gemalten Fenstern (Feld 4 m breit) und werfen echte Schatten. `hash12:6 laden:8 relief:30 LAYER:64 RAHMEN:66 HOEHE:67`
-- **residenz.js** (21) Drachenresidenz am Flughafen München: Schwesterhaus der Villa Goldener Drache, Garten mit Pagode, und die Startroehre, in der der Komet zum Flugzeug wird (js/startroehre.js). Modelle: `RESIDENZ:5 ROEHRE:7 rampe:8 residenz:9`
+- **residenz.js** (49) Drachenresidenz am Flughafen München: grosser Drachenpalast (tools/make_residenz.py), Garten mit Pagode, und die Startroehre, in der der Komet zum Flugzeug wird (js/startroehre.js). `RESIDENZ:5 ROEHRE:7 rampe:8 residenz:37`
 - **rtc.js** (58) Mehrspieler auf der Website: direkte Verbindungen zwischen den Browsern (WebRTC). `SLOTS:7 world:12 rtcRoom:13`
 - **rufe.js** (50) Zurufe: Passanten, Fahrer, Polizei, Gauner, Verkaeufer, Fahrgaeste und die Spielfigur selbst. Alle Saetze liegen als kleine Aufnahmen hintereinander in einer Datei `ICH:7 Rufe:8`
 - **rundfahrt.js** (40) Hafenrundfahrt mit dem Ausflugsboot "Seeschwalbe": Gaeste am Anleger abholen, an den Sehenswuerdigkeiten vorbeifahren, sanft anlegen. Start mit Q im Stand am Anleger. `PLATZ:9 Rundfahrt:16`
