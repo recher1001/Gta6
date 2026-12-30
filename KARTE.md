@@ -4,7 +4,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (175 Dateien)
+## js/ (177 Dateien)
 
 - **abwehr.js** (50) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:7 Abwehr:9`
 - **actors.js** (203) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
@@ -92,7 +92,8 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **kranjob.js** (67) Kranfuehrer in Port Safran: Container vom Kai auf einen Frachter setzen. Laufkatze und Seil steuern, die Last pendelt. `kranTeile:14 Kranjob:24`
 - **kraterhaus.js** (59) Villa Feuerkrone: Riesenvilla auf dem Kraterrand des Vulkans mit eigener Zufahrt am Krater entlang. `FEUER:6 kraterweg:9 kraterhaus:25`
 - **krieg.js** (48) Krieg um Kaldera: der Stadt den Krieg erklaeren, acht Gebiete nacheinander erobern, Gegenangriffe abwehren, am Ende faellt das Regierungsviertel. Die Schlachten selbst laufen in feldzug.js. `GEBIETE:8 Krieg:12`
-- **laden.js** (172) Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert. `GLEITER:21 papiere:24 bezahlt:28 garage:30 stern:32 HAEUSER:33 Laden:67`
+- **laden.js** (173) Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert. `AUTOS:17 GLEITER:21 papiere:24 KOMET3:28 bezahlt:29 garage:31 stern:33 HAEUSER:34 Laden:68`
+- **lager.js** (7) Schneller Start: meldet den Speicher im Geraet (sw.js) an und sagt ihm nach dem Laden, welche Dateien das Spiel braucht `lager:3`
 - **landung.js** (117) Auf Isla Fortaleza fuehrt keine Strasse: Inselwacht und Militaer kommen mit Landungsbooten an den Strand oder seilen sich aus Hubschraubern ab. `landungsModell:22 inselweg:35 Landung:42`
 - **leibwache.js** (79) Leibwaechter in vier Stufen: laufen mit, steigen mit ein, schiessen zurueck und werfen sich vor einen. `STUFEN:9 Leibwache:16`
 - **leitstelle.js** (14) Leitstelle der Inselabwehr auf Isla Fortaleza (Control Center): Gebaeude, Platz, Radar und Raketenwerfer. Modelle: tools/make_abwehr.py. Leben, Raketen und Schaltpult: js/abwehr.js. `LEIT:5 leitstelle:6 werfer:13`
@@ -118,7 +119,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **neu.js** (25) Meldung, sobald auf der Webseite eine neuere Fassung liegt: fragt alle zwei Minuten nach und beim Zurueckkommen auf die Seite. Neu geladen wird nur auf Knopfdruck, vorher wird gespeichert. `Neu:4`
 - **neuschwanstein.js** (56) Schloss Neuschwanstein: auf dem Felsgrat im Hochfirn ueber dem Meer. Ebnet den Grat, legt die Bergstrasse vom Ring an und stellt Schloss, Hof und feste Waende auf. `NEUSCH:4 bergstrasse:8 bergweg:10 neuFels:18 neuschwanstein:23 schlossLeute:49`
 - **oktoberfest.js** (124) Oktoberfest am Ostrand von Port Safran, direkt am Meer: Tor, zwei begehbare Festzelte mit Kapelle, Riesenrad und Kettenkarussell zum Mitfahren, Buden, Hau den Lukas, Biergarten. `FEST:8 festplatz:11 oktoberfest:15 zeltNah:49 festLeute:51 Fest:69`
-- **pages.js** (143) Seiten ueber dem Spiel: Pause, grosse Karte, Handy und der Bildschirm nach Ohnmacht, Festnahme oder Fehlschlag `PAGES:21 Pages:24 figName:142`
+- **pages.js** (144) Seiten ueber dem Spiel: Pause, grosse Karte, Handy und der Bildschirm nach Ohnmacht, Festnahme oder Fehlschlag `PAGES:21 Pages:24 figName:143`
 - **plane.js** (46) Flugzeug „Albatros“: Modell aus Querschnitten, gutmuetige Flugphysik `bake:8 loft:14 box:19 planeModel:20 planePhysics:33`
 - **player.js** (161) Spielfigur: Gehen, Springen, Schwimmen, Ein- und Aussteigen, Zielen und Schießen, dazu die Kamera (CamRig). `Player:20 CamRig:115 along:159`
 - **pool.js** (35) Schwimmbecken: Loch im Boden, Wasserflaeche aus einem Blender-Netz, Ringe von Schwimmern. Das Becken selbst (Fliesen, Stufen, Leiter) ist ein Modell (tools/make_pool.py) `schneiden:9 loecher:18 wasserMaterial:19 hallenbad:28 Becken:29`
@@ -180,4 +181,5 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **world_map.js** (267) Inselplan: Strassennetz, Hoehen, Abfragen. Reine Daten, keine Grafik. `pisteAt:66 terrainH:96 build:102 addKahl:145 cityBlock:153 setRocks:159 rockH:170 walkH:172 standH:175`
 - **wracks.js** (68) Wracktauchen: acht versunkene Schiffe und Flieger am Meeresgrund. Mit dem U-Boot und seinem Sonar findet man sie und birgt je einen Schatz `WRACKS:9 Wracks:39`
 - **zahlen.js** (26) Geld an Mitspieler ueberweisen. Der Absender zahlt sofort, der Empfaenger quittiert; ohne Quittung kommt das Geld zurueck. `Zahlen:4`
+- **ziele.js** (37) Ziele: zeigt im Handy das naechste Auto, Haus, Fluggeraet und grosse Traeume mit Fortschrittsbalken und meldet einmal, wenn das Geld fuer das naechste Auto reicht `ziele:13 seite:22 melder:31`
 - **zweirad.js** (43) Zweiraeder: Roller und Motorrad. Modelle aus tools/make_zweirad.py; hier Schraeglage, Lenkung, Fahrerhaltung, Sturz und die abgestellten Roller in der Stadt. `SITZ:5 wank:7 neige:9 teile:16 aufsitzen:22 aufprall:24 Roller:30`

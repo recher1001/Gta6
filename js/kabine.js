@@ -76,5 +76,5 @@ export function kabine(p, c, e) {
   const k = form(c.kind), P = p[k + '_i']; if (!P) return; const an = c.hp > 0 && (c.driver || c.mode === 'player' || c.mode === 'rail') ? 1 : 0, v = Math.min(1, c.v / 62), z = art(c); const br = c.boom ? 1 : 0; P.add(e, v, an, z, br); const M = MASS[k]; if (!M) return;
   _a.fromArray(e).multiply(_b.makeTranslation(.37, M[0], M[1])).multiply(NEIG).multiply(_c.makeRotationZ(-(c.steer || 0) * 1.5)); p.rad_i.add(_a.elements, v, an, z, br);
 }
-/** Augen des Fahrers im Wagen [x, y, z] */
-export const auge = c => { const s = c.g.seat; return [s[0], s[1] + .6, s[2] + .1]; };
+/** Augen des Fahrers. Komet und Perle haben ein sehr flaches Dach: dort sitzt der Blick tiefer und weiter vorn, sonst verdeckt der Himmel die Strasse */
+export const auge = c => { const s = c.g.seat, k = c.kind === 'komet', p = c.kind === 'perle'; return [s[0], s[1] + (k || p ? .54 : .6), s[2] + (k ? .2 : p ? .28 : .1)]; };
