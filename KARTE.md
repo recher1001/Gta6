@@ -118,11 +118,11 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **missions.js** (183) Eigene Geschichte: Meridian faelscht Vulkanmessungen, damit Port Safran billig verkauft wird. Tilo hat es gemerkt. `Missions:11`
 - **motive.js** (44) Sehenswuerdigkeiten: Wer sie im Fotomodus aufnimmt, bekommt eine Belohnung. Steht im Spielstand unter records.motive. `LOHN:11 motive:14 hat:29 drauf:31 pruefe:36 seite:41`
 - **neon.js** (52) Leuchtreklame: Stockschilder, Dachschriften und Lichtkanten an Hotels und Tuermen. Alles eine Geometrie, ein Zeichenaufruf. `neon:20`
-- **net.js** (183) Mehrspieler: Verbindung über WebRTC und Firebase, Senden und Empfangen der Lage, Treffer, Mitfahren und Anzeige der Mitspieler. `AVS:16 chef:18 PHRASES:19 cleanName:23 Net:26`
+- **net.js** (187) Mehrspieler: Verbindung über WebRTC und Firebase, Senden und Empfangen der Lage, Treffer, Mitfahren und Anzeige der Mitspieler. `AVS:16 chef:18 PHRASES:19 cleanName:23 Net:26`
 - **neu.js** (25) Meldung, sobald auf der Webseite eine neuere Fassung liegt: fragt alle zwei Minuten nach und beim Zurueckkommen auf die Seite. Neu geladen wird nur auf Knopfdruck, vorher wird gespeichert. `Neu:4`
 - **neuschwanstein.js** (56) Schloss Neuschwanstein: auf dem Felsgrat im Hochfirn ueber dem Meer. Ebnet den Grat, legt die Bergstrasse vom Ring an und stellt Schloss, Hof und feste Waende auf. `NEUSCH:4 bergstrasse:8 bergweg:10 neuFels:18 neuschwanstein:23 schlossLeute:49`
 - **oktoberfest.js** (124) Oktoberfest am Ostrand von Port Safran, direkt am Meer: Tor, zwei begehbare Festzelte mit Kapelle, Riesenrad und Kettenkarussell zum Mitfahren, Buden, Hau den Lukas, Biergarten. `FEST:8 festplatz:11 oktoberfest:15 zeltNah:49 festLeute:51 Fest:69`
-- **pages.js** (145) Seiten ueber dem Spiel: Pause, grosse Karte, Handy und der Bildschirm nach Ohnmacht, Festnahme oder Fehlschlag `PAGES:21 Pages:24 figName:144`
+- **pages.js** (149) Seiten ueber dem Spiel: Pause, grosse Karte, Handy und der Bildschirm nach Ohnmacht, Festnahme oder Fehlschlag `PAGES:21 Pages:24 figName:148`
 - **plane.js** (47) Flugzeug „Albatros“: Modell aus Querschnitten, gutmuetige Flugphysik `bake:9 loft:15 box:20 planeModel:21 planePhysics:34`
 - **player.js** (163) Spielfigur: Gehen, Springen, Schwimmen, Ein- und Aussteigen, Zielen und Schießen, dazu die Kamera (CamRig). `Player:20 CamRig:115 along:161`
 - **pool.js** (35) Schwimmbecken: Loch im Boden, Wasserflaeche aus einem Blender-Netz, Ringe von Schwimmern. Das Becken selbst (Fliesen, Stufen, Leiter) ist ein Modell (tools/make_pool.py) `schneiden:9 loecher:18 wasserMaterial:19 hallenbad:28 Becken:29`
