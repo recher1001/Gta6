@@ -4,7 +4,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (187 Dateien)
+## js/ (188 Dateien)
 
 - **abwehr.js** (64) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:9`
 - **actors.js** (211) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
@@ -74,12 +74,12 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **hauswache.js** (95) Bodyguards fuers Grundstueck: bewachen das eigene Haus, laufen Streife, schiessen auf Angreifer und auf Wunsch auf jeden Fremden. Gespeichert wird nur records.hwache = { L: `platz:10 Hauswache:13`
 - **heli.js** (50) Hubschrauber „Libelle“: Modell aus Querschnitten, gutmuetige Flugphysik (Gas steigt, Bremse sinkt, Knueppel neigt) `PADS:10 fein:12 heliModel:13 heliPads:25 heliPhysics:35`
 - **helis.js** (75) Hubschrauber zum Kaufen: „Libelle“ (heli.js), Reiseheli „Kondor“ und Kampfheli „Hornisse“. Modelle, Preise, Stellplatz; der Haendler steht in laden.js. `HELIS:13 helisModel:60 meiner:62 rufHeli:64`
-- **hud.js** (110) Anzeige im Spiel: Knöpfe, Karte, Geld, Sterne, Meldungen, Dialoge und Touch-Bedienung. `Hud:23`
+- **hud.js** (111) Anzeige im Spiel: Knöpfe, Karte, Geld, Sterne, Meldungen, Dialoge und Touch-Bedienung. `Hud:23`
 - **humans.js** (233) Figuren: Microsoft Rocketbox (MIT). 22 Koerperknochen + Kiefer + 2 Lider + Augen, Mund, Brauen und je Hand 6 Fingerknochen; Bewegungsaufnahmen liegen als globale Drehungen vor. `CAST:13 kopf:21 knochen:22 look:23 randomLook:27 who:29 loadPeople:38 Human:93 HumanField:193`
 - **innen_feuer.js** (14) Villa Feuerkrone innen (Masse wie im Raum 'feuerkrone', tools/villa_feuer.py): Glas um die Lavasaeule, Flammenkronen, Bronzesaeulen, Wasserdampf-Lichter am Becken `feuerkrone:4`
 - **innen_perle.js** (52) Villa Isla Perla innen (Raum 'perle', tools/villa_perle.py): Perlmutt, Terrazzo, Kalkputz und das grosse Aquarium als Rechenbild, dazu Quallenlampen, Korallen, Haengesessel, Surfbretter `PERLE:3 perle:36`
 - **innenpracht.js** (54) Prunkstuecke fuer einzelne Haeuser, alles gerechnet: Palazzo Dorado (Murano-Leuchter, Samt, Gondel, Himmelbett). Bausteine: `netz:3 rohr:5 tuch:8 palazzo:23 drache:44`
-- **input.js** (40) Tastatur/Maus, Touch und Gamepad werden auf dieselben Werte abgebildet `I:3 bind:8 button:24 ruhe:27 poll:28 unlock:37 relock:39`
+- **input.js** (44) Tastatur/Maus, Touch und Gamepad werden auf dieselben Werte abgebildet `I:3 bind:8 button:24 ruhe:27 poll:28 mausfrei:37 taste:39 unlock:41 relock:43`
 - **inselparty.js** (59) Leben auf Isla Perla: Hausdame an der Tuer, Barkeeper und ein paar Gaeste; an der Bar kann man eine Strandparty bestellen `Inselparty:12`
 - **inselwehr.js** (145) Eigenes Militaer von Isla Fortaleza, dunkelrot mit Gold: Basis im Frachthof des Flughafens, Boote fahren Streife um die Insel, Hubschrauber und Jet kreisen darueber. `LACK:10 WEHR:12 inselJagd:13 PARK:16 basisBau:26 Inselwehr:34`
 - **invasion.js** (76) Sturm auf Isla Fortaleza ab drei Sternen: die Gelandeten nehmen Ort fuer Ort ein, Panzer rollen aus den Booten, und die Boote geben Feuerschutz. `inselfahrt:16 PARK:18 Invasion:19`
@@ -171,6 +171,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **streife.js** (36) Dienst im Streifenwagen: Funkspruch, Verfolgung, stellen, festnehmen. Start mit Q im stehenden Streifenwagen. `Streife:10`
 - **stufe.js** (36) Welche Grafikstufe dieses Geraet nimmt. Sie gehoert zum Geraet, nicht zum Konto: sonst bekaeme ein iPhone die Grafik vom PC und Safari wuerde die Seite wegen vollem Speicher beenden. `stufe:8`
 - **tages.js** (55) Tagesaufgaben: jeden Tag drei kleine Ziele, fuer alle Spieler dieselben. Der Stand liegt unter records.tag: d ist der Tag, v der Fortschritt. `LOHN:4 heute:27 plan:29 Tages:30 seite:50`
+- **tastenleiste.js** (30) Tastenleiste am Computer: kleine runde Knoepfe wie auf dem iPad, dazu der Buchstabe auf der Tastatur. Zeigt nur, was gerade geht; mit Tab wird die Maus frei zum Anklicken `Tastenleiste:7`
 - **taxi.js** (25) Taxiziele: dieselbe Liste fuer das Handy und die Karte `taxiorte:5 taxipreis:24`
 - **tiere.js** (86) Tiere: Tauben in den Staedten, Moewen am Wasser, Schafe und Hasen auf dem Land, Schmetterlinge am Tag. `Tiere:14`
 - **tuer.js** (55) Autotueren: schneidet die Vordertueren beim ersten Gebrauch aus der Karosserie, gibt ihnen Rand und Innenseite `vorbau:40 tuerMass:41 tueren:43 offen:49 schwing:54`
