@@ -1,8 +1,8 @@
 // Panzer- und Wagenwand der grossen Roten Garde: je mehr Soldaten, desto mehr Fahrzeuge, links, rechts und hinter dem Viereck. Ohne eigene Fahrphysik: jedes faehrt auf seinen Platz (stelle in garde.js), gezeichnet wird es wie jeder Wagen (vehicles.js, mehr).
-// Faehrt man selbst, folgt die Wand als Doppelkolonne. Nur beim eigenen Spieler zu sehen.
+// Faehrt man selbst, folgt die Wand als Doppelkolonne. Die Mitspieler sehen sie ueber fremdschar.js.
 import * as M from './world_map.js';
 import { Car } from './vehicles.js'; import { panzerZiel } from './militaer.js'; import { LACK } from './inselwehr.js'; import { clamp, damp, dampA, dist2, wrap } from './util.js';
-const ART = ['panzer', 'panzerwagen', 'panzer', 'panzer', 'mlaster', 'panzer'], R = Math.random, HOCH = 6.5;
+export const ART = ['panzer', 'panzerwagen', 'panzer', 'panzer', 'mlaster', 'panzer'], R = Math.random, HOCH = 6.5;
 /** eigene Militaerwagen versperren nie den Weg: was vor oder neben einem steht, weicht zur Seite */
 export function platzMachen(W, c, dt) {
   const P = W.player, o = P.car || P; if (o === c || Math.abs(o.y - c.y) > 5) return; const v = P.car ? P.car.v : P.h.speed || 0, s = Math.sin(o.yaw), k = Math.cos(o.yaw), a = c.x - o.x, b = c.z - o.z, l = a * s + b * k, w = a * k - b * s, dy = Math.abs(Math.sin(c.yaw - o.yaw)), breit = c.W + (c.L - c.W) * dy + (P.car ? P.car.W + .8 : 1), lang = c.L + (P.car ? P.car.L : 0);

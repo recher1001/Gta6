@@ -1,5 +1,5 @@
 // Die Schar der Roten Garde: bis zu hundert Soldaten im Gleichschritt. Weil alle dieselbe Bewegung machen, wird jede Haltung nur einmal gerechnet (Vorlagen in humans.js) und fuer alle benutzt: ein Soldat kostet nur noch einen Platz und eine Drehung.
-// Kommt am Fallschirm, Reihe fuer Reihe. Plaetze rechnet garde.js (feld). Nur beim eigenen Spieler zu sehen, Verluste gibt es nur bei den Soldaten der ersten Reihen (armee.js).
+// Kommt am Fallschirm, Reihe fuer Reihe. Plaetze rechnet garde.js (feld). Die Mitspieler sehen sie ueber fremdschar.js, Verluste gibt es nur bei den Soldaten der ersten Reihen (armee.js).
 import * as THREE from '../vendor/three.module.min.js';
 import * as M from './world_map.js';
 import { A } from './assets.js'; import { Pool, huelle } from './props.js'; import { modelMaterial } from './materials.js';
@@ -9,14 +9,15 @@ const MAX = 230, AV = ['m1', 'm2', 'm4'], ART = ['geht', 'steht', 'zielt'], WA =
 /** den Leibwaechtern ausweichen: nie durch sie hindurch */
 export const aus = (o, X) => { for (const h of X) { const a = o.x - h.x, b = o.z - h.z, d = Math.hypot(a, b); if (d < .8) { const k = (.8 - d) / (d || 1); o.x += d ? a * k : .8; o.z += b * k; } } };
 export class Schar {
-  constructor(W) { this.W = W; this.L = []; this.V = null; this.fr = 0; this.zt = 0; this.cd = 0; this.z = null; }
+  constructor(W, max = MAX) { this.W = W; this.max = max; this.L = []; this.V = null; this.fr = 0; this.zt = 0; this.cd = 0; this.z = null; }
+  get wand() { return this.W.garde.wand; }
   /** Vorlagen: je Figur gehen, stehen und zielen */
   bau() {
     const W = this.W, F = W.humans, s = W.e.scene; this.V = AV.map(av => ART.map(a => { const h = new Human(av, 0, 0, 0, 0, { av, seed: .4 }); kleiden({ h }, WEHR.militaer); h.vorlage = 1; h.hand = new THREE.Matrix4(); h.anim = a === 'geht' ? 'move' : 'idle'; h.aim = a === 'zielt' ? 1 : 0; h.sv = 0; return h; }));
-    this.T = {}; for (const av of AV) for (const l of [1, 2, 3]) { const p = F.pools[av + Math.min(l, 2)], g = huelle(l > 2 ? p.s.m.geometry : p.m.geometry), row = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1); row.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iRow', row); const m = new THREE.InstancedMesh(g, p.m.material, MAX); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.visible = false; m.frustumCulled = false; m.receiveShadow = l < 3; m.castShadow = l > 2; m.customDepthMaterial = F.dm; if (l > 2) m.layers.set(EB.schatten); s.add(m); this.T[av + l] = { m, row, n: 0 }; }
-    const mat = modelMaterial({ blank: true }); this.P = { helm: new Pool(s, A.geo.helm, mat, MAX), weste: new Pool(s, A.geo.weste, mat, MAX), waffe: new Pool(s, A.geo[ARMS[WA].k], mat, MAX), schirm: new Pool(s, A.geo.iwschirm, modelMaterial(), MAX) }; const f = WEHR.militaer.stoff[0]; this.C = [f >> 16, f >> 8 & 255, f & 255].map(q => (q / 255) ** 2.2);
+    this.T = {}; for (const av of AV) for (const l of [1, 2, 3]) { const p = F.pools[av + Math.min(l, 2)], g = huelle(l > 2 ? p.s.m.geometry : p.m.geometry), row = new THREE.InstancedBufferAttribute(new Float32Array(this.max), 1); row.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iRow', row); const m = new THREE.InstancedMesh(g, p.m.material, this.max); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.visible = false; m.frustumCulled = false; m.receiveShadow = l < 3; m.castShadow = l > 2; m.customDepthMaterial = F.dm; if (l > 2) m.layers.set(EB.schatten); s.add(m); this.T[av + l] = { m, row, n: 0 }; }
+    const mat = modelMaterial({ blank: true }); this.P = { helm: new Pool(s, A.geo.helm, mat, this.max), weste: new Pool(s, A.geo.weste, mat, this.max), waffe: new Pool(s, A.geo[ARMS[WA].k], mat, this.max), schirm: new Pool(s, A.geo.iwschirm, modelMaterial(), this.max) }; const f = WEHR.militaer.stoff[0]; this.C = [f >> 16, f >> 8 & 255, f & 255].map(q => (q / 255) ** 2.2);
   }
-  weg() { this.L.length = 0; if (!this.V) return; if (this.W.humans.vorlagen.length) { for (const h of this.W.humans.vorlagen) this.W.humans.drop(h); this.W.humans.vorlagen = []; } for (const k in this.T) { this.T[k].m.count = 0; this.T[k].m.visible = false; } for (const k in this.P) { this.P[k].begin(); this.P[k].end(); } }
+  weg() { this.L.length = 0; if (!this.V) return; if (this.W.humans.vorlagen.length) { const F = this.W.humans, E = this.V.flat(); if (F.vorlagen.includes(E[0])) { for (const h of E) F.drop(h); F.vorlagen = F.vorlagen.filter(h => !E.includes(h)); } } for (const k in this.T) { this.T[k].m.count = 0; this.T[k].m.visible = false; } for (const k in this.P) { this.P[k].begin(); this.P[k].end(); } }
   update(dt, soll, frei) {
     const W = this.W, G = W.garde, P = W.player, L = this.L; if (!soll) { if (L.length) this.weg(); return; } if (!this.V) this.bau(); const da = frei && !P.car && !W.raum.an && !P.hidden && P.state !== 'swim' && !P.boat; this.da = da; if (!da) { if (L.length) for (const u of L) u.neu = 1; return; }
     if (L.length > soll) L.length = soll; const n0 = G.vorn; while (L.length < soll) { const i = L.length, q = G.feld(n0 + i); L.push({ x: q.x, y: P.y, z: q.z, yaw: q.yaw, sv: 0, by: P.y, a: R() * 6, f: 9 + (i / 10 | 0) * .4 + R() * .2, art: 0 }); if (!i) { W.audio.radio(); W.hud.toast('Schau hoch: Deine Armee springt ab!', 4); } }
@@ -33,8 +34,8 @@ export class Schar {
   }
   /** nach humans.update: die Vorlagen sind frisch gerechnet */
   zeichnen(cam) {
-    const W = this.W, L = this.L; if (!L.length) return; const F = W.humans; if (!this.da) { if (F.vorlagen.length) { const l = L.splice(0); this.weg(); this.L = l; } return; } if (!F.vorlagen.length) { F.vorlagen = this.V.flat(); return; }
-    const T = this.T, P = this.P, klein = W.q.small; for (const k in T) T[k].n = 0; for (const k in P) P[k].begin(); for (const c of W.garde.wand.L) if (c.f > 0) { mh.compose(v0.set(c.x, c.y + 2, c.z), q0.setFromEuler(e0.set(0, c.yaw, Math.sin(c.f * 1.3 + c.ry) * .06)), v1.setScalar(1.7 * clamp(c.f / .8, .2, 1))); P.schirm.add(mh.elements, 1, 1, 1, 0); } const D = klein ? 32 : 48, K = AV.map(kopf);
+    const W = this.W, L = this.L; if (!L.length) return; const F = W.humans, drin = F.vorlagen.includes(this.V[0][0]); if (!this.da) { if (drin) { const l = L.splice(0); this.weg(); this.L = l; } return; } if (!drin) { F.vorlagen = [...F.vorlagen, ...this.V.flat()]; return; }
+    const T = this.T, P = this.P, klein = W.q.small; for (const k in T) T[k].n = 0; for (const k in P) P[k].begin(); for (const c of this.wand.L) if (c.f > 0) { mh.compose(v0.set(c.x, c.y + 2, c.z), q0.setFromEuler(e0.set(0, c.yaw, Math.sin(c.f * 1.3 + c.ry) * .06)), v1.setScalar(1.7 * clamp(c.f / .8, .2, 1))); P.schirm.add(mh.elements, 1, 1, 1, 0); } const D = klein ? 32 : 48, K = AV.map(kopf);
     for (let i = 0; i < L.length; i++) {
       const u = L[i], a = i % 3, h = this.V[a][u.art], d = Math.hypot(u.x - cam.x, u.z - cam.z); if (h.row < 0 || d > 190 || d < .7 && Math.abs(cam.y - u.y - 1.3) < .9) continue; const da = SICHT.da(u.x, u.y + .95, u.z, 1.4, u.y + 2.3 + (u.f > 0 ? 8 : 0)), sw = d < (klein ? 60 : 120) && SICHT.wirft(u.x, u.y + .95, u.z, 1.4, 4); if (!da && !sw) continue;
       const w = u.f > 0 ? Math.sin(u.f * 1.7 + u.a) * .09 : 0; q0.setFromEuler(e0.set(w, u.yaw, w * .6, 'YXZ')); mi.compose(v0.set(u.x, u.y, u.z), q0, v1.set(1, 1, 1)); const leg = l => { const p = T[AV[a] + l]; p.m.setMatrixAt(p.n, mi); p.row.array[p.n++] = h.row; }; if (da) leg(d < (klein ? 7 : 12) ? 1 : 2); if (sw) leg(3);

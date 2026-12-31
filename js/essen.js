@@ -41,7 +41,7 @@ export class Essen {
   }
 }
 /** Schutzwesten: Name, Preis, Haltbarkeit, Anteil des Schadens, den sie abfaengt */
-export const WESTEN = [{ n: 'Schutzweste', p: 400, k: 100, q: .65, t: 'Hält 65 % vom Schaden ab' }, { n: 'Verstärkte Weste', p: 1600, k: 250, q: .8, t: 'Hält 80 % vom Schaden ab und viel länger' }, { n: 'Panzerweste „Leviathan“', p: 9000, k: 1400, q: .99, t: 'Hält 99 % vom Schaden ab und am längsten' }];
+export const WESTEN = [{ n: 'Schutzweste', p: 400, k: 80, q: .4, t: 'Hält 40 % vom Schaden ab' }, { n: 'Verstärkte Weste', p: 1600, k: 160, q: .55, t: 'Hält 55 % vom Schaden ab und länger' }, { n: 'Panzerweste „Leviathan“', p: 9000, k: 350, q: .7, t: 'Hält 70 % vom Schaden ab und am längsten' }];
 export function westeKaufen(W, a) { const w = WESTEN[a]; if (W.cash < w.p) return false; W.cash -= w.p; W.records.westA = a; W.player.west = 100; W.save(0); return true; }
 /** kaputte Weste gleich ersetzen, wenn das in „Eisen und Meer“ so eingestellt ist */
 export function westeNach(W) {

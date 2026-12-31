@@ -17,6 +17,7 @@ export class Garde extends Armee {
   get e() { const r = this.W.records; if (!Array.isArray(r.garde)) r.garde = [0, 1]; r.garde[0] = clamp(r.garde[0] | 0, 0, FORM.length - 1); r.garde[1] = clamp(r.garde[1] | 0, 0, GROESSE.length - 1); return r.garde; }
   get d() { return { s: 0, j: 0, p: 0, h: 0, k: 0, b: 0, c: 0, x: 0, y: 0, t: 5, e: 0, ...GROESSE[this.e[1]][2] }; }
   get stufe() { return STUFE; }
+  /** so sehen die Mitspieler einen Gardisten (net.js) */ get leib() { return { hp: STUFE.hp, wa: 8, zieh: h => kleiden({ h }, WEHR.militaer) }; }
   drill(n) { n.hp = STUFE.hp; n.tr = STUFE.tr; n.kr = STUFE.kr; n.s = 3; n.wa = 8; n.garde = 1; kleiden(n, WEHR.militaer); }
   verlust(k) { (this.aus[k] ||= []).push(this.W.time + 45); }
   ruf(an) { const W = this.W; if (an && !W.abwehr.bewohner) return; this.an = an ? 1 : 0; this.mehr = 0; this.mt = W.time + 40; this.t = this.pause = this.halt = 0; this.w = []; W.audio.radio(); if (!an) { this.weg(); this.schar.weg(); this.wand.weg(); } W.hud.toast(an ? 'Die Rote Garde kommt! Schau zum Himmel.' : 'Die Rote Garde zieht ab.', 4); }
