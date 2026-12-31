@@ -45,7 +45,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **fahndung.js** (64) Fahndung ab drei Sternen: welche Einheiten kommen, wie sie aussehen und wie die Hubschrauber fliegen `TRUPP:11 WUNSCH:18 RUF:19 FEUER:21 kleiden:23 Helis:27`
 - **fahrwerk.js** (130) Fahrphysik der Autos: feste Teilschritte, Reifen mit Schraeglauf und Reibungskreis, Achslasten aus vier Federn, Getriebe, Ueberschlag. `G0:6 GANG:17 lenken:25 autoPhysik:28 stoss:108 wucht:113 autoAuto:116`
 - **fangen.js** (67) Fangen mit Mitspielern: Einer laedt ein und leitet das Spiel. Er rechnet allein, wer Faenger ist und wie lange, und schickt den Stand mit seiner Meldung mit. `Fangen:6`
-- **feldzug.js** (75) Feldzug: mit der Privatarmee die Armee der Stadt angreifen, in der Militaerbasis oder im Marinehafen. Wer sie besiegt, bekommt die Kriegskasse, und der Ort gehoert eine Weile ihm. `ORTE:11 Feldzug:16`
+- **feldzug.js** (81) Feldzug: mit der Privatarmee die Armee der Stadt angreifen, in der Militaerbasis oder im Marinehafen. Wer sie besiegt, bekommt die Kriegskasse, und der Ort gehoert eine Weile ihm. `ORTE:11 Feldzug:16`
 - **fenster.js** (50) Echte Fenster: Wer drinnen steht, sieht durch die Scheiben die wirkliche Insel. Dazu wird die Aussenwelt von der Stelle des Hauses aus in ein eigenes Bild gezeichnet; `Fenster:12`
 - **fernlicht.js** (38) Licht fuer die ganze Insel aus einer Hoehenkarte: Gelaende, Haeuser und Baumkronen von oben. `Fernlicht:9`
 - **fernwaffen.js** (71) Fernwaffen der Privatarmee: Artillerie und Raketen, die jeden Punkt der Karte treffen. Das Ziel waehlt man auf der grossen Karte. `PREIS:7 Fernwaffen:8`
@@ -63,7 +63,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **fremdschar.js** (38) Die Rote Garde der Mitspieler: Schar und Wagenwand rechnet jeder nur fuer sich (schar.js, wagenwand.js). `FremdSchar:9`
 - **funk.js** (41) Zweiter Weg fuer den Mehrspieler: Wer sich nicht direkt erreicht (gleiches WLAN, strenger Router, gesperrtes lokales Netz), hoert sich ueber die Firebase Realtime Database. `FACH:6 funk:11`
 - **fx.js** (55) Partikel, Reifenspuren, Lichthoefe `FX:8`
-- **garde.js** (94) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
+- **garde.js** (100) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
 - **geisterschiff.js** (69) Geisterschiff „Nachtmahr“: In dunklen Naechten kreuzt weit draussen ein alter Dreimaster auf, legt sich neben das eigene Boot und feuert Breitseiten. `geisterModell:43 Geisterschiff:44`
 - **geldwert.js** (48) Geldwert im Handy: Wie viel ist ein Euro auf Kaldera gerade wert? Je mehr Geld alle Spieler zusammen haben, desto weniger. `rechne:9 verlauf:14 immer:19 Geldwert:20`
 - **geleit.js** (82) Geleitschutz: Auftrag der Marine. Ein Frachter will durch Piratengebiet, der Spieler faehrt das Kriegsschiff daneben. Fuenf Stufen, am Ende ein Piratenkreuzer `ORT:12 STUFEN:15 Geleit:23`
@@ -95,7 +95,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **konto.js** (57) Konten: Benutzername und Passwort, je Konto ein eigener Spielstand. `konto:11`
 - **kranjob.js** (67) Kranfuehrer in Port Safran: Container vom Kai auf einen Frachter setzen. Laufkatze und Seil steuern, die Last pendelt. `kranTeile:14 Kranjob:24`
 - **kraterhaus.js** (59) Villa Feuerkrone: Riesenvilla auf dem Kraterrand des Vulkans mit eigener Zufahrt am Krater entlang. `FEUER:6 kraterweg:9 kraterhaus:25`
-- **krieg.js** (48) Krieg um Kaldera: der Stadt den Krieg erklaeren, acht Gebiete nacheinander erobern, Gegenangriffe abwehren, am Ende faellt das Regierungsviertel. Die Schlachten selbst laufen in feldzug.js. `GEBIETE:8 Krieg:12`
+- **krieg.js** (50) Krieg um Kaldera: der Stadt den Krieg erklaeren, acht Gebiete nacheinander erobern, Gegenangriffe abwehren, am Ende faellt das Regierungsviertel. Die Schlachten selbst laufen in feldzug.js. `GEBIETE:8 Krieg:12`
 - **laden.js** (173) Laeden: Autohaus, Kleidung, Waffen und Haeuser. Alles wird vor dem Kauf im Spiel selbst gezeigt und bleibt gespeichert. `AUTOS:17 GLEITER:21 papiere:24 KOMET3:28 bezahlt:29 garage:31 stern:33 HAEUSER:34 Laden:68`
 - **lager.js** (7) Schneller Start: meldet den Speicher im Geraet (sw.js) an und sagt ihm nach dem Laden, welche Dateien das Spiel braucht `lager:3`
 - **landung.js** (117) Auf Isla Fortaleza fuehrt keine Strasse: Inselwacht und Militaer kommen mit Landungsbooten an den Strand oder seilen sich aus Hubschraubern ab. `landungsModell:22 inselweg:35 Landung:42`
