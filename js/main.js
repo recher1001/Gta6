@@ -99,8 +99,8 @@ Object.assign(W, {
   phone() { if (hud.cl?.ok) return hud.cl.ok(); if (hud.cl?.auf) return hud.cl.auf(); if (hud.pages.now === 'handy') return hud.pages.close(); if (W.paused || W.title) return; W.audio.click(); hud.pages.handy(); if (hud.pages.now === 'handy') unlock(); },
   /** zum eigenen Haus reisen (Karte); liefert den Grund, wenn es gerade nicht geht */
   /** Knopf oben rechts: Rote Garde und Leibwaechter zusammen rufen oder wegschicken */
-  truppeDa() { return !!W.garde.an || W.wache.liste.length > 0 && !W.records.wAus; }, truppeHat() { return !!W.abwehr.bewohner || W.wache.liste.length > 0; },
-  truppe() { const an = !W.truppeDa(), w = W.wache.liste.length > 0, g = W.abwehr.bewohner; W.records.wAus = an ? 0 : 1; if (g && !!W.garde.an !== an) W.garde.ruf(an ? 1 : 0); hud.toast(an ? g ? w ? 'Rote Garde und Leibwächter kommen!' : 'Die Rote Garde kommt! Schau zum Himmel.' : 'Deine Leibwächter sind wieder da.' : g ? w ? 'Rote Garde und Leibwächter sind weg.' : 'Die Rote Garde zieht ab.' : 'Deine Leibwächter machen Pause.', 3); W.save(); },
+  truppeDa() { return !!W.garde.an; }, truppeHat() { return !!W.abwehr.bewohner; }, /** Schildknopf: nur die Inselwehr folgt oder zieht ab, die Leibwaechter bleiben immer */
+  truppe() { if (!W.abwehr.bewohner) return; W.garde.ruf(W.garde.an ? 0 : 1); hud.toast(W.garde.an ? 'Die Inselwehr kommt und folgt dir!' : 'Die Inselwehr zieht ab.', 3); W.save(); },
   /** Knopf oben rechts: ins zuletzt betretene eigene Haus, sonst ins wertvollste */
   nachHause() { const L = W.shops.filter(s => s.typ === 'haus' && W.haus.has(s.h.id)); if (!L.length) return 'Du hast noch kein Haus. Auf der Karte siehst du, welche zu kaufen sind.'; return W.heim(L.find(s => s.h.id === W.records.daheim) || L.sort((a, b) => b.h.p - a.h.p)[0]); },
   heim(s) {
