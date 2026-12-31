@@ -4,7 +4,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (188 Dateien)
+## js/ (189 Dateien)
 
 - **abwehr.js** (64) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:9`
 - **actors.js** (211) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
@@ -60,15 +60,16 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **fortschritt.js** (42) Fortschritt: Handy-App mit allem, was es auf den Inseln zu tun gibt. Liest nur aus dem Spielstand und schreibt nichts hinein. `bereiche:13 gesamt:28 seite:30`
 - **foto.js** (53) Fotomodus: Das Spiel steht still, die Kamera fliegt frei um die Figur. Bild mit Filter aufnehmen und sichern (iPad und Handy ueber "Teilen", PC als Download). `Foto:9`
 - **frachter.js** (195) Frachter zum Entern: vier Groessen fahren feste Runden auf See. `FRACHTER:15 BUCHT:22 frachterLeer:30 frachterModelle:59 inSchiff:69 deckStrahl:71 Frachter:76 SEE:193`
-- **fremdschar.js** (37) Die Rote Garde der Mitspieler: Schar und Wagenwand rechnet jeder nur fuer sich (schar.js, wagenwand.js). `FremdSchar:9`
+- **fremdschar.js** (38) Die Rote Garde der Mitspieler: Schar und Wagenwand rechnet jeder nur fuer sich (schar.js, wagenwand.js). `FremdSchar:9`
 - **funk.js** (41) Zweiter Weg fuer den Mehrspieler: Wer sich nicht direkt erreicht (gleiches WLAN, strenger Router, gesperrtes lokales Netz), hoert sich ueber die Firebase Realtime Database. `FACH:6 funk:11`
 - **fx.js** (55) Partikel, Reifenspuren, Lichthoefe `FX:8`
-- **garde.js** (85) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
+- **garde.js** (94) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
 - **geisterschiff.js** (69) Geisterschiff „Nachtmahr“: In dunklen Naechten kreuzt weit draussen ein alter Dreimaster auf, legt sich neben das eigene Boot und feuert Breitseiten. `geisterModell:43 Geisterschiff:44`
 - **geldwert.js** (48) Geldwert im Handy: Wie viel ist ein Euro auf Kaldera gerade wert? Je mehr Geld alle Spieler zusammen haben, desto weniger. `rechne:9 verlauf:14 immer:19 Geldwert:20`
 - **geleit.js** (82) Geleitschutz: Auftrag der Marine. Ein Frachter will durch Piratengebiet, der Spieler faehrt das Kriegsschiff daneben. Fuenf Stufen, am Ende ein Piratenkreuzer `ORT:12 STUFEN:15 Geleit:23`
 - **gesten.js** (23) Gesten der eigenen Figur: winken, tanzen, jubeln … Mitspieler sehen sie (Haltung laeuft ueber net.js mit), Leute in der Naehe antworten. `GESTEN:5 Gesten:7`
 - **gewitter.js** (29) Gewitter: in starken Regenabschnitten blitzt es, der Donner kommt je nach Entfernung spaeter. Haengt an der Uhrzeit, darum sehen alle Mitspieler dieselben Blitze. `Gewitter:5`
+- **grob.js** (12) Grobe Fassung eines Modells fuer die Ferne: Eckpunkte, die in derselben kleinen Zelle liegen, werden zu einem. `grob:4`
 - **hafen.js** (67) Hafenleben: Motoryacht „Alba“ (17 m), Stegpfaehle und Boote, die draussen ihre Runden drehen `umriss:15 ring:16 yacht:17 hafenModelle:46 Verkehr:52`
 - **haustuer.js** (42) Haustueren fuer (fast) alle normalen Haeuser: Vordach, Zarge, offene Tuer mit Blick hinein. Laeuft als Letztes beim Stadtbau und wuerfelt fuer sich, damit sonst nichts verrutscht. `haustueren:9`
 - **hauswache.js** (95) Bodyguards fuers Grundstueck: bewachen das eigene Haus, laufen Streife, schiessen auf Angreifer und auf Wunsch auf jeden Fremden. Gespeichert wird nur records.hwache = { L: `platz:10 Hauswache:13`
@@ -147,7 +148,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **sagen.js** (100) Sagengestalten der Nacht. El Silbon: draussen auf dem Land pfeift er sieben Toene; klingt es laut, ist er weit weg, klingt es leise, steht er schon hinter einem. Krampus: `Sagen:10`
 - **sagenbau.js** (66) Aussehen der beiden Sagengestalten: El Silbon (Strohhut, eingefallenes Gesicht, Knochensack) und Krampus (geschnitzte Fratze, Hoerner, Zottelfell, Glocken, Kette, Rute). `FIGUR:20 TEILE:22 bauen:23`
 - **salto.js** (22) Salto des Komet-Flugzeugs: Wer lange steil hochzieht, fliegt ueber den Kopf nach hinten, bleibt kurz verkehrt herum und rollt dann von allein wieder richtig herum (Immelmann). `salto:5`
-- **schar.js** (48) Die Schar der Roten Garde: bis zu hundert Soldaten im Gleichschritt. `aus:10 Schar:11`
+- **schar.js** (49) Die Schar der Roten Garde: bis zu zweitausend Soldaten im Gleichschritt. `aus:11 Schar:12`
 - **schatten.js** (37) Der Broker in der Hoehle: eine Aktie, die sich alle fuenf Minuten Spielzeit verdoppelt. Sein Platz steht mit Absicht auf keiner Karte und in keiner Liste. `hoehleBauen:8 Schatten:12`
 - **schiffe.js** (204) Grosse Schiffe: U-Boot „Muräne“, Kreuzer „Taifun“, Flugzeugtraeger „Leviathan“ und Riesenyacht „Imperia“. Modelle, Ankerplaetze, begehbares Deck, Bordwaffen, Tauchen. `platte:15 schiffModelle:108 stehplatz:119 aufsDeck:125 zumSteuer:127 Schiffe:128 tauchen:175 sehrohr:182 tauchKnopf:184`
 - **schiffsbrand.js** (34) Rauchsaeulen und Feuer auf angeschlagenen Schiffen. Alles rechnet die Grafikkarte aus der Uhrzeit, die CPU liefert nur je Brandstelle Ort und Staerke: ein Zeichenaufruf fuer alle `Schiffsbrand:7`
@@ -183,7 +184,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **villa.js** (42) Villa Vulkan: Grundstueck am Suedhang des Kraters mit Zufahrt, Hof, Pool und Garten `VILLA:4 zufahrt:7 villa:14`
 - **villeninsel.js** (134) Isla Dorada: Villeninsel weit draussen im Osten. Sechs Villen am Ring mit Strand, Pool und Steg, dazu der Palazzo auf dem Huegel. Westen: Faehranleger, Marina und Platz, Osten: Flugplatz. `DORADA:5 DORADAPLATZ:8 VILLEN:10 zumUfer:18 zumPlatz:19 palastbau:24 chinabau:36 villeninsel:63 DORADAWEGE:132`
 - **voll.js** (45) Vollbild im Browser ohne Adressleiste, dazu der Umzug des Kontos in die App auf dem Home-Bildschirm `IPAD:5 IPHONE:6 voll:7 packen:29 auspacken:41`
-- **wagenwand.js** (39) Panzer- und Wagenwand der grossen Roten Garde: je mehr Soldaten, desto mehr Fahrzeuge, links, rechts und hinter dem Viereck. Ohne eigene Fahrphysik: `ART:5 platzMachen:7 Wagenwand:11`
+- **wagenwand.js** (43) Panzer- und Wagenwand der grossen Roten Garde: je mehr Soldaten, desto mehr Fahrzeuge, links, rechts und hinter dem Viereck. Ohne eigene Fahrphysik: `ART:5 platzMachen:7 Wagenwand:11`
 - **wandler.js** (41) Der Komet wird auf Knopfdruck zum Wanderfalken und zurueck: gleiches Fahrzeug, andere Form. `DAUER:6 tausche:9 form:11 flugTurbo:20 pruefe:22 umbau:31`
 - **wasserflug.js** (42) Wasserflugzeug „Pelikan“: die Albatros auf Schwimmern. Startet und landet auf dem Meer, liegt an drei Stellen fuer alle bereit `PLAETZE:9 aufWasser:11 wasserH:13 wasserung:14 gleiten:18 pelikanModell:23 Wasserflug:34`
 - **wellen.js** (71) Eine Wellenformel fuer Bild und Physik: was im Wasser schwimmt, sitzt genau auf den Wellen, die man sieht. `kraft:10 hoehe:12 BRAND:19 KRAFT:20 WELLE:22 NEIGUNG:26 netz:30 schwimmen:36 Spur:46`
