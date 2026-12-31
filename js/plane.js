@@ -8,7 +8,7 @@ import { clamp, damp, wrap } from './util.js';
 const PAINT = [255, 255, 255, 60, 60, 0, 1], WHITE = [236, 232, 222, 70, 40, 0, 0], DARK = [30, 32, 35, 90, 120, 0, 0], GLASS = [16, 24, 28, 12, 90, 0, 0], METAL = [150, 154, 158, 70, 220, 0, 0], RED = [255, 40, 30, 60, 20, 3, 0], GREEN = [40, 255, 90, 60, 20, 3, 0];
 export function bake(parts) {
   const pos = [], nor = [], col = [], mat = [], ix = [];
-  for (const [g, m] of parts) { const b = pos.length / 3, n = g.attributes.position.count; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < n; i++) { col.push(m[0], m[1], m[2], 255); mat.push(m[3], m[4], m[5], m[6]); } ix.push(...[...g.index.array].map(i => i + b)); }
+  for (const [g, m] of parts) { const b = pos.length / 3, n = g.attributes.position.count; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); const C = g.userData.farbe; /* eigene Farbe je Punkt */ for (let i = 0; i < n; i++) { C ? col.push(C[i * 3], C[i * 3 + 1], C[i * 3 + 2], 255) : col.push(m[0], m[1], m[2], 255); mat.push(m[3], m[4], m[5], m[6]); } ix.push(...[...g.index.array].map(i => i + b)); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(new Uint8Array(col), 4, true)); g.setAttribute('aMat', new THREE.BufferAttribute(new Uint8Array(mat), 4, false)); g.setIndex(ix); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
 /** Haut ueber Ellipsen: [mitte, halbe Breite, halbe Hoehe, Kantigkeit] entlang einer Achse */
