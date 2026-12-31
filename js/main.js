@@ -25,7 +25,7 @@ import { bootModel } from './boot.js';
 import { Verkehr } from './hafen.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { Net, PLAY, cleanName, chef } from './net.js';
-import { wolke } from './wolke.js';
+import { wolke } from './wolke.js'; import { vorLeit } from './leitstelle.js';
 import { konto } from './konto.js';
 import { teileDa, hatKabine } from './kabine.js';
 import { Engine, QUALITY } from './engine.js';
@@ -116,7 +116,7 @@ Object.assign(W, {
   /** Notausgang aus jeder Lage: zurueck auf die naechste Strasse */
   free() { const P = W.player, e0 = M.nearestEdge(P.x, P.z); if (P.dead || W.mis.cine) return; const c = P.car, x = e0 ? e0.x : L.garage.x + 6, z = e0 ? e0.z : L.garage.z; hud.fade(1, .2); W.later(.3, () => { if (c && !c.boat && !c.plane && c.hp > 0 && P.car === c) { c.x = x; c.z = z; c.y = M.groundH(x, z, c.y + 2); c.vx = c.vz = c.vy = c.yr = 0; c.sunk = 0; c.settle(); } else { P.leave(true); P.place(x, z, P.yaw); } W.control = true; W.cam3.snap(); hud.fade(0, .4); }); },
   relocate() { const P = W.player; if (P.car && P.car.hp > 20 && !P.car.sunk && !P.boat) return; const P0 = W.player, c = W.mis.contacts().sort((a, b) => dist2(a.x, a.z, P0.x, P0.z) - dist2(b.x, b.z, P0.x, P0.z))[0] || L.garage; W.act.clear(); P.place(c.x + 4, c.z + 3, 0); P.hp = 100; P.state = 'foot'; P.h.tilt = P.h.roll = 0; W.cam3.snap(); },
-  visit(o) { const P = W.player; if (W.mis.cur || P.dead || !o.live || o.x_ === undefined) return; hud.fade(1, .35); W.later(.45, () => { P.leave(true); const p = { x: o.x_ + 2.4, z: o.z_ + 1 }; P.place(p.x, p.z, 0); const q = { x: P.x, z: P.z }; if (M.pushOut(q, .4, P.y + .1, P.y + 1.7)) { P.x = q.x; P.z = q.z; } P.sync(); W.cam3.snap(); hud.fade(0, .5); }); },
+  visit(o) { const P = W.player; if (W.mis.cur || P.dead || !o.live || o.x_ === undefined) return; hud.fade(1, .35); W.later(.45, () => { P.leave(true); const p = vorLeit(o.x_, o.z_) || { x: o.x_ + 2.4, z: o.z_ + 1 }; P.place(p.x, p.z, 0); const q = { x: P.x, z: P.z }; if (M.pushOut(q, .4, P.y + .1, P.y + 1.7)) { P.x = q.x; P.z = q.z; } P.sync(); W.cam3.snap(); hud.fade(0, .5); }); },
   /** nach An- oder Abmelden: Spielstand dieses Kontos laden */
   konto() { S = store.get() || {}; W.online = !S.allein; W.nick = konto.name || cleanName(S.nick) || W.nick; W.av = PLAY.some(p => p[0] === S.av) ? S.av : 'juno'; W.player.wear(W.av); W.mis.done = new Set(S.done || []); W.gulls = new Set(S.gulls || []); W.records = S.records || {}; W.cash = S.cash ?? START; W.xp = S.xp || 0; W.own = S.own || null; W.laden.load(S, !S.done); hud.menu.has = hat(S); if (konto.name) W.keep(); },
   /** Sicherung der Geschichte vor dem Neubeginn; mit zurueck werden beide Staende getauscht */

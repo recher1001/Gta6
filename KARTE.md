@@ -99,7 +99,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **lager.js** (7) Schneller Start: meldet den Speicher im Geraet (sw.js) an und sagt ihm nach dem Laden, welche Dateien das Spiel braucht `lager:3`
 - **landung.js** (117) Auf Isla Fortaleza fuehrt keine Strasse: Inselwacht und Militaer kommen mit Landungsbooten an den Strand oder seilen sich aus Hubschraubern ab. `landungsModell:22 inselweg:35 Landung:42`
 - **leibwache.js** (81) Leibwaechter in vier Stufen: laufen mit, steigen mit ein, schiessen zurueck und werfen sich vor einen. `STUFEN:9 Leibwache:16`
-- **leitstelle.js** (14) Leitstelle der Inselabwehr auf Isla Fortaleza (Control Center): Gebaeude, Platz, Radar und Raketenwerfer. Modelle: tools/make_abwehr.py. Leben, Raketen und Schaltpult: js/abwehr.js. `LEIT:5 leitstelle:6 werfer:13`
+- **leitstelle.js** (16) Leitstelle der Inselabwehr auf Isla Fortaleza (Control Center): Gebaeude, Platz, Radar und Raketenwerfer. Modelle: tools/make_abwehr.py. Leben, Raketen und Schaltpult: js/abwehr.js. `LEIT:5 vorLeit:7 leitstelle:8 werfer:15`
 - **lieferung.js** (48) Pizza ausliefern mit dem Roller: am Café laden, vier Kunden beliefern, bevor die Pizza kalt wird. Start mit Q im Stand auf dem Roller "Hummel". `Lieferung:17`
 - **limousine.js** (66) Limousine mit Fahrer: übers Handy rufen, hinten einsteigen, Ziel nennen. Der Fahrer haelt sich an die Strassen und bremst fuer andere. `Limousine:10`
 - **linien.js** (50) Jobs Kapitaen und Pilot fuer js/jobs.js: Fahrgaeste zwischen den Haefen und den drei Flugplaetzen befoerdern. Wer aufsteigt, bekommt groessere Schiffe. `LINIENJOBS:8 Linien:17`
@@ -128,7 +128,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **pool.js** (35) Schwimmbecken: Loch im Boden, Wasserflaeche aus einem Blender-Netz, Ringe von Schwimmern. Das Becken selbst (Fliesen, Stufen, Leiter) ist ein Modell (tools/make_pool.py) `schneiden:9 loecher:18 wasserMaterial:19 hallenbad:28 Becken:29`
 - **post.js** (56) HDR-Ziel mit Kantenglaettung -> Lichtgluehen -> Filmkurve, Farbstimmung, Vignette, Tempo-Unschaerfe `Post:4`
 - **postflug.js** (35) Postflug: mit dem Wasserflugzeug zu Postbojen auf See, wassern, Post abgeben, weiter. Start ueber die Auftragstaste im Pelikan `postModell:10 Postflug:14`
-- **privatflug.js** (80) Ticketfluege ab Flughafen München: Ticket am Schalter kaufen, Ort auf der Karte antippen, im Privatjet hinfliegen. `ticketpreis:10 Privatflug:12`
+- **privatflug.js** (81) Ticketfluege ab Flughafen München: Ticket am Schalter kaufen, Ort auf der Karte antippen, im Privatjet hinfliegen. `ticketpreis:11 Privatflug:13`
 - **privatinsel.js** (75) Isla Perla: Privatinsel im offenen Meer suedlich von Port Safran. Palmenstrand, Lagune, grosse Villa mit Pool, Steg fuer sechs Boote, Heliplatz und Flugplatz. `INSEL:5 INSELPLATZ:8 zumUfer:10 zumPlatz:14 privatinsel:20`
 - **props.js** (82) Alle Requisiten werden instanziert; jede Kamerabewegung waehlt nur die sichtbaren aus. `Pool:19 huelle:29 Props:33`
 - **pult.js** (17) Schiffspult fuer Touch: Fahrhebel mit fuenf Stellungen, der stehen bleibt, dazu Tiefer und Hoeher fuers U-Boot `gross:4 Pult:5`

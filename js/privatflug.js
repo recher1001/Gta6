@@ -1,5 +1,6 @@
 // Ticketfluege ab Flughafen München: Ticket am Schalter kaufen, Ort auf der Karte antippen, im Privatjet hinfliegen. Man sitzt in der Kabine (Modell tools/make_privatjet.py -> assets/privatjet.json) und sieht durch die Fenster die echte Insel.
 // Ansicht-Knopf wechselt zwischen Kabine und Aussenansicht. Fuer Mitspieler sieht es aus wie ein normaler Reisejet.
+import { vorLeit } from './leitstelle.js';
 import * as M from './world_map.js';
 import { MUC } from './flughafen.js';
 import { A, decode } from './assets.js'; import { Pool } from './props.js'; import { modelMaterial, glassMaterial } from './materials.js';
@@ -67,7 +68,7 @@ export class Privatflug {
   lenk() { }
   weg_() { const f = this.f, c3 = this.W.cam3; this.f = null; if (!f) return; if (f.kt > 0 && c3.cine) c3.cine = null; c3.mode = f.mode === 3 ? 0 : f.mode; f.c.bahn = null; f.c.hid = 0; f.c.chauf = 0; if (this.W.player.car !== f.c) this.W.cars.remove(f.c); this.W.player.h.show = true; this.W.player.h.anim = 'idle'; }
   ende() {
-    const f = this.f, W = this.W, P = W.player; if (!f || f.zu) return; f.zu = 1; W.control = false; W.hud.fade(1, .5); W.later(.8, () => { if (this.f !== f) return; const drin = P.car === f.c; this.weg_(); if (drin) P.leave(true); W.cars.remove(f.c); if (W.title || P.dead) return; const g = M.groundH(f.z.x, f.z.z), q = { x: f.z.x, z: f.z.z }; M.pushOut(q, .6, g + .1, g + 1.7); P.place(q.x, q.z, 0); W.net?.daneben(); W.cam3.snap(); W.control = true; W.hud.fade(0, .7); W.audio.good(); W.hud.toast(f.z.n === 'deinem Ziel' ? 'Angekommen! Danke für deinen Flug.' : `Angekommen: ${f.z.n}. Danke für deinen Flug!`, 4); W.save(0); });
+    const f = this.f, W = this.W, P = W.player; if (!f || f.zu) return; f.zu = 1; W.control = false; W.hud.fade(1, .5); W.later(.8, () => { if (this.f !== f) return; const drin = P.car === f.c; this.weg_(); if (drin) P.leave(true); W.cars.remove(f.c); if (W.title || P.dead) return; const g = M.groundH(f.z.x, f.z.z), q = vorLeit(f.z.x, f.z.z) || { x: f.z.x, z: f.z.z }; M.pushOut(q, .6, g + .1, g + 1.7); P.place(q.x, q.z, 0); W.net?.daneben(); W.cam3.snap(); W.control = true; W.hud.fade(0, .7); W.audio.good(); W.hud.toast(f.z.n === 'deinem Ziel' ? 'Angekommen! Danke für deinen Flug.' : `Angekommen: ${f.z.n}. Danke für deinen Flug!`, 4); W.save(0); });
   }
   update(dt) {
     if (this.gast) this.gastSitz(); const f = this.f; if (!f) return; const W = this.W, P = W.player, c = f.c, h = P.h; if (W.title || P.dead || P.car !== c) return this.weg_(); if (f.kt > 0 && (f.kt -= dt) <= 0) this.kino(f.kn + 1);
