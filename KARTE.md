@@ -4,7 +4,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (185 Dateien)
+## js/ (187 Dateien)
 
 - **abwehr.js** (64) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:9`
 - **actors.js** (211) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
@@ -75,7 +75,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **heli.js** (50) Hubschrauber „Libelle“: Modell aus Querschnitten, gutmuetige Flugphysik (Gas steigt, Bremse sinkt, Knueppel neigt) `PADS:10 fein:12 heliModel:13 heliPads:25 heliPhysics:35`
 - **helis.js** (75) Hubschrauber zum Kaufen: „Libelle“ (heli.js), Reiseheli „Kondor“ und Kampfheli „Hornisse“. Modelle, Preise, Stellplatz; der Haendler steht in laden.js. `HELIS:13 helisModel:60 meiner:62 rufHeli:64`
 - **hud.js** (110) Anzeige im Spiel: Knöpfe, Karte, Geld, Sterne, Meldungen, Dialoge und Touch-Bedienung. `Hud:23`
-- **humans.js** (231) Figuren: Microsoft Rocketbox (MIT). 22 Koerperknochen + Kiefer + 2 Lider + Augen, Mund, Brauen und je Hand 6 Fingerknochen; Bewegungsaufnahmen liegen als globale Drehungen vor. `CAST:13 kopf:21 look:22 randomLook:26 who:28 loadPeople:37 Human:92 HumanField:192`
+- **humans.js** (233) Figuren: Microsoft Rocketbox (MIT). 22 Koerperknochen + Kiefer + 2 Lider + Augen, Mund, Brauen und je Hand 6 Fingerknochen; Bewegungsaufnahmen liegen als globale Drehungen vor. `CAST:13 kopf:21 knochen:22 look:23 randomLook:27 who:29 loadPeople:38 Human:93 HumanField:193`
 - **innen_feuer.js** (14) Villa Feuerkrone innen (Masse wie im Raum 'feuerkrone', tools/villa_feuer.py): Glas um die Lavasaeule, Flammenkronen, Bronzesaeulen, Wasserdampf-Lichter am Becken `feuerkrone:4`
 - **innen_perle.js** (52) Villa Isla Perla innen (Raum 'perle', tools/villa_perle.py): Perlmutt, Terrazzo, Kalkputz und das grosse Aquarium als Rechenbild, dazu Quallenlampen, Korallen, Haengesessel, Surfbretter `PERLE:3 perle:36`
 - **innenpracht.js** (54) Prunkstuecke fuer einzelne Haeuser, alles gerechnet: Palazzo Dorado (Murano-Leuchter, Samt, Gondel, Himmelbett). Bausteine: `netz:3 rohr:5 tuch:8 palazzo:23 drache:44`
@@ -144,6 +144,8 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **rtc.js** (58) Mehrspieler auf der Website: direkte Verbindungen zwischen den Browsern (WebRTC). `SLOTS:7 world:12 rtcRoom:13`
 - **rufe.js** (50) Zurufe: Passanten, Fahrer, Polizei, Gauner, Verkaeufer, Fahrgaeste und die Spielfigur selbst. Alle Saetze liegen als kleine Aufnahmen hintereinander in einer Datei `ICH:7 Rufe:8`
 - **rundfahrt.js** (40) Hafenrundfahrt mit dem Ausflugsboot "Seeschwalbe": Gaeste am Anleger abholen, an den Sehenswuerdigkeiten vorbeifahren, sanft anlegen. Start mit Q im Stand am Anleger. `PLATZ:9 Rundfahrt:16`
+- **sagen.js** (49) Sagengestalten der Nacht. El Silbon: draussen auf dem Land pfeift er sieben Toene; klingt es laut, ist er weit weg, klingt es leise, steht er schon hinter einem. Krampus: `Sagen:8`
+- **sagenbau.js** (48) Aussehen der beiden Sagengestalten: El Silbon (Strohhut, eingefallenes Gesicht, Knochensack) und Krampus (geschnitzte Fratze, Hoerner, Zottelfell, Glocken, Kette, Rute). `FIGUR:8 TEILE:10 bauen:11`
 - **salto.js** (22) Salto des Komet-Flugzeugs: Wer lange steil hochzieht, fliegt ueber den Kopf nach hinten, bleibt kurz verkehrt herum und rollt dann von allein wieder richtig herum (Immelmann). `salto:5`
 - **schar.js** (48) Die Schar der Roten Garde: bis zu hundert Soldaten im Gleichschritt. `aus:10 Schar:11`
 - **schatten.js** (37) Der Broker in der Hoehle: eine Aktie, die sich alle fuenf Minuten Spielzeit verdoppelt. Sein Platz steht mit Absicht auf keiner Karte und in keiner Liste. `hoehleBauen:8 Schatten:12`
