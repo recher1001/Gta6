@@ -4,7 +4,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 
 `index.html` lädt `js/main.js`; `css/style.css` ist die Oberfläche; `assets/` enthält Modelle (json), Räume (`innen/`), Himmel, Töne; `vendor/` three.js r180.
 
-## js/ (189 Dateien)
+## js/ (190 Dateien)
 
 - **abwehr.js** (64) Inselabwehr von Isla Fortaleza: neun Raketenwerfer und ein Radar schuetzen die Festung. Wer keine Erlaubnis hat, wird gewarnt und dann beschossen. `imRaum:8 Abwehr:9`
 - **actors.js** (211) Verkehr, Fußgänger, Gegner und Inselwacht: Fahrwege der KI-Wagen, Verhalten der Leute, Fahndung nach Sternen, Schüsse und Treffer. `angTo:16 driveTo:18 RouteAI:23 Actors:27`
@@ -60,10 +60,10 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **fortschritt.js** (42) Fortschritt: Handy-App mit allem, was es auf den Inseln zu tun gibt. Liest nur aus dem Spielstand und schreibt nichts hinein. `bereiche:13 gesamt:28 seite:30`
 - **foto.js** (53) Fotomodus: Das Spiel steht still, die Kamera fliegt frei um die Figur. Bild mit Filter aufnehmen und sichern (iPad und Handy ueber "Teilen", PC als Download). `Foto:9`
 - **frachter.js** (195) Frachter zum Entern: vier Groessen fahren feste Runden auf See. `FRACHTER:15 BUCHT:22 frachterLeer:30 frachterModelle:59 inSchiff:69 deckStrahl:71 Frachter:76 SEE:193`
-- **fremdschar.js** (38) Die Rote Garde der Mitspieler: Schar und Wagenwand rechnet jeder nur fuer sich (schar.js, wagenwand.js). `FremdSchar:9`
+- **fremdschar.js** (41) Die Rote Garde der Mitspieler: Schar und Wagenwand rechnet jeder nur fuer sich (schar.js, wagenwand.js). `FremdSchar:10`
 - **funk.js** (41) Zweiter Weg fuer den Mehrspieler: Wer sich nicht direkt erreicht (gleiches WLAN, strenger Router, gesperrtes lokales Netz), hoert sich ueber die Firebase Realtime Database. `FACH:6 funk:11`
 - **fx.js** (55) Partikel, Reifenspuren, Lichthoefe `FX:8`
-- **garde.js** (100) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
+- **garde.js** (102) Rote Garde: die eigene Truppe der Inselbewohner. Das Transportflugzeug (inselwehr.js) bringt Soldaten, Militaerwagen, Panzer und Boote; sie marschieren im Gleichschritt in der eingestellten … `FORM:7 GROESSE:8 schritt:11 Garde:15`
 - **geisterschiff.js** (69) Geisterschiff „Nachtmahr“: In dunklen Naechten kreuzt weit draussen ein alter Dreimaster auf, legt sich neben das eigene Boot und feuert Breitseiten. `geisterModell:43 Geisterschiff:44`
 - **geldwert.js** (48) Geldwert im Handy: Wie viel ist ein Euro auf Kaldera gerade wert? Je mehr Geld alle Spieler zusammen haben, desto weniger. `rechne:9 verlauf:14 immer:19 Geldwert:20`
 - **geleit.js** (82) Geleitschutz: Auftrag der Marine. Ein Frachter will durch Piratengebiet, der Spieler faehrt das Kriegsschiff daneben. Fuenf Stufen, am Ende ein Piratenkreuzer `ORT:12 STUFEN:15 Geleit:23`
@@ -167,6 +167,7 @@ Automatisch erzeugt mit `python3 tools/karte.py`, nicht von Hand ändern. Zuerst
 - **speicher.js** (24) Speicher sparen, ohne dass sich am Bild etwas aendert (vor allem fuer das iPad: Safari beendet Seiten, die zu viel belegen). `RAEUME:6 tor:8 einmal:13 nurKarte:16 Liste:18`
 - **spiegel.js** (14) Echtes Spiegelbild der Umgebung: ein kleiner Wuerfel um den Spieler, je Bild wird nur eine Seite neu gezeichnet. Zwei Wuerfel wechseln sich ab. `Spiegel:4`
 - **sprung.js** (33) Stuntrampen in der Landschaft: Anlauf nehmen, abheben, weit fliegen, auf den Raedern landen. `RL:6 RAMPEN:8 Spruenge:17`
+- **staffel.js** (68) Die Flugstaffel der Roten Garde: dunkelrote Jets mit Goldspitzen im Keil. `Staffel:18`
 - **startroehre.js** (56) Startroehre der Drachenresidenz: Der Komet faehrt hinein, wird beschleunigt, vorne geht die Luke auf, und er fliegt als Wanderfalke hinaus. Von draussen geht es genauso zurueck: `Startroehre:9`
 - **story.js** (170) Vorgeschichte: Tilo entdeckt die Ruettler im Krater und flieht. Danach der Titelfilm. `rigs:22 PROLOG:26 pAt:85 seite:87 abfahrt:89 AKT2:121`
 - **streife.js** (36) Dienst im Streifenwagen: Funkspruch, Verfolgung, stellen, festnehmen. Start mit Q im stehenden Streifenwagen. `Streife:10`
